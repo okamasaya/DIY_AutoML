@@ -10,6 +10,8 @@ Zenn向けの評価記事3本と開発メモ01〜06を、DEV Communityの読者�
 
 ## DIY AutoML Evaluation
 
+軌跡の誤差・被覆率と拘束フィットの検証は、独立した下書き [When a lower trajectory RMSE hides a worse estimate](diy-automl-physical-ai-uncertainty.md) にまとめています。同じケーススタディのFull Paperと合成検証コードは [フィジカルAI向け投稿資料](../papers/DIY_AutoML_Physical_AI_20261129/README.md) にあります。
+
 親記事から入り、関心に応じてDS向けの再現手順とBP向けの業務例に進めます。3本はDEVで同じ連載名を使います。
 
 | 記事 | 内容 |

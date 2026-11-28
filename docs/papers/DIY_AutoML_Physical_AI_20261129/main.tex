@@ -1,0 +1,177 @@
+% !TeX program = xelatex
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{}
+\usepackage{xeCJK}
+\IfFontExistsTF{Harano Aji Mincho}{\setCJKmainfont{Harano Aji Mincho}}{%
+  \IfFontExistsTF{Yu Mincho}{\setCJKmainfont[AutoFakeBold=2]{Yu Mincho}}{\setCJKmainfont{Noto Serif CJK JP}}}
+\usepackage[top=23mm,bottom=24mm,left=24mm,right=24mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tabularx,array,graphicx}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{xcolor,hyperref}
+\definecolor{Accent}{HTML}{1C455B}
+\hypersetup{colorlinks=true,linkcolor=Accent,citecolor=Accent,urlcolor=Accent,
+  pdftitle={DIY AutoML 軌跡推定の分解能と運動拘束}}
+\renewcommand{\figurename}{図}
+\renewcommand{\tablename}{表}
+\renewcommand{\refname}{参考文献}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{0.24em}
+\setlength{\emergencystretch}{1.5em}
+\linespread{1.12}
+\clubpenalty=10000
+\widowpenalty=10000
+
+\begin{document}
+\begin{center}
+{\small\bfseries DIY\_AutoML 技術論文・初稿\par}
+\vspace{0.4em}
+{\LARGE\bfseries 軌跡推定の分解能と運動拘束\par}
+\vspace{0.45em}
+{\large 深海探査機 Deep Discoverer と初代はやぶさの公開航跡によるケーススタディ\par}
+\vspace{0.6em}
+{\small 2026年11月29日\par}
+\end{center}
+
+\section*{要旨}
+フィジカルAIで軌跡の比較を判断に使うには、各軸の誤差、推定区間の被覆率、観測と力学モデルの不確かさを把握する必要がある。Deep Discoverer の公開航跡に5秒の観測遅延を加えた上昇区間では、遅着値を到着時の観測として使うと、3次元位置RMSEは8.41 mから4.10 mに下がり、深度RMSEは0.78 mから2.17 mに上がった。公称95\%位置楕円体の被覆率は73\%から10\%に下がった。抵抗仕事の試算では、速度を求める集計間隔を変えると、直線基準に対する電力量の差は0.24--7.49\%になった。初代はやぶさの36分の降下では、SPK由来の推定軌道と弾道基準の最大差が約0.10 m、SPKとLIDAR CDRの再構成差が中央値5.14 mだった。これらを踏まえ、UC\_AutoMaiLに丸め誤差の共分散、線形拘束つきフィット、派生量への一次共分散伝播を追加した。真値を持つ合成4,000例では、等速からのずれを許容する拘束を用いると、公称95\%区間の被覆率は厳密拘束の89.9\%から95.3\%に上がった。
+
+\noindent\textbf{キーワード}\quad 状態推定、カルマンフィルタ、運動拘束、不確かさ、観測分解能
+
+\section*{Abstract}
+Two public trajectory archives illustrate how observation timing, preprocessing, and reconstruction affect the interpretation of uncertainty. In a Deep Discoverer ascent replay with a five-second delay, using stale measurements at arrival reduced 3D position RMSE from 8.41 to 4.10 m while increasing depth RMSE from 0.78 to 2.17 m. Coverage of nominal 95\% position ellipsoids decreased from 73\% to 10\%. In a 36-minute Hayabusa descent segment, the largest separation between the SPK-derived estimate and its coast reference was about 0.10 m, whereas the two archived reconstructions differed by a median of 5.14 m. Linear constraint fitting, quantization covariance, and first-order covariance propagation were added to UC\_AutoMaiL. Across 4,000 synthetic cases with deviations from constant velocity, empirical coverage rose from 89.9\% under an exact constraint to 95.3\% under a constraint with the simulated uncertainty.
+
+\section{問題設定}
+軌跡を推定してから消費や余裕を比較する用途では、軌跡を何mまで追えるかと、案の差を何m、何Jまで識別できるかで必要な検証が異なる。本稿では記録器の刻み、推定された位置の不確かさ、比較する差の不確かさに着目する。
+たとえば2案の推定値 \(u,v\) が共通の観測や外乱を使うとき、
+\(\operatorname{Var}(u-v)=\operatorname{Var}(u)+\operatorname{Var}(v)-2\operatorname{Cov}(u,v)\)
+である。差の不確かさを求めるには共通条件での共分散が要る。
+
+二つの事例は観測系と力学が異なる。深海機では観測時刻、姿勢、速度の集計間隔を動かし、はやぶさでは公開軌道の再構成を切り替える。両事例の数値は個別の区間に対応する。真値に対する拘束フィットの検証には、誤差と拘束のずれを設定できる合成データを用いた。
+
+\section{Deep Discoverer}
+\subsection{データと遅着の再生}
+2025年3月23日の潜航 \texttt{EX2502 DIVE05} で公開された1 Hz航跡には27,900行ある。緯度・経度を局所的な東・北座標へ換算し、深度を下向き正とした。比較区間は翌日の00:07から8分の中層トランセクトと、00:17から8分の上昇である。全時刻はUTCとし、遅着の評価は、航法・深度・高度を補間した公開航跡を参照にした \cite{noaa-data,noaa-dive,noaa-procedure}。
+
+位置3成分と速度3成分の等速モデルを1ステップEKFで動かし、軸別の白色加速度を過程ノイズとした。位置観測の \(R\) と過程ノイズの \(Q\) を、前日の異なる15分区間2本で1ステップ先の観測尤度により調整した。評価区間の直前60秒を初期化に使った。各120秒周期に全成分欠測15秒、水平のみの欠測15秒、5秒遅延する25秒を別々に加えた。定刻更新では遅着値を欠測扱いとし、到着時更新では新しい時刻の観測が同時に来なかったときに遅着値を使った。遅延区間100点のうち80点で遅着値が更新に使われた。
+
+位置誤差を \(\mathbf e_t=\hat{\mathbf p}_t-\mathbf p_t^{\rm ref}\)、該当の推定共分散の位置ブロックを \(P_t\) とした。3次元RMSEは \(\sqrt{n^{-1}\sum_t\|\mathbf e_t\|^2}\) と定義し、被覆率は \(\mathbf e_t^\top P_t^{-1}\mathbf e_t\le \chi^2_{3,\,0.95}\) の成立割合とした。観測が欠けた時刻には予測値とその共分散を使った。
+
+\begin{table}[htbp]
+\centering\small
+\caption{人工的な遅延区間における位置の誤差と公称95\%位置楕円体の被覆率。各行100時点。}
+\begin{tabular}{llrrrr}
+\toprule
+運動 & 更新条件 & 深度RMSE & 水平RMSE & 3次元RMSE & 被覆率\\
+ & & (m) & (m) & (m) & (\%)\\
+\midrule
+深度維持 & 定刻のみ & 1.83 & 4.03 & 4.42 & 41\\
+深度維持 & 遅着を到着時に使用 & 0.94 & 1.59 & 1.84 & 6\\
+上昇 & 定刻のみ & 0.78 & 8.37 & 8.41 & 73\\
+上昇 & 遅着を到着時に使用 & 2.17 & 3.48 & 4.10 & 10\\
+\bottomrule
+\end{tabular}
+\label{tab:rov-delay}
+\end{table}
+
+上昇では水平誤差の改善が深度誤差の悪化を上回り、3次元RMSEが低下した（表\ref{tab:rov-delay}）。定刻更新の深度RMSEは、深度維持中には直前値保持の1.42 mに対して1.83 m、上昇中には直前値保持の7.43 mに対して0.78 mだった。上昇中の等速外挿は0.76 mだった。評価点は同一潜航内で相関し、被覆率は公開航跡に対する記述値である。
+
+\subsection{姿勢を使った5秒先予測}
+PHINSログの測定時刻と記録時刻が予測起点以前のサンプルを航跡に対応させた。直近30秒から求めた上昇速度が0.45--0.55 m/sの起点を5秒刻みで抽出し、前半330点で調整、後半792点で評価した。評価中の最大傾きは2.38度だった。起点までの1次元フィルタは共通とし、予測値のロール・ピッチ等による線形補正と、傾きに応じた予測中の \(Q\) を比較した。5秒先の公開深度に対する予測分散には観測分散 \(R\) を含めた \cite{noaa-data,noaa-plan}。
+
+共通 \(Q\) ではRMSE 0.593 m、95\%区間被覆率93.8\%、平均区間幅2.26 mだった。姿勢で平均を補正したRMSEは0.600 mであり、共通 \(Q\) との差の2分ブロックを用いた対応付きブートストラップ95\%区間は約 \(-0.001\) から \(+0.015\) mだった。姿勢で予測中の \(Q\) だけを切り替えた場合、RMSEは0.593 m、被覆率94.4\%、平均区間幅2.30 mだった。この結果は傾きの小さな上昇条件の範囲で読む。
+
+\subsection{移動抵抗とエネルギー予算}
+同じ潜航の降下1区間と上昇2区間、計229分で、始点・終点・所要時間をそろえた直線・等速経路を基準とした。公開航跡は31秒の移動中央値を取り、主比較では120秒間隔の変位から速度を求めた。仮定した海流に対する水平速度の大きさを \(v_h\)、上下速度の大きさを \(v_z\) とし、等価電力を
+\[
+ P=\frac{\rho}{2\eta}\left[(C_D A)_h v_h^3+(C_D A)_z v_z^3\right]
+\]
+として積分した。代表条件では無流、\(\rho=1027\ \mathrm{kg/m^3}\)、水平・上下の有効抵抗面積を3、5 \(\mathrm{m^2}\)、効率 \(\eta=0.45\) とした。機体は船から給電される。ここでの電力量は移動抵抗相当のモデル値で、実際の運航消費を評価するには対水速度、機体電力、テザーとウインチの仕事を計測する必要がある \cite{noaa-vehicle,fossen}。
+
+代表条件は直線2.701 kWhと公開航跡2.716 kWhだった。速度集計間隔30、60、120、240秒で超過は順に7.49、1.63、0.55、0.24\%だった。抵抗面積、効率、海流を仮定した4,000シナリオでは、各シナリオで両経路に同じ外乱と機体条件を与えた。公開航跡側の消費の95パーセンタイルは4.99 kWh。仮の予算4.0 kWhに対する同パーセンタイルでの余裕は \(-0.99\) kWhとなった。海流と係数の分布は感度確認用に設定した。
+
+\section{初代はやぶさ}
+\subsection{公開位置の比較と力学モデル}
+2005年11月11日17:52--18:28 UTCの降下リハーサル36分を用いた。NASA PDSのSPKと、JAXA DARTSの最適化LIDAR CDRをイトカワ中心のJ2000慣性座標にそろえた。両製品は光学・測距の観測を一部共有し、差は再構成の感度として扱う。Abeらが報告したより長い降下については、報告時刻19:35:49での中心距離825 mに対し、SPKは約1,130 m、CDRは約1,101 mだった。時刻と距離の対応が未解決のため、分析を二つの製品が近い前半に限定した \cite{pds,spice-notes,darts,abe}。
+
+12分の初期化と60秒刻みの評価37点を使い、位置、速度、モデル残差加速度の計9成分をEKFで推定し、固定区間平滑化した。位置観測の分散は各軸 \(1\ \mathrm{m^2}\) と仮定した。外力はイトカワの重力（\(GM=2.39\ \mathrm{m^3/s^2}\) と自転する三軸楕円体の四重極項）、太陽重力の差分、太陽放射圧 \(1.3303\times10^{-7}\ \mathrm{m/s^2}\) を含めた。弾道基準は同じ始終位置・始終速度・所要時間を満たし、端点の2回だけ速度補正を許した。公開軌道側の等価 \(\Delta v\) は、残差加速度のノルムの時間積分である \cite{abe,srp}。
+
+\subsection{推進剤相当量と到達位置の感度}
+機体質量475 kgを仮定し、公表仕様の化学推進の公称比推力290秒を用いて、速度補正から燃料と酸化剤を含む相当質量を求めた。残差加速度には外力モデルの誤差も入る。タンクの使用量の検証には、時刻付きの噴射、姿勢制御、短パルスの情報を照合する必要がある \cite{propulsion}。
+
+\begin{table}[htbp]
+\centering\small
+\caption{入力軌道別の等価速度補正と推進剤相当量。}
+\begin{tabular}{lrrrr}
+\toprule
+公開製品 & \multicolumn{2}{c}{等価 \(\Delta v\) (mm/s)} & \multicolumn{2}{c}{推進剤相当量 (g)}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+ & 弾道基準 & 公開軌道推定 & 弾道基準 & 公開軌道推定\\
+\midrule
+NASA SPK & 0.360 & 0.360 & 0.060 & 0.060\\
+JAXA LIDAR CDR & 0.821 & 0.821 & 0.137 & 0.137\\
+\bottomrule
+\end{tabular}
+\label{tab:hay}
+\end{table}
+
+SPK由来の推定とその弾道基準は最大約0.10 m離れた。SPKとCDRの入力位置は中央値5.14 m離れ、同一再構成内の差より入力再構成を替えたときの差が大きかった（表\ref{tab:hay}、図\ref{fig:hay}）。SPKの残差加速度の変動設定を4分の1から4倍へ変更して得られた推進剤相当量は0.059--0.068 gだった。重力を点質量近似にすると0.062 gだった。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{../../../images/diy-automl/hayabusa-reconstruction-comparison.png}
+\caption{左はイトカワ中心からの距離。右はSPKに基づく弾道基準と各推定軌道の3次元位置差。弾道基準の端点はSPKに基づく推定と共有する。}
+\label{fig:hay}
+\end{figure}
+
+SPK基準の計画を固定して、開始状態共分散、重力パラメーターおよび放射圧を振った2,000回の試算では、到達位置のずれの95パーセンタイルは9.05 mだった。最小中心距離の5パーセンタイルは1,310.09 mで、例として中心距離1,250 mを下限に置いたときの余裕は60.09 mとなった。公表軌道製品間の系統差と回転する地表への離隔は、この試算とは別に検証する必要がある。
+
+\section{線形拘束つきフィットの追加}
+観測を \(\mathbf y\)、その共分散を \(C\)、拘束を \(A\mathbf x=\mathbf b\) とする。独立な丸め誤差を幅 \(q_i\) の一様分布と置くと、丸めを含める前の \(C\) に \(\operatorname{diag}(q_i^2/12)\) を加える \cite{gum}。近似拘束では拘束側の誤差共分散を \(W\) とし、観測誤差との独立を仮定する。残差共分散 \(S=ACA^\top+W\) が正定値のとき、
+\[
+ \hat{\mathbf x}=\mathbf y+K(\mathbf b-A\mathbf y),\qquad K=CA^\top S^{-1},
+\]
+\[
+ C_{\rm fit}=(I-KA)C(I-KA)^\top+KWK^\top .
+\]
+実装では線形方程式でゲインを求める。厳密拘束は \(W=0\) に対応する。補正量、標準化した補正量（pull）、拘束の補正前後の残差、適合度 \(\chi^2\) と自由度を出力する。派生量のヤコビアンを \(J\) としたとき、一次共分散伝播は \(J C_{\rm fit}J^\top\) とした \cite{kinfit,gum-models}。
+
+\texttt{add\_quantization\_covariance}、\texttt{fit\_linear\_constraints}、
+\texttt{propagate\_covariance} を開発ソースの \texttt{uc\_automail} に追加した。深海機とはやぶさのケーススタディは配布候補0.4.1a1で実施し、拘束の検証はこの追加を含む開発版で実施した。
+
+\subsection{等速近似の合成検証}
+真の初期位置10 m、速度0.22 m/s、間隔2秒の1次元移動を4,000例作り、位置差に標準偏差4 cmの独立な正規乱数を加えた。観測には位置の標準偏差2 cm、速度の標準偏差0.015 m/s、二つの位置観測の相関0.6を持たせた。位置の刻み1 cm、速度の刻み0.005 m/sに対応する独立な一様丸め誤差も加えた。同じ観測に対し、拘束なし、厳密等速、拘束の標準偏差4 cmの3条件を比較した。
+
+\begin{table}[htbp]
+\centering\small
+\caption{合成4,000例の変位推定。被覆率は公称95\%区間への真の変位の包含割合。}
+\begin{tabular}{lrrr}
+\toprule
+条件 & 変位RMSE (cm) & 変位の標準不確かさ (cm) & 被覆率 (\%)\\
+\midrule
+拘束なし & 1.81 & 1.83 & 95.4\\
+厳密な等速拘束 & 1.88 & 1.57 & 89.9\\
+等速からのずれに4 cmを指定 & 1.70 & 1.72 & 95.3\\
+\bottomrule
+\end{tabular}
+\label{tab:kinematic}
+\end{table}
+
+厳密な等速拘束では標準不確かさが最小となり、被覆率も最低となった（表\ref{tab:kinematic}）。合成条件と整合する拘束を与えると、拘束なしの場合に近い被覆率で、RMSEが小さくなった。実データでは拘束の強さを調整するデータと、被覆率を測るデータを時系列で分ける。
+
+\section{結論と次の検証}
+Deep Discoverer では観測時刻の扱いによって軸ごとの誤差と被覆率が異なり、移動抵抗の比較は速度集計幅に敏感だった。はやぶさでは公開軌道の再構成を替えたときの差が、同じ再構成を使った軌道内比較の差より大きかった。消費や余裕を評価するときは、入力参照、モデル係数、集計間隔を記録し、同じ外乱による案の差を評価する。二つのケーススタディはケース選択の影響を受け、機体の物理的な検出限界や運用上の安全性の一般化には追加検証が要る。
+
+\begin{enumerate}
+\item \textbf{最優先は平面車両の合成試験とKITTI。} 直進・旋回・停止における観測刻み、欠測、到着遅延を振る。真の変位・角度差を段階的に入れ、推定誤差、区間の被覆率・幅、検出率と誤検知率を測る。検出限界の判定条件は真値の評価前に明記する。公開走行では、評価に用いるGPS/IMUの参照値と入力情報の共有関係を記録する \cite{kitti}。
+\item \textbf{大気中の外乱は観測気球。} NOAAのラジオゾンデからまず単一の飛行を選び、水平変位・高度・風の時刻を点検する。観測済みの時刻だけを使う短時間予測から始め、沿岸と内陸の比較を検討する \cite{sonde}。
+\item \textbf{次に低軌道と一次元時系列。} ISSの公開予測で周回と軌道変更の区間を分け、Swarmの精密軌道で位置精度の評価を補う。株価日足は別の予測検証とし、キオクシア（285A）の調整済み日次リターンで、時間順の保留区間を用いて単純基準と比較する \cite{iss,swarm,jquants}。
+\item \textbf{実装側。} 真値を使った検証から、時刻間の共分散、非線形拘束、姿勢誤差、力学パラメーターの不確かさへ拡張する。姿勢と時刻間の相関を評価できる入力が得られた段階で対象を広げる。
+\end{enumerate}
+
+\appendix
+\section{再現資料}
+コード、入力の出典とハッシュ、比較条件、集計JSONをリポジトリに記録した。深海機は \texttt{experiments/deep\_discoverer} の \texttt{replay.py}、\texttt{attitude.py}、\texttt{energy.py}。はやぶさは \texttt{experiments/hayabusa\_itokawa/compare.py}。合成4,000例は本原稿と同じディレクトリーの \texttt{reproduce\_fit.py} で再計算できる。実験用パッケージはPython 3.13環境で、はやぶさの公開SPICE読取りにはSpiceyPy 8.4.0を用いた。\href{https://github.com/okamasaya/DIY_AutoML}{DIY\_AutoML リポジトリ}。
+
+\input{references}
+\end{document}
