@@ -226,6 +226,37 @@ NISは各時刻の観測残差を利用できる観測成分の共分散で標�
 
 感度実験では、同じ真値と乱数を使って `Q`・`R` の想定やセンサーの偏りを一つずつ変えた。位置観測のバイアスがある条件では、平均NISがほぼ同じまま位置の95%区間の被覆率が下がった。 [フィルタの感度実験](../experiments/kalman_sensitivity/README.md)
 
+### 物理拘束つきのフィットと観測分解能
+
+Deep Discovererの消費電力量の差は、速度の集計間隔を変えると0.24〜7.49%だった。はやぶさのSPKから推定した軌道と弾道基準の最大差は約0.10 mで、SPKとLIDAR CDRの位置差は中央値5.14 mだった。前者は処理条件に対する感度、後者は公開製品の再構成差として報告する。センサーの刻み幅は別に指定する。 [Deep Discovererの感度](../experiments/deep_discoverer/ENERGY.md) · [はやぶさの再構成差](../experiments/hayabusa_itokawa/README.md)
+
+開発ソースの `uc_automail` では次の関数を使える。
+
+- `add_quantization_covariance` は、丸め誤差が幅 `resolution` の一様分布で、他成分および他の誤差と独立の場合に、`resolution**2 / 12` を対角に加える。センサーの校正済み共分散に丸め誤差が含まれているときは、その共分散を直接使う。固定バイアスや時刻間の相関は測定モデルと共分散に別途入れる。 [JCGM 100のデジタル表示の分解能](https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf)
+- `fit_linear_constraints` は、観測ベクトルとその完全な共分散を使い、線形等式 `A @ x = b` に合わせて重み付き補正する。厳密な等式には既定の設定、近似的な等式には `constraint_covariance` で適用条件に合った分散・共分散を指定する。拘束の誤差と測定誤差は独立と仮定する。拘束残差の共分散が正定値になる条件を扱う。調整した値と共分散のほか、拘束残差の補正前後、補正量をその標準偏差で割ったpull、χ²と自由度を返す。p値はガウス誤差と指定共分散を前提とした参考値。 [拘束付き推定とpull](https://link.springer.com/article/10.1007/s41781-023-00112-x)
+- `propagate_covariance` は、測定・推定の共分散を、差・距離・消費などの派生量へ `J @ covariance @ J.T` で伝える。非線形量への適用は指定したヤコビアンでの一次近似。二つの値に共有誤差がある場合はその相関を共分散に含める。関数が強く非線形な場合や切り替え・接触を含む場合は、同じ外乱と初期値から両案を生成して、差の分布を確認する。 [JCGMの測定モデルと不確かさの伝播](https://www.bipm.org/documents/20126/2071204/JCGM_GUM_6_2020.pdf)
+
+等速を仮定した最小例。観測は初期位置・2秒後の位置・速度の順に並べる。位置の単位は m、速度は m/s。位置2点の共通誤差を共分散の非対角成分に含める。
+
+```python
+import numpy as np
+import uc_automail as uc_al
+
+observations = [10.02, 10.49, 0.22]
+base_covariance = [[0.0004, 0.00024, 0], [0.00024, 0.0004, 0], [0, 0, 0.000225]]
+covariance = uc_al.add_quantization_covariance(base_covariance, resolution=[0.01, 0.01, 0.005])
+fit = uc_al.fit_linear_constraints(
+    observations, covariance, [[-1, 1, -2]], [0.0],
+    constraint_covariance=[[0.04**2]],
+)
+displacement_sd = np.sqrt(uc_al.propagate_covariance([[-1, 1, 0]], fit["covariance"])[0, 0])
+print(fit["estimate"], fit["residual_before"], fit["residual_after"], displacement_sd)
+```
+
+位置の記録刻みは1 cm。拘束をかける前の位置差の標準不確かさは約1.83 cmだった。等速からのずれを厳密にゼロとすると約1.57 cm、等速モデル自体に4 cmの標準不確かさを置くと約1.72 cmだった。等速拘束の補正前残差3 cmに対し、近似拘束の場合の残差の標準偏差は約5.33 cm。拘束で推定区間が変わる効果と、どの大きさの差を識別できるかを分けて点検する。
+
+合成の4,000例（seed `20261128`）でも確認した。真の初期位置10 m、速度0.22 m/sから2秒後の位置を作り、等速からのずれを標準偏差4 cmの独立な正規乱数で与えた。観測誤差は例と同じ共分散の正規乱数に、幅が機器刻みの独立な一様乱数を加えた。位置差の公称95%区間の被覆率は拘束なし95.4%、厳密な等速拘束89.9%、4 cmの近似拘束95.3%。拘束を厳しくすると計算上の区間は狭くなるため、真値を持つシミュレーションで被覆率も照合する。
+
 ### 粒子フィルタの理論比較とUCI再現
 
 `diy_automl.bootstrap_particle_filter` は、遷移モデルで粒子を進め、観測尤度を掛けて重みを更新するブートストラップ粒子フィルタ。初期状態と加法雑音にはガウス分布を使う。遷移と観測は非線形でよく、各関数に `(粒子数, 状態次元)` の配列と時刻番号を渡す。重みは対数で更新し、有効サンプルサイズ `ESS = 1 / Σ wᵢ²` が粒子数の半分未満になると系統リサンプリングを行う。 [Gordonらの原論文](https://people.bordeaux.inria.fr/pierre.delmoral/gordon-salmond-smith-1993.pdf) · [リサンプリング方式の比較](https://arxiv.org/abs/cs/0507025)

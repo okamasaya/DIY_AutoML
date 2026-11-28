@@ -1,0 +1,250 @@
+{
+  "source": {
+    "url": "https://oer.hpc.msstate.edu/okeanos/ex2502/ex2502-DIVE05-ancillary-data.zip",
+    "archive_sha256": "ec545c71655f60ff57960f135988e520167a1fb739a0fb1f03832f8576a3fc01",
+    "member": "EX2502_DIVE05_20250323/EX2502_DIVE05_RovTrack1Hz.csv",
+    "member_sha256": "c00c8b7b8294e19b82a3c6c9abcc205ed4e8e3d3dd3ce1a945e4e8c4b023c077",
+    "rows": 27900,
+    "first_utc": "2025-03-23 19:01:10+00:00",
+    "last_utc": "2025-03-24 02:46:09+00:00",
+    "missing_rows_by_axis": {
+      "east": 540,
+      "north": 540,
+      "depth": 460
+    },
+    "horizontal_origin_lat_lon_deg": [
+      20.52163866538013,
+      -158.76570984989584
+    ],
+    "maximum_depth_m": 4194.2303
+  },
+  "position_median_seconds": 31,
+  "velocity_interval_seconds": 120,
+  "water_density_kg_m3": 1027.0,
+  "nominal_vertical_rate_m_s": 0.5,
+  "published_max_depth_m": 6000,
+  "published_depth_headroom_at_dive_max_m": 1805.7696999999998,
+  "example_budget_kwh": 4.0,
+  "fuel_factor_l_per_kwh": 0.3,
+  "triangular_scenario_parameters_min_mode_max": {
+    "horizontal_drag_area_m2": [
+      1.0,
+      3.0,
+      6.0
+    ],
+    "vertical_drag_area_m2": [
+      2.0,
+      5.0,
+      9.0
+    ],
+    "effective_efficiency": [
+      0.25,
+      0.45,
+      0.65
+    ],
+    "horizontal_current_m_s": [
+      0.0,
+      0.05,
+      0.2
+    ],
+    "downward_current_m_s": [
+      -0.05,
+      0.0,
+      0.05
+    ]
+  },
+  "scenarios": 4000,
+  "seed": 20261128,
+  "transits": {
+    "descent": {
+      "start_utc": "2025-03-23 19:30:00+00:00",
+      "end_utc": "2025-03-23 21:30:00+00:00",
+      "duration_seconds": 7200,
+      "start_end_east_north_depth_m": [
+        [
+          -54.86226843152915,
+          -15.936694349535369,
+          415.4073
+        ],
+        [
+          122.32595931577542,
+          -133.23242159104657,
+          4050.541
+        ]
+      ],
+      "mean_vertical_speed_m_s": 0.5048796805555557,
+      "nominal_vertical_rate_headroom_m_s": -0.004879680555555654,
+      "horizontal_distance_m": {
+        "recorded": 448.3842110838664,
+        "straight": 212.49460153459353
+      },
+      "nominal_energy_kwh": {
+        "recorded": 1.477395761019377,
+        "straight": 1.4687357224589137
+      },
+      "scenario_energy_kwh": {
+        "recorded": {
+          "p05": 0.8234069640736295,
+          "p50": 1.5777502840220916,
+          "p95": 2.7242640107201583
+        },
+        "straight": {
+          "p05": 0.8142475279743291,
+          "p50": 1.565250349321278,
+          "p95": 2.7027043093416934
+        }
+      }
+    },
+    "first_ascent": {
+      "start_utc": "2025-03-23 23:22:00+00:00",
+      "end_utc": "2025-03-23 23:54:00+00:00",
+      "duration_seconds": 1920,
+      "start_end_east_north_depth_m": [
+        [
+          143.13508723575956,
+          101.26782373293652,
+          3971.368266838688
+        ],
+        [
+          150.43490042381995,
+          18.57335258651368,
+          3013.7146
+        ]
+      ],
+      "mean_vertical_speed_m_s": 0.4987779514784835,
+      "nominal_vertical_rate_headroom_m_s": 0.0012220485215164723,
+      "horizontal_distance_m": {
+        "recorded": 150.9116379173886,
+        "straight": 83.0160395993879
+      },
+      "nominal_energy_kwh": {
+        "recorded": 0.38004731440625666,
+        "straight": 0.37773577601463937
+      },
+      "scenario_energy_kwh": {
+        "recorded": {
+          "p05": 0.2128167060670754,
+          "p50": 0.406665822984267,
+          "p95": 0.7089885952000436
+        },
+        "straight": {
+          "p05": 0.21041243013628907,
+          "p50": 0.40273562390564316,
+          "p95": 0.7043125713739159
+        }
+      }
+    },
+    "second_ascent": {
+      "start_utc": "2025-03-24 00:17:00+00:00",
+      "end_utc": "2025-03-24 01:34:00+00:00",
+      "duration_seconds": 4620,
+      "start_end_east_north_depth_m": [
+        [
+          232.19060543564046,
+          46.36694655629168,
+          2997.067846200788
+        ],
+        [
+          267.8255232602435,
+          46.03184849339568,
+          739.3013
+        ]
+      ],
+      "mean_vertical_speed_m_s": 0.4886940576192182,
+      "nominal_vertical_rate_headroom_m_s": 0.011305942380781808,
+      "horizontal_distance_m": {
+        "recorded": 214.65181393081576,
+        "straight": 35.63649336113145
+      },
+      "nominal_energy_kwh": {
+        "recorded": 0.8584516845617266,
+        "straight": 0.8545738759458682
+      },
+      "scenario_energy_kwh": {
+        "recorded": {
+          "p05": 0.48056398177304854,
+          "p50": 0.9203035992448674,
+          "p95": 1.621215424699335
+        },
+        "straight": {
+          "p05": 0.4771915897438601,
+          "p50": 0.9144537384965647,
+          "p95": 1.6089441407655845
+        }
+      }
+    }
+  },
+  "totals": {
+    "recorded": {
+      "nominal_energy_kwh": 2.71589475998736,
+      "scenario_energy_kwh": {
+        "p05": 1.554818423258113,
+        "p50": 2.919716444166662,
+        "p95": 4.987235476538995
+      },
+      "nominal_fuel_equivalent_l": 0.8147684279962081,
+      "scenario_fuel_equivalent_l": {
+        "p05": 0.4664455269774339,
+        "p50": 0.8759149332499986,
+        "p95": 1.4961706429616985
+      },
+      "energy_headroom_at_p95_kwh": -0.987235476538995,
+      "scenario_fraction_over_budget": 0.18025
+    },
+    "straight": {
+      "nominal_energy_kwh": 2.7010453744194214,
+      "scenario_energy_kwh": {
+        "p05": 1.5397772157270222,
+        "p50": 2.8952745764204995,
+        "p95": 4.955916231091741
+      },
+      "nominal_fuel_equivalent_l": 0.8103136123258264,
+      "scenario_fuel_equivalent_l": {
+        "p05": 0.46193316471810664,
+        "p50": 0.8685823729261498,
+        "p95": 1.4867748693275222
+      },
+      "energy_headroom_at_p95_kwh": -0.9559162310917406,
+      "scenario_fraction_over_budget": 0.1735
+    },
+    "paired_difference": {
+      "nominal_energy_kwh": 0.0148493855679388,
+      "scenario_energy_kwh": {
+        "p05": 0.012977908319091291,
+        "p50": 0.022235816357190297,
+        "p95": 0.03787774263157465
+      },
+      "nominal_fuel_equivalent_l": 0.00445481567038164
+    }
+  },
+  "velocity_interval_sensitivity": {
+    "30": {
+      "nominal_energy_kwh": {
+        "recorded": 2.903404418434487,
+        "straight": 2.701045374419422
+      },
+      "recorded_excess_pct": 7.491878734490398
+    },
+    "60": {
+      "nominal_energy_kwh": {
+        "recorded": 2.7451068808744985,
+        "straight": 2.7010453744194214
+      },
+      "recorded_excess_pct": 1.631276056017672
+    },
+    "120": {
+      "nominal_energy_kwh": {
+        "recorded": 2.7158947599873606,
+        "straight": 2.7010453744194223
+      },
+      "recorded_excess_pct": 0.549764387839291
+    },
+    "240": {
+      "nominal_energy_kwh": {
+        "recorded": 2.7075928776115266,
+        "straight": 2.7010453744194214
+      },
+      "recorded_excess_pct": 0.242406264408368
+    }
+  }
+}

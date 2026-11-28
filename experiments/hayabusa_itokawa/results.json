@@ -1,0 +1,204 @@
+{
+  "version": "0.4.1a1",
+  "spiceypy_version": "8.4.0",
+  "frame": "Itokawa-centered J2000",
+  "start_utc": "2005-11-11T17:52:00",
+  "stop_utc": "2005-11-11T18:28:00",
+  "warmup_minutes": 12,
+  "arc_minutes": 36,
+  "sample_spacing_seconds": 60,
+  "sources": [
+    {
+      "name": "naif0009.tls",
+      "url": "https://naif.jpl.nasa.gov/pub/naif/pds/data/hay-a-spice-6-v1.0/haysp_1000/data/lsk/naif0009.tls",
+      "sha256": "d7465189afbee3d9ad7d9b5a69af73b6d589f44cd603e30dae54160a834d24ac"
+    },
+    {
+      "name": "itokawa_gaskell_n3.tpc",
+      "url": "https://naif.jpl.nasa.gov/pub/naif/pds/data/hay-a-spice-6-v1.0/haysp_1000/data/pck/itokawa_gaskell_n3.tpc",
+      "sha256": "7aea8d6817ed607cc5d57043d1539419cf26ca767387f7a5eb8673f65c6edac0"
+    },
+    {
+      "name": "itokawa_fixed.tf",
+      "url": "https://naif.jpl.nasa.gov/pub/naif/pds/data/hay-a-spice-6-v1.0/haysp_1000/data/fk/itokawa_fixed.tf",
+      "sha256": "7bf456847c617a6f0ff69d90cf707f00e53f1624688d79a9c45c3608df92f105"
+    },
+    {
+      "name": "sb_25143_140.bsp",
+      "url": "https://naif.jpl.nasa.gov/pub/naif/pds/data/hay-a-spice-6-v1.0/haysp_1000/data/spk/sb_25143_140.bsp",
+      "sha256": "4bfb9746545f93832dcc6fc462df583b5283d6271b20f70879cb86cded212c68"
+    },
+    {
+      "name": "hay_osbj_050911_051118_v1n.bsp",
+      "url": "https://naif.jpl.nasa.gov/pub/naif/pds/data/hay-a-spice-6-v1.0/haysp_1000/data/spk/hay_osbj_050911_051118_v1n.bsp",
+      "sha256": "8577f45d89d376a9bb1351b89e53c8d4e26327e465cc70b3bf361c975db53515"
+    },
+    {
+      "name": "cdr_opt_20051029_20051118.tab",
+      "url": "https://data.darts.isas.jaxa.jp/pub/pds3/hay-a-lidar-3-haylidar-v2.0/data/cdr/cdr_opt_20051029_20051118.tab",
+      "sha256": "f4efd1074e97ee4e056a4f7937f5d8f8276d582c09738dc1d687ea2139a5f9c7"
+    }
+  ],
+  "cdr_quality": {
+    "native_rows_including_padding": 950,
+    "maximum_data_gap_s": 32.00000002980232
+  },
+  "asteroid_gm_m3_s2": 2.39,
+  "srp_m_s2": 1.3303e-07,
+  "ellipsoid_semiaxes_m": [
+    267.5,
+    147.0,
+    104.5
+  ],
+  "spacecraft_mass_kg_assumed": 475.0,
+  "chemical_isp_s_nominal": 290.0,
+  "archive_position_disagreement_m": {
+    "median": 5.143086785514426,
+    "max": 5.435690060659023
+  },
+  "maximum_nominal_ballistic_separation_m": 0.09751544352334464,
+  "terminal_integrator_difference_60_vs_30_s_m": 7.168273405791354e-05,
+  "cases": {
+    "spk": {
+      "ballistic": {
+        "start_end_delta_v_m_s": [
+          0.0001789530976272224,
+          0.00018134104508090565
+        ],
+        "delta_v_m_s": 0.000360294142708128,
+        "propellant_equivalent_g": 0.06017721857128649,
+        "endpoint_closure_m": 5.824717144355189e-13,
+        "min_radius_m": 1315.5264015306457
+      },
+      "archive_inferred": {
+        "delta_v_m_s": 0.00036032473533374813,
+        "propellant_equivalent_g": 0.06018232822693658,
+        "min_radius_m": 1315.526401530646
+      },
+      "uncorrected_coast_endpoint_error_m": 0.3866277265169488,
+      "position_sd_m": 1.0,
+      "jerk_sd_m_per_minute_2_5": 0.0002,
+      "one_step_position_rmse_to_input_m": 0.03234276299430975,
+      "start_end_radius_m": [
+        1405.9281400622308,
+        1315.526401530646
+      ]
+    },
+    "lidar_cdr": {
+      "ballistic": {
+        "start_end_delta_v_m_s": [
+          0.0004099348960307454,
+          0.000411101855994081
+        ],
+        "delta_v_m_s": 0.0008210367520248263,
+        "propellant_equivalent_g": 0.1371315772941399,
+        "endpoint_closure_m": 4.2537719614005497e-13,
+        "min_radius_m": 1310.1857762391678
+      },
+      "archive_inferred": {
+        "delta_v_m_s": 0.0008208968598010964,
+        "propellant_equivalent_g": 0.13710821215430263,
+        "min_radius_m": 1310.1857762391678
+      },
+      "uncorrected_coast_endpoint_error_m": 0.8851555038305696,
+      "position_sd_m": 1.0,
+      "jerk_sd_m_per_minute_2_5": 0.0002,
+      "one_step_position_rmse_to_input_m": 0.11076548175453474,
+      "start_end_radius_m": [
+        1401.0630743281765,
+        1310.1857762391678
+      ]
+    },
+    "spk_point_mass": {
+      "ballistic": {
+        "start_end_delta_v_m_s": [
+          0.0001836169684083366,
+          0.0001860761864820468
+        ],
+        "delta_v_m_s": 0.0003696931548903834,
+        "propellant_equivalent_g": 0.06174706472374333,
+        "endpoint_closure_m": 6.226884551155832e-13,
+        "min_radius_m": 1315.5254767600334
+      },
+      "archive_inferred": {
+        "delta_v_m_s": 0.0003697381981148045,
+        "propellant_equivalent_g": 0.06175458795395765,
+        "min_radius_m": 1315.5254767600327
+      },
+      "uncorrected_coast_endpoint_error_m": 0.39673190321555374,
+      "position_sd_m": 1.0,
+      "jerk_sd_m_per_minute_2_5": 0.0002,
+      "one_step_position_rmse_to_input_m": 0.033160638747494794,
+      "start_end_radius_m": [
+        1405.9281778345944,
+        1315.5254767600327
+      ]
+    },
+    "spk_quieter_jerk": {
+      "ballistic": {
+        "start_end_delta_v_m_s": [
+          0.00017728623204914376,
+          0.00017753569532937206
+        ],
+        "delta_v_m_s": 0.00035482192737851584,
+        "propellant_equivalent_g": 0.05926323569345961,
+        "endpoint_closure_m": 1.6077746776921858e-13,
+        "min_radius_m": 1315.5252353868846
+      },
+      "archive_inferred": {
+        "delta_v_m_s": 0.0003548531581393379,
+        "propellant_equivalent_g": 0.059268451932032264,
+        "min_radius_m": 1315.5252353868843
+      },
+      "uncorrected_coast_endpoint_error_m": 0.3830262057626081,
+      "position_sd_m": 1.0,
+      "jerk_sd_m_per_minute_2_5": 5e-05,
+      "one_step_position_rmse_to_input_m": 0.033058074162014436,
+      "start_end_radius_m": [
+        1405.927920968576,
+        1315.5252353868843
+      ]
+    },
+    "spk_larger_jerk": {
+      "ballistic": {
+        "start_end_delta_v_m_s": [
+          0.0001936257943783114,
+          0.0002138274811963541
+        ],
+        "delta_v_m_s": 0.0004074532755746655,
+        "propellant_equivalent_g": 0.06805385298314748,
+        "endpoint_closure_m": 5.796914039811764e-13,
+        "min_radius_m": 1315.5366368765553
+      },
+      "archive_inferred": {
+        "delta_v_m_s": 0.00040752132319564184,
+        "propellant_equivalent_g": 0.0680652184641476,
+        "min_radius_m": 1315.5366368765556
+      },
+      "uncorrected_coast_endpoint_error_m": 0.41832961761104004,
+      "position_sd_m": 1.0,
+      "jerk_sd_m_per_minute_2_5": 0.0008,
+      "one_step_position_rmse_to_input_m": 0.025108161452697876,
+      "start_end_radius_m": [
+        1405.9300718460797,
+        1315.5366368765556
+      ]
+    }
+  },
+  "ballistic_open_loop_scenarios": {
+    "scenarios": 2000,
+    "seed": 20261128,
+    "radius_floor_from_itokawa_center_m": 1250,
+    "minimum_radius_p05_m": 1310.090475787517,
+    "radius_headroom_at_p05_m": 60.09047578751711,
+    "terminal_position_error_p50_m": 4.868994203218953,
+    "terminal_position_error_p95_m": 9.049972218268842,
+    "mean_gm_m3_s2": 2.39,
+    "gm_std_m3_s2": 0.12,
+    "srp_multiplier_min_mode_max": [
+      0.7,
+      1.0,
+      1.3
+    ]
+  }
+}

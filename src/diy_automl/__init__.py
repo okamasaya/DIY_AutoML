@@ -27,6 +27,9 @@ if _TYPE_CHECKING:
     from .graph_classification import classify_graph_nodes as classify_graph_nodes
     from .kalman_diagnostics import evaluate_filter_consistency as evaluate_filter_consistency
     from .kalman_diagnostics import filter_diagnostics as filter_diagnostics
+    from .kinematic_fit import add_quantization_covariance as add_quantization_covariance
+    from .kinematic_fit import fit_linear_constraints as fit_linear_constraints
+    from .kinematic_fit import propagate_covariance as propagate_covariance
 
 # Optional workflows load their implementation on first use.
 _ON_DEMAND_EXPORTS = {
@@ -38,6 +41,9 @@ _ON_DEMAND_EXPORTS = {
     "classify_graph_nodes": ".graph_classification",
     "evaluate_filter_consistency": ".kalman_diagnostics",
     "filter_diagnostics": ".kalman_diagnostics",
+    "add_quantization_covariance": ".kinematic_fit",
+    "fit_linear_constraints": ".kinematic_fit",
+    "propagate_covariance": ".kinematic_fit",
 }
 __all__ = [
     "run_csv", "select_csv", "repeat_clustering_csv", "repeat_deep_learning_csv",
