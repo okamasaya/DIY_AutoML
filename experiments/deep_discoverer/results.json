@@ -1,0 +1,947 @@
+{
+  "version": "0.4.1a1",
+  "source": {
+    "url": "https://oer.hpc.msstate.edu/okeanos/ex2502/ex2502-DIVE05-ancillary-data.zip",
+    "archive_sha256": "ec545c71655f60ff57960f135988e520167a1fb739a0fb1f03832f8576a3fc01",
+    "member": "EX2502_DIVE05_20250323/EX2502_DIVE05_RovTrack1Hz.csv",
+    "member_sha256": "c00c8b7b8294e19b82a3c6c9abcc205ed4e8e3d3dd3ce1a945e4e8c4b023c077",
+    "rows": 27900,
+    "first_utc": "2025-03-23 19:01:10+00:00",
+    "last_utc": "2025-03-24 02:46:09+00:00",
+    "missing_rows_by_axis": {
+      "east": 540,
+      "north": 540,
+      "depth": 460
+    },
+    "horizontal_origin_lat_lon_deg": [
+      20.52163866538013,
+      -158.76570984989584
+    ],
+    "maximum_depth_m": 4194.2303
+  },
+  "axes": [
+    "east",
+    "north",
+    "depth"
+  ],
+  "pilot_starts_utc": [
+    "2025-03-23T20:00:00Z",
+    "2025-03-23T22:00:00Z"
+  ],
+  "pilot_seconds_each": 900,
+  "tuning": {
+    "east": {
+      "q_m2_per_s3": 0.1,
+      "r_m2": 9.11051358944518e-06,
+      "r_multiplier": 0.25,
+      "q_at_grid_boundary": false,
+      "r_at_grid_boundary": true,
+      "twice_mean_nll_without_constant": -2.4341075158256196
+    },
+    "north": {
+      "q_m2_per_s3": 0.1,
+      "r_m2": 1.1128199530643687e-05,
+      "r_multiplier": 0.25,
+      "q_at_grid_boundary": false,
+      "r_at_grid_boundary": true,
+      "twice_mean_nll_without_constant": -2.4209251444976303
+    },
+    "depth": {
+      "q_m2_per_s3": 1e-05,
+      "r_m2": 0.25799411575090264,
+      "r_multiplier": 1.0,
+      "q_at_grid_boundary": false,
+      "r_at_grid_boundary": false,
+      "twice_mean_nll_without_constant": -0.13719097352562964
+    }
+  },
+  "pilot_q_grid_m2_per_s3": [
+    1e-06,
+    1e-05,
+    0.0001,
+    0.001,
+    0.01,
+    0.1,
+    1.0,
+    10.0
+  ],
+  "pilot_r_multipliers": [
+    0.25,
+    0.5,
+    1.0,
+    2.0,
+    4.0
+  ],
+  "step_seconds": 1,
+  "warmup_seconds": 60,
+  "scored_seconds_each": 480,
+  "cycle_seconds": 120,
+  "events_within_cycle_stop_exclusive": {
+    "full_gap": [
+      15,
+      30
+    ],
+    "horizontal_gap": [
+      45,
+      60
+    ],
+    "delay": [
+      75,
+      100
+    ]
+  },
+  "packet_delay_seconds": 5,
+  "baseline_velocity_samples": 15,
+  "segments": {
+    "depth_hold": {
+      "start_utc": "2025-03-24T00:07:00Z",
+      "last_utc": "2025-03-24 00:14:59+00:00",
+      "depth_range_m": [
+        2998.7703,
+        3006.4668
+      ],
+      "depth_change_m": 1.6669922762857823,
+      "metrics": {
+        "persistence": {
+          "all_scored": {
+            "rows": 480,
+            "axis_rmse_m": [
+              1.8206408772040952,
+              1.3173788321581408,
+              0.7265755131784243
+            ],
+            "horizontal_rmse_m": 2.247269496781559,
+            "position_rmse_m": 2.361806970841464
+          },
+          "full_gap": {
+            "rows": 60,
+            "axis_rmse_m": [
+              2.7208243930445177,
+              1.9544638783399673,
+              0.9314702749364797
+            ],
+            "horizontal_rmse_m": 3.350046929450657,
+            "position_rmse_m": 3.4771326265490674
+          },
+          "horizontal_gap": {
+            "rows": 60,
+            "axis_rmse_m": [
+              3.278895222737364,
+              1.0507682708804764,
+              0.0
+            ],
+            "horizontal_rmse_m": 3.4431479551101276,
+            "position_rmse_m": 3.4431479551101276
+          },
+          "delay": {
+            "rows": 100,
+            "axis_rmse_m": [
+              2.2401553120927993,
+              2.3186012449563536,
+              1.4189416346799508
+            ],
+            "horizontal_rmse_m": 3.224004893825495,
+            "position_rmse_m": 3.5224427487240946
+          }
+        },
+        "constant_velocity": {
+          "all_scored": {
+            "rows": 480,
+            "axis_rmse_m": [
+              4.063359643947256,
+              2.297500131725177,
+              0.8904791883748737
+            ],
+            "horizontal_rmse_m": 4.667911572784598,
+            "position_rmse_m": 4.752089186480527
+          },
+          "full_gap": {
+            "rows": 60,
+            "axis_rmse_m": [
+              3.812646279786606,
+              2.4171235734134022,
+              1.0770280086045199
+            ],
+            "horizontal_rmse_m": 4.514283777513485,
+            "position_rmse_m": 4.640985601705746
+          },
+          "horizontal_gap": {
+            "rows": 60,
+            "axis_rmse_m": [
+              3.050465416112893,
+              1.3180475834785774,
+              0.5399429493975343
+            ],
+            "horizontal_rmse_m": 3.3230390739825078,
+            "position_rmse_m": 3.366619532382391
+          },
+          "delay": {
+            "rows": 100,
+            "axis_rmse_m": [
+              7.8880451655292845,
+              4.389712327241149,
+              1.4764931529793133
+            ],
+            "horizontal_rmse_m": 9.027227196064294,
+            "position_rmse_m": 9.147177864246306
+          }
+        },
+        "complete": {
+          "all_scored": {
+            "rows": 480,
+            "axis_rmse_m": [
+              1.5428965804416485e-05,
+              1.4828604786192375e-05,
+              0.6167104463345812
+            ],
+            "horizontal_rmse_m": 2.1399544520828956e-05,
+            "position_rmse_m": 0.6167104467058582,
+            "axis_95_coverage": [
+              1.0,
+              1.0,
+              0.40208333333333335
+            ],
+            "axis_mean_95_width_m": [
+              0.011830899102850546,
+              0.013075302581211593,
+              0.6469888679266905
+            ],
+            "horizontal_95_coverage": 1.0,
+            "horizontal_mean_95_area_m2": 0.00018949431776427056,
+            "position_95_coverage": 0.5291666666666667,
+            "position_mean_95_volume_m3": 0.0001520517586806026,
+            "prediction_only_rows": 0,
+            "partial_observation_rows": 0,
+            "stale_packets_used": 0
+          },
+          "full_gap": {
+            "rows": 60,
+            "axis_rmse_m": [
+              1.1467329838259502e-05,
+              1.0169483968836144e-05,
+              0.5934567507601308
+            ],
+            "horizontal_rmse_m": 1.532703682424793e-05,
+            "position_rmse_m": 0.5934567509580543,
+            "axis_95_coverage": [
+              1.0,
+              1.0,
+              0.4
+            ],
+            "axis_mean_95_width_m": [
+              0.01183089910285043,
+              0.013075302581211668,
+              0.6470152402393388
+            ],
+            "horizontal_95_coverage": 1.0,
+            "horizontal_mean_95_area_m2": 0.0001894943177642706,
+            "position_95_coverage": 0.5666666666666667,
+            "position_mean_95_volume_m3": 0.00015205795655620456,
+            "prediction_only_rows": 0,
+            "partial_observation_rows": 0,
+            "stale_packets_used": 0
+          },
+          "horizontal_gap": {
+            "rows": 60,
+            "axis_rmse_m": [
+              1.4912016102307522e-05,
+              7.340112425060768e-06,
+              0.5699077036321831
+            ],
+            "horizontal_rmse_m": 1.6620634002588778e-05,
+            "position_rmse_m": 0.569907703874543,
+            "axis_95_coverage": [
+              1.0,
+              1.0,
+              0.4166666666666667
+            ],
+            "axis_mean_95_width_m": [
+              0.01183089910285043,
+              0.013075302581211668,
+              0.6469743715372742
+            ],
+            "horizontal_95_coverage": 1.0,
+            "horizontal_mean_95_area_m2": 0.0001894943177642706,
+            "position_95_coverage": 0.5333333333333333,
+            "position_mean_95_volume_m3": 0.00015204835181904157,
+            "prediction_only_rows": 0,
+            "partial_observation_rows": 0,
+            "stale_packets_used": 0
+          },
+          "delay": {
+            "rows": 100,
+            "axis_rmse_m": [
+              1.9145484603235308e-05,
+              2.2297047962282526e-05,
+              0.66390408417605
+            ],
+            "horizontal_rmse_m": 2.9388908256773465e-05,
+            "position_rmse_m": 0.6639040848265262,
+            "axis_95_coverage": [
+              1.0,
+              1.0,
+              0.33
+            ],
+            "axis_mean_95_width_m": [
+              0.011830899102850418,
+              0.013075302581211654,
+              0.6469736000322974
+            ],
+            "horizontal_95_coverage": 1.0,
+            "horizontal_mean_95_area_m2": 0.0001894943177642705,
+            "position_95_coverage": 0.43,
+            "position_mean_95_volume_m3": 0.00015204817050419288,
+            "prediction_only_rows": 0,
+            "partial_observation_rows": 0,
+            "stale_packets_used": 0
+          }
+        },
+        "keep_timestamps": {
+          "all_scored": {
+            "rows": 480,
+            "axis_rmse_m": [
+              2.0880527166905636,
+              0.7431881265479033,
+              1.0183801762472013
+            ],
+            "horizontal_rmse_m": 2.2163692695759494,
+            "position_rmse_m": 2.439137331618273,
+            "axis_95_coverage": [
+              1.0,
+              1.0,
+              0.41875
+            ],
+            "axis_mean_95_width_m": [
+              12.767345130414148,
+              12.768154352234797,
+              0.87539884138164
+            ],
+            "horizontal_95_coverage": 1.0,
+            "horizontal_mean_95_area_m2": 739.1515877626076,
+            "position_95_coverage": 0.5520833333333334,
+            "position_mean_95_volume_m3": 1420.9779033622067,
+            "prediction_only_rows": 160,
+            "partial_observation_rows": 60,
+            "stale_packets_used": 0
+          },
+          "full_gap": {
+            "rows": 60,
+            "axis_rmse_m": [
+              0.8656626057828961,
+              0.5869307721213707,
+              0.7786615888087937
+            ],
+            "horizontal_rmse_m": 1.0458773725030206,
+            "position_rmse_m": 1.3039069553461464,
+            "axis_95_coverage": [
+              1.0,
+              1.0,
+              0.4666666666666667
+            ],
+            "axis_mean_95_width_m": [
+              18.85035842574409,
+              18.850622900729,
+              1.0194319448314246
+            ],
+            "horizontal_95_coverage": 1.0,
+            "horizontal_mean_95_area_m2": 647.3190539034719,
+            "position_95_coverage": 0.65,
+            "position_mean_95_volume_m3": 997.168916809296,
+            "prediction_only_rows": 60,
+            "partial_observation_rows": 0,
+            "stale_packets_used": 0
+          },
+          "horizontal_gap": {
+            "rows": 60,
+            "axis_rmse_m": [
+              3.066352408383828,
+              1.341738662058546,
+              0.5674683598911058
+            ],
+            "horizontal_rmse_m": 3.3470553819236337,
+            "position_rmse_m": 3.3948195930183775,
+            "axis_95_coverage": [
+              1.0,
+              1.0,
+              0.43333333333333335
+            ],
+            "axis_mean_95_width_m": [
+              18.85035842574409,
+              18.850622900729,
+              0.6501742803465692
+            ],
+            "horizontal_95_coverage": 1.0,
+            "horizontal_mean_95_area_m2": 647.3190539034719,
+            "position_95_coverage": 0.5333333333333333,
+            "position_mean_95_volume_m3": 520.9770175155867,
+            "prediction_only_rows": 0,
+            "partial_observation_rows": 60,
+            "stale_packets_used": 0
+          },
+          "delay": {
+            "rows": 100,
+            "axis_rmse_m": [
+              3.8518430140166267,
+              1.1680440990586218,
+              1.8300626567605647
+            ],
+            "horizontal_rmse_m": 4.025049269508929,
+            "position_rmse_m": 4.421555263665026,
+            "axis_95_coverage": [
+              1.0,
+              1.0,
+              0.31
+            ],
+            "axis_mean_95_width_m": [
+              38.63206597612021,
+              38.63239735147978,
+              1.2974229195125033
+            ],
+            "horizontal_95_coverage": 1.0,
+            "horizontal_mean_95_area_m2": 2771.144263883962,
+            "position_95_coverage": 0.41,
+            "position_mean_95_volume_m3": 5909.805928365947,
+            "prediction_only_rows": 100,
+            "partial_observation_rows": 0,
+            "stale_packets_used": 0
+          }
+        },
+        "use_stale": {
+          "all_scored": {
+            "rows": 480,
+            "axis_rmse_m": [
+              1.2224813160206647,
+              0.7527215126550165,
+              0.7190032677166491
+            ],
+            "horizontal_rmse_m": 1.4356358325262273,
+            "position_rmse_m": 1.6056201115520736,
+            "axis_95_coverage": [
+              0.8333333333333334,
+              0.8333333333333334,
+              0.4
+            ],
+            "axis_mean_95_width_m": [
+              4.909369826047802,
+              4.910324677384309,
+              0.7258096321366828
+            ],
+            "horizontal_95_coverage": 0.8333333333333334,
+            "horizontal_mean_95_area_m2": 163.25581278211507,
+            "position_95_coverage": 0.4708333333333333,
+            "position_mean_95_volume_m3": 189.84431632831266,
+            "prediction_only_rows": 80,
+            "partial_observation_rows": 60,
+            "stale_packets_used": 80
+          },
+          "full_gap": {
+            "rows": 60,
+            "axis_rmse_m": [
+              0.8656626057828055,
+              0.5869307721213631,
+              0.799024223774545
+            ],
+            "horizontal_rmse_m": 1.0458773725029413,
+            "position_rmse_m": 1.316168373914284,
+            "axis_95_coverage": [
+              1.0,
+              1.0,
+              0.4666666666666667
+            ],
+            "axis_mean_95_width_m": [
+              18.85035842574409,
+              18.850622900729,
+              1.0087307197532704
+            ],
+            "horizontal_95_coverage": 1.0,
+            "horizontal_mean_95_area_m2": 647.3190539034719,
+            "position_95_coverage": 0.65,
+            "position_mean_95_volume_m3": 986.1204980952377,
+            "prediction_only_rows": 60,
+            "partial_observation_rows": 0,
+            "stale_packets_used": 0
+          },
+          "horizontal_gap": {
+            "rows": 60,
+            "axis_rmse_m": [
+              3.066352408383844,
+              1.341738662058546,
+              0.5673511373536516
+            ],
+            "horizontal_rmse_m": 3.3470553819236475,
+            "position_rmse_m": 3.394800000400692,
+            "axis_95_coverage": [
+              1.0,
+              1.0,
+              0.43333333333333335
+            ],
+            "axis_mean_95_width_m": [
+              18.85035842574409,
+              18.850622900729,
+              0.6501369618792107
+            ],
+            "horizontal_95_coverage": 1.0,
+            "horizontal_mean_95_area_m2": 647.3190539034719,
+            "position_95_coverage": 0.5166666666666667,
+            "position_mean_95_volume_m3": 520.9682895585834,
+            "prediction_only_rows": 0,
+            "partial_observation_rows": 60,
+            "stale_packets_used": 0
+          },
+          "delay": {
+            "rows": 100,
+            "axis_rmse_m": [
+              1.0403256276994979,
+              1.196987969502835,
+              0.9397868084367951
+            ],
+            "horizontal_rmse_m": 1.585893316330854,
+            "position_rmse_m": 1.8434361546022395,
+            "axis_95_coverage": [
+              0.2,
+              0.2,
+              0.25
+            ],
+            "axis_mean_95_width_m": [
+              0.9137845835352484,
+              0.9148150044668383,
+              0.7118665626716211
+            ],
+            "horizontal_95_coverage": 0.2,
+            "horizontal_mean_95_area_m2": 6.844543980030626,
+            "position_95_coverage": 0.06,
+            "position_mean_95_volume_m3": 6.999028228451538,
+            "prediction_only_rows": 20,
+            "partial_observation_rows": 0,
+            "stale_packets_used": 80
+          }
+        }
+      }
+    },
+    "ascent": {
+      "start_utc": "2025-03-24T00:17:00Z",
+      "last_utc": "2025-03-24 00:24:59+00:00",
+      "depth_range_m": [
+        2759.9405,
+        2998.25350082314
+      ],
+      "depth_change_m": -237.67249999999967,
+      "metrics": {
+        "persistence": {
+          "all_scored": {
+            "rows": 480,
+            "axis_rmse_m": [
+              3.618795191027158,
+              2.8319115972894817,
+              3.696779302776816
+            ],
+            "horizontal_rmse_m": 4.595149826661144,
+            "position_rmse_m": 5.8975909609689765
+          },
+          "full_gap": {
+            "rows": 60,
+            "axis_rmse_m": [
+              3.0682462656197984,
+              2.1487780321689973,
+              4.167411115291709
+            ],
+            "horizontal_rmse_m": 3.7458486592522546,
+            "position_rmse_m": 5.603454076003372
+          },
+          "horizontal_gap": {
+            "rows": 60,
+            "axis_rmse_m": [
+              5.883766870499025,
+              5.9610295833115785,
+              0.0
+            ],
+            "horizontal_rmse_m": 8.375714075796624,
+            "position_rmse_m": 8.375714075796624
+          },
+          "delay": {
+            "rows": 100,
+            "axis_rmse_m": [
+              6.036517937218699,
+              3.795260120275297,
+              7.428139833241781
+            ],
+            "horizontal_rmse_m": 7.13046619702493,
+            "position_rmse_m": 10.296640693406195
+          }
+        },
+        "constant_velocity": {
+          "all_scored": {
+            "rows": 480,
+            "axis_rmse_m": [
+              8.312512348957995,
+              5.434034393871125,
+              0.7905702056782562
+            ],
+            "horizontal_rmse_m": 9.931092152696673,
+            "position_rmse_m": 9.96250935233988
+          },
+          "full_gap": {
+            "rows": 60,
+            "axis_rmse_m": [
+              5.183563333836028,
+              3.6531488333309827,
+              1.7053847884013535
+            ],
+            "horizontal_rmse_m": 6.341516004423295,
+            "position_rmse_m": 6.566822862760008
+          },
+          "horizontal_gap": {
+            "rows": 60,
+            "axis_rmse_m": [
+              8.984524841587795,
+              8.999419552931021,
+              0.4394621834592474
+            ],
+            "horizontal_rmse_m": 12.716573395328846,
+            "position_rmse_m": 12.724164645644764
+          },
+          "delay": {
+            "rows": 100,
+            "axis_rmse_m": [
+              16.012022960540314,
+              8.586641005304893,
+              0.7607351413581334
+            ],
+            "horizontal_rmse_m": 18.169074908834897,
+            "position_rmse_m": 18.18499384102593
+          }
+        },
+        "complete": {
+          "all_scored": {
+            "rows": 480,
+            "axis_rmse_m": [
+              3.843262637060462e-05,
+              4.0576486835430875e-05,
+              0.7432865997055325
+            ],
+            "horizontal_rmse_m": 5.5888442934549455e-05,
+            "position_rmse_m": 0.7432866018066863,
+            "axis_95_coverage": [
+              1.0,
+              1.0,
+              0.41875
+            ],
+            "axis_mean_95_width_m": [
+              0.011830899102850546,
+              0.013075302581211593,
+              0.6469888679266905
+            ],
+            "horizontal_95_coverage": 1.0,
+            "horizontal_mean_95_area_m2": 0.00018949431776427056,
+            "position_95_coverage": 0.5645833333333333,
+            "position_mean_95_volume_m3": 0.0001520517586806026,
+            "prediction_only_rows": 0,
+            "partial_observation_rows": 0,
+            "stale_packets_used": 0
+          },
+          "full_gap": {
+            "rows": 60,
+            "axis_rmse_m": [
+              4.0389836535110716e-05,
+              4.492912508142989e-05,
+              0.807992387800475
+            ],
+            "horizontal_rmse_m": 6.041494166111342e-05,
+            "position_rmse_m": 0.807992390059138,
+            "axis_95_coverage": [
+              1.0,
+              1.0,
+              0.35
+            ],
+            "axis_mean_95_width_m": [
+              0.01183089910285043,
+              0.013075302581211668,
+              0.6470152402393388
+            ],
+            "horizontal_95_coverage": 1.0,
+            "horizontal_mean_95_area_m2": 0.0001894943177642706,
+            "position_95_coverage": 0.45,
+            "position_mean_95_volume_m3": 0.00015205795655620456,
+            "prediction_only_rows": 0,
+            "partial_observation_rows": 0,
+            "stale_packets_used": 0
+          },
+          "horizontal_gap": {
+            "rows": 60,
+            "axis_rmse_m": [
+              3.61566910234745e-05,
+              4.502135857745725e-05,
+              0.9188501888820498
+            ],
+            "horizontal_rmse_m": 5.774278339261959e-05,
+            "position_rmse_m": 0.9188501906963984,
+            "axis_95_coverage": [
+              1.0,
+              1.0,
+              0.36666666666666664
+            ],
+            "axis_mean_95_width_m": [
+              0.01183089910285043,
+              0.013075302581211668,
+              0.6469743715372742
+            ],
+            "horizontal_95_coverage": 1.0,
+            "horizontal_mean_95_area_m2": 0.0001894943177642706,
+            "position_95_coverage": 0.5,
+            "position_mean_95_volume_m3": 0.00015204835181904157,
+            "prediction_only_rows": 0,
+            "partial_observation_rows": 0,
+            "stale_packets_used": 0
+          },
+          "delay": {
+            "rows": 100,
+            "axis_rmse_m": [
+              4.265673693203782e-05,
+              4.20588340068541e-05,
+              0.4772122646330747
+            ],
+            "horizontal_rmse_m": 5.990444661045777e-05,
+            "position_rmse_m": 0.4772122683929767,
+            "axis_95_coverage": [
+              1.0,
+              1.0,
+              0.54
+            ],
+            "axis_mean_95_width_m": [
+              0.011830899102850418,
+              0.013075302581211654,
+              0.6469736000322974
+            ],
+            "horizontal_95_coverage": 1.0,
+            "horizontal_mean_95_area_m2": 0.0001894943177642705,
+            "position_95_coverage": 0.69,
+            "position_mean_95_volume_m3": 0.00015204817050419288,
+            "prediction_only_rows": 0,
+            "partial_observation_rows": 0,
+            "stale_packets_used": 0
+          }
+        },
+        "keep_timestamps": {
+          "all_scored": {
+            "rows": 480,
+            "axis_rmse_m": [
+              5.105090093883421,
+              3.9987509023492236,
+              0.8725993388621663
+            ],
+            "horizontal_rmse_m": 6.484747770399817,
+            "position_rmse_m": 6.543193658442954,
+            "axis_95_coverage": [
+              0.9708333333333333,
+              0.9541666666666667,
+              0.44166666666666665
+            ],
+            "axis_mean_95_width_m": [
+              12.767345130414148,
+              12.768154352234797,
+              0.87539884138164
+            ],
+            "horizontal_95_coverage": 0.9479166666666666,
+            "horizontal_mean_95_area_m2": 739.1515877626076,
+            "position_95_coverage": 0.5520833333333334,
+            "position_mean_95_volume_m3": 1420.9779033622067,
+            "prediction_only_rows": 160,
+            "partial_observation_rows": 60,
+            "stale_packets_used": 0
+          },
+          "full_gap": {
+            "rows": 60,
+            "axis_rmse_m": [
+              5.806375349390025,
+              6.4889512539151655,
+              1.302700549425037
+            ],
+            "horizontal_rmse_m": 8.707495798086343,
+            "position_rmse_m": 8.804402977781267,
+            "axis_95_coverage": [
+              1.0,
+              0.8833333333333333,
+              0.36666666666666664
+            ],
+            "axis_mean_95_width_m": [
+              18.85035842574409,
+              18.850622900729,
+              1.0194319448314246
+            ],
+            "horizontal_95_coverage": 1.0,
+            "horizontal_mean_95_area_m2": 647.3190539034719,
+            "position_95_coverage": 0.36666666666666664,
+            "position_mean_95_volume_m3": 997.168916809296,
+            "prediction_only_rows": 60,
+            "partial_observation_rows": 0,
+            "stale_packets_used": 0
+          },
+          "horizontal_gap": {
+            "rows": 60,
+            "axis_rmse_m": [
+              9.118216649476464,
+              7.785582988714291,
+              0.922837154959386
+            ],
+            "horizontal_rmse_m": 11.989878120354149,
+            "position_rmse_m": 12.025340151343773,
+            "axis_95_coverage": [
+              0.7666666666666667,
+              0.75,
+              0.3333333333333333
+            ],
+            "axis_mean_95_width_m": [
+              18.85035842574409,
+              18.850622900729,
+              0.6501742803465692
+            ],
+            "horizontal_95_coverage": 0.5833333333333334,
+            "horizontal_mean_95_area_m2": 647.3190539034719,
+            "position_95_coverage": 0.3,
+            "position_mean_95_volume_m3": 520.9770175155867,
+            "prediction_only_rows": 0,
+            "partial_observation_rows": 60,
+            "stale_packets_used": 0
+          },
+          "delay": {
+            "rows": 100,
+            "axis_rmse_m": [
+              7.4151071211743265,
+              3.8883116678509375,
+              0.7823469169003522
+            ],
+            "horizontal_rmse_m": 8.37274036650104,
+            "position_rmse_m": 8.409212088134026,
+            "axis_95_coverage": [
+              1.0,
+              1.0,
+              0.55
+            ],
+            "axis_mean_95_width_m": [
+              38.63206597612021,
+              38.63239735147978,
+              1.2974229195125033
+            ],
+            "horizontal_95_coverage": 1.0,
+            "horizontal_mean_95_area_m2": 2771.144263883962,
+            "position_95_coverage": 0.73,
+            "position_mean_95_volume_m3": 5909.805928365947,
+            "prediction_only_rows": 100,
+            "partial_observation_rows": 0,
+            "stale_packets_used": 0
+          }
+        },
+        "use_stale": {
+          "all_scored": {
+            "rows": 480,
+            "axis_rmse_m": [
+              4.028819681379116,
+              3.707223433891947,
+              1.4564554302393438
+            ],
+            "horizontal_rmse_m": 5.4749332063382585,
+            "position_rmse_m": 5.665346947375685,
+            "axis_95_coverage": [
+              0.8041666666666667,
+              0.7875,
+              0.23125
+            ],
+            "axis_mean_95_width_m": [
+              4.909369826047802,
+              4.910324677384309,
+              0.7258096321366828
+            ],
+            "horizontal_95_coverage": 0.78125,
+            "horizontal_mean_95_area_m2": 163.25581278211507,
+            "position_95_coverage": 0.29583333333333334,
+            "position_mean_95_volume_m3": 189.84431632831266,
+            "prediction_only_rows": 80,
+            "partial_observation_rows": 60,
+            "stale_packets_used": 80
+          },
+          "full_gap": {
+            "rows": 60,
+            "axis_rmse_m": [
+              5.806375349390025,
+              6.488951253915169,
+              1.6569121485164713
+            ],
+            "horizontal_rmse_m": 8.707495798086349,
+            "position_rmse_m": 8.863737413844843,
+            "axis_95_coverage": [
+              1.0,
+              0.8833333333333333,
+              0.15
+            ],
+            "axis_mean_95_width_m": [
+              18.85035842574409,
+              18.850622900729,
+              1.0087307197532704
+            ],
+            "horizontal_95_coverage": 1.0,
+            "horizontal_mean_95_area_m2": 647.3190539034719,
+            "position_95_coverage": 0.16666666666666666,
+            "position_mean_95_volume_m3": 986.1204980952377,
+            "prediction_only_rows": 60,
+            "partial_observation_rows": 0,
+            "stale_packets_used": 0
+          },
+          "horizontal_gap": {
+            "rows": 60,
+            "axis_rmse_m": [
+              9.118216649476464,
+              7.785582988714284,
+              0.924262206629807
+            ],
+            "horizontal_rmse_m": 11.989878120354145,
+            "position_rmse_m": 12.025449595235566,
+            "axis_95_coverage": [
+              0.7666666666666667,
+              0.75,
+              0.3333333333333333
+            ],
+            "axis_mean_95_width_m": [
+              18.85035842574409,
+              18.850622900729,
+              0.6501369618792107
+            ],
+            "horizontal_95_coverage": 0.5833333333333334,
+            "horizontal_mean_95_area_m2": 647.3190539034719,
+            "position_95_coverage": 0.2833333333333333,
+            "position_mean_95_volume_m3": 520.9682895585834,
+            "prediction_only_rows": 0,
+            "partial_observation_rows": 60,
+            "stale_packets_used": 0
+          },
+          "delay": {
+            "rows": 100,
+            "axis_rmse_m": [
+              2.7923360770999315,
+              2.082246934177258,
+              2.1685811450396897
+            ],
+            "horizontal_rmse_m": 3.4832302626103293,
+            "position_rmse_m": 4.103125302130813,
+            "axis_95_coverage": [
+              0.2,
+              0.2,
+              0.09
+            ],
+            "axis_mean_95_width_m": [
+              0.9137845835352484,
+              0.9148150044668383,
+              0.7118665626716211
+            ],
+            "horizontal_95_coverage": 0.2,
+            "horizontal_mean_95_area_m2": 6.844543980030626,
+            "position_95_coverage": 0.1,
+            "position_mean_95_volume_m3": 6.999028228451538,
+            "prediction_only_rows": 20,
+            "partial_observation_rows": 0,
+            "stale_packets_used": 80
+          }
+        }
+      }
+    }
+  }
+}

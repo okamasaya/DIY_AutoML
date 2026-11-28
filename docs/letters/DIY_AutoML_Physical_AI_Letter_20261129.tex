@@ -1,0 +1,63 @@
+% !TeX program = xelatex
+\documentclass[10pt,a4paper]{article}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{}
+\usepackage{xeCJK}
+\IfFontExistsTF{Harano Aji Mincho}{\setCJKmainfont{Harano Aji Mincho}}{%
+  \IfFontExistsTF{Yu Mincho}{\setCJKmainfont[AutoFakeBold=2]{Yu Mincho}}{\setCJKmainfont{Noto Serif CJK JP}}}
+\usepackage[top=17mm,bottom=17mm,left=20mm,right=20mm]{geometry}
+\usepackage{amsmath,booktabs,graphicx,xcolor,hyperref}
+\definecolor{Accent}{HTML}{1C455B}
+\hypersetup{colorlinks=true,linkcolor=Accent,urlcolor=Accent,
+  pdftitle={DIY AutoML 技術短報 軌跡推定の誤差と拘束}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.35em}
+\setlength{\emergencystretch}{1em}
+\pagestyle{plain}
+
+\begin{document}
+{\small\bfseries DIY\_AutoML 技術短報・初稿 \hfill 2026年11月29日\par}
+\vspace{0.5em}
+{\LARGE\bfseries 軌跡推定の誤差を、軸と観測時刻から読み直す\par}
+\vspace{0.35em}
+{\large Deep Discovererと初代はやぶさの二つのケーススタディ\par}
+\vspace{0.6em}
+
+\textbf{要旨}\quad
+物理モデルを用いた軌跡比較では、位置誤差、誤差帯の被覆率、入力参照を併記すると、差をどこまで読み取れるか判断しやすい。深海機の上昇を再生した試験では、遅着観測で3次元RMSEが低下し、深度誤差と被覆率は悪化した。初代はやぶさの降下では、公開軌道の再構成差が同一再構成内の軌跡比較の差を上回った。これらを受け、UC\_AutoMaiLに観測の丸め、線形拘束、派生量への共分散伝播を扱うAPIを追加した。
+
+\section{公開航跡から分かったこと}
+Deep Discoverer の1 Hz航跡から上昇区間を取り出し、5秒の遅延を人工的に加えた。遅延区間の100時点について、定刻更新と遅着を到着時に使う条件を比較した。被覆率は公称95\%位置楕円体に公開航跡が入った割合である。公開航跡は位置・深度などを補間した参照系列である。%
+\href{https://www.ncei.noaa.gov/waf/okeanos-rov-cruises/ex2502/}{［NOAA EX2502］}
+
+\begin{center}
+\small
+\begin{tabular}{lrrr}
+\toprule
+更新条件 & 深度RMSE (m) & 3次元RMSE (m) & 被覆率 (\%)\\
+\midrule
+定刻のみ & 0.78 & 8.41 & 73\\
+遅着を到着時に使用 & 2.17 & 4.10 & 10\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+降下・上昇の計229分では、同じ始終点・所要時間の直線を基準とした。移動抵抗に相当する電力量は直線2.701 kWh、公開航跡2.716 kWh。速度の集計間隔を30--240秒にすると相対差は0.24--7.49\%だった。
+
+はやぶさのイトカワ降下36分では、同じ始終位置・始終速度・所要時間の弾道基準を求めた。SPK由来の推定との差は最大約0.10 m。SPKとLIDAR CDRの位置差は中央値5.14 mだった。2製品は一部の観測を共有する。残差の速度補正から換算した推進剤相当量は、SPKで0.060 g、LIDAR CDRで0.137 gだった。各再構成内では弾道基準も同程度であり、タンク消費の検証には噴射記録が要る。%
+\href{https://pds.nasa.gov/ds-view/pds/viewProfile.jsp?dsid=HAY-A-SPICE-6-V1.0}{［NASA PDS］}%
+\href{https://darts.isas.jaxa.jp/en/datasets/hay-a-lidar-3-haylidar-v2.0}{［JAXA DARTS］}
+
+\begin{center}
+\includegraphics[width=\linewidth]{../../images/diy-automl/hayabusa-reconstruction-comparison.png}\par
+{\small 図1　イトカワ降下の36分間。左はイトカワ中心からの距離、右はSPKで作った弾道基準からの3次元距離。\par}
+\end{center}
+
+\section{実装と次の検証}
+開発版の \texttt{uc\_automail} に、丸めの共分散を加える \texttt{add\_quantization\_covariance}、近似拘束も使える \texttt{fit\_linear\_constraints}、派生量に共分散を伝える \texttt{propagate\_covariance} を追加した。等速から標準偏差4 cmずれる合成4,000例で、変位の公称95\%区間の被覆率は拘束なし95.4\%、厳密な等速拘束89.9\%、近似拘束95.3\%だった。
+
+最初に平面車両の合成試験とKITTIで、何cm・何度の差をどの誤検知率で識別できるかを測る。観測気球とISS・Swarmは、外乱と参照データが異なる検証に使う。株価日足は、時間順の保留を使う一次元予測として扱う。実装は非線形拘束と時刻間の共分散へ進める。%
+\href{https://www.cvlibs.net/datasets/kitti/raw_data.php}{［KITTI］}%
+\href{https://github.com/okamasaya/DIY_AutoML}{［DIY\_AutoML］}
+
+\end{document}
