@@ -30,7 +30,7 @@ M4の200系列・保留9,600点で、初期に広く、実測誤差が増える�
 
 同じwheelでNYC Taxiと公式M4 Hourly 200系列を追加検証し、既定結果は旧wheelと166,116値で一致した。M4の区間更新では、1系列で確定した48時間経路が3本または5本で、被覆が91.3%から79.5%に下がった。NYC Taxiの3時間先を同じ点予測・6,147起点で比べると、24時間経路で校正した被覆87.8%から、3時間経路で校正した95.4%になった。次に予測先ごとの校正長と、経路が少ない系列で使える校正方法を比較する。 [追加結果と再実行](../experiments/horizon_wheel_regression/ADDITIONAL.md)
 
-UCIの家電消費電力量とNABの機械温度を加え、8ケースを95%区間スコアで比較した。改善が最も大きかったAirPassengersは−74.5%、悪化が最も大きかった家電消費電力量は+30.9%。この2ケースの下書きと図を保存した。次の探索空間の検証に使えるよう、追加2系列の各期間・予測先で候補別の選定RMSEも保存した。 [記事の下書き](../experiments/horizon_wheel_regression/ARTICLE_DRAFT.md) · [8ケースの比較と再実行](../experiments/horizon_wheel_regression/README.md#記事用の比較)
+UCIの家電消費電力量とNABの機械温度を加え、8ケースを95%区間スコアで比較した。改善が最も大きかったAirPassengersは−74.5%、悪化が最も大きかった家電消費電力量は+30.9%。この2ケースをZenn用の日本語原稿とDEV Community用の英語原稿にし、比較図と再実行例を添えた。次の探索空間の検証に向け、追加2系列の各期間・予測先で候補別の選定RMSEも保存した。 [Zennの下書き](../articles/diy-automl-adaptive-forecast-intervals.md) · [DEV Communityの下書き](dev_community/diy-automl-adaptive-forecast-intervals.md) · [8ケースの比較と再実行](../experiments/horizon_wheel_regression/README.md#記事用の比較)
 
 失敗集には、予測区間が実測を外した事例や、参照データの照合が取れず結論を保留した事例を収録した。AirPassengers、合成の水準変化、Deep Discovererの遅着については、対照や区間内の行も含めた評価データを保存した。地球周回軌道については参照データの制約と、みちびきの円軌道近似で生じた差も記録した。 [実験の失敗集と保存データ](EXPERIMENT_FAILURES.md)
 

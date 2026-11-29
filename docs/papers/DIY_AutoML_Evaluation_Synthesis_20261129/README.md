@@ -21,7 +21,7 @@ AirPassengersの図の3行は、`backtest-horizons` の3か月先について、
 
 予測区間を外した行や、比較を保留した条件は失敗集から確認できる。AirPassengersとDeep Discovererの評価行も保存している。 [実験の失敗集](../../EXPERIMENT_FAILURES.md)
 
-後続の区間更新の検証では、AirPassengersと家電消費電力量を8ケース中の改善・悪化の両端として比較した。集計、対比図と記事下書きは追試の資料にある。 [追試の比較資料](../../../experiments/horizon_wheel_regression/ARTICLE_DRAFT.md)
+後続の区間更新の検証では、AirPassengersと家電消費電力量を8ケース中の改善・悪化の両端として比較した。 [追試の集計と対比図](../../../experiments/horizon_wheel_regression/ARTICLE_DRAFT.md) · [Zennの追試記事](../../../articles/diy-automl-adaptive-forecast-intervals.md) · [DEV Communityの英語版](../../dev_community/diy-automl-adaptive-forecast-intervals.md)
 
 ## Letterと投稿用下書き
 
