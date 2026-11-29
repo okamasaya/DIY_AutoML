@@ -1,0 +1,1538 @@
+{
+  "feature_units": [
+    "m/s",
+    "rad/s"
+  ],
+  "bias_rate_unit": "rad/s",
+  "ridge_penalty": 1.0,
+  "sources_sha256": {
+    "data_odometry_poses.zip": "a969190799bb3fc4a15f5f0675b1ee6b7067292599b3269bdafc1e5ba883b9e1",
+    "data_odometry_calib.zip": "fa45d2bbff828776e6df689b161415fb7cd719345454b6d3567c2ff81fa4d075"
+  },
+  "sequences": {
+    "04": {
+      "training_sequences": [
+        "05",
+        "06",
+        "07"
+      ],
+      "raw_inputs": {
+        "archive": "https://s3.eu-central-1.amazonaws.com/avg-kitti/raw_data/2011_09_30_drive_0016/2011_09_30_drive_0016_sync.zip",
+        "sequence": "04",
+        "window": [
+          60,
+          84
+        ],
+        "sha256": {
+          "0000000060.bin": "4b23c0cc504b517ef3028344c0d6a3cffe999802a64614367c3124434dbb8f62",
+          "0000000061.bin": "dbb9682083b907670940a6a8ada53fbe160902096e5d4b3d1861b8f84fb92e34",
+          "0000000062.bin": "e1fc75d918f0045debd895eaf3a05f91de58b7fe1dc2e7b0060f65d8a4f3c4d4",
+          "0000000063.bin": "bfb0ffab77f71d0691fc6e82b47a21e6018ddfdb52ee2f242c6dfb8e42febea5",
+          "0000000064.bin": "dee40d76e659e882bca9fff8fe74c1b457a45b242722b29b3bc2a3f42e514243",
+          "0000000065.bin": "7cbc323de2507bba1318a0a8fb10feda1c7728d0893aea186581e29f6661c492",
+          "0000000066.bin": "e305d5dc7c1ca63c53b484d7d5e233736a61d217c23232ae9b3010426d9c9d4a",
+          "0000000067.bin": "47983c96eb56021e437b69e500fc4639456ae79f7cf2d65ac041f55f1a330215",
+          "0000000068.bin": "8405872af8ae7d8206a1c53ba2a074b2dbca4116dadac6e37e5252517857172d",
+          "0000000069.bin": "ebadc69c980415a64cb577bc42574cb50a95a639b6980b9c56de7de7b52625ae",
+          "0000000070.bin": "9372013b227966a149d65794945d6eb0a431b88221d4158ea108a58a2051c50b",
+          "0000000071.bin": "87de4a774fa82907edd5228b1343e703b31e687ff7bec8a57d07a6a7af0aedc8",
+          "0000000072.bin": "1fc94d5af94fa35ba257818c3041b7ac5ada25a7b1874e2d0865419b73f53a9c",
+          "0000000073.bin": "d921dd7924632f3512f9ead445ebffda5452b617fb9a60e7113303d2a1736b7b",
+          "0000000074.bin": "97d501f99defcb26bb0064d0e34048fb07855a1e7b5e944c37b8335b09f13cd3",
+          "0000000075.bin": "bec78c4b4e8d345a405b74a923a7e7540aa00543c5a65777d0ecb37147b0dff2",
+          "0000000076.bin": "b9501da8797b5a977a728ca3e27e4071deea2f36cd3080c3eb258097a7ec59ae",
+          "0000000077.bin": "4a64835cec0fec61f222da42e46a288d521de9304b2f9803e2db5e69a074b1b3",
+          "0000000078.bin": "872bf6c490c5709baefa448667ad4ff226bd0656c1609d05d1b3662791c97a9c",
+          "0000000079.bin": "664aeffc41699b312b6e9c641f830659393cc845046b608861c3efbfd23de02c",
+          "0000000080.bin": "3f18b7228b69e0ce2c67c70a8696ed0194e019d967653e958212edf826c0ba7a",
+          "0000000081.bin": "616b99800942b79614f5ff0c7f5ff2984e25b78a9b48596f3fb72fe74d82a462",
+          "0000000082.bin": "09593063bb566acd20ea1a1c86be22627d97d4fa65d613f63ac5f44e3de4655a",
+          "0000000083.bin": "fbf7420d8b5341c10d1c6fd738d122f2d8e99623f78077780454c69b7f98d51a",
+          "0000000084.bin": "6e70626730327109f0ceb12ad88e6155cd6922289651283bf50fc3c55d56fae7",
+          "camera-times.txt": "17a9c18878f9e77a79b850508bdc28dee77e61d4c6c54925069180c6f583570f",
+          "lidar-start.txt": "876427913e1cf8915006c8f9e6037cd6610633e4d137d14f2b054fa4e4b6d8ac",
+          "lidar-end.txt": "9db0c564a42a6f7ad426c5874fea37567b37043a9f94c1f4e96dcbfe3837804c"
+        }
+      },
+      "steps": 24,
+      "seconds": 2.4984424995000003,
+      "mean_lidar_speed_mps": 12.497851465435119,
+      "mean_lidar_yaw_rate_degps": 0.5624262407186014,
+      "methods": {
+        "raw": {
+          "model": {
+            "intercept": 0.0,
+            "slopes": [
+              0.0,
+              0.0
+            ],
+            "center": [
+              5.171883730555756,
+              -0.03695217129590218
+            ],
+            "scale": [
+              1.5119402916069908,
+              0.3740072851032048
+            ],
+            "minimum": [
+              3.2542435597666763,
+              -0.5449664675406761
+            ],
+            "maximum": [
+              7.420024068153671,
+              0.6470676409999956
+            ]
+          },
+          "uncertainty": {
+            "rho": 0.52287057464426,
+            "within_covariance": [
+              [
+                0.00037612505331247325,
+                -0.00038186072975960456,
+                -6.790764275311646e-06
+              ],
+              [
+                -0.00038186072975960456,
+                0.0005929383908804289,
+                9.439922016303158e-06
+              ],
+              [
+                -6.790764275311646e-06,
+                9.439922016303158e-06,
+                6.564725788298686e-07
+              ]
+            ],
+            "persistent_yaw_variance_rad2": 1.8248963749825426e-07,
+            "crossfit_mean_residuals_m_m_rad": [
+              [
+                0.0005410088494662784,
+                -0.00216893095508446,
+                0.00018480409888141678
+              ],
+              [
+                0.018788297397377,
+                -0.01700248660296522,
+                -0.00020989855755506234
+              ],
+              [
+                -0.0011330398404322478,
+                0.004779922066135377,
+                0.0006436739774572375
+              ]
+            ]
+          },
+          "feature_clip_count": 24,
+          "step_yaw_bias_deg": 0.06041761464159923,
+          "step_yaw_rmse_deg": 0.06089553872483253,
+          "endpoint_xy_error_m": 1.278224603291528,
+          "endpoint_signed_yaw_error_deg": 1.450022751398407,
+          "fixed_windows": {
+            "10": {
+              "windows": 15,
+              "xy_rmse_m": 0.513574530481276,
+              "yaw_rmse_deg": 0.5818396877020356,
+              "intervals": {
+                "ar1": {
+                  "position_inside": 0,
+                  "yaw_inside": 0,
+                  "mean_position_major_semiaxis_m": 0.4071371453859589,
+                  "mean_yaw_half_width_deg": 0.4756691856521502
+                },
+                "ar1_with_drive_yaw_offset": {
+                  "position_inside": 0,
+                  "yaw_inside": 15,
+                  "mean_position_major_semiaxis_m": 0.4103535596335141,
+                  "mean_yaw_half_width_deg": 0.6755698150461522
+                }
+              }
+            },
+            "20": {
+              "windows": 5,
+              "xy_rmse_m": 1.0447522927447768,
+              "yaw_rmse_deg": 1.181892611118347,
+              "intervals": {
+                "ar1": {
+                  "position_inside": 0,
+                  "yaw_inside": 0,
+                  "mean_position_major_semiaxis_m": 0.6571520771019367,
+                  "mean_yaw_half_width_deg": 0.7003105212018795
+                },
+                "ar1_with_drive_yaw_offset": {
+                  "position_inside": 0,
+                  "yaw_inside": 3,
+                  "mean_position_major_semiaxis_m": 0.6962554126670442,
+                  "mean_yaw_half_width_deg": 1.1878419210467777
+                }
+              }
+            }
+          }
+        },
+        "constant_bias": {
+          "model": {
+            "intercept": 0.00248384047532539,
+            "slopes": [
+              0.0,
+              0.0
+            ],
+            "center": [
+              5.171883730555756,
+              -0.03695217129590218
+            ],
+            "scale": [
+              1.5119402916069908,
+              0.3740072851032048
+            ],
+            "minimum": [
+              3.2542435597666763,
+              -0.5449664675406761
+            ],
+            "maximum": [
+              7.420024068153671,
+              0.6470676409999956
+            ]
+          },
+          "uncertainty": {
+            "rho": 0.5228739062248673,
+            "within_covariance": [
+              [
+                0.00037612505331247325,
+                -0.00038186072975960456,
+                -6.7895285311938e-06
+              ],
+              [
+                -0.00038186072975960456,
+                0.0005929383908804289,
+                9.439431044375895e-06
+              ],
+              [
+                -6.7895285311938e-06,
+                9.439431044375895e-06,
+                6.56475530774365e-07
+              ]
+            ],
+            "persistent_yaw_variance_rad2": 3.8947360528684126e-07,
+            "crossfit_mean_residuals_m_m_rad": [
+              [
+                0.0005410088494662784,
+                -0.00216893095508446,
+                -0.00011904040233051077
+              ],
+              [
+                0.018788297397377,
+                -0.01700248660296522,
+                -0.0006235914785822083
+              ],
+              [
+                -0.0011330398404322478,
+                0.004779922066135377,
+                0.000617365997504714
+              ]
+            ]
+          },
+          "feature_clip_count": 24,
+          "step_yaw_bias_deg": 0.04560251934644627,
+          "step_yaw_rmse_deg": 0.0462336780297491,
+          "endpoint_xy_error_m": 1.2593428249601568,
+          "endpoint_signed_yaw_error_deg": 1.094460464314736,
+          "fixed_windows": {
+            "10": {
+              "windows": 15,
+              "xy_rmse_m": 0.5134048540473629,
+              "yaw_rmse_deg": 0.43392850405535754,
+              "intervals": {
+                "ar1": {
+                  "position_inside": 0,
+                  "yaw_inside": 13,
+                  "mean_position_major_semiaxis_m": 0.40712714662021965,
+                  "mean_yaw_half_width_deg": 0.4756719943303623
+                },
+                "ar1_with_drive_yaw_offset": {
+                  "position_inside": 0,
+                  "yaw_inside": 15,
+                  "mean_position_major_semiaxis_m": 0.4140129160484373,
+                  "mean_yaw_half_width_deg": 0.8470064186011863
+                }
+              }
+            },
+            "20": {
+              "windows": 5,
+              "xy_rmse_m": 1.0361823265596275,
+              "yaw_rmse_deg": 0.8856414483427344,
+              "intervals": {
+                "ar1": {
+                  "position_inside": 0,
+                  "yaw_inside": 0,
+                  "mean_position_major_semiaxis_m": 0.657089709567894,
+                  "mean_yaw_half_width_deg": 0.7003150035870733
+                },
+                "ar1_with_drive_yaw_offset": {
+                  "position_inside": 0,
+                  "yaw_inside": 5,
+                  "mean_position_major_semiaxis_m": 0.7404318704319579,
+                  "mean_yaw_half_width_deg": 1.5668647714766892
+                }
+              }
+            }
+          }
+        },
+        "motion_bias": {
+          "model": {
+            "intercept": 0.00248384047532539,
+            "slopes": [
+              0.002048802170910022,
+              -0.002571953754651054
+            ],
+            "center": [
+              5.171883730555756,
+              -0.03695217129590218
+            ],
+            "scale": [
+              1.5119402916069908,
+              0.3740072851032048
+            ],
+            "minimum": [
+              3.2542435597666763,
+              -0.5449664675406761
+            ],
+            "maximum": [
+              7.420024068153671,
+              0.6470676409999956
+            ]
+          },
+          "uncertainty": {
+            "rho": 0.5157377130963211,
+            "within_covariance": [
+              [
+                0.00037612505331247325,
+                -0.00038186072975960456,
+                -7.093929069353384e-06
+              ],
+              [
+                -0.00038186072975960456,
+                0.0005929383908804289,
+                1.0090321552382595e-05
+              ],
+              [
+                -7.093929069353384e-06,
+                1.0090321552382595e-05,
+                6.81218674785395e-07
+              ]
+            ],
+            "persistent_yaw_variance_rad2": 1.8543953121701972e-06,
+            "crossfit_mean_residuals_m_m_rad": [
+              [
+                0.0005410088494662784,
+                -0.00216893095508446,
+                -0.0011266133334514564
+              ],
+              [
+                0.018788297397377,
+                -0.01700248660296522,
+                0.00026272779569112376
+              ],
+              [
+                -0.0011330398404322478,
+                0.004779922066135377,
+                0.0015967228902823304
+              ]
+            ]
+          },
+          "feature_clip_count": 24,
+          "step_yaw_bias_deg": 0.029350185637291436,
+          "step_yaw_rmse_deg": 0.030351356787212642,
+          "endpoint_xy_error_m": 1.246729868510607,
+          "endpoint_signed_yaw_error_deg": 0.7044044552950709,
+          "fixed_windows": {
+            "10": {
+              "windows": 15,
+              "xy_rmse_m": 0.5137566722778646,
+              "yaw_rmse_deg": 0.2719654561001889,
+              "intervals": {
+                "ar1": {
+                  "position_inside": 0,
+                  "yaw_inside": 15,
+                  "mean_position_major_semiaxis_m": 0.40549338306947924,
+                  "mean_yaw_half_width_deg": 0.4807834823638604
+                },
+                "ar1_with_drive_yaw_offset": {
+                  "position_inside": 0,
+                  "yaw_inside": 15,
+                  "mean_position_major_semiaxis_m": 0.4391491282210969,
+                  "mean_yaw_half_width_deg": 1.6030243862182774
+                }
+              }
+            },
+            "20": {
+              "windows": 5,
+              "xy_rmse_m": 1.0314994680691918,
+              "yaw_rmse_deg": 0.5607948600244665,
+              "intervals": {
+                "ar1": {
+                  "position_inside": 0,
+                  "yaw_inside": 5,
+                  "mean_position_major_semiaxis_m": 0.6564083861772744,
+                  "mean_yaw_half_width_deg": 0.7071000674939909
+                },
+                "ar1_with_drive_yaw_offset": {
+                  "position_inside": 0,
+                  "yaw_inside": 5,
+                  "mean_position_major_semiaxis_m": 1.02278950354235,
+                  "mean_yaw_half_width_deg": 3.1391285747857274
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "05": {
+      "training_sequences": [
+        "04",
+        "06",
+        "07"
+      ],
+      "raw_inputs": {
+        "archive": "https://s3.eu-central-1.amazonaws.com/avg-kitti/raw_data/2011_09_30_drive_0018/2011_09_30_drive_0018_sync.zip",
+        "sequence": "05",
+        "window": [
+          110,
+          146
+        ],
+        "sha256": {
+          "0000000110.bin": "90eec1dfaad97e8f72ad9685decc8c6d174bb40ae9e1477e29308b7bc2d51da4",
+          "0000000111.bin": "94d754a34a57caaf017064d9b3311db34efe02d24cfb463eb0f24cdd5f63d67e",
+          "0000000112.bin": "00583d45c46911146da3f89654f6475f70dc476c63e514ee27a4624b500db606",
+          "0000000113.bin": "07a6b9e3898101f720c937a60a3f3db839ac8543a80869194cda742686c67673",
+          "0000000114.bin": "a27accd1d9f54683215819a0205636b1ac624b2238c426ccd62ac0cc312f24d5",
+          "0000000115.bin": "213948bd8c54c925aca7eb9f3b3c36e95e586b52ee8d9d64056c4fc4aeb12b2d",
+          "0000000116.bin": "3202767186804ef01c66b64d30e35cbb1e275da635c0fb0d12eb5bb1b5640fc7",
+          "0000000117.bin": "4ffa63afa0ae6b66d6f5e0c423dd953c2467f429d936b6086afa102c5f44986e",
+          "0000000118.bin": "6dae69b592a08ac93c210fad66f96979c0d34bc5645e4082a8883391d9ebc410",
+          "0000000119.bin": "f405de38542d9174432fa48408c6ebb05bbc7e503dcfb5b8ac3abdde55fa571b",
+          "0000000120.bin": "27f9892ce6ce0aa94576f26a734e954416f24a165418646fe582cae963ddbb9d",
+          "0000000121.bin": "023bc9e2d8a4f1745204401c705247e089e51fa17e7b4da7e46a5a65aa99a49e",
+          "0000000122.bin": "36a641b07393f5ad8fb6e30129ed10ae49807373a5cecf683da3c4c45360be6c",
+          "0000000123.bin": "f32962467bc77b221627bd6ff2890613415cb420bdcabe57c2a00aba26c86461",
+          "0000000124.bin": "9eefa6b1bb8423b49510a5921dbe0d31f19b275378318fa9ede4d0e6973fef66",
+          "0000000125.bin": "2b4de7fecc5db4dc4227e7f76aa9ced601f138aa5cf8a7b3456d683ca740a264",
+          "0000000126.bin": "b1e9f738b9ec87b00758fb6b502b73c7dee81418256c6dfaf09ed9f454248aa8",
+          "0000000127.bin": "d4840b7083079de485fd1b552a08f76d12723a09fe945daf4af2626836ced393",
+          "0000000128.bin": "db93712777d12059e0ad35bdb10b7b725d902b6272869737983c2d9ea8ce3a22",
+          "0000000129.bin": "bec22b71ee22c05898b31396eedbe9ec719cd71016a4d24ac7a085ca535e6ae3",
+          "0000000130.bin": "8f6be880928ceea383a05bd0b39c01c86a9f19138a37efb22719506eec0734ce",
+          "0000000131.bin": "e2b866a9e553a2a749c8fdfb0e50bb501fddec1d078862a25b5882e470b491e7",
+          "0000000132.bin": "cda166af4ea8bbf83f8adee073fb2cf3a71fda140965fd9aa78e1c3576f3cd49",
+          "0000000133.bin": "fa1d636e549919767822baef90dfe5145b075c103c28889faf5309d5371ee2fe",
+          "0000000134.bin": "02c9586cd5b7e68d07e0f55640ac2aa18c106920ab8b54f497da8053f9540adb",
+          "0000000135.bin": "58fae8d692a9dcc777685d5fcacc1fbc07c0219572cf63bb5a591df0b426bcd4",
+          "0000000136.bin": "8aba61f904b8f0865ce1c2316f564c60c5f4abc30ba96fad056b5ed36d5d78cd",
+          "0000000137.bin": "6007e4cca385af73e0d9f06ead73bff9a00dfe786d9522713dfec98f450aa018",
+          "0000000138.bin": "4cee43105ba8465a7b7ec177011ec998273ee233f9ed65c0bceee85d94604346",
+          "0000000139.bin": "aab21868a84ea2fd7b40bb35722560f9729302ec2d203f82884891955fb29838",
+          "0000000140.bin": "ad4810305756ddebe6628840c2755f195a78083dac4bda111a95816db7108e55",
+          "0000000141.bin": "92c5da4f6384adb108121a84933f6b533eef46b57adbce8aaf359d5015daf3d6",
+          "0000000142.bin": "df03b18a5e4a2485f3742757e50c5d1e1acc80234fa79239522de9569d539647",
+          "0000000143.bin": "d0f3473979670de9907a5b85dfe57bed44b89928d10d993f44e5f3f01d13bbee",
+          "0000000144.bin": "9dc62b634761d2d81589beb78edab1061cdfce666822c688016444e9fedc6012",
+          "0000000145.bin": "12dcbfc46d43417e6456ebacaca0cdef60003a68a3c28f9a1dba5728ec1c3e9c",
+          "0000000146.bin": "879138e145c2a3d5c2e185a254f76d61db4d52b6f6cdfb1596a09136e4e0f4ee",
+          "camera-times.txt": "5f8e6c3caacf7ec04fbeb6461a181af218ad6a5e0b1361f5d3956f253085fa93",
+          "lidar-start.txt": "cfe9724a8024a3cb080ae1acdf3364e6f2b4d001c3ea6178e3b4a0ef758d26cc",
+          "lidar-end.txt": "7a1b8e4cf1952fb61a49c9efa277be38c7961beed2eb8d65d243558bd17ec3e8"
+        }
+      },
+      "steps": 36,
+      "seconds": 3.7581150480000005,
+      "mean_lidar_speed_mps": 3.780797874947732,
+      "mean_lidar_yaw_rate_degps": -21.51330927842764,
+      "methods": {
+        "raw": {
+          "model": {
+            "intercept": 0.0,
+            "slopes": [
+              0.0,
+              0.0
+            ],
+            "center": [
+              7.861197021496155,
+              0.12149274982261613
+            ],
+            "scale": [
+              3.1242921566342567,
+              0.27496192438550415
+            ],
+            "minimum": [
+              4.015997206700166,
+              -0.369228268129332
+            ],
+            "maximum": [
+              12.642660304461705,
+              0.6470676409999956
+            ]
+          },
+          "uncertainty": {
+            "rho": 0.5245628537785332,
+            "within_covariance": [
+              [
+                0.00039125729225074145,
+                -0.0004291418378916567,
+                -8.031639078324101e-06
+              ],
+              [
+                -0.0004291418378916567,
+                0.0006775493000866049,
+                1.077844979333092e-05
+              ],
+              [
+                -8.031639078324101e-06,
+                1.077844979333092e-05,
+                6.669980452965872e-07
+              ]
+            ],
+            "persistent_yaw_variance_rad2": 4.1600365176343204e-07,
+            "crossfit_mean_residuals_m_m_rad": [
+              [
+                -0.05174890563821862,
+                -0.004538598717393667,
+                0.0010544863016970403
+              ],
+              [
+                0.018788297397377,
+                -0.01700248660296522,
+                -0.00020989855755506234
+              ],
+              [
+                -0.0011330398404322478,
+                0.004779922066135377,
+                0.0006436739774572375
+              ]
+            ]
+          },
+          "feature_clip_count": 30,
+          "step_yaw_bias_deg": 0.01058849490262352,
+          "step_yaw_rmse_deg": 0.028097365972532054,
+          "endpoint_xy_error_m": 0.10772625797315646,
+          "endpoint_signed_yaw_error_deg": 0.3811858164943958,
+          "fixed_windows": {
+            "10": {
+              "windows": 27,
+              "xy_rmse_m": 0.05233577786422726,
+              "yaw_rmse_deg": 0.19233338029682287,
+              "intervals": {
+                "ar1": {
+                  "position_inside": 27,
+                  "yaw_inside": 27,
+                  "mean_position_major_semiaxis_m": 0.40668792977244916,
+                  "mean_yaw_half_width_deg": 0.48035920461502396
+                },
+                "ar1_with_drive_yaw_offset": {
+                  "position_inside": 27,
+                  "yaw_inside": 27,
+                  "mean_position_major_semiaxis_m": 0.407116702871598,
+                  "mean_yaw_half_width_deg": 0.8691130028153536
+                }
+              }
+            },
+            "20": {
+              "windows": 17,
+              "xy_rmse_m": 0.0806962845292036,
+              "yaw_rmse_deg": 0.3017434208157036,
+              "intervals": {
+                "ar1": {
+                  "position_inside": 17,
+                  "yaw_inside": 17,
+                  "mean_position_major_semiaxis_m": 0.5958853407171102,
+                  "mean_yaw_half_width_deg": 0.7073942548535532
+                },
+                "ar1_with_drive_yaw_offset": {
+                  "position_inside": 17,
+                  "yaw_inside": 17,
+                  "mean_position_major_semiaxis_m": 0.600113519189825,
+                  "mean_yaw_half_width_deg": 1.6120969005048005
+                }
+              }
+            }
+          }
+        },
+        "constant_bias": {
+          "model": {
+            "intercept": 0.004973089899231313,
+            "slopes": [
+              0.0,
+              0.0
+            ],
+            "center": [
+              7.861197021496155,
+              0.12149274982261613
+            ],
+            "scale": [
+              3.1242921566342567,
+              0.27496192438550415
+            ],
+            "minimum": [
+              4.015997206700166,
+              -0.369228268129332
+            ],
+            "maximum": [
+              12.642660304461705,
+              0.6470676409999956
+            ]
+          },
+          "uncertainty": {
+            "rho": 0.5245550212782547,
+            "within_covariance": [
+              [
+                0.00039125729225074145,
+                -0.0004291418378916567,
+                -8.03080776629028e-06
+              ],
+              [
+                -0.0004291418378916567,
+                0.0006775493000866049,
+                1.0777730410732025e-05
+              ],
+              [
+                -8.03080776629028e-06,
+                1.0777730410732025e-05,
+                6.668622465986194e-07
+              ]
+            ],
+            "persistent_yaw_variance_rad2": 8.234959389414626e-07,
+            "crossfit_mean_residuals_m_m_rad": [
+              [
+                -0.05174890563821862,
+                -0.004538598717393667,
+                0.0007514867904908443
+              ],
+              [
+                0.018788297397377,
+                -0.01700248660296522,
+                -0.0010163975393904605
+              ],
+              [
+                -0.0011330398404322478,
+                0.004779922066135377,
+                0.00022310975874590474
+              ]
+            ]
+          },
+          "feature_clip_count": 30,
+          "step_yaw_bias_deg": -0.019156679036466766,
+          "step_yaw_rmse_deg": 0.03232849721457915,
+          "endpoint_xy_error_m": 0.21421610418451822,
+          "endpoint_signed_yaw_error_deg": -0.6896404453127781,
+          "fixed_windows": {
+            "10": {
+              "windows": 27,
+              "xy_rmse_m": 0.05630765433248731,
+              "yaw_rmse_deg": 0.25625212132747627,
+              "intervals": {
+                "ar1": {
+                  "position_inside": 27,
+                  "yaw_inside": 25,
+                  "mean_position_major_semiaxis_m": 0.40661739272346864,
+                  "mean_yaw_half_width_deg": 0.48030616822359523
+                },
+                "ar1_with_drive_yaw_offset": {
+                  "position_inside": 27,
+                  "yaw_inside": 27,
+                  "mean_position_major_semiaxis_m": 0.407465972267272,
+                  "mean_yaw_half_width_deg": 1.1265812999654616
+                }
+              }
+            },
+            "20": {
+              "windows": 17,
+              "xy_rmse_m": 0.10402899770415974,
+              "yaw_rmse_deg": 0.43151230529211915,
+              "intervals": {
+                "ar1": {
+                  "position_inside": 17,
+                  "yaw_inside": 16,
+                  "mean_position_major_semiaxis_m": 0.5954683119864503,
+                  "mean_yaw_half_width_deg": 0.7073153211148168
+                },
+                "ar1_with_drive_yaw_offset": {
+                  "position_inside": 17,
+                  "yaw_inside": 17,
+                  "mean_position_major_semiaxis_m": 0.6039354231768714,
+                  "mean_yaw_half_width_deg": 2.1573735430556993
+                }
+              }
+            }
+          }
+        },
+        "motion_bias": {
+          "model": {
+            "intercept": 0.004973089899231313,
+            "slopes": [
+              0.002399993214072135,
+              -0.002799159251720404
+            ],
+            "center": [
+              7.861197021496155,
+              0.12149274982261613
+            ],
+            "scale": [
+              3.1242921566342567,
+              0.27496192438550415
+            ],
+            "minimum": [
+              4.015997206700166,
+              -0.369228268129332
+            ],
+            "maximum": [
+              12.642660304461705,
+              0.6470676409999956
+            ]
+          },
+          "uncertainty": {
+            "rho": 0.5245878814112129,
+            "within_covariance": [
+              [
+                0.00039125729225074145,
+                -0.0004291418378916567,
+                -8.152749536294047e-06
+              ],
+              [
+                -0.0004291418378916567,
+                0.0006775493000866049,
+                1.080298819282111e-05
+              ],
+              [
+                -8.152749536294047e-06,
+                1.080298819282111e-05,
+                6.672397669705638e-07
+              ]
+            ],
+            "persistent_yaw_variance_rad2": 6.715564267757933e-07,
+            "crossfit_mean_residuals_m_m_rad": [
+              [
+                -0.05174890563821862,
+                -0.004538598717393667,
+                0.0006527338215322845
+              ],
+              [
+                0.018788297397377,
+                -0.01700248660296522,
+                -0.0007614516398136706
+              ],
+              [
+                -0.0011330398404322478,
+                0.004779922066135377,
+                -0.0007718049984154732
+              ]
+            ]
+          },
+          "feature_clip_count": 30,
+          "step_yaw_bias_deg": -0.027960945791890145,
+          "step_yaw_rmse_deg": 0.03568594139364827,
+          "endpoint_xy_error_m": 0.23695171805786708,
+          "endpoint_signed_yaw_error_deg": -1.006594048508147,
+          "fixed_windows": {
+            "10": {
+              "windows": 27,
+              "xy_rmse_m": 0.05737326877730057,
+              "yaw_rmse_deg": 0.3214440069778863,
+              "intervals": {
+                "ar1": {
+                  "position_inside": 27,
+                  "yaw_inside": 23,
+                  "mean_position_major_semiaxis_m": 0.40664828772329686,
+                  "mean_yaw_half_width_deg": 0.4804594524340964
+                },
+                "ar1_with_drive_yaw_offset": {
+                  "position_inside": 27,
+                  "yaw_inside": 27,
+                  "mean_position_major_semiaxis_m": 0.4073393430168927,
+                  "mean_yaw_half_width_deg": 1.038135511958902
+                }
+              }
+            },
+            "20": {
+              "windows": 17,
+              "xy_rmse_m": 0.11186719349679239,
+              "yaw_rmse_deg": 0.6048949444733301,
+              "intervals": {
+                "ar1": {
+                  "position_inside": 17,
+                  "yaw_inside": 12,
+                  "mean_position_major_semiaxis_m": 0.5954382901283061,
+                  "mean_yaw_half_width_deg": 0.7075445379879705
+                },
+                "ar1_with_drive_yaw_offset": {
+                  "position_inside": 17,
+                  "yaw_inside": 17,
+                  "mean_position_major_semiaxis_m": 0.6022897675741258,
+                  "mean_yaw_half_width_deg": 1.9718406366296979
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "06": {
+      "training_sequences": [
+        "04",
+        "05",
+        "07"
+      ],
+      "raw_inputs": {
+        "archive": "https://s3.eu-central-1.amazonaws.com/avg-kitti/raw_data/2011_09_30_drive_0020/2011_09_30_drive_0020_sync.zip",
+        "sequence": "06",
+        "window": [
+          280,
+          304
+        ],
+        "sha256": {
+          "0000000280.bin": "b9b40e24accfe4969bc8863190b6665f2f64c3f20d4fd9202fa7fb6926757a60",
+          "0000000281.bin": "dd4d8cd546e99def386a656501467a6ae0f4ba80523e234360e18b38f15628bb",
+          "0000000282.bin": "5f587cd65d38047777eb42cf7d499036e6e7d942d275cf887543229d46163ab8",
+          "0000000283.bin": "26451315ab3a99ab958d5dc33e462277997f4d0250061fe0f1d48b5c4d54c128",
+          "0000000284.bin": "fdf3ba4883ce46366fb5f5009cb78f35e5d96b4b7e185b2716b8f94538d1e901",
+          "0000000285.bin": "a2ce498479eeae159a5d221481730ef060767cc0d706ab677332b7ee4d0afadb",
+          "0000000286.bin": "b843a0ad6423b49271f2e5425cbdf2b1084f5976673c56237ad2d95657746124",
+          "0000000287.bin": "5697c33e5c4280f207d2a10cd5cc6b9862346a3e94c0463f0b424fc8f2da2323",
+          "0000000288.bin": "f432f2a8c2eefc3baaf736cd9c6b01db01d4e4720a9091fdf14d776803ab6eca",
+          "0000000289.bin": "3f09c7b2459fdbab2c6741b2e67454ce0546822f2744f0dbcce0e33cd352de26",
+          "0000000290.bin": "f0a8a142a8ed95faec98b09f16dd70a87e6f91a0e542f9186353f8e6f8cac03e",
+          "0000000291.bin": "4fc1cc0a52bb535ba2d8f2604e51067a38fec28c5b66dc2612c5070c60b025a2",
+          "0000000292.bin": "b5a58a30f5ac56f871ae2ac40435a29b9c17959ec38f7b302fed95afb90d75c2",
+          "0000000293.bin": "d6919867e932721bbae7f8ac556dfe250b1743f3819078a3a152f2d4ce27594e",
+          "0000000294.bin": "2d738cce6b91ebeb9712f3670a0ff53a5973348a6c26b829b2e75ed2825588d7",
+          "0000000295.bin": "14bb487dc065a23fd6b253d4570fa0d79d005e18150e3de12aea776c01d93cf4",
+          "0000000296.bin": "41a59c4c608b57a1ed07d9eb49175e48476185bb9512c438021db8a976fc5a69",
+          "0000000297.bin": "1766e4adf865bd8a20ac6da19b53f18e65610ce9c36961e20712352c276e5a3c",
+          "0000000298.bin": "e9f098836c653a86d437b066a2fcdba1afab5a1c000eeca03d20b26d4a356bb9",
+          "0000000299.bin": "610e808c933a2db1c018ba573335460d007888cafec1d6902402cb143a201e72",
+          "0000000300.bin": "8cf637048f2a4d3c7e6e16bf25090a1223ae8795b60d8e56f253f24113266830",
+          "0000000301.bin": "3cc20fcaa026d2f5f71eec0d84ab8c1195c0d30bb02f959572c2d8579079eb71",
+          "0000000302.bin": "27541752c3dc80ae8f7794ce2000488f14152fd07bc7d3fc8e4a8bc01e09fd7c",
+          "0000000303.bin": "3f5047fbeeccb6e597bcfe2aa52ace3703dddf02388e1a14c702dd2d8f346413",
+          "0000000304.bin": "c4a747b219d3d5c31ae551497a51cef39cf25b7b5eacf18c40c51aa50ece2550",
+          "camera-times.txt": "d4b8d2b3f71e297ef32ed15e291d2dd3c963ce0207a1afd9246a924a9c8db056",
+          "lidar-start.txt": "a2619f91f321012acf6882c62e0e7941671960789de73603e4bbaa0adf9aaef6",
+          "lidar-end.txt": "e7bf938df4c683cf6fce0580c589aa885cdf8de2d3a35cd81f8fbc74431cbd6f"
+        }
+      },
+      "steps": 24,
+      "seconds": 2.4903508834999997,
+      "mean_lidar_speed_mps": 4.564851611783042,
+      "mean_lidar_yaw_rate_degps": 30.713792819959792,
+      "methods": {
+        "raw": {
+          "model": {
+            "intercept": 0.0,
+            "slopes": [
+              0.0,
+              0.0
+            ],
+            "center": [
+              7.155133693968776,
+              -0.16851232649178674
+            ],
+            "scale": [
+              3.41195500163897,
+              0.1984935144612583
+            ],
+            "minimum": [
+              3.2542435597666763,
+              -0.5449664675406761
+            ],
+            "maximum": [
+              12.642660304461705,
+              0.02172900649779256
+            ]
+          },
+          "uncertainty": {
+            "rho": 0.6653500747333623,
+            "within_covariance": [
+              [
+                0.0001320683979442027,
+                -2.4957403765221132e-05,
+                8.84817329593798e-07
+              ],
+              [
+                -2.4957403765221132e-05,
+                4.789180937000419e-05,
+                -2.3876972171616833e-06
+              ],
+              [
+                8.84817329593798e-07,
+                -2.3876972171616833e-06,
+                2.9160600989029804e-07
+              ]
+            ],
+            "persistent_yaw_variance_rad2": 1.8927924418428874e-07,
+            "crossfit_mean_residuals_m_m_rad": [
+              [
+                -0.05174890563821862,
+                -0.004538598717393667,
+                0.0010544863016970403
+              ],
+              [
+                0.0005410088494662784,
+                -0.00216893095508446,
+                0.00018480409888141678
+              ],
+              [
+                -0.0011330398404322478,
+                0.004779922066135377,
+                0.0006436739774572375
+              ]
+            ]
+          },
+          "feature_clip_count": 24,
+          "step_yaw_bias_deg": -0.012026301473788872,
+          "step_yaw_rmse_deg": 0.07031250102487671,
+          "endpoint_xy_error_m": 0.6739054026853443,
+          "endpoint_signed_yaw_error_deg": -0.28863123537090746,
+          "fixed_windows": {
+            "10": {
+              "windows": 15,
+              "xy_rmse_m": 0.46870085893623714,
+              "yaw_rmse_deg": 0.4310781497725811,
+              "intervals": {
+                "ar1": {
+                  "position_inside": 1,
+                  "yaw_inside": 7,
+                  "mean_position_major_semiaxis_m": 0.1751217544335407,
+                  "mean_yaw_half_width_deg": 0.3742300218986009
+                },
+                "ar1_with_drive_yaw_offset": {
+                  "position_inside": 1,
+                  "yaw_inside": 15,
+                  "mean_position_major_semiaxis_m": 0.1753096944913309,
+                  "mean_yaw_half_width_deg": 0.6154215821914566
+                }
+              }
+            },
+            "20": {
+              "windows": 5,
+              "xy_rmse_m": 0.6555670607630157,
+              "yaw_rmse_deg": 0.3989666710495997,
+              "intervals": {
+                "ar1": {
+                  "position_inside": 0,
+                  "yaw_inside": 5,
+                  "mean_position_major_semiaxis_m": 0.25762310963479934,
+                  "mean_yaw_half_width_deg": 0.5677310238068598
+                },
+                "ar1_with_drive_yaw_offset": {
+                  "position_inside": 0,
+                  "yaw_inside": 5,
+                  "mean_position_major_semiaxis_m": 0.26075957294555663,
+                  "mean_yaw_half_width_deg": 1.1300889228463478
+                }
+              }
+            }
+          }
+        },
+        "constant_bias": {
+          "model": {
+            "intercept": 0.005522453152001133,
+            "slopes": [
+              0.0,
+              0.0
+            ],
+            "center": [
+              7.155133693968776,
+              -0.16851232649178674
+            ],
+            "scale": [
+              3.41195500163897,
+              0.1984935144612583
+            ],
+            "minimum": [
+              3.2542435597666763,
+              -0.5449664675406761
+            ],
+            "maximum": [
+              12.642660304461705,
+              0.02172900649779256
+            ]
+          },
+          "uncertainty": {
+            "rho": 0.6653857072077334,
+            "within_covariance": [
+              [
+                0.0001320683979442027,
+                -2.4957403765221132e-05,
+                8.870245652504687e-07
+              ],
+              [
+                -2.4957403765221132e-05,
+                4.789180937000419e-05,
+                -2.387732763407066e-06
+              ],
+              [
+                8.870245652504687e-07,
+                -2.387732763407066e-06,
+                2.917258906913273e-07
+              ]
+            ],
+            "persistent_yaw_variance_rad2": 4.044704825036738e-07,
+            "crossfit_mean_residuals_m_m_rad": [
+              [
+                -0.05174890563821862,
+                -0.004538598717393667,
+                0.0006394492149617848
+              ],
+              [
+                0.0005410088494662784,
+                -0.00216893095508446,
+                -0.0006265717812308594
+              ],
+              [
+                -0.0011330398404322478,
+                0.004779922066135377,
+                0.00011276169373575229
+              ]
+            ]
+          },
+          "feature_clip_count": 24,
+          "step_yaw_bias_deg": -0.04485880301673231,
+          "step_yaw_rmse_deg": 0.08252648707259239,
+          "endpoint_xy_error_m": 0.7296743402285039,
+          "endpoint_signed_yaw_error_deg": -1.0766112724016519,
+          "fixed_windows": {
+            "10": {
+              "windows": 15,
+              "xy_rmse_m": 0.47667203782933404,
+              "yaw_rmse_deg": 0.7112288725177477,
+              "intervals": {
+                "ar1": {
+                  "position_inside": 2,
+                  "yaw_inside": 4,
+                  "mean_position_major_semiaxis_m": 0.17516257801439056,
+                  "mean_yaw_half_width_deg": 0.3743234446104189
+                },
+                "ar1_with_drive_yaw_offset": {
+                  "position_inside": 3,
+                  "yaw_inside": 9,
+                  "mean_position_major_semiaxis_m": 0.17557056447973202,
+                  "mean_yaw_half_width_deg": 0.8063412913851201
+                }
+              }
+            },
+            "20": {
+              "windows": 5,
+              "xy_rmse_m": 0.6942308251109607,
+              "yaw_rmse_deg": 1.0542358894951571,
+              "intervals": {
+                "ar1": {
+                  "position_inside": 0,
+                  "yaw_inside": 0,
+                  "mean_position_major_semiaxis_m": 0.2578084238478966,
+                  "mean_yaw_half_width_deg": 0.5678786958630228
+                },
+                "ar1_with_drive_yaw_offset": {
+                  "position_inside": 0,
+                  "yaw_inside": 5,
+                  "mean_position_major_semiaxis_m": 0.265624885848087,
+                  "mean_yaw_half_width_deg": 1.5371269177415192
+                }
+              }
+            }
+          }
+        },
+        "motion_bias": {
+          "model": {
+            "intercept": 0.005522453152001133,
+            "slopes": [
+              0.004575814384519112,
+              -0.001968970455063767
+            ],
+            "center": [
+              7.155133693968776,
+              -0.16851232649178674
+            ],
+            "scale": [
+              3.41195500163897,
+              0.1984935144612583
+            ],
+            "minimum": [
+              3.2542435597666763,
+              -0.5449664675406761
+            ],
+            "maximum": [
+              12.642660304461705,
+              0.02172900649779256
+            ]
+          },
+          "uncertainty": {
+            "rho": 0.6688845316010857,
+            "within_covariance": [
+              [
+                0.0001320683979442027,
+                -2.4957403765221132e-05,
+                6.007327166496605e-07
+              ],
+              [
+                -2.4957403765221132e-05,
+                4.789180937000419e-05,
+                -2.4106504463542585e-06
+              ],
+              [
+                6.007327166496605e-07,
+                -2.4106504463542585e-06,
+                3.0209315134886796e-07
+              ]
+            ],
+            "persistent_yaw_variance_rad2": 2.570977382616529e-07,
+            "crossfit_mean_residuals_m_m_rad": [
+              [
+                -0.05174890563821862,
+                -0.004538598717393667,
+                0.00046182043490170893
+              ],
+              [
+                0.0005410088494662784,
+                -0.00216893095508446,
+                -0.00038442963170393085
+              ],
+              [
+                -0.0011330398404322478,
+                0.004779922066135377,
+                0.0005226260096021661
+              ]
+            ]
+          },
+          "feature_clip_count": 24,
+          "step_yaw_bias_deg": -0.01298526782014538,
+          "step_yaw_rmse_deg": 0.0723934745228469,
+          "endpoint_xy_error_m": 0.6772568770497583,
+          "endpoint_signed_yaw_error_deg": -0.3116464276835146,
+          "fixed_windows": {
+            "10": {
+              "windows": 15,
+              "xy_rmse_m": 0.46910697703380533,
+              "yaw_rmse_deg": 0.440228750784432,
+              "intervals": {
+                "ar1": {
+                  "position_inside": 1,
+                  "yaw_inside": 7,
+                  "mean_position_major_semiaxis_m": 0.1761654013792828,
+                  "mean_yaw_half_width_deg": 0.3825722926681649
+                },
+                "ar1_with_drive_yaw_offset": {
+                  "position_inside": 1,
+                  "yaw_inside": 15,
+                  "mean_position_major_semiaxis_m": 0.1764270788618977,
+                  "mean_yaw_half_width_deg": 0.6859894208953256
+                }
+              }
+            },
+            "20": {
+              "windows": 5,
+              "xy_rmse_m": 0.6577294147198064,
+              "yaw_rmse_deg": 0.41720136679560843,
+              "intervals": {
+                "ar1": {
+                  "position_inside": 0,
+                  "yaw_inside": 5,
+                  "mean_position_major_semiaxis_m": 0.26006799834453637,
+                  "mean_yaw_half_width_deg": 0.5809952777171269
+                },
+                "ar1_with_drive_yaw_offset": {
+                  "position_inside": 0,
+                  "yaw_inside": 5,
+                  "mean_position_major_semiaxis_m": 0.26468119087532643,
+                  "mean_yaw_half_width_deg": 1.278450319168216
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "07": {
+      "training_sequences": [
+        "04",
+        "05",
+        "06"
+      ],
+      "raw_inputs": {
+        "archive": "https://s3.eu-central-1.amazonaws.com/avg-kitti/raw_data/2011_09_30_drive_0027/2011_09_30_drive_0027_sync.zip",
+        "sequence": "07",
+        "window": [
+          145,
+          181
+        ],
+        "sha256": {
+          "0000000145.bin": "364bedcb7d867c27527deb330626a9115ffcaeeb4030af18039302821e2ea866",
+          "0000000146.bin": "71f70ec10c25bbd622669cb19448b3c89088e13bd06ed612a0cde866b96ba6d9",
+          "0000000147.bin": "0b4ceb606344a798520af2834c6baae43a28b04e40ac64cc740829e8ccd41b65",
+          "0000000148.bin": "634a84a9945d89edfd65ac0ec13230efa9571e0d5e2184200f9a5e9be3d36311",
+          "0000000149.bin": "1b079d300fc8fbd1105a9de3b14e9b07f0a503fb53a50e0a2d44a721f8dbd7f5",
+          "0000000150.bin": "71e87685dd5a781c46faebf83a46cac3821457e95f3c250bfa85d62082995e95",
+          "0000000151.bin": "4794be0b7d4e92bc6d1a64347c119c94e18db975295ae88c41465fd20c3dfe11",
+          "0000000152.bin": "24f7bf29489bb2ece6b8e34365063758354d0e046bf5fa23ca50b323af889246",
+          "0000000153.bin": "80ec218541c5b2b7ff578b446802d415af76878ac476df68f33f497f6774230e",
+          "0000000154.bin": "8892c016e524064a27713eeb05c1204ab428d58b6a537971fcace79ed85302f9",
+          "0000000155.bin": "a5e9ffebefa9933b0ca52047cb375e979542f723d85edb37e74ed79c625f751c",
+          "0000000156.bin": "1b2f378a156c8d49aa411801cbc51480e38fd1070288ec09c977d0e77c985803",
+          "0000000157.bin": "547d78710290bebc77e4360571197c4a00467737a081f6edfac49767c665670e",
+          "0000000158.bin": "406aa07e99c333325eb834fad7c04a12081fecc68947ca110d9e82c4c1e7c12d",
+          "0000000159.bin": "02765dcb0ad4b75a0bca3ac8a723eb0d10c53b7a0144068a9199085bb13d58ec",
+          "0000000160.bin": "caf93c4be78cb72fd8e245fe90b5740d41862da5fb6df68744c13e3bf16f268c",
+          "0000000161.bin": "9659bba3ff054ea7b195be47fc1d790d07189072cd77bc27e9644b5af1829002",
+          "0000000162.bin": "db2daa3de1d431aa53c166b7a8fc330186da159d600beb96927640e69c631a23",
+          "0000000163.bin": "f2a176bcacbdee4a3363520b4f7b4d83fe9857886b1a8c7b8dc59e874f761c53",
+          "0000000164.bin": "d0c453492d3cebef04ba91e41113b434e3b0af0c16e21c8b1c65e87ba5c6f0ce",
+          "0000000165.bin": "8a64728eb2354c4f421c23242aeede92f3f30e242bdf2a01a4253371a92a27ac",
+          "0000000166.bin": "747e5798aff63a3ffb8c4797cbad06a81690e028fe429a71d51fb63846cf4e8e",
+          "0000000167.bin": "40a360cfeb15376b4e839634de1be8908f02bbc79c7b0387cdc8ecab8766c740",
+          "0000000168.bin": "000293d2060735d28e52f970be6b4690e811bf3e51a863abfcb31b19a7a096aa",
+          "0000000169.bin": "78e85280f09379ae0631f6824884bb1d65fa3f905ecb5f1f9218712a2eb3e94f",
+          "0000000170.bin": "c87dd86b197c2a82c15e616480ffcd9215db84a05fbe4e0d56b08853af17f65e",
+          "0000000171.bin": "8da57ed460966ebaa58119158c9dc5b585c0e1692e6d6c305eaff600ac7543b0",
+          "0000000172.bin": "524383d26027f10a55083ef27d09b44670996411e69acfda3eb3790a2e8f8e17",
+          "0000000173.bin": "a2833d753b849dafaa93f9edc6135c09ec9c239a26a485c71e8bfea2512cdec2",
+          "0000000174.bin": "2935f8150e682bd6b198eab8a6bd1a1bfb5162a8a99943d3c1ab46c16a07192a",
+          "0000000175.bin": "653a63e9f69f855840e8ce7978a8e5f4eae59a488f4048bbf367287f916061d0",
+          "0000000176.bin": "37ffadf6a101f5e7ab74a77c9cde9f57c413be6db53dadf58c2e1fc358a1638b",
+          "0000000177.bin": "3e645eb824cce121f72d95a381ed099191f07fb8aca590bc54e385c33c60ec01",
+          "0000000178.bin": "2706071cfbdf441ad85a32ad00d09b0bb070d4a06b40bd82773f9757c87d7003",
+          "0000000179.bin": "70068ace2413071086932fc197aa8a402152ba8b8d71d00479ba4db9e7edea26",
+          "0000000180.bin": "022bb74a5e9fcec06dd4d3cae9b7e0b1b69f847acbb8698b1a1ead7e41fe685a",
+          "0000000181.bin": "103e92ace57579dd419afdb545e76a81420c199df8f30d001e2a64f3104096a0",
+          "camera-times.txt": "2ef09866fd9b64fbf4e88f2c030e7d5b9d3efc72bd9ed7e275847f4962916062",
+          "lidar-start.txt": "82a717b547e98904db456f94332764c032da44834e6cdd1a8c1c345a0be96367",
+          "lidar-end.txt": "91803d21b00a90536deffc37031bcb47a34dc443086413231bd0379c167e3625"
+        }
+      },
+      "steps": 36,
+      "seconds": 3.7364409494999986,
+      "mean_lidar_speed_mps": 6.967657665345592,
+      "mean_lidar_yaw_rate_degps": -4.608428492477983,
+      "methods": {
+        "raw": {
+          "model": {
+            "intercept": 0.0,
+            "slopes": [
+              0.0,
+              0.0
+            ],
+            "center": [
+              6.4953999684685035,
+              -0.0049554627653615995
+            ],
+            "scale": [
+              3.8325652056612505,
+              0.39383038999800435
+            ],
+            "minimum": [
+              3.2542435597666763,
+              -0.5449664675406761
+            ],
+            "maximum": [
+              12.642660304461705,
+              0.6470676409999956
+            ]
+          },
+          "uncertainty": {
+            "rho": 0.5303024770585503,
+            "within_covariance": [
+              [
+                0.00041542658665734265,
+                -0.00041119333322158657,
+                -9.189651718759926e-06
+              ],
+              [
+                -0.00041119333322158657,
+                0.0006421494187416093,
+                1.3566312566928774e-05
+              ],
+              [
+                -9.189651718759926e-06,
+                1.3566312566928774e-05,
+                5.173251998145234e-07
+              ]
+            ],
+            "persistent_yaw_variance_rad2": 4.184677321997013e-07,
+            "crossfit_mean_residuals_m_m_rad": [
+              [
+                -0.05174890563821862,
+                -0.004538598717393667,
+                0.0010544863016970403
+              ],
+              [
+                0.0005410088494662784,
+                -0.00216893095508446,
+                0.00018480409888141678
+              ],
+              [
+                0.018788297397377,
+                -0.01700248660296522,
+                -0.00020989855755506234
+              ]
+            ]
+          },
+          "feature_clip_count": 0,
+          "step_yaw_bias_deg": 0.0368798022906986,
+          "step_yaw_rmse_deg": 0.056305357632160415,
+          "endpoint_xy_error_m": 0.48216090885556906,
+          "endpoint_signed_yaw_error_deg": 1.3276728824651751,
+          "fixed_windows": {
+            "10": {
+              "windows": 27,
+              "xy_rmse_m": 0.10891892947726914,
+              "yaw_rmse_deg": 0.42293371541441777,
+              "intervals": {
+                "ar1": {
+                  "position_inside": 27,
+                  "yaw_inside": 16,
+                  "mean_position_major_semiaxis_m": 0.417502106426637,
+                  "mean_yaw_half_width_deg": 0.4257267815812829
+                },
+                "ar1_with_drive_yaw_offset": {
+                  "position_inside": 27,
+                  "yaw_inside": 27,
+                  "mean_position_major_semiaxis_m": 0.419731427900091,
+                  "mean_yaw_half_width_deg": 0.8419994850314266
+                }
+              }
+            },
+            "20": {
+              "windows": 17,
+              "xy_rmse_m": 0.2287343547029403,
+              "yaw_rmse_deg": 0.743311692380867,
+              "intervals": {
+                "ar1": {
+                  "position_inside": 17,
+                  "yaw_inside": 6,
+                  "mean_position_major_semiaxis_m": 0.6494750966012078,
+                  "mean_yaw_half_width_deg": 0.6274868008079664
+                },
+                "ar1_with_drive_yaw_offset": {
+                  "position_inside": 17,
+                  "yaw_inside": 17,
+                  "mean_position_major_semiaxis_m": 0.6774933196638133,
+                  "mean_yaw_half_width_deg": 1.5825988266578288
+                }
+              }
+            }
+          }
+        },
+        "constant_bias": {
+          "model": {
+            "intercept": 0.003075135959782636,
+            "slopes": [
+              0.0,
+              0.0
+            ],
+            "center": [
+              6.4953999684685035,
+              -0.0049554627653615995
+            ],
+            "scale": [
+              3.8325652056612505,
+              0.39383038999800435
+            ],
+            "minimum": [
+              3.2542435597666763,
+              -0.5449664675406761
+            ],
+            "maximum": [
+              12.642660304461705,
+              0.6470676409999956
+            ]
+          },
+          "uncertainty": {
+            "rho": 0.5303098108459608,
+            "within_covariance": [
+              [
+                0.00041542658665734265,
+                -0.00041119333322158657,
+                -9.187730673842455e-06
+              ],
+              [
+                -0.00041119333322158657,
+                0.0006421494187416093,
+                1.3565564964045827e-05
+              ],
+              [
+                -9.187730673842455e-06,
+                1.3565564964045827e-05,
+                5.173379869683434e-07
+              ]
+            ],
+            "persistent_yaw_variance_rad2": 8.307639744564076e-07,
+            "crossfit_mean_residuals_m_m_rad": [
+              [
+                -0.05174890563821862,
+                -0.004538598717393667,
+                0.001028099302914846
+              ],
+              [
+                0.0005410088494662784,
+                -0.00216893095508446,
+                -0.00023819970081766998
+              ],
+              [
+                0.018788297397377,
+                -0.01700248660296522,
+                -0.0007406808819768185
+              ]
+            ]
+          },
+          "feature_clip_count": 0,
+          "step_yaw_bias_deg": 0.018592797588988387,
+          "step_yaw_rmse_deg": 0.046429951452120255,
+          "endpoint_xy_error_m": 0.33237771426733836,
+          "endpoint_signed_yaw_error_deg": 0.6693407132035565,
+          "fixed_windows": {
+            "10": {
+              "windows": 27,
+              "xy_rmse_m": 0.10088282242213845,
+              "yaw_rmse_deg": 0.28569190843853326,
+              "intervals": {
+                "ar1": {
+                  "position_inside": 27,
+                  "yaw_inside": 22,
+                  "mean_position_major_semiaxis_m": 0.41748878350653723,
+                  "mean_yaw_half_width_deg": 0.4257354894136948
+                },
+                "ar1_with_drive_yaw_offset": {
+                  "position_inside": 27,
+                  "yaw_inside": 27,
+                  "mean_position_major_semiaxis_m": 0.4219252975012433,
+                  "mean_yaw_half_width_deg": 1.1085610791614156
+                }
+              }
+            },
+            "20": {
+              "windows": 17,
+              "xy_rmse_m": 0.18908259140925338,
+              "yaw_rmse_deg": 0.39150274690944953,
+              "intervals": {
+                "ar1": {
+                  "position_inside": 17,
+                  "yaw_inside": 16,
+                  "mean_position_major_semiaxis_m": 0.6493879899854915,
+                  "mean_yaw_half_width_deg": 0.6275003422246157
+                },
+                "ar1_with_drive_yaw_offset": {
+                  "position_inside": 17,
+                  "yaw_inside": 17,
+                  "mean_position_major_semiaxis_m": 0.7055806456011839,
+                  "mean_yaw_half_width_deg": 2.1411175858959326
+                }
+              }
+            }
+          }
+        },
+        "motion_bias": {
+          "model": {
+            "intercept": 0.003075135959782636,
+            "slopes": [
+              0.004227195334969459,
+              -0.0025446181377239948
+            ],
+            "center": [
+              6.4953999684685035,
+              -0.0049554627653615995
+            ],
+            "scale": [
+              3.8325652056612505,
+              0.39383038999800435
+            ],
+            "minimum": [
+              3.2542435597666763,
+              -0.5449664675406761
+            ],
+            "maximum": [
+              12.642660304461705,
+              0.6470676409999956
+            ]
+          },
+          "uncertainty": {
+            "rho": 0.5270895345637966,
+            "within_covariance": [
+              [
+                0.00041542658665734265,
+                -0.00041119333322158657,
+                -9.549739964964456e-06
+              ],
+              [
+                -0.00041119333322158657,
+                0.0006421494187416093,
+                1.4016594807218876e-05
+              ],
+              [
+                -9.549739964964456e-06,
+                1.4016594807218876e-05,
+                5.502771740895954e-07
+              ]
+            ],
+            "persistent_yaw_variance_rad2": 2.945565746758152e-06,
+            "crossfit_mean_residuals_m_m_rad": [
+              [
+                -0.05174890563821862,
+                -0.004538598717393667,
+                0.0020054288636116393
+              ],
+              [
+                0.0005410088494662784,
+                -0.00216893095508446,
+                -0.0014241043832635568
+              ],
+              [
+                0.018788297397377,
+                -0.01700248660296522,
+                0.0004148537121345293
+              ]
+            ]
+          },
+          "feature_clip_count": 0,
+          "step_yaw_bias_deg": 0.01259500290811145,
+          "step_yaw_rmse_deg": 0.044570624556093875,
+          "endpoint_xy_error_m": 0.2826135046089749,
+          "endpoint_signed_yaw_error_deg": 0.45342010469201216,
+          "fixed_windows": {
+            "10": {
+              "windows": 27,
+              "xy_rmse_m": 0.09823848687559367,
+              "yaw_rmse_deg": 0.25565930800139675,
+              "intervals": {
+                "ar1": {
+                  "position_inside": 27,
+                  "yaw_inside": 25,
+                  "mean_position_major_semiaxis_m": 0.41668906564024666,
+                  "mean_yaw_half_width_deg": 0.4375237361730946
+                },
+                "ar1_with_drive_yaw_offset": {
+                  "position_inside": 27,
+                  "yaw_inside": 27,
+                  "mean_position_major_semiaxis_m": 0.4327083931189942,
+                  "mean_yaw_half_width_deg": 1.9763630443039406
+                }
+              }
+            },
+            "20": {
+              "windows": 17,
+              "xy_rmse_m": 0.17596963955447276,
+              "yaw_rmse_deg": 0.278786067898554,
+              "intervals": {
+                "ar1": {
+                  "position_inside": 17,
+                  "yaw_inside": 17,
+                  "mean_position_major_semiaxis_m": 0.6490594629139677,
+                  "mean_yaw_half_width_deg": 0.6445585837780431
+                },
+                "ar1_with_drive_yaw_offset": {
+                  "position_inside": 17,
+                  "yaw_inside": 17,
+                  "mean_position_major_semiaxis_m": 0.8497575994744795,
+                  "mean_yaw_half_width_deg": 3.9081698044767537
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

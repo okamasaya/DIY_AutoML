@@ -2,8 +2,8 @@
 
 import numpy as np
 
-from .extended_kalman import extended_kalman_filter
 from .kalman_workflow import interval
+from .local_level import local_level_filter
 from .particle_filter import bootstrap_particle_filter
 
 
@@ -39,13 +39,13 @@ def compare_local_level(values, calibration_rows, particles, *, particle_seeds=(
         process_covariance=[[process_variance]],
         observation_covariance=[[observation_variance]],
     )
-    kalman = extended_kalman_filter(
-        readings, **settings, transition_jacobian=lambda x, k: [[1]], measurement_jacobian=lambda x, k: [[1]],
+    kalman = local_level_filter(
+        np.arange(len(values)), values, observation_sd=np.sqrt(observation_variance), process_noise=process_variance,
     )
     evaluation = slice(calibration_rows - 1, None)
     actual = readings[evaluation, 0]
-    forecast = kalman["predicted_observation"][evaluation, 0]
-    bounds = interval(forecast, kalman["predicted_observation_covariance"][evaluation, 0, 0])
+    forecast = kalman["forecast"][calibration_rows:]
+    bounds = interval(forecast, kalman["forecast_observation_variance"][calibration_rows:])
     metrics = [
         _observation_score("Last observation", actual, values[:-1][evaluation]),
         _observation_score("Linear Kalman", actual, forecast, bounds),

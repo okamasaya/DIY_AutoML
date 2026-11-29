@@ -1,0 +1,1523 @@
+{
+  "settings": {
+    "seed": 20261132,
+    "passes": 96,
+    "paired_bootstrap_resamples": 4000,
+    "max_observation_age_s": 0.05,
+    "buffered_yaw_latency_s": 0.25,
+    "simulated_sensor_lever_arm_m": [
+      1.2,
+      0.15
+    ]
+  },
+  "simulated": {
+    "sensor_point_as_base": {
+      "straight": {
+        "measurements": 768,
+        "distance_eligible": 768,
+        "residual_alarms": 7,
+        "accepted": 761,
+        "fits": {
+          "unconstrained": {
+            "displacement_rmse_m": 0.04205928615683145,
+            "lateral_displacement_rmse_m": 0.029259190016242397,
+            "yaw_rmse_deg": 0.49015038083565104,
+            "lateral_coverage_95": 0.9479166666666666,
+            "mean_lateral_width_95_m": 0.1181410190486578,
+            "yaw_coverage_95": 0.9453125,
+            "mean_yaw_width_95_deg": 1.9632278735362778,
+            "lateral_bias_cm": 0.07838295478374643,
+            "yaw_bias_deg": 0.01940104166667012
+          },
+          "exact": {
+            "displacement_rmse_m": 0.037554441542419145,
+            "lateral_displacement_rmse_m": 0.02229623864381156,
+            "yaw_rmse_deg": 0.31935508085928066,
+            "lateral_coverage_95": 0.95703125,
+            "mean_lateral_width_95_m": 0.08946507687487833,
+            "yaw_coverage_95": 0.95703125,
+            "mean_yaw_width_95_deg": 1.2822056843685072,
+            "lateral_bias_cm": 0.10326383230388057,
+            "yaw_bias_deg": 0.014642224719084098,
+            "rmse_change_95_ci": {
+              "lateral_cm": [
+                -0.818018202928728,
+                -0.5710692738913499
+              ],
+              "yaw_deg": [
+                -0.1949019856426501,
+                -0.14696933142957985
+              ]
+            }
+          },
+          "soft": {
+            "displacement_rmse_m": 0.03839845300022299,
+            "lateral_displacement_rmse_m": 0.023693855553209808,
+            "yaw_rmse_deg": 0.3576881983575946,
+            "lateral_coverage_95": 0.9661458333333334,
+            "mean_lateral_width_95_m": 0.10275304601697666,
+            "yaw_coverage_95": 0.9752604166666666,
+            "mean_yaw_width_95_deg": 1.6100407367073908,
+            "lateral_bias_cm": 0.09253713898454831,
+            "yaw_bias_deg": 0.016693467185496618,
+            "rmse_change_95_ci": {
+              "lateral_cm": [
+                -0.6292669363215561,
+                -0.48189970495791035
+              ],
+              "yaw_deg": [
+                -0.1469455050320041,
+                -0.11815054927164462
+              ]
+            }
+          },
+          "gated_soft": {
+            "displacement_rmse_m": 0.03879177518495611,
+            "lateral_displacement_rmse_m": 0.024326987444984995,
+            "yaw_rmse_deg": 0.3672614662111876,
+            "lateral_coverage_95": 0.9635416666666666,
+            "mean_lateral_width_95_m": 0.1028935091536332,
+            "yaw_coverage_95": 0.9713541666666666,
+            "mean_yaw_width_95_deg": 1.6132482820674916,
+            "lateral_bias_cm": 0.09631580045780998,
+            "yaw_bias_deg": 0.015973575249810856,
+            "rmse_change_95_ci": {
+              "lateral_cm": [
+                -0.556588413458917,
+                -0.42776221464763586
+              ],
+              "yaw_deg": [
+                -0.13711296489309271,
+                -0.1083938494052349
+              ]
+            }
+          }
+        }
+      },
+      "turn": {
+        "measurements": 768,
+        "distance_eligible": 768,
+        "residual_alarms": 767,
+        "accepted": 1,
+        "fits": {
+          "unconstrained": {
+            "displacement_rmse_m": 0.2574779575490014,
+            "lateral_displacement_rmse_m": 0.25380435385595923,
+            "yaw_rmse_deg": 0.5152492317639427,
+            "lateral_coverage_95": 0.0,
+            "mean_lateral_width_95_m": 0.1181410190486578,
+            "yaw_coverage_95": 0.93359375,
+            "mean_yaw_width_95_deg": 1.9632278735362778,
+            "lateral_bias_cm": 25.201355172114585,
+            "yaw_bias_deg": 0.02122395833333218
+          },
+          "exact": {
+            "displacement_rmse_m": 0.15217257479427124,
+            "lateral_displacement_rmse_m": 0.1458463453357138,
+            "yaw_rmse_deg": 2.1096485996879455,
+            "lateral_coverage_95": 0.0,
+            "mean_lateral_width_95_m": 0.08910869838396791,
+            "yaw_coverage_95": 0.0,
+            "mean_yaw_width_95_deg": 1.2890465070256618,
+            "lateral_bias_cm": 14.399419513985967,
+            "yaw_bias_deg": 2.082983688550487,
+            "rmse_change_95_ci": {
+              "lateral_cm": [
+                -10.92780871401665,
+                -10.655185364096592
+              ],
+              "yaw_deg": [
+                1.5654339477982524,
+                1.6249835688236935
+              ]
+            }
+          },
+          "soft": {
+            "displacement_rmse_m": 0.19701730800760675,
+            "lateral_displacement_rmse_m": 0.1921816993588436,
+            "yaw_rmse_deg": 1.2512786240070433,
+            "lateral_coverage_95": 0.0,
+            "mean_lateral_width_95_m": 0.10265254159792124,
+            "yaw_coverage_95": 0.14973958333333334,
+            "mean_yaw_width_95_deg": 1.6149291052357744,
+            "lateral_bias_cm": 19.062270020138804,
+            "yaw_bias_deg": 1.193019042669518,
+            "rmse_change_95_ci": {
+              "lateral_cm": [
+                -6.2372879770885294,
+                -6.082280514263379
+              ],
+              "yaw_deg": [
+                0.7061565077549687,
+                0.7660433410816037
+              ]
+            }
+          },
+          "gated_soft": {
+            "displacement_rmse_m": 0.25744861121637275,
+            "lateral_displacement_rmse_m": 0.2537748219525735,
+            "yaw_rmse_deg": 0.517710469874904,
+            "lateral_coverage_95": 0.0,
+            "mean_lateral_width_95_m": 0.1181207814140963,
+            "yaw_coverage_95": 0.93359375,
+            "mean_yaw_width_95_deg": 1.9627785103279782,
+            "lateral_bias_cm": 25.197758559118796,
+            "yaw_bias_deg": 0.021906604407162186,
+            "rmse_change_95_ci": {
+              "lateral_cm": [
+                -0.008898297593494586,
+                0.0
+              ],
+              "yaw_deg": [
+                0.0,
+                0.007499501190143312
+              ]
+            }
+          }
+        }
+      },
+      "stop": {
+        "measurements": 768,
+        "distance_eligible": 0,
+        "residual_alarms": 0,
+        "accepted": 0,
+        "fits": {
+          "unconstrained": {
+            "displacement_rmse_m": 0.04247548312458219,
+            "lateral_displacement_rmse_m": 0.03048025846526588,
+            "yaw_rmse_deg": 0.5149458911704518,
+            "lateral_coverage_95": 0.953125,
+            "mean_lateral_width_95_m": 0.1181410190486578,
+            "yaw_coverage_95": 0.9401041666666666,
+            "mean_yaw_width_95_deg": 1.9632278735362778,
+            "lateral_bias_cm": 0.1286074665249209,
+            "yaw_bias_deg": 0.010286458333333609
+          },
+          "exact": {
+            "displacement_rmse_m": 0.04247548312458219,
+            "lateral_displacement_rmse_m": 0.03048025846526588,
+            "yaw_rmse_deg": 0.5149458911704518,
+            "lateral_coverage_95": 0.953125,
+            "mean_lateral_width_95_m": 0.1181410190486578,
+            "yaw_coverage_95": 0.9401041666666666,
+            "mean_yaw_width_95_deg": 1.9632278735362778,
+            "lateral_bias_cm": 0.1286074665249209,
+            "yaw_bias_deg": 0.010286458333333609,
+            "rmse_change_95_ci": {
+              "lateral_cm": [
+                0.0,
+                0.0
+              ],
+              "yaw_deg": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "soft": {
+            "displacement_rmse_m": 0.04247548312458219,
+            "lateral_displacement_rmse_m": 0.03048025846526588,
+            "yaw_rmse_deg": 0.5149458911704518,
+            "lateral_coverage_95": 0.953125,
+            "mean_lateral_width_95_m": 0.1181410190486578,
+            "yaw_coverage_95": 0.9401041666666666,
+            "mean_yaw_width_95_deg": 1.9632278735362778,
+            "lateral_bias_cm": 0.1286074665249209,
+            "yaw_bias_deg": 0.010286458333333609,
+            "rmse_change_95_ci": {
+              "lateral_cm": [
+                0.0,
+                0.0
+              ],
+              "yaw_deg": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "gated_soft": {
+            "displacement_rmse_m": 0.04247548312458219,
+            "lateral_displacement_rmse_m": 0.03048025846526588,
+            "yaw_rmse_deg": 0.5149458911704518,
+            "lateral_coverage_95": 0.953125,
+            "mean_lateral_width_95_m": 0.1181410190486578,
+            "yaw_coverage_95": 0.9401041666666666,
+            "mean_yaw_width_95_deg": 1.9632278735362778,
+            "lateral_bias_cm": 0.1286074665249209,
+            "yaw_bias_deg": 0.010286458333333609,
+            "rmse_change_95_ci": {
+              "lateral_cm": [
+                0.0,
+                0.0
+              ],
+              "yaw_deg": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      },
+      "lateral_motion": {
+        "measurements": 768,
+        "distance_eligible": 768,
+        "residual_alarms": 568,
+        "accepted": 200,
+        "fits": {
+          "unconstrained": {
+            "displacement_rmse_m": 0.04262005991007534,
+            "lateral_displacement_rmse_m": 0.030500187329027578,
+            "yaw_rmse_deg": 0.49205934178037064,
+            "lateral_coverage_95": 0.94921875,
+            "mean_lateral_width_95_m": 0.1181410190486578,
+            "yaw_coverage_95": 0.94921875,
+            "mean_yaw_width_95_deg": 1.9632278735362778,
+            "lateral_bias_cm": -0.06942111977407933,
+            "yaw_bias_deg": 0.007421875000000464
+          },
+          "exact": {
+            "displacement_rmse_m": 0.07427562687527847,
+            "lateral_displacement_rmse_m": 0.06803499483640679,
+            "yaw_rmse_deg": 1.272002114336654,
+            "lateral_coverage_95": 0.19140625,
+            "mean_lateral_width_95_m": 0.08946406017666957,
+            "yaw_coverage_95": 0.033854166666666664,
+            "mean_yaw_width_95_deg": 1.28222619492237,
+            "lateral_bias_cm": -6.415907428747357,
+            "yaw_bias_deg": 1.230154555852183,
+            "rmse_change_95_ci": {
+              "lateral_cm": [
+                3.5591743622626297,
+                3.937017957653396
+              ],
+              "yaw_deg": [
+                0.7443763462910283,
+                0.8149073648164126
+              ]
+            }
+          },
+          "soft": {
+            "displacement_rmse_m": 0.053347122851078614,
+            "lateral_displacement_rmse_m": 0.044257513540891975,
+            "yaw_rmse_deg": 0.7912423518357655,
+            "lateral_coverage_95": 0.7239583333333334,
+            "mean_lateral_width_95_m": 0.1027527518889864,
+            "yaw_coverage_95": 0.6106770833333334,
+            "mean_yaw_width_95_deg": 1.6100557168996235,
+            "lateral_bias_cm": -3.6929564885501005,
+            "yaw_bias_deg": 0.7055618123005346,
+            "rmse_change_95_ci": {
+              "lateral_cm": [
+                1.2017753604093386,
+                1.541609590532836
+              ],
+              "yaw_deg": [
+                0.26799690360103856,
+                0.3296379965515934
+              ]
+            }
+          },
+          "gated_soft": {
+            "displacement_rmse_m": 0.047380786401167115,
+            "lateral_displacement_rmse_m": 0.036864076513720305,
+            "yaw_rmse_deg": 0.6179487376134517,
+            "lateral_coverage_95": 0.85546875,
+            "mean_lateral_width_95_m": 0.11413463656148233,
+            "yaw_coverage_95": 0.8046875,
+            "mean_yaw_width_95_deg": 1.8712152012035106,
+            "lateral_bias_cm": -0.6450930503042925,
+            "yaw_bias_deg": 0.11837873423731421,
+            "rmse_change_95_ci": {
+              "lateral_cm": [
+                0.5471573728011803,
+                0.7290566413916051
+              ],
+              "yaw_deg": [
+                0.11031064667130705,
+                0.14176743145272436
+              ]
+            }
+          }
+        }
+      }
+    },
+    "aligned_point_stale_yaw": {
+      "straight": {
+        "measurements": 768,
+        "distance_eligible": 768,
+        "residual_alarms": 5,
+        "accepted": 0,
+        "fits": {
+          "unconstrained": {
+            "displacement_rmse_m": 0.04515017664031585,
+            "lateral_displacement_rmse_m": 0.0335045804262941,
+            "yaw_rmse_deg": 0.49015038083565104,
+            "lateral_coverage_95": 0.95703125,
+            "mean_lateral_width_95_m": 0.1316756006705104,
+            "yaw_coverage_95": 0.9453125,
+            "mean_yaw_width_95_deg": 1.9632278735362778,
+            "lateral_bias_cm": 0.16779363468280548,
+            "yaw_bias_deg": 0.01940104166667012
+          },
+          "exact": {
+            "displacement_rmse_m": 0.038582947929377276,
+            "lateral_displacement_rmse_m": 0.023925431302716876,
+            "yaw_rmse_deg": 0.3426562680749234,
+            "lateral_coverage_95": 0.95703125,
+            "mean_lateral_width_95_m": 0.09492899814465412,
+            "yaw_coverage_95": 0.95703125,
+            "mean_yaw_width_95_deg": 1.3605507909076466,
+            "lateral_bias_cm": 0.15254496602760206,
+            "yaw_bias_deg": 0.02180351987634245,
+            "rmse_change_95_ci": {
+              "lateral_cm": [
+                -1.1016854216516658,
+                -0.8103757172138639
+              ],
+              "yaw_deg": [
+                -0.1706325528537286,
+                -0.12394096787616073
+              ]
+            }
+          },
+          "soft": {
+            "displacement_rmse_m": 0.03979605528082824,
+            "lateral_displacement_rmse_m": 0.025840074692593983,
+            "yaw_rmse_deg": 0.36939796442760164,
+            "lateral_coverage_95": 0.9752604166666666,
+            "mean_lateral_width_95_m": 0.11128829980010009,
+            "yaw_coverage_95": 0.9752604166666666,
+            "mean_yaw_width_95_deg": 1.6317443336351192,
+            "lateral_bias_cm": 0.15883189327792113,
+            "yaw_bias_deg": 0.020812989260966367,
+            "rmse_change_95_ci": {
+              "lateral_cm": [
+                -0.8524014121999005,
+                -0.6765873184299059
+              ],
+              "yaw_deg": [
+                -0.13469699826850573,
+                -0.10632113561949362
+              ]
+            }
+          },
+          "gated_soft": {
+            "displacement_rmse_m": 0.04515017664031585,
+            "lateral_displacement_rmse_m": 0.0335045804262941,
+            "yaw_rmse_deg": 0.49015038083565104,
+            "lateral_coverage_95": 0.95703125,
+            "mean_lateral_width_95_m": 0.1316756006705104,
+            "yaw_coverage_95": 0.9453125,
+            "mean_yaw_width_95_deg": 1.9632278735362778,
+            "lateral_bias_cm": 0.16779363468280548,
+            "yaw_bias_deg": 0.01940104166667012,
+            "rmse_change_95_ci": {
+              "lateral_cm": [
+                0.0,
+                0.0
+              ],
+              "yaw_deg": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      },
+      "turn": {
+        "measurements": 768,
+        "distance_eligible": 768,
+        "residual_alarms": 740,
+        "accepted": 0,
+        "fits": {
+          "unconstrained": {
+            "displacement_rmse_m": 0.044520034186659625,
+            "lateral_displacement_rmse_m": 0.03344800822696935,
+            "yaw_rmse_deg": 3.022935331897349,
+            "lateral_coverage_95": 0.9518229166666666,
+            "mean_lateral_width_95_m": 0.1315359277456556,
+            "yaw_coverage_95": 0.0,
+            "mean_yaw_width_95_deg": 1.9632278735362778,
+            "lateral_bias_cm": 0.08928288524042183,
+            "yaw_bias_deg": -2.978776041666664
+          },
+          "exact": {
+            "displacement_rmse_m": 0.10644670333959173,
+            "lateral_displacement_rmse_m": 0.10227479414919946,
+            "yaw_rmse_deg": 1.4664889265594883,
+            "lateral_coverage_95": 0.01171875,
+            "mean_lateral_width_95_m": 0.09491616523097275,
+            "yaw_coverage_95": 0.013020833333333334,
+            "mean_yaw_width_95_deg": 1.360686609342655,
+            "lateral_bias_cm": -9.923795301388013,
+            "yaw_bias_deg": -1.4228087101098017,
+            "rmse_change_95_ci": {
+              "lateral_cm": [
+                6.691933475204973,
+                7.065247681410979
+              ],
+              "yaw_deg": [
+                -1.5822773370308696,
+                -1.5294898914921529
+              ]
+            }
+          },
+          "soft": {
+            "displacement_rmse_m": 0.07057158021180997,
+            "lateral_displacement_rmse_m": 0.0641409578451785,
+            "yaw_rmse_deg": 2.091728968751238,
+            "lateral_coverage_95": 0.47265625,
+            "mean_lateral_width_95_m": 0.11126277169736004,
+            "yaw_coverage_95": 0.0,
+            "mean_yaw_width_95_deg": 1.632601489676705,
+            "lateral_bias_cm": -5.853793690752904,
+            "yaw_bias_deg": -2.0552398294705854,
+            "rmse_change_95_ci": {
+              "lateral_cm": [
+                2.8915207742613425,
+                3.2373893784489867
+              ],
+              "yaw_deg": [
+                -0.9463407234413826,
+                -0.9152228133278668
+              ]
+            }
+          },
+          "gated_soft": {
+            "displacement_rmse_m": 0.044520034186659625,
+            "lateral_displacement_rmse_m": 0.03344800822696935,
+            "yaw_rmse_deg": 3.022935331897349,
+            "lateral_coverage_95": 0.9518229166666666,
+            "mean_lateral_width_95_m": 0.1315359277456556,
+            "yaw_coverage_95": 0.0,
+            "mean_yaw_width_95_deg": 1.9632278735362778,
+            "lateral_bias_cm": 0.08928288524042183,
+            "yaw_bias_deg": -2.978776041666664,
+            "rmse_change_95_ci": {
+              "lateral_cm": [
+                0.0,
+                0.0
+              ],
+              "yaw_deg": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      },
+      "stop": {
+        "measurements": 768,
+        "distance_eligible": 0,
+        "residual_alarms": 0,
+        "accepted": 0,
+        "fits": {
+          "unconstrained": {
+            "displacement_rmse_m": 0.045441855810619734,
+            "lateral_displacement_rmse_m": 0.03449548218145745,
+            "yaw_rmse_deg": 0.5149458911704518,
+            "lateral_coverage_95": 0.9361979166666666,
+            "mean_lateral_width_95_m": 0.13167572951388676,
+            "yaw_coverage_95": 0.9401041666666666,
+            "mean_yaw_width_95_deg": 1.9632278735362778,
+            "lateral_bias_cm": 0.1397726828803421,
+            "yaw_bias_deg": 0.010286458333333609
+          },
+          "exact": {
+            "displacement_rmse_m": 0.045441855810619734,
+            "lateral_displacement_rmse_m": 0.03449548218145745,
+            "yaw_rmse_deg": 0.5149458911704518,
+            "lateral_coverage_95": 0.9361979166666666,
+            "mean_lateral_width_95_m": 0.13167572951388676,
+            "yaw_coverage_95": 0.9401041666666666,
+            "mean_yaw_width_95_deg": 1.9632278735362778,
+            "lateral_bias_cm": 0.1397726828803421,
+            "yaw_bias_deg": 0.010286458333333609,
+            "rmse_change_95_ci": {
+              "lateral_cm": [
+                0.0,
+                0.0
+              ],
+              "yaw_deg": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "soft": {
+            "displacement_rmse_m": 0.045441855810619734,
+            "lateral_displacement_rmse_m": 0.03449548218145745,
+            "yaw_rmse_deg": 0.5149458911704518,
+            "lateral_coverage_95": 0.9361979166666666,
+            "mean_lateral_width_95_m": 0.13167572951388676,
+            "yaw_coverage_95": 0.9401041666666666,
+            "mean_yaw_width_95_deg": 1.9632278735362778,
+            "lateral_bias_cm": 0.1397726828803421,
+            "yaw_bias_deg": 0.010286458333333609,
+            "rmse_change_95_ci": {
+              "lateral_cm": [
+                0.0,
+                0.0
+              ],
+              "yaw_deg": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "gated_soft": {
+            "displacement_rmse_m": 0.045441855810619734,
+            "lateral_displacement_rmse_m": 0.03449548218145745,
+            "yaw_rmse_deg": 0.5149458911704518,
+            "lateral_coverage_95": 0.9361979166666666,
+            "mean_lateral_width_95_m": 0.13167572951388676,
+            "yaw_coverage_95": 0.9401041666666666,
+            "mean_yaw_width_95_deg": 1.9632278735362778,
+            "lateral_bias_cm": 0.1397726828803421,
+            "yaw_bias_deg": 0.010286458333333609,
+            "rmse_change_95_ci": {
+              "lateral_cm": [
+                0.0,
+                0.0
+              ],
+              "yaw_deg": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      },
+      "lateral_motion": {
+        "measurements": 768,
+        "distance_eligible": 768,
+        "residual_alarms": 529,
+        "accepted": 0,
+        "fits": {
+          "unconstrained": {
+            "displacement_rmse_m": 0.04429162444551988,
+            "lateral_displacement_rmse_m": 0.03272728683715108,
+            "yaw_rmse_deg": 0.49205934178037064,
+            "lateral_coverage_95": 0.9583333333333334,
+            "mean_lateral_width_95_m": 0.13167565574425757,
+            "yaw_coverage_95": 0.94921875,
+            "mean_yaw_width_95_deg": 1.9632278735362778,
+            "lateral_bias_cm": -0.08145277821037662,
+            "yaw_bias_deg": 0.007421875000000464
+          },
+          "exact": {
+            "displacement_rmse_m": 0.08160922382407695,
+            "lateral_displacement_rmse_m": 0.07598356185300296,
+            "yaw_rmse_deg": 1.1648981006418369,
+            "lateral_coverage_95": 0.15364583333333334,
+            "mean_lateral_width_95_m": 0.09492952307539519,
+            "yaw_coverage_95": 0.10416666666666667,
+            "mean_yaw_width_95_deg": 1.3605440334819452,
+            "lateral_bias_cm": -7.221453689848091,
+            "yaw_bias_deg": 1.1147941740203438,
+            "rmse_change_95_ci": {
+              "lateral_cm": [
+                4.107832145281228,
+                4.537847480273809
+              ],
+              "yaw_deg": [
+                0.6370215920625686,
+                0.7073962277369502
+              ]
+            }
+          },
+          "soft": {
+            "displacement_rmse_m": 0.05831472073901847,
+            "lateral_displacement_rmse_m": 0.05012873107363396,
+            "yaw_rmse_deg": 0.7613133447978259,
+            "lateral_coverage_95": 0.7044270833333334,
+            "mean_lateral_width_95_m": 0.11128856970630563,
+            "yaw_coverage_95": 0.6432291666666666,
+            "mean_yaw_width_95_deg": 1.6317410807761354,
+            "lateral_bias_cm": -4.328594864947919,
+            "yaw_bias_deg": 0.666144072599455,
+            "rmse_change_95_ci": {
+              "lateral_cm": [
+                1.5419058519188789,
+                1.9318766567653176
+              ],
+              "yaw_deg": [
+                0.23750739853688346,
+                0.2996756389158541
+              ]
+            }
+          },
+          "gated_soft": {
+            "displacement_rmse_m": 0.04429162444551988,
+            "lateral_displacement_rmse_m": 0.03272728683715108,
+            "yaw_rmse_deg": 0.49205934178037064,
+            "lateral_coverage_95": 0.9583333333333334,
+            "mean_lateral_width_95_m": 0.13167565574425757,
+            "yaw_coverage_95": 0.94921875,
+            "mean_yaw_width_95_deg": 1.9632278735362778,
+            "lateral_bias_cm": -0.08145277821037662,
+            "yaw_bias_deg": 0.007421875000000464,
+            "rmse_change_95_ci": {
+              "lateral_cm": [
+                0.0,
+                0.0
+              ],
+              "yaw_deg": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      }
+    },
+    "aligned_point_buffered_yaw": {
+      "straight": {
+        "measurements": 768,
+        "distance_eligible": 768,
+        "residual_alarms": 5,
+        "accepted": 763,
+        "fits": {
+          "unconstrained": {
+            "displacement_rmse_m": 0.04515017664031585,
+            "lateral_displacement_rmse_m": 0.0335045804262941,
+            "yaw_rmse_deg": 0.49015038083565104,
+            "lateral_coverage_95": 0.95703125,
+            "mean_lateral_width_95_m": 0.1316756006705104,
+            "yaw_coverage_95": 0.9453125,
+            "mean_yaw_width_95_deg": 1.9632278735362778,
+            "lateral_bias_cm": 0.16779363468280548,
+            "yaw_bias_deg": 0.01940104166667012
+          },
+          "exact": {
+            "displacement_rmse_m": 0.038582947929377276,
+            "lateral_displacement_rmse_m": 0.023925431302716876,
+            "yaw_rmse_deg": 0.3426562680749234,
+            "lateral_coverage_95": 0.95703125,
+            "mean_lateral_width_95_m": 0.09492899814465412,
+            "yaw_coverage_95": 0.95703125,
+            "mean_yaw_width_95_deg": 1.3605507909076466,
+            "lateral_bias_cm": 0.15254496602760206,
+            "yaw_bias_deg": 0.02180351987634245,
+            "rmse_change_95_ci": {
+              "lateral_cm": [
+                -1.1016854216516658,
+                -0.8103757172138639
+              ],
+              "yaw_deg": [
+                -0.1706325528537286,
+                -0.12394096787616073
+              ]
+            }
+          },
+          "soft": {
+            "displacement_rmse_m": 0.03979605528082824,
+            "lateral_displacement_rmse_m": 0.025840074692593983,
+            "yaw_rmse_deg": 0.36939796442760164,
+            "lateral_coverage_95": 0.9752604166666666,
+            "mean_lateral_width_95_m": 0.11128829980010009,
+            "yaw_coverage_95": 0.9752604166666666,
+            "mean_yaw_width_95_deg": 1.6317443336351192,
+            "lateral_bias_cm": 0.15883189327792113,
+            "yaw_bias_deg": 0.020812989260966367,
+            "rmse_change_95_ci": {
+              "lateral_cm": [
+                -0.8524014121999005,
+                -0.6765873184299059
+              ],
+              "yaw_deg": [
+                -0.13469699826850573,
+                -0.10632113561949362
+              ]
+            }
+          },
+          "gated_soft": {
+            "displacement_rmse_m": 0.040063084311807586,
+            "lateral_displacement_rmse_m": 0.026249234830164385,
+            "yaw_rmse_deg": 0.37673177232901006,
+            "lateral_coverage_95": 0.9752604166666666,
+            "mean_lateral_width_95_m": 0.1114208028603753,
+            "yaw_coverage_95": 0.9713541666666666,
+            "mean_yaw_width_95_deg": 1.6339117015469082,
+            "lateral_bias_cm": 0.15333078105984574,
+            "yaw_bias_deg": 0.021659608003407122,
+            "rmse_change_95_ci": {
+              "lateral_cm": [
+                -0.8056874865444792,
+                -0.6423507652680948
+              ],
+              "yaw_deg": [
+                -0.1275754673351111,
+                -0.09885637991256183
+              ]
+            }
+          }
+        }
+      },
+      "turn": {
+        "measurements": 768,
+        "distance_eligible": 768,
+        "residual_alarms": 5,
+        "accepted": 763,
+        "fits": {
+          "unconstrained": {
+            "displacement_rmse_m": 0.044520034186659625,
+            "lateral_displacement_rmse_m": 0.03344800822696935,
+            "yaw_rmse_deg": 0.5152492317639427,
+            "lateral_coverage_95": 0.9518229166666666,
+            "mean_lateral_width_95_m": 0.1315359277456556,
+            "yaw_coverage_95": 0.93359375,
+            "mean_yaw_width_95_deg": 1.9632278735362778,
+            "lateral_bias_cm": 0.08928288524042183,
+            "yaw_bias_deg": 0.02122395833333218
+          },
+          "exact": {
+            "displacement_rmse_m": 0.03842304916795669,
+            "lateral_displacement_rmse_m": 0.024795578577510965,
+            "yaw_rmse_deg": 0.3561085085819084,
+            "lateral_coverage_95": 0.9518229166666666,
+            "mean_lateral_width_95_m": 0.09481335392472756,
+            "yaw_coverage_95": 0.9518229166666666,
+            "mean_yaw_width_95_deg": 1.3607881993191329,
+            "lateral_bias_cm": 0.11680740032644138,
+            "yaw_bias_deg": 0.016873913311811508,
+            "rmse_change_95_ci": {
+              "lateral_cm": [
+                -1.021177851802766,
+                -0.7077840551915167
+              ],
+              "yaw_deg": [
+                -0.18096382070532138,
+                -0.13693503070627638
+              ]
+            }
+          },
+          "soft": {
+            "displacement_rmse_m": 0.03938254618472219,
+            "lateral_displacement_rmse_m": 0.026246342863311987,
+            "yaw_rmse_deg": 0.38934514131711523,
+            "lateral_coverage_95": 0.97265625,
+            "mean_lateral_width_95_m": 0.11118489233649533,
+            "yaw_coverage_95": 0.9635416666666666,
+            "mean_yaw_width_95_deg": 1.6322279320115742,
+            "lateral_bias_cm": 0.1058788601193278,
+            "yaw_bias_deg": 0.018601245597112927,
+            "rmse_change_95_ci": {
+              "lateral_cm": [
+                -0.8113532161917207,
+                -0.6280905767237549
+              ],
+              "yaw_deg": [
+                -0.13868543244885737,
+                -0.11296713143878408
+              ]
+            }
+          },
+          "gated_soft": {
+            "displacement_rmse_m": 0.03969243421807353,
+            "lateral_displacement_rmse_m": 0.026709424147996798,
+            "yaw_rmse_deg": 0.3988411908924007,
+            "lateral_coverage_95": 0.96875,
+            "mean_lateral_width_95_m": 0.11131726459755294,
+            "yaw_coverage_95": 0.9609375,
+            "mean_yaw_width_95_deg": 1.6343856827469696,
+            "lateral_bias_cm": 0.10288800223490215,
+            "yaw_bias_deg": 0.019064559580103634,
+            "rmse_change_95_ci": {
+              "lateral_cm": [
+                -0.76292784822849,
+                -0.5839441636548411
+              ],
+              "yaw_deg": [
+                -0.1279867896590235,
+                -0.10440214073560715
+              ]
+            }
+          }
+        }
+      },
+      "stop": {
+        "measurements": 768,
+        "distance_eligible": 0,
+        "residual_alarms": 0,
+        "accepted": 0,
+        "fits": {
+          "unconstrained": {
+            "displacement_rmse_m": 0.045441855810619734,
+            "lateral_displacement_rmse_m": 0.03449548218145745,
+            "yaw_rmse_deg": 0.5149458911704518,
+            "lateral_coverage_95": 0.9361979166666666,
+            "mean_lateral_width_95_m": 0.13167572951388676,
+            "yaw_coverage_95": 0.9401041666666666,
+            "mean_yaw_width_95_deg": 1.9632278735362778,
+            "lateral_bias_cm": 0.1397726828803421,
+            "yaw_bias_deg": 0.010286458333333609
+          },
+          "exact": {
+            "displacement_rmse_m": 0.045441855810619734,
+            "lateral_displacement_rmse_m": 0.03449548218145745,
+            "yaw_rmse_deg": 0.5149458911704518,
+            "lateral_coverage_95": 0.9361979166666666,
+            "mean_lateral_width_95_m": 0.13167572951388676,
+            "yaw_coverage_95": 0.9401041666666666,
+            "mean_yaw_width_95_deg": 1.9632278735362778,
+            "lateral_bias_cm": 0.1397726828803421,
+            "yaw_bias_deg": 0.010286458333333609,
+            "rmse_change_95_ci": {
+              "lateral_cm": [
+                0.0,
+                0.0
+              ],
+              "yaw_deg": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "soft": {
+            "displacement_rmse_m": 0.045441855810619734,
+            "lateral_displacement_rmse_m": 0.03449548218145745,
+            "yaw_rmse_deg": 0.5149458911704518,
+            "lateral_coverage_95": 0.9361979166666666,
+            "mean_lateral_width_95_m": 0.13167572951388676,
+            "yaw_coverage_95": 0.9401041666666666,
+            "mean_yaw_width_95_deg": 1.9632278735362778,
+            "lateral_bias_cm": 0.1397726828803421,
+            "yaw_bias_deg": 0.010286458333333609,
+            "rmse_change_95_ci": {
+              "lateral_cm": [
+                0.0,
+                0.0
+              ],
+              "yaw_deg": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "gated_soft": {
+            "displacement_rmse_m": 0.045441855810619734,
+            "lateral_displacement_rmse_m": 0.03449548218145745,
+            "yaw_rmse_deg": 0.5149458911704518,
+            "lateral_coverage_95": 0.9361979166666666,
+            "mean_lateral_width_95_m": 0.13167572951388676,
+            "yaw_coverage_95": 0.9401041666666666,
+            "mean_yaw_width_95_deg": 1.9632278735362778,
+            "lateral_bias_cm": 0.1397726828803421,
+            "yaw_bias_deg": 0.010286458333333609,
+            "rmse_change_95_ci": {
+              "lateral_cm": [
+                0.0,
+                0.0
+              ],
+              "yaw_deg": [
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      },
+      "lateral_motion": {
+        "measurements": 768,
+        "distance_eligible": 768,
+        "residual_alarms": 529,
+        "accepted": 239,
+        "fits": {
+          "unconstrained": {
+            "displacement_rmse_m": 0.04429162444551988,
+            "lateral_displacement_rmse_m": 0.03272728683715108,
+            "yaw_rmse_deg": 0.49205934178037064,
+            "lateral_coverage_95": 0.9583333333333334,
+            "mean_lateral_width_95_m": 0.13167565574425757,
+            "yaw_coverage_95": 0.94921875,
+            "mean_yaw_width_95_deg": 1.9632278735362778,
+            "lateral_bias_cm": -0.08145277821037662,
+            "yaw_bias_deg": 0.007421875000000464
+          },
+          "exact": {
+            "displacement_rmse_m": 0.08160922382407695,
+            "lateral_displacement_rmse_m": 0.07598356185300296,
+            "yaw_rmse_deg": 1.1648981006418369,
+            "lateral_coverage_95": 0.15364583333333334,
+            "mean_lateral_width_95_m": 0.09492952307539519,
+            "yaw_coverage_95": 0.10416666666666667,
+            "mean_yaw_width_95_deg": 1.3605440334819452,
+            "lateral_bias_cm": -7.221453689848091,
+            "yaw_bias_deg": 1.1147941740203438,
+            "rmse_change_95_ci": {
+              "lateral_cm": [
+                4.107832145281228,
+                4.537847480273809
+              ],
+              "yaw_deg": [
+                0.6370215920625686,
+                0.7073962277369502
+              ]
+            }
+          },
+          "soft": {
+            "displacement_rmse_m": 0.05831472073901847,
+            "lateral_displacement_rmse_m": 0.05012873107363396,
+            "yaw_rmse_deg": 0.7613133447978259,
+            "lateral_coverage_95": 0.7044270833333334,
+            "mean_lateral_width_95_m": 0.11128856970630563,
+            "yaw_coverage_95": 0.6432291666666666,
+            "mean_yaw_width_95_deg": 1.6317410807761354,
+            "lateral_bias_cm": -4.328594864947919,
+            "yaw_bias_deg": 0.666144072599455,
+            "rmse_change_95_ci": {
+              "lateral_cm": [
+                1.5419058519188789,
+                1.9318766567653176
+              ],
+              "yaw_deg": [
+                0.23750739853688346,
+                0.2996756389158541
+              ]
+            }
+          },
+          "gated_soft": {
+            "displacement_rmse_m": 0.051157089737837017,
+            "lateral_displacement_rmse_m": 0.04156393136576678,
+            "yaw_rmse_deg": 0.6251638043773156,
+            "lateral_coverage_95": 0.8502604166666666,
+            "mean_lateral_width_95_m": 0.1253299121311475,
+            "yaw_coverage_95": 0.80078125,
+            "mean_yaw_width_95_deg": 1.8600734750555032,
+            "lateral_bias_cm": -0.9131691144358354,
+            "yaw_bias_deg": 0.13640426994048385,
+            "rmse_change_95_ci": {
+              "lateral_cm": [
+                0.7840663981930707,
+                0.9876801037104602
+              ],
+              "yaw_deg": [
+                0.11794331870835083,
+                0.14900635059301218
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "kitti_pose_replay": {
+    "reference": {
+      "camera_lever_arm_in_lidar_frame_m": [
+        0.3335047675348101,
+        -0.0047961081071656265
+      ],
+      "reference_lateral_rms_cm": {
+        "turn": {
+          "camera": 37.70518191034306,
+          "lidar": 25.91603235895188
+        },
+        "other": {
+          "camera": 7.299226109158595,
+          "lidar": 5.328652953905396
+        }
+      }
+    },
+    "cases": {
+      "sensor_point_as_base": {
+        "turn": {
+          "measurements": 960,
+          "distance_eligible": 960,
+          "residual_alarms": 702,
+          "accepted": 258,
+          "fits": {
+            "unconstrained": {
+              "displacement_rmse_m": 0.1289875350297149,
+              "lateral_displacement_rmse_m": 0.1253007034879979,
+              "yaw_rmse_deg": 0.5064008756810187,
+              "lateral_coverage_95": 0.2708333333333333,
+              "mean_lateral_width_95_m": 0.1181410190486578,
+              "yaw_coverage_95": 0.9489583333333333,
+              "mean_yaw_width_95_deg": 1.9632278735362778,
+              "lateral_bias_cm": 0.9986584786269336,
+              "yaw_bias_deg": 0.01867985005953504
+            },
+            "exact": {
+              "displacement_rmse_m": 0.09892946963239939,
+              "lateral_displacement_rmse_m": 0.09406370861191063,
+              "yaw_rmse_deg": 3.0183163807360214,
+              "lateral_coverage_95": 0.41041666666666665,
+              "mean_lateral_width_95_m": 0.08611345325959284,
+              "yaw_coverage_95": 0.15625,
+              "mean_yaw_width_95_deg": 1.2577397728116553,
+              "lateral_bias_cm": -4.397073114112366,
+              "yaw_bias_deg": 0.24633599649978727,
+              "rmse_change_95_ci": {
+                "lateral_cm": [
+                  -3.3785949676031577,
+                  -2.8763856832398957
+                ],
+                "yaw_deg": [
+                  2.4834600204287574,
+                  2.5412817233328933
+                ]
+              }
+            },
+            "soft": {
+              "displacement_rmse_m": 0.05570118585780921,
+              "lateral_displacement_rmse_m": 0.046531804829323516,
+              "yaw_rmse_deg": 1.7069465453333277,
+              "lateral_coverage_95": 0.7416666666666667,
+              "mean_lateral_width_95_m": 0.10341751565045389,
+              "yaw_coverage_95": 0.334375,
+              "mean_yaw_width_95_deg": 1.5547938012787998,
+              "lateral_bias_cm": -0.9217279445885328,
+              "yaw_bias_deg": -0.001761798615395277,
+              "rmse_change_95_ci": {
+                "lateral_cm": [
+                  -8.007665392680808,
+                  -7.748520348587101
+                ],
+                "yaw_deg": [
+                  1.1716962952739527,
+                  1.2287889993741057
+                ]
+              }
+            },
+            "gated_soft": {
+              "displacement_rmse_m": 0.12804689712946407,
+              "lateral_displacement_rmse_m": 0.12433199212665794,
+              "yaw_rmse_deg": 0.539023156590185,
+              "lateral_coverage_95": 0.290625,
+              "mean_lateral_width_95_m": 0.1153805194193858,
+              "yaw_coverage_95": 0.8802083333333334,
+              "mean_yaw_width_95_deg": 1.7893894059032478,
+              "lateral_bias_cm": 0.9132185260742981,
+              "yaw_bias_deg": 0.02959251325587264,
+              "rmse_change_95_ci": {
+                "lateral_cm": [
+                  -0.11444084202832232,
+                  -0.08016659603400789
+                ],
+                "yaw_deg": [
+                  0.022297607339952712,
+                  0.04318336616289932
+                ]
+              }
+            }
+          }
+        },
+        "other": {
+          "measurements": 1920,
+          "distance_eligible": 1920,
+          "residual_alarms": 102,
+          "accepted": 1818,
+          "fits": {
+            "unconstrained": {
+              "displacement_rmse_m": 0.04468838394052111,
+              "lateral_displacement_rmse_m": 0.03272150957808344,
+              "yaw_rmse_deg": 0.4875029352164162,
+              "lateral_coverage_95": 0.9265625,
+              "mean_lateral_width_95_m": 0.1181410190486578,
+              "yaw_coverage_95": 0.9578125,
+              "mean_yaw_width_95_deg": 1.9632278735362778,
+              "lateral_bias_cm": 0.4278450800616746,
+              "yaw_bias_deg": 0.019909929537276404
+            },
+            "exact": {
+              "displacement_rmse_m": 0.04085288153887084,
+              "lateral_displacement_rmse_m": 0.02724469237056889,
+              "yaw_rmse_deg": 0.47762816699641136,
+              "lateral_coverage_95": 0.9526041666666667,
+              "mean_lateral_width_95_m": 0.1071360311484551,
+              "yaw_coverage_95": 0.6192708333333333,
+              "mean_yaw_width_95_deg": 0.8191683477830802,
+              "lateral_bias_cm": -0.09560201979950748,
+              "yaw_bias_deg": 0.1882518365114061,
+              "rmse_change_95_ci": {
+                "lateral_cm": [
+                  -0.6183529111094535,
+                  -0.4734496190734672
+                ],
+                "yaw_deg": [
+                  -0.02838324588839628,
+                  0.007855287571581349
+                ]
+              }
+            },
+            "soft": {
+              "displacement_rmse_m": 0.04105965475663964,
+              "lateral_displacement_rmse_m": 0.027555328399289317,
+              "yaw_rmse_deg": 0.39499640315191037,
+              "lateral_coverage_95": 0.9567708333333333,
+              "mean_lateral_width_95_m": 0.10998475361084292,
+              "yaw_coverage_95": 0.878125,
+              "mean_yaw_width_95_deg": 1.1860868052903073,
+              "lateral_bias_cm": 0.052099715788954705,
+              "yaw_bias_deg": 0.14404170150039794,
+              "rmse_change_95_ci": {
+                "lateral_cm": [
+                  -0.5682605904093767,
+                  -0.46325481139749736
+                ],
+                "yaw_deg": [
+                  -0.10907587918933152,
+                  -0.07627328508841655
+                ]
+              }
+            },
+            "gated_soft": {
+              "displacement_rmse_m": 0.04225278402474234,
+              "lateral_displacement_rmse_m": 0.029306967001854454,
+              "yaw_rmse_deg": 0.41201395756548914,
+              "lateral_coverage_95": 0.9458333333333333,
+              "mean_lateral_width_95_m": 0.11049127535457084,
+              "yaw_coverage_95": 0.8833333333333333,
+              "mean_yaw_width_95_deg": 1.2227948538656996,
+              "lateral_bias_cm": 0.18298032948854276,
+              "yaw_bias_deg": 0.10224322516321352,
+              "rmse_change_95_ci": {
+                "lateral_cm": [
+                  -0.38515934354027437,
+                  -0.2980426242154613
+                ],
+                "yaw_deg": [
+                  -0.09159266862594126,
+                  -0.05909566558416403
+                ]
+              }
+            }
+          }
+        }
+      },
+      "aligned_point_stale_yaw": {
+        "turn": {
+          "measurements": 960,
+          "distance_eligible": 960,
+          "residual_alarms": 905,
+          "accepted": 0,
+          "fits": {
+            "unconstrained": {
+              "displacement_rmse_m": 0.042576842986866426,
+              "lateral_displacement_rmse_m": 0.029912340102710867,
+              "yaw_rmse_deg": 5.236003946548805,
+              "lateral_coverage_95": 0.9489583333333333,
+              "mean_lateral_width_95_m": 0.11920341569678318,
+              "yaw_coverage_95": 0.041666666666666664,
+              "mean_yaw_width_95_deg": 1.9632278735362778,
+              "lateral_bias_cm": -0.031241098550814587,
+              "yaw_bias_deg": -0.4266326499404644
+            },
+            "exact": {
+              "displacement_rmse_m": 0.28152256414309795,
+              "lateral_displacement_rmse_m": 0.2781742771604715,
+              "yaw_rmse_deg": 0.8667536826269754,
+              "lateral_coverage_95": 0.109375,
+              "mean_lateral_width_95_m": 0.08649727367337164,
+              "yaw_coverage_95": 0.45625,
+              "mean_yaw_width_95_deg": 1.27033567816481,
+              "lateral_bias_cm": -5.006725544439489,
+              "yaw_bias_deg": -0.5154345211894126,
+              "rmse_change_95_ci": {
+                "lateral_cm": [
+                  24.63902037625454,
+                  25.00211569736395
+                ],
+                "yaw_deg": [
+                  -4.400569902127635,
+                  -4.337693706952748
+                ]
+              }
+            },
+            "soft": {
+              "displacement_rmse_m": 0.1558592329427529,
+              "lateral_displacement_rmse_m": 0.15207049684388835,
+              "yaw_rmse_deg": 2.570731902949046,
+              "lateral_coverage_95": 0.25729166666666664,
+              "mean_lateral_width_95_m": 0.10417161455194633,
+              "yaw_coverage_95": 0.20625,
+              "mean_yaw_width_95_deg": 1.561332235870981,
+              "lateral_bias_cm": -1.3924791205160754,
+              "yaw_bias_deg": -0.6831583272145225,
+              "rmse_change_95_ci": {
+                "lateral_cm": [
+                  12.008830300810864,
+                  12.40663363523148
+                ],
+                "yaw_deg": [
+                  -2.682158175282735,
+                  -2.6490948016099627
+                ]
+              }
+            },
+            "gated_soft": {
+              "displacement_rmse_m": 0.042576842986866426,
+              "lateral_displacement_rmse_m": 0.029912340102710867,
+              "yaw_rmse_deg": 5.236003946548805,
+              "lateral_coverage_95": 0.9489583333333333,
+              "mean_lateral_width_95_m": 0.11920341569678318,
+              "yaw_coverage_95": 0.041666666666666664,
+              "mean_yaw_width_95_deg": 1.9632278735362778,
+              "lateral_bias_cm": -0.031241098550814587,
+              "yaw_bias_deg": -0.4266326499404644,
+              "rmse_change_95_ci": {
+                "lateral_cm": [
+                  0.0,
+                  0.0
+                ],
+                "yaw_deg": [
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          }
+        },
+        "other": {
+          "measurements": 1920,
+          "distance_eligible": 1920,
+          "residual_alarms": 353,
+          "accepted": 0,
+          "fits": {
+            "unconstrained": {
+              "displacement_rmse_m": 0.0427584139050752,
+              "lateral_displacement_rmse_m": 0.03003464540032215,
+              "yaw_rmse_deg": 0.7038006498693722,
+              "lateral_coverage_95": 0.9536458333333333,
+              "mean_lateral_width_95_m": 0.11924068195475063,
+              "yaw_coverage_95": 0.8302083333333333,
+              "mean_yaw_width_95_deg": 1.9632278735362778,
+              "lateral_bias_cm": -0.04211614058383429,
+              "yaw_bias_deg": -0.19482965379605713
+            },
+            "exact": {
+              "displacement_rmse_m": 0.04595091329416263,
+              "lateral_displacement_rmse_m": 0.034411051485529726,
+              "yaw_rmse_deg": 0.3425171324612834,
+              "lateral_coverage_95": 0.8755208333333333,
+              "mean_lateral_width_95_m": 0.10795554103786809,
+              "yaw_coverage_95": 0.7859375,
+              "mean_yaw_width_95_deg": 0.8254486937713814,
+              "lateral_bias_cm": -0.9826374633591887,
+              "yaw_bias_deg": 0.1173523846356228,
+              "rmse_change_95_ci": {
+                "lateral_cm": [
+                  0.3432342316461229,
+                  0.5354552817468039
+                ],
+                "yaw_deg": [
+                  -0.384661382619542,
+                  -0.3383431393164677
+                ]
+              }
+            },
+            "soft": {
+              "displacement_rmse_m": 0.043752390270061156,
+              "lateral_displacement_rmse_m": 0.03142041244565762,
+              "yaw_rmse_deg": 0.2717327971194524,
+              "lateral_coverage_95": 0.9192708333333334,
+              "mean_lateral_width_95_m": 0.1108705572445996,
+              "yaw_coverage_95": 0.9682291666666667,
+              "mean_yaw_width_95_deg": 1.188666392830083,
+              "lateral_bias_cm": -0.7348087568647049,
+              "yaw_bias_deg": 0.03967267895539269,
+              "rmse_change_95_ci": {
+                "lateral_cm": [
+                  0.0635533186828544,
+                  0.21659169545816984
+                ],
+                "yaw_deg": [
+                  -0.45096568976527907,
+                  -0.41277197609036176
+                ]
+              }
+            },
+            "gated_soft": {
+              "displacement_rmse_m": 0.0427584139050752,
+              "lateral_displacement_rmse_m": 0.03003464540032215,
+              "yaw_rmse_deg": 0.7038006498693722,
+              "lateral_coverage_95": 0.9536458333333333,
+              "mean_lateral_width_95_m": 0.11924068195475063,
+              "yaw_coverage_95": 0.8302083333333333,
+              "mean_yaw_width_95_deg": 1.9632278735362778,
+              "lateral_bias_cm": -0.04211614058383429,
+              "yaw_bias_deg": -0.19482965379605713,
+              "rmse_change_95_ci": {
+                "lateral_cm": [
+                  0.0,
+                  0.0
+                ],
+                "yaw_deg": [
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          }
+        }
+      },
+      "aligned_point_buffered_yaw": {
+        "turn": {
+          "measurements": 960,
+          "distance_eligible": 960,
+          "residual_alarms": 579,
+          "accepted": 381,
+          "fits": {
+            "unconstrained": {
+              "displacement_rmse_m": 0.042576842986866426,
+              "lateral_displacement_rmse_m": 0.029912340102710867,
+              "yaw_rmse_deg": 0.5064008756810187,
+              "lateral_coverage_95": 0.9489583333333333,
+              "mean_lateral_width_95_m": 0.11920341569678318,
+              "yaw_coverage_95": 0.9489583333333333,
+              "mean_yaw_width_95_deg": 1.9632278735362778,
+              "lateral_bias_cm": -0.031241098550814587,
+              "yaw_bias_deg": 0.01867985005953504
+            },
+            "exact": {
+              "displacement_rmse_m": 0.13876970516745232,
+              "lateral_displacement_rmse_m": 0.13542000550539818,
+              "yaw_rmse_deg": 2.0652388151779277,
+              "lateral_coverage_95": 0.3614583333333333,
+              "mean_lateral_width_95_m": 0.08659057852388734,
+              "yaw_coverage_95": 0.28854166666666664,
+              "mean_yaw_width_95_deg": 1.2634291785068448,
+              "lateral_bias_cm": -3.798307443300279,
+              "yaw_bias_deg": 0.16949434731894528,
+              "rmse_change_95_ci": {
+                "lateral_cm": [
+                  10.372107865856398,
+                  10.718383766945434
+                ],
+                "yaw_deg": [
+                  1.5303095407638447,
+                  1.588033478677197
+                ]
+              }
+            },
+            "soft": {
+              "displacement_rmse_m": 0.07895908085251616,
+              "lateral_displacement_rmse_m": 0.07291619232476959,
+              "yaw_rmse_deg": 1.18692780222798,
+              "lateral_coverage_95": 0.48125,
+              "mean_lateral_width_95_m": 0.10413230153533748,
+              "yaw_coverage_95": 0.4822916666666667,
+              "mean_yaw_width_95_deg": 1.5565141576575683,
+              "lateral_bias_cm": -1.3799854806719403,
+              "yaw_bias_deg": 0.0005939022234322915,
+              "rmse_change_95_ci": {
+                "lateral_cm": [
+                  4.10777175945534,
+                  4.476079664364217
+                ],
+                "yaw_deg": [
+                  0.6522710300464044,
+                  0.7081098797931747
+                ]
+              }
+            },
+            "gated_soft": {
+              "displacement_rmse_m": 0.04333012213751161,
+              "lateral_displacement_rmse_m": 0.03097382741705998,
+              "yaw_rmse_deg": 0.5120696651953826,
+              "lateral_coverage_95": 0.921875,
+              "mean_lateral_width_95_m": 0.11449828592842386,
+              "yaw_coverage_95": 0.903125,
+              "mean_yaw_width_95_deg": 1.7346586727240563,
+              "lateral_bias_cm": 0.025214952531639936,
+              "yaw_bias_deg": -0.020840293861065593,
+              "rmse_change_95_ci": {
+                "lateral_cm": [
+                  0.05908902405511984,
+                  0.15250761743242316
+                ],
+                "yaw_deg": [
+                  -0.0058538163340675214,
+                  0.01744340039949784
+                ]
+              }
+            }
+          }
+        },
+        "other": {
+          "measurements": 1920,
+          "distance_eligible": 1920,
+          "residual_alarms": 69,
+          "accepted": 1851,
+          "fits": {
+            "unconstrained": {
+              "displacement_rmse_m": 0.0427584139050752,
+              "lateral_displacement_rmse_m": 0.03003464540032215,
+              "yaw_rmse_deg": 0.4875029352164162,
+              "lateral_coverage_95": 0.9536458333333333,
+              "mean_lateral_width_95_m": 0.11924068195475063,
+              "yaw_coverage_95": 0.9578125,
+              "mean_yaw_width_95_deg": 1.9632278735362778,
+              "lateral_bias_cm": -0.04211614058383429,
+              "yaw_bias_deg": 0.019909929537276404
+            },
+            "exact": {
+              "displacement_rmse_m": 0.04184464141885095,
+              "lateral_displacement_rmse_m": 0.028713848424851526,
+              "yaw_rmse_deg": 0.40790311959476094,
+              "lateral_coverage_95": 0.9401041666666666,
+              "mean_lateral_width_95_m": 0.1079565733331517,
+              "yaw_coverage_95": 0.6994791666666667,
+              "mean_yaw_width_95_deg": 0.8253835480807004,
+              "lateral_bias_cm": -0.4817761344997714,
+              "yaw_bias_deg": 0.15774316150196027,
+              "rmse_change_95_ci": {
+                "lateral_cm": [
+                  -0.20396898670130056,
+                  -0.05694616557683057
+                ],
+                "yaw_deg": [
+                  -0.0979530226766213,
+                  -0.061903535692141416
+                ]
+              }
+            },
+            "soft": {
+              "displacement_rmse_m": 0.04138105161631598,
+              "lateral_displacement_rmse_m": 0.028035300127285022,
+              "yaw_rmse_deg": 0.3495524761340814,
+              "lateral_coverage_95": 0.9541666666666667,
+              "mean_lateral_width_95_m": 0.1108709181751894,
+              "yaw_coverage_95": 0.9192708333333334,
+              "mean_yaw_width_95_deg": 1.1885964674219713,
+              "lateral_bias_cm": -0.3571862893227992,
+              "yaw_bias_deg": 0.12136740486548799,
+              "rmse_change_95_ci": {
+                "lateral_cm": [
+                  -0.2540367391903276,
+                  -0.1437497503959786
+                ],
+                "yaw_deg": [
+                  -0.1540199671117183,
+                  -0.12225166866552621
+                ]
+              }
+            },
+            "gated_soft": {
+              "displacement_rmse_m": 0.04184813112707418,
+              "lateral_displacement_rmse_m": 0.02872344927348783,
+              "yaw_rmse_deg": 0.37162257833475154,
+              "lateral_coverage_95": 0.9489583333333333,
+              "mean_lateral_width_95_m": 0.1112155394742538,
+              "yaw_coverage_95": 0.9177083333333333,
+              "mean_yaw_width_95_deg": 1.2137691721010562,
+              "lateral_bias_cm": -0.26516378241518956,
+              "yaw_bias_deg": 0.09229166397427901,
+              "rmse_change_95_ci": {
+                "lateral_cm": [
+                  -0.1779220038047024,
+                  -0.08113262332276468
+                ],
+                "yaw_deg": [
+                  -0.13184682459555053,
+                  -0.10021893147891364
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

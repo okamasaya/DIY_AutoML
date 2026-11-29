@@ -21,7 +21,9 @@ import sys
 class BlockFilters(importlib.abc.MetaPathFinder):
     def find_spec(self, fullname, *_):
         filters = {'kalman', 'kalman_workflow', 'extended_kalman', 'unscented_kalman',
-                   'particle_filter', 'state_space', 'ekf_benchmark'}
+                   'particle_filter', 'state_space', 'ekf_benchmark', 'local_level',
+                   'series_forecast', 'series_forecast_workflow', 'series_backtest', 'series_backtest_workflow',
+                   'series_horizons', 'series_horizons_workflow'}
         package, _, module = fullname.rpartition('.')
         if package == 'diy_automl' and module in filters:
             raise AssertionError('Unexpected filter import: ' + fullname)

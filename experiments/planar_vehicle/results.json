@@ -1,0 +1,907 @@
+{
+  "settings": {
+    "seed": 20261129,
+    "noise_repeats": 96,
+    "detection_trials_per_level": 6000,
+    "position_sd_m": 0.03,
+    "yaw_sd_deg": 0.5,
+    "fine_bins_m_m_deg": [
+      0.01,
+      0.01,
+      0.1
+    ],
+    "coarse_bins_m_m_deg": [
+      0.1,
+      0.1,
+      1.0
+    ],
+    "min_travel_m": 0.5,
+    "soft_constraint_sd_m": 0.04,
+    "yaw_delay_s": 0.25,
+    "nominal_alarm_alpha": 0.01,
+    "max_false_alarm": 0.05,
+    "min_power": 0.8
+  },
+  "simulated": {
+    "synchronized": {
+      "straight": {
+        "intervals": 8,
+        "replicates": 768,
+        "tested": 768,
+        "alarms": 8,
+        "alarm_rate": 0.010416666666666666,
+        "fits": {
+          "unconstrained": {
+            "displacement_rmse_m": 0.04179384594723025,
+            "lateral_displacement_rmse_m": 0.030133670827335157,
+            "yaw_rmse_deg": 0.49985675031286125,
+            "lateral_coverage_95": 0.9544270833333334,
+            "mean_lateral_width_95_m": 0.1181410190486578,
+            "yaw_coverage_95": 0.9348958333333334,
+            "mean_yaw_width_95_deg": 1.9632278735362778
+          },
+          "exact": {
+            "displacement_rmse_m": 0.03662058706212622,
+            "lateral_displacement_rmse_m": 0.02243025436708619,
+            "yaw_rmse_deg": 0.3211770225164019,
+            "lateral_coverage_95": 0.94921875,
+            "mean_lateral_width_95_m": 0.0894855554914256,
+            "yaw_coverage_95": 0.94921875,
+            "mean_yaw_width_95_deg": 1.2818145020678477
+          },
+          "soft": {
+            "displacement_rmse_m": 0.03764798854184286,
+            "lateral_displacement_rmse_m": 0.02406528857577505,
+            "yaw_rmse_deg": 0.36012860164756744,
+            "lateral_coverage_95": 0.9622395833333334,
+            "mean_lateral_width_95_m": 0.10275884973512833,
+            "yaw_coverage_95": 0.9739583333333334,
+            "mean_yaw_width_95_deg": 1.6097610842176278
+          }
+        }
+      },
+      "turn": {
+        "intervals": 8,
+        "replicates": 768,
+        "tested": 768,
+        "alarms": 7,
+        "alarm_rate": 0.009114583333333334,
+        "fits": {
+          "unconstrained": {
+            "displacement_rmse_m": 0.04292612203726846,
+            "lateral_displacement_rmse_m": 0.03125980611748188,
+            "yaw_rmse_deg": 0.4790941974184202,
+            "lateral_coverage_95": 0.9427083333333334,
+            "mean_lateral_width_95_m": 0.1181410190486578,
+            "yaw_coverage_95": 0.953125,
+            "mean_yaw_width_95_deg": 1.9632278735362778
+          },
+          "exact": {
+            "displacement_rmse_m": 0.037525251626410835,
+            "lateral_displacement_rmse_m": 0.023304811462739213,
+            "yaw_rmse_deg": 0.3343326902268649,
+            "lateral_coverage_95": 0.9322916666666666,
+            "mean_lateral_width_95_m": 0.08942220821423631,
+            "yaw_coverage_95": 0.9322916666666666,
+            "mean_yaw_width_95_deg": 1.2830301262066721
+          },
+          "soft": {
+            "displacement_rmse_m": 0.03879063131945419,
+            "lateral_displacement_rmse_m": 0.025288731309381588,
+            "yaw_rmse_deg": 0.3591099530048288,
+            "lateral_coverage_95": 0.9505208333333334,
+            "mean_lateral_width_95_m": 0.10274084491509605,
+            "yaw_coverage_95": 0.9700520833333334,
+            "mean_yaw_width_95_deg": 1.6106321213357857
+          }
+        }
+      },
+      "stop": {
+        "intervals": 8,
+        "replicates": 768,
+        "tested": 0,
+        "alarms": 0,
+        "alarm_rate": null,
+        "fits": {
+          "unconstrained": {
+            "displacement_rmse_m": 0.04234807404121231,
+            "lateral_displacement_rmse_m": 0.03025163197940229,
+            "yaw_rmse_deg": 0.5103996595806066,
+            "lateral_coverage_95": 0.9388020833333334,
+            "mean_lateral_width_95_m": 0.1181410190486578,
+            "yaw_coverage_95": 0.9427083333333334,
+            "mean_yaw_width_95_deg": 1.9632278735362778
+          },
+          "exact": {
+            "displacement_rmse_m": 0.04234807404121231,
+            "lateral_displacement_rmse_m": 0.03025163197940229,
+            "yaw_rmse_deg": 0.5103996595806066,
+            "lateral_coverage_95": 0.9388020833333334,
+            "mean_lateral_width_95_m": 0.1181410190486578,
+            "yaw_coverage_95": 0.9427083333333334,
+            "mean_yaw_width_95_deg": 1.9632278735362778
+          },
+          "soft": {
+            "displacement_rmse_m": 0.04234807404121231,
+            "lateral_displacement_rmse_m": 0.03025163197940229,
+            "yaw_rmse_deg": 0.5103996595806066,
+            "lateral_coverage_95": 0.9388020833333334,
+            "mean_lateral_width_95_m": 0.1181410190486578,
+            "yaw_coverage_95": 0.9427083333333334,
+            "mean_yaw_width_95_deg": 1.9632278735362778
+          }
+        }
+      },
+      "lateral_motion": {
+        "intervals": 8,
+        "replicates": 768,
+        "tested": 768,
+        "alarms": 574,
+        "alarm_rate": 0.7473958333333334,
+        "fits": {
+          "unconstrained": {
+            "displacement_rmse_m": 0.04406710016331815,
+            "lateral_displacement_rmse_m": 0.03025740808743402,
+            "yaw_rmse_deg": 0.5025326481931287,
+            "lateral_coverage_95": 0.9453125,
+            "mean_lateral_width_95_m": 0.1181410190486578,
+            "yaw_coverage_95": 0.9518229166666666,
+            "mean_yaw_width_95_deg": 1.9632278735362778
+          },
+          "exact": {
+            "displacement_rmse_m": 0.07507333104622785,
+            "lateral_displacement_rmse_m": 0.06788796554645635,
+            "yaw_rmse_deg": 1.2782871727354697,
+            "lateral_coverage_95": 0.21614583333333334,
+            "mean_lateral_width_95_m": 0.0894795005658549,
+            "yaw_coverage_95": 0.03125,
+            "mean_yaw_width_95_deg": 1.2819274292820577
+          },
+          "soft": {
+            "displacement_rmse_m": 0.054306931371502075,
+            "lateral_displacement_rmse_m": 0.043846143902116205,
+            "yaw_rmse_deg": 0.7952516303399396,
+            "lateral_coverage_95": 0.7200520833333334,
+            "mean_lateral_width_95_m": 0.10275722026763416,
+            "yaw_coverage_95": 0.5989583333333334,
+            "mean_yaw_width_95_deg": 1.6098397547211645
+          }
+        }
+      }
+    },
+    "coarse": {
+      "straight": {
+        "intervals": 8,
+        "replicates": 768,
+        "tested": 768,
+        "alarms": 8,
+        "alarm_rate": 0.010416666666666666,
+        "fits": {
+          "unconstrained": {
+            "displacement_rmse_m": 0.054043304278570896,
+            "lateral_displacement_rmse_m": 0.03677317357091662,
+            "yaw_rmse_deg": 0.5578511599581556,
+            "lateral_coverage_95": 0.9557291666666666,
+            "mean_lateral_width_95_m": 0.1631996154718078,
+            "yaw_coverage_95": 0.9986979166666666,
+            "mean_yaw_width_95_deg": 2.2631714681523434
+          },
+          "exact": {
+            "displacement_rmse_m": 0.047563074791143876,
+            "lateral_displacement_rmse_m": 0.026319942370812126,
+            "yaw_rmse_deg": 0.3771027062426639,
+            "lateral_coverage_95": 0.984375,
+            "mean_lateral_width_95_m": 0.11345224171701744,
+            "yaw_coverage_95": 0.984375,
+            "mean_yaw_width_95_deg": 1.626899370528689
+          },
+          "soft": {
+            "displacement_rmse_m": 0.04796962427326587,
+            "lateral_displacement_rmse_m": 0.027055627958133228,
+            "yaw_rmse_deg": 0.4068220755003379,
+            "lateral_coverage_95": 0.953125,
+            "mean_lateral_width_95_m": 0.13159242463126689,
+            "yaw_coverage_95": 0.9830729166666666,
+            "mean_yaw_width_95_deg": 1.8563702093184116
+          }
+        }
+      },
+      "turn": {
+        "intervals": 8,
+        "replicates": 768,
+        "tested": 768,
+        "alarms": 9,
+        "alarm_rate": 0.01171875,
+        "fits": {
+          "unconstrained": {
+            "displacement_rmse_m": 0.055630752325972185,
+            "lateral_displacement_rmse_m": 0.041032273850075233,
+            "yaw_rmse_deg": 0.5352180241110465,
+            "lateral_coverage_95": 0.9453125,
+            "mean_lateral_width_95_m": 0.16319961547180784,
+            "yaw_coverage_95": 0.9986979166666666,
+            "mean_yaw_width_95_deg": 2.2631714681523434
+          },
+          "exact": {
+            "displacement_rmse_m": 0.046887633103075234,
+            "lateral_displacement_rmse_m": 0.0280800245432055,
+            "yaw_rmse_deg": 0.40278221398904057,
+            "lateral_coverage_95": 0.9479166666666666,
+            "mean_lateral_width_95_m": 0.113434146219986,
+            "yaw_coverage_95": 0.9479166666666666,
+            "mean_yaw_width_95_deg": 1.6271389179410027
+          },
+          "soft": {
+            "displacement_rmse_m": 0.048102193313903426,
+            "lateral_displacement_rmse_m": 0.03005892940568685,
+            "yaw_rmse_deg": 0.4135620845887936,
+            "lateral_coverage_95": 0.97265625,
+            "mean_lateral_width_95_m": 0.1315851051452789,
+            "yaw_coverage_95": 0.9713541666666666,
+            "mean_yaw_width_95_deg": 1.8565564572714985
+          }
+        }
+      },
+      "stop": {
+        "intervals": 8,
+        "replicates": 768,
+        "tested": 0,
+        "alarms": 0,
+        "alarm_rate": null,
+        "fits": {
+          "unconstrained": {
+            "displacement_rmse_m": 0.040824829046386304,
+            "lateral_displacement_rmse_m": 0.02916035465668713,
+            "yaw_rmse_deg": 0.5983919423477051,
+            "lateral_coverage_95": 0.9166666666666666,
+            "mean_lateral_width_95_m": 0.1631996154718078,
+            "yaw_coverage_95": 0.99609375,
+            "mean_yaw_width_95_deg": 2.2631714681523434
+          },
+          "exact": {
+            "displacement_rmse_m": 0.040824829046386304,
+            "lateral_displacement_rmse_m": 0.02916035465668713,
+            "yaw_rmse_deg": 0.5983919423477051,
+            "lateral_coverage_95": 0.9166666666666666,
+            "mean_lateral_width_95_m": 0.1631996154718078,
+            "yaw_coverage_95": 0.99609375,
+            "mean_yaw_width_95_deg": 2.2631714681523434
+          },
+          "soft": {
+            "displacement_rmse_m": 0.040824829046386304,
+            "lateral_displacement_rmse_m": 0.02916035465668713,
+            "yaw_rmse_deg": 0.5983919423477051,
+            "lateral_coverage_95": 0.9166666666666666,
+            "mean_lateral_width_95_m": 0.1631996154718078,
+            "yaw_coverage_95": 0.99609375,
+            "mean_yaw_width_95_deg": 2.2631714681523434
+          }
+        }
+      },
+      "lateral_motion": {
+        "intervals": 8,
+        "replicates": 768,
+        "tested": 768,
+        "alarms": 320,
+        "alarm_rate": 0.4166666666666667,
+        "fits": {
+          "unconstrained": {
+            "displacement_rmse_m": 0.06691344180707699,
+            "lateral_displacement_rmse_m": 0.04742368329103594,
+            "yaw_rmse_deg": 0.589623820753531,
+            "lateral_coverage_95": 0.9986979166666666,
+            "mean_lateral_width_95_m": 0.1631996154718078,
+            "yaw_coverage_95": 0.9986979166666666,
+            "mean_yaw_width_95_deg": 2.2631714681523434
+          },
+          "exact": {
+            "displacement_rmse_m": 0.09821236585770855,
+            "lateral_displacement_rmse_m": 0.0861093981283633,
+            "yaw_rmse_deg": 1.0947632074836915,
+            "lateral_coverage_95": 0.3203125,
+            "mean_lateral_width_95_m": 0.11350917769757296,
+            "yaw_coverage_95": 0.4140625,
+            "mean_yaw_width_95_deg": 1.6261277556100706
+          },
+          "soft": {
+            "displacement_rmse_m": 0.08075049775283152,
+            "lateral_displacement_rmse_m": 0.06550436210202314,
+            "yaw_rmse_deg": 0.8135197648154489,
+            "lateral_coverage_95": 0.5859375,
+            "mean_lateral_width_95_m": 0.13161553856781463,
+            "yaw_coverage_95": 0.7734375,
+            "mean_yaw_width_95_deg": 1.8557678853843955
+          }
+        }
+      }
+    },
+    "stale_yaw": {
+      "straight": {
+        "intervals": 8,
+        "replicates": 768,
+        "tested": 768,
+        "alarms": 8,
+        "alarm_rate": 0.010416666666666666,
+        "fits": {
+          "unconstrained": {
+            "displacement_rmse_m": 0.04179384594723025,
+            "lateral_displacement_rmse_m": 0.030133670827335157,
+            "yaw_rmse_deg": 0.49985675031286125,
+            "lateral_coverage_95": 0.9544270833333334,
+            "mean_lateral_width_95_m": 0.1181410190486578,
+            "yaw_coverage_95": 0.9348958333333334,
+            "mean_yaw_width_95_deg": 1.9632278735362778
+          },
+          "exact": {
+            "displacement_rmse_m": 0.03662058706212622,
+            "lateral_displacement_rmse_m": 0.02243025436708619,
+            "yaw_rmse_deg": 0.3211770225164019,
+            "lateral_coverage_95": 0.94921875,
+            "mean_lateral_width_95_m": 0.0894855554914256,
+            "yaw_coverage_95": 0.94921875,
+            "mean_yaw_width_95_deg": 1.2818145020678477
+          },
+          "soft": {
+            "displacement_rmse_m": 0.03764798854184286,
+            "lateral_displacement_rmse_m": 0.02406528857577505,
+            "yaw_rmse_deg": 0.36012860164756744,
+            "lateral_coverage_95": 0.9622395833333334,
+            "mean_lateral_width_95_m": 0.10275884973512833,
+            "yaw_coverage_95": 0.9739583333333334,
+            "mean_yaw_width_95_deg": 1.6097610842176278
+          }
+        }
+      },
+      "turn": {
+        "intervals": 8,
+        "replicates": 768,
+        "tested": 768,
+        "alarms": 749,
+        "alarm_rate": 0.9752604166666666,
+        "fits": {
+          "unconstrained": {
+            "displacement_rmse_m": 0.04292612203726846,
+            "lateral_displacement_rmse_m": 0.03125980611748188,
+            "yaw_rmse_deg": 3.0426396845502435,
+            "lateral_coverage_95": 0.9427083333333334,
+            "mean_lateral_width_95_m": 0.1181410190486578,
+            "yaw_coverage_95": 0.0,
+            "mean_yaw_width_95_deg": 1.9632278735362778
+          },
+          "exact": {
+            "displacement_rmse_m": 0.09552761114274914,
+            "lateral_displacement_rmse_m": 0.09076404301493363,
+            "yaw_rmse_deg": 1.3030003511954689,
+            "lateral_coverage_95": 0.036458333333333336,
+            "mean_lateral_width_95_m": 0.0894599017092319,
+            "yaw_coverage_95": 0.036458333333333336,
+            "mean_yaw_width_95_deg": 1.2840695836525968
+          },
+          "soft": {
+            "displacement_rmse_m": 0.06232338794530308,
+            "lateral_displacement_rmse_m": 0.054893281828972754,
+            "yaw_rmse_deg": 2.0414353090492012,
+            "lateral_coverage_95": 0.5598958333333334,
+            "mean_lateral_width_95_m": 0.10277106707681792,
+            "yaw_coverage_95": 0.0,
+            "mean_yaw_width_95_deg": 1.6113762696319842
+          }
+        }
+      },
+      "stop": {
+        "intervals": 8,
+        "replicates": 768,
+        "tested": 0,
+        "alarms": 0,
+        "alarm_rate": null,
+        "fits": {
+          "unconstrained": {
+            "displacement_rmse_m": 0.04234807404121231,
+            "lateral_displacement_rmse_m": 0.03025163197940229,
+            "yaw_rmse_deg": 0.5103996595806066,
+            "lateral_coverage_95": 0.9388020833333334,
+            "mean_lateral_width_95_m": 0.1181410190486578,
+            "yaw_coverage_95": 0.9427083333333334,
+            "mean_yaw_width_95_deg": 1.9632278735362778
+          },
+          "exact": {
+            "displacement_rmse_m": 0.04234807404121231,
+            "lateral_displacement_rmse_m": 0.03025163197940229,
+            "yaw_rmse_deg": 0.5103996595806066,
+            "lateral_coverage_95": 0.9388020833333334,
+            "mean_lateral_width_95_m": 0.1181410190486578,
+            "yaw_coverage_95": 0.9427083333333334,
+            "mean_yaw_width_95_deg": 1.9632278735362778
+          },
+          "soft": {
+            "displacement_rmse_m": 0.04234807404121231,
+            "lateral_displacement_rmse_m": 0.03025163197940229,
+            "yaw_rmse_deg": 0.5103996595806066,
+            "lateral_coverage_95": 0.9388020833333334,
+            "mean_lateral_width_95_m": 0.1181410190486578,
+            "yaw_coverage_95": 0.9427083333333334,
+            "mean_yaw_width_95_deg": 1.9632278735362778
+          }
+        }
+      },
+      "lateral_motion": {
+        "intervals": 8,
+        "replicates": 768,
+        "tested": 768,
+        "alarms": 574,
+        "alarm_rate": 0.7473958333333334,
+        "fits": {
+          "unconstrained": {
+            "displacement_rmse_m": 0.04406710016331815,
+            "lateral_displacement_rmse_m": 0.03025740808743402,
+            "yaw_rmse_deg": 0.5025326481931287,
+            "lateral_coverage_95": 0.9453125,
+            "mean_lateral_width_95_m": 0.1181410190486578,
+            "yaw_coverage_95": 0.9518229166666666,
+            "mean_yaw_width_95_deg": 1.9632278735362778
+          },
+          "exact": {
+            "displacement_rmse_m": 0.07507333104622785,
+            "lateral_displacement_rmse_m": 0.06788796554645635,
+            "yaw_rmse_deg": 1.2782871727354697,
+            "lateral_coverage_95": 0.21614583333333334,
+            "mean_lateral_width_95_m": 0.0894795005658549,
+            "yaw_coverage_95": 0.03125,
+            "mean_yaw_width_95_deg": 1.2819274292820577
+          },
+          "soft": {
+            "displacement_rmse_m": 0.054306931371502075,
+            "lateral_displacement_rmse_m": 0.043846143902116205,
+            "yaw_rmse_deg": 0.7952516303399396,
+            "lateral_coverage_95": 0.7200520833333334,
+            "mean_lateral_width_95_m": 0.10275722026763416,
+            "yaw_coverage_95": 0.5989583333333334,
+            "mean_yaw_width_95_deg": 1.6098397547211645
+          }
+        }
+      }
+    },
+    "biased_yaw": {
+      "straight": {
+        "intervals": 8,
+        "replicates": 768,
+        "tested": 768,
+        "alarms": 113,
+        "alarm_rate": 0.14713541666666666,
+        "fits": {
+          "unconstrained": {
+            "displacement_rmse_m": 0.04179384594723025,
+            "lateral_displacement_rmse_m": 0.030133670827335157,
+            "yaw_rmse_deg": 1.1087307401559119,
+            "lateral_coverage_95": 0.9544270833333334,
+            "mean_lateral_width_95_m": 0.1181410190486578,
+            "yaw_coverage_95": 0.44921875,
+            "mean_yaw_width_95_deg": 1.9632278735362778
+          },
+          "exact": {
+            "displacement_rmse_m": 0.0469578122892903,
+            "lateral_displacement_rmse_m": 0.03697240754520422,
+            "yaw_rmse_deg": 0.5294767557152447,
+            "lateral_coverage_95": 0.7486979166666666,
+            "mean_lateral_width_95_m": 0.08948976409856342,
+            "yaw_coverage_95": 0.7486979166666666,
+            "mean_yaw_width_95_deg": 1.281924552761165
+          },
+          "soft": {
+            "displacement_rmse_m": 0.041200799393282965,
+            "lateral_displacement_rmse_m": 0.029316077881607307,
+            "yaw_rmse_deg": 0.7561510051677705,
+            "lateral_coverage_95": 0.9283854166666666,
+            "mean_lateral_width_95_m": 0.10276216049462361,
+            "yaw_coverage_95": 0.6458333333333334,
+            "mean_yaw_width_95_deg": 1.6098400138201423
+          }
+        }
+      },
+      "turn": {
+        "intervals": 8,
+        "replicates": 768,
+        "tested": 768,
+        "alarms": 96,
+        "alarm_rate": 0.125,
+        "fits": {
+          "unconstrained": {
+            "displacement_rmse_m": 0.04292612203726846,
+            "lateral_displacement_rmse_m": 0.03125980611748188,
+            "yaw_rmse_deg": 1.1046068305057681,
+            "lateral_coverage_95": 0.9427083333333334,
+            "mean_lateral_width_95_m": 0.1181410190486578,
+            "yaw_coverage_95": 0.4661458333333333,
+            "mean_yaw_width_95_deg": 1.9632278735362778
+          },
+          "exact": {
+            "displacement_rmse_m": 0.048833501896690876,
+            "lateral_displacement_rmse_m": 0.038995873877682136,
+            "yaw_rmse_deg": 0.5596489550973996,
+            "lateral_coverage_95": 0.7200520833333334,
+            "mean_lateral_width_95_m": 0.08942699707673363,
+            "yaw_coverage_95": 0.7200520833333334,
+            "mean_yaw_width_95_deg": 1.2831315746560013
+          },
+          "soft": {
+            "displacement_rmse_m": 0.04318593925210285,
+            "lateral_displacement_rmse_m": 0.031632727884807414,
+            "yaw_rmse_deg": 0.7722336039640778,
+            "lateral_coverage_95": 0.9075520833333334,
+            "mean_lateral_width_95_m": 0.10274434601938039,
+            "yaw_coverage_95": 0.66015625,
+            "mean_yaw_width_95_deg": 1.6107048106415127
+          }
+        }
+      },
+      "stop": {
+        "intervals": 8,
+        "replicates": 768,
+        "tested": 0,
+        "alarms": 0,
+        "alarm_rate": null,
+        "fits": {
+          "unconstrained": {
+            "displacement_rmse_m": 0.04234807404121231,
+            "lateral_displacement_rmse_m": 0.03025163197940229,
+            "yaw_rmse_deg": 1.1177253221759496,
+            "lateral_coverage_95": 0.9388020833333334,
+            "mean_lateral_width_95_m": 0.1181410190486578,
+            "yaw_coverage_95": 0.4518229166666667,
+            "mean_yaw_width_95_deg": 1.9632278735362778
+          },
+          "exact": {
+            "displacement_rmse_m": 0.04234807404121231,
+            "lateral_displacement_rmse_m": 0.03025163197940229,
+            "yaw_rmse_deg": 1.1177253221759496,
+            "lateral_coverage_95": 0.9388020833333334,
+            "mean_lateral_width_95_m": 0.1181410190486578,
+            "yaw_coverage_95": 0.4518229166666667,
+            "mean_yaw_width_95_deg": 1.9632278735362778
+          },
+          "soft": {
+            "displacement_rmse_m": 0.04234807404121231,
+            "lateral_displacement_rmse_m": 0.03025163197940229,
+            "yaw_rmse_deg": 1.1177253221759496,
+            "lateral_coverage_95": 0.9388020833333334,
+            "mean_lateral_width_95_m": 0.1181410190486578,
+            "yaw_coverage_95": 0.4518229166666667,
+            "mean_yaw_width_95_deg": 1.9632278735362778
+          }
+        }
+      },
+      "lateral_motion": {
+        "intervals": 8,
+        "replicates": 768,
+        "tested": 768,
+        "alarms": 155,
+        "alarm_rate": 0.20182291666666666,
+        "fits": {
+          "unconstrained": {
+            "displacement_rmse_m": 0.04406710016331815,
+            "lateral_displacement_rmse_m": 0.03025740808743402,
+            "yaw_rmse_deg": 1.1176554235690572,
+            "lateral_coverage_95": 0.9453125,
+            "mean_lateral_width_95_m": 0.1181410190486578,
+            "yaw_coverage_95": 0.4596354166666667,
+            "mean_yaw_width_95_deg": 1.9632278735362778
+          },
+          "exact": {
+            "displacement_rmse_m": 0.05216281344373202,
+            "lateral_displacement_rmse_m": 0.04116009530273658,
+            "yaw_rmse_deg": 1.693443089776765,
+            "lateral_coverage_95": 0.6614583333333334,
+            "mean_lateral_width_95_m": 0.08950880646365116,
+            "yaw_coverage_95": 0.0,
+            "mean_yaw_width_95_deg": 1.2815567456880694
+          },
+          "soft": {
+            "displacement_rmse_m": 0.04476628229638962,
+            "lateral_displacement_rmse_m": 0.031263391291695294,
+            "yaw_rmse_deg": 1.4253330772882673,
+            "lateral_coverage_95": 0.8893229166666666,
+            "mean_lateral_width_95_m": 0.10276769797473247,
+            "yaw_coverage_95": 0.061197916666666664,
+            "mean_yaw_width_95_deg": 1.6095738519974965
+          }
+        }
+      }
+    }
+  },
+  "detection_limits": {
+    "fine": {
+      "false_alarm_rate": 0.007833333333333333,
+      "lateral_detection": {
+        "0.03": 0.026833333333333334,
+        "0.06": 0.097,
+        "0.09": 0.25966666666666666,
+        "0.12": 0.5106666666666667,
+        "0.15": 0.7456666666666667,
+        "0.18": 0.9023333333333333,
+        "0.21": 0.9781666666666666,
+        "0.24": 0.9968333333333333
+      },
+      "heading_mismatch_detection": {
+        "0.5": 0.03333333333333333,
+        "1.0": 0.14683333333333334,
+        "1.5": 0.37916666666666665,
+        "2.0": 0.6818333333333333,
+        "2.5": 0.8896666666666667,
+        "3.0": 0.9766666666666667,
+        "3.5": 0.9976666666666667,
+        "4.0": 0.9996666666666667
+      },
+      "first_lateral_m": 0.18,
+      "first_heading_deg": 2.5
+    },
+    "coarse": {
+      "false_alarm_rate": 0.007,
+      "lateral_detection": {
+        "0.03": 0.017833333333333333,
+        "0.06": 0.05316666666666667,
+        "0.09": 0.13933333333333334,
+        "0.12": 0.2781666666666667,
+        "0.15": 0.4728333333333333,
+        "0.18": 0.6721666666666667,
+        "0.21": 0.8276666666666667,
+        "0.24": 0.9295
+      },
+      "heading_mismatch_detection": {
+        "0.5": 0.02033333333333333,
+        "1.0": 0.07266666666666667,
+        "1.5": 0.20316666666666666,
+        "2.0": 0.4033333333333333,
+        "2.5": 0.6395,
+        "3.0": 0.829,
+        "3.5": 0.9396666666666667,
+        "4.0": 0.9853333333333333
+      },
+      "first_lateral_m": 0.21,
+      "first_heading_deg": 3.0
+    }
+  },
+  "kitti": {
+    "metadata": {
+      "sequence": "07",
+      "frame_range_inclusive": [
+        0,
+        300
+      ],
+      "seconds": 31.18327,
+      "projected_distance_m": 196.547936955826,
+      "reference_lateral_rmse_m": 0.22570173138291066,
+      "reference_lateral_rmse_m_by_group": {
+        "turn": 0.37705181910343055,
+        "other": 0.07299226109158595
+      },
+      "sha256": {
+        "data_odometry_poses.zip": "a969190799bb3fc4a15f5f0675b1ee6b7067292599b3269bdafc1e5ba883b9e1",
+        "data_odometry_calib.zip": "fa45d2bbff828776e6df689b161415fb7cd719345454b6d3567c2ff81fa4d075"
+      }
+    },
+    "replay": {
+      "synchronized": {
+        "turn": {
+          "intervals": 10,
+          "replicates": 960,
+          "tested": 960,
+          "alarms": 703,
+          "alarm_rate": 0.7322916666666667,
+          "fits": {
+            "unconstrained": {
+              "displacement_rmse_m": 0.0426364212758137,
+              "lateral_displacement_rmse_m": 0.029789302150896934,
+              "yaw_rmse_deg": 0.5073532129997799,
+              "lateral_coverage_95": 0.9489583333333333,
+              "mean_lateral_width_95_m": 0.1181410190486578,
+              "yaw_coverage_95": 0.9520833333333333,
+              "mean_yaw_width_95_deg": 1.9632278735362778
+            },
+            "exact": {
+              "displacement_rmse_m": 0.19442851994615168,
+              "lateral_displacement_rmse_m": 0.19202539079937034,
+              "yaw_rmse_deg": 3.0279261194793867,
+              "lateral_coverage_95": 0.275,
+              "mean_lateral_width_95_m": 0.08610699255388954,
+              "yaw_coverage_95": 0.14375,
+              "mean_yaw_width_95_deg": 1.2579914597338517
+            },
+            "soft": {
+              "displacement_rmse_m": 0.10481714062051688,
+              "lateral_displacement_rmse_m": 0.10028903202484478,
+              "yaw_rmse_deg": 1.7161514965673876,
+              "lateral_coverage_95": 0.39479166666666665,
+              "mean_lateral_width_95_m": 0.10341356481976263,
+              "yaw_coverage_95": 0.31666666666666665,
+              "mean_yaw_width_95_deg": 1.5550233307419155
+            }
+          }
+        },
+        "other": {
+          "intervals": 20,
+          "replicates": 1920,
+          "tested": 1920,
+          "alarms": 126,
+          "alarm_rate": 0.065625,
+          "fits": {
+            "unconstrained": {
+              "displacement_rmse_m": 0.04310327733446733,
+              "lateral_displacement_rmse_m": 0.03069415173429767,
+              "yaw_rmse_deg": 0.48448075750505976,
+              "lateral_coverage_95": 0.9473958333333333,
+              "mean_lateral_width_95_m": 0.1181410190486578,
+              "yaw_coverage_95": 0.9614583333333333,
+              "mean_yaw_width_95_deg": 1.9632278735362778
+            },
+            "exact": {
+              "displacement_rmse_m": 0.04351510186149502,
+              "lateral_displacement_rmse_m": 0.031262965310401264,
+              "yaw_rmse_deg": 0.5138167967690183,
+              "lateral_coverage_95": 0.9135416666666667,
+              "mean_lateral_width_95_m": 0.1071395110028246,
+              "yaw_coverage_95": 0.5770833333333333,
+              "mean_yaw_width_95_deg": 0.8190571210803342
+            },
+            "soft": {
+              "displacement_rmse_m": 0.04247310663751969,
+              "lateral_displacement_rmse_m": 0.02979735154064187,
+              "yaw_rmse_deg": 0.41870336031264827,
+              "lateral_coverage_95": 0.9401041666666666,
+              "mean_lateral_width_95_m": 0.10998644380215383,
+              "yaw_coverage_95": 0.8515625,
+              "mean_yaw_width_95_deg": 1.1859690667231237
+            }
+          }
+        }
+      },
+      "coarse": {
+        "turn": {
+          "intervals": 10,
+          "replicates": 960,
+          "tested": 960,
+          "alarms": 687,
+          "alarm_rate": 0.715625,
+          "fits": {
+            "unconstrained": {
+              "displacement_rmse_m": 0.05704374482250725,
+              "lateral_displacement_rmse_m": 0.04072518579700493,
+              "yaw_rmse_deg": 0.5874123024197724,
+              "lateral_coverage_95": 0.9635416666666666,
+              "mean_lateral_width_95_m": 0.1631996154718078,
+              "yaw_coverage_95": 0.9354166666666667,
+              "mean_yaw_width_95_deg": 2.2631714681523434
+            },
+            "exact": {
+              "displacement_rmse_m": 0.22718945460953277,
+              "lateral_displacement_rmse_m": 0.22365508614875604,
+              "yaw_rmse_deg": 2.503854147915413,
+              "lateral_coverage_95": 0.25416666666666665,
+              "mean_lateral_width_95_m": 0.11032137312072515,
+              "yaw_coverage_95": 0.23854166666666668,
+              "mean_yaw_width_95_deg": 1.5795794662070548
+            },
+            "soft": {
+              "displacement_rmse_m": 0.15095827994273134,
+              "lateral_displacement_rmse_m": 0.14558612343085667,
+              "yaw_rmse_deg": 1.7079490249159965,
+              "lateral_coverage_95": 0.3489583333333333,
+              "mean_lateral_width_95_m": 0.13287490922722264,
+              "yaw_coverage_95": 0.41458333333333336,
+              "mean_yaw_width_95_deg": 1.7924141718489255
+            }
+          }
+        },
+        "other": {
+          "intervals": 20,
+          "replicates": 1920,
+          "tested": 1920,
+          "alarms": 96,
+          "alarm_rate": 0.05,
+          "fits": {
+            "unconstrained": {
+              "displacement_rmse_m": 0.06007235679867239,
+              "lateral_displacement_rmse_m": 0.04365313795477375,
+              "yaw_rmse_deg": 0.5701832334064291,
+              "lateral_coverage_95": 0.9463541666666667,
+              "mean_lateral_width_95_m": 0.1631996154718078,
+              "yaw_coverage_95": 0.9572916666666667,
+              "mean_yaw_width_95_deg": 2.2631714681523434
+            },
+            "exact": {
+              "displacement_rmse_m": 0.0593478548769453,
+              "lateral_displacement_rmse_m": 0.04265374756530889,
+              "yaw_rmse_deg": 0.5174980446680006,
+              "lateral_coverage_95": 0.909375,
+              "mean_lateral_width_95_m": 0.14268742198925952,
+              "yaw_coverage_95": 0.6760416666666667,
+              "mean_yaw_width_95_deg": 1.0887880310015288
+            },
+            "soft": {
+              "displacement_rmse_m": 0.05839499367156315,
+              "lateral_displacement_rmse_m": 0.04131728269083114,
+              "yaw_rmse_deg": 0.4588800642612141,
+              "lateral_coverage_95": 0.9307291666666667,
+              "mean_lateral_width_95_m": 0.1467474248402968,
+              "yaw_coverage_95": 0.871875,
+              "mean_yaw_width_95_deg": 1.3668674764129212
+            }
+          }
+        }
+      },
+      "stale_yaw": {
+        "turn": {
+          "intervals": 10,
+          "replicates": 960,
+          "tested": 960,
+          "alarms": 954,
+          "alarm_rate": 0.99375,
+          "fits": {
+            "unconstrained": {
+              "displacement_rmse_m": 0.0426364212758137,
+              "lateral_displacement_rmse_m": 0.029789302150896934,
+              "yaw_rmse_deg": 5.214143624687693,
+              "lateral_coverage_95": 0.9489583333333333,
+              "mean_lateral_width_95_m": 0.1181410190486578,
+              "yaw_coverage_95": 0.03958333333333333,
+              "mean_yaw_width_95_deg": 1.9632278735362778
+            },
+            "exact": {
+              "displacement_rmse_m": 0.3390250159212985,
+              "lateral_displacement_rmse_m": 0.3353777494361431,
+              "yaw_rmse_deg": 0.9687764128427931,
+              "lateral_coverage_95": 0.08333333333333333,
+              "mean_lateral_width_95_m": 0.08589299202552164,
+              "yaw_coverage_95": 0.6145833333333334,
+              "mean_yaw_width_95_deg": 1.2669403436670446
+            },
+            "soft": {
+              "displacement_rmse_m": 0.18337897896364588,
+              "lateral_displacement_rmse_m": 0.1796430802787584,
+              "yaw_rmse_deg": 2.0646662189079015,
+              "lateral_coverage_95": 0.17916666666666667,
+              "mean_lateral_width_95_m": 0.10342375051986442,
+              "yaw_coverage_95": 0.30416666666666664,
+              "mean_yaw_width_95_deg": 1.561207652994822
+            }
+          }
+        },
+        "other": {
+          "intervals": 20,
+          "replicates": 1920,
+          "tested": 1920,
+          "alarms": 462,
+          "alarm_rate": 0.240625,
+          "fits": {
+            "unconstrained": {
+              "displacement_rmse_m": 0.04310327733446733,
+              "lateral_displacement_rmse_m": 0.03069415173429767,
+              "yaw_rmse_deg": 0.6983318247542715,
+              "lateral_coverage_95": 0.9473958333333333,
+              "mean_lateral_width_95_m": 0.1181410190486578,
+              "yaw_coverage_95": 0.8348958333333333,
+              "mean_yaw_width_95_deg": 1.9632278735362778
+            },
+            "exact": {
+              "displacement_rmse_m": 0.0482223186681725,
+              "lateral_displacement_rmse_m": 0.037536276662052906,
+              "yaw_rmse_deg": 0.4391795337635161,
+              "lateral_coverage_95": 0.8401041666666667,
+              "mean_lateral_width_95_m": 0.10713806191113144,
+              "yaw_coverage_95": 0.6625,
+              "mean_yaw_width_95_deg": 0.8191374889623759
+            },
+            "soft": {
+              "displacement_rmse_m": 0.04520320326206778,
+              "lateral_displacement_rmse_m": 0.033572697039119234,
+              "yaw_rmse_deg": 0.30288473351558365,
+              "lateral_coverage_95": 0.90625,
+              "mean_lateral_width_95_m": 0.10998585485625728,
+              "yaw_coverage_95": 0.9526041666666667,
+              "mean_yaw_width_95_deg": 1.1860557036724015
+            }
+          }
+        }
+      }
+    }
+  }
+}

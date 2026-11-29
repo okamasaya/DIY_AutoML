@@ -1,0 +1,108 @@
+"""Save and verify fixed-origin forecasts for multiple steps from one series."""
+
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from .reporting import fail, file_sha256, prepare, save, summary
+from .series_forecast import CONFIDENCE
+from .series_forecast_workflow import (FORECAST_FIELDS, SEARCH_COLUMNS, TUNING_COLUMNS,
+                                       check_time_labels, read_series_csv)
+from .series_horizons import forecast_horizons
+
+
+SCHEMA = 25
+ORIGIN_FIELDS = ("selection_origins", "calibration_origins", "test_origins")
+
+
+def result_artifacts(time, observed, result, settings):
+    steps = np.asarray(result["horizons"])
+    origins = result["test_origins"]
+    targets = (origins[:, None] + steps).ravel()
+    arrays = {"time": time, "observation": observed, **{key: result[key] for key in ORIGIN_FIELDS}}
+    rows, next_rows = [], []
+    for method, trace in result["forecasts"].items():
+        arrays.update({f"{method}_{key}": trace[key] for key in FORECAST_FIELDS})
+        rows.append(pd.DataFrame({
+            "Model": method, "Step": np.tile(steps, len(origins)), "Origin": time[np.repeat(origins, len(steps))],
+            "Time": time[targets], "Observed": observed[targets],
+            **{key.title(): trace[key][:-1].ravel() for key in FORECAST_FIELDS},
+        }))
+        next_rows.append(pd.DataFrame({
+            "Model": method, "Step": steps, "Selected": [method == result["selected"][h] for h in steps],
+            "Origin": time[-1], **{key.title(): trace[key][-1] for key in FORECAST_FIELDS},
+        }))
+    sheets = {
+        "Summary": summary([
+            ("Protocol", "One origin per path; common origins across the requested forecast steps"),
+            ("Settings", "Candidate parameters tuned for one-step forecasting before calibration and holdout"),
+            ("Selection", "Model chosen per step by selection RMSE, subject to gain over last observation"),
+            ("Minimum relative RMSE gain", str(settings["min_rmse_gain"])),
+            ("Selection origins", str(len(result["selection_origins"]))),
+            ("Calibration origins", str(len(result["calibration_origins"]))),
+            ("Holdout origins", str(len(origins))),
+            ("Prediction intervals", f"Pointwise empirical {CONFIDENCE:.0%} residual quantiles, calibrated separately by step"),
+        ]),
+        "Selection": pd.DataFrame([{"Step": h, "Selected model": model, "Relative selection gain": result["selection_gain"][h]}
+                                   for h, model in result["selected"].items()]),
+        "Scores": pd.DataFrame(result["scores"]),
+        "Forecasts": pd.concat(rows, ignore_index=True),
+        "Next_Forecast": pd.concat(next_rows, ignore_index=True),
+        "Noise_Tuning": pd.DataFrame(result["tuning"], columns=TUNING_COLUMNS),
+    }
+    if result["search_trials"]:
+        sheets["Search_Trials"] = pd.DataFrame(result["search_trials"], columns=SEARCH_COLUMNS)
+    return sheets, arrays
+
+
+def forecast_horizons_csv(csv, output, *, time_column, value_column, horizons=(1, 3, 5),
+                          holdout_rows=None, models=None, season_length=None, ar_order=None,
+                          transform="identity", min_rmse_gain=.05, lag_max=None, lag_budget=16, lag_seed=42):
+    """Write forecast paths, step-specific metrics and intervals to Excel and NPZ."""
+    path = Path(csv)
+    digest = file_sha256(path)
+    time, observed = read_series_csv(path, time_column, value_column)
+    if models is not None and not isinstance(models, str):
+        models = list(models)
+    options = {"horizons": list(horizons), "holdout_rows": holdout_rows, "models": models,
+               "season_length": season_length, "ar_order": ar_order, "transform": transform,
+               "min_rmse_gain": float(min_rmse_gain), "lag_max": lag_max, "lag_budget": lag_budget, "lag_seed": lag_seed}
+    result = forecast_horizons(observed, **options)
+    settings = {"csv": str(path), "time_column": time_column, "value_column": value_column,
+                "forecast": options}
+    directory, manifest = prepare(output, SCHEMA, settings)
+    try:
+        if manifest["input_sha256"] != digest:
+            raise ValueError("The source CSV changed while being read or evaluated")
+        manifest.update(horizons=result["horizons"], selected_by_step={str(h): m for h, m in result["selected"].items()},
+                        model_settings=result["settings"], confidence=CONFIDENCE)
+        sheets, arrays = result_artifacts(time, observed, result, options)
+        return save(directory, manifest, sheets, arrays)
+    except Exception as error:
+        fail(directory, manifest, error)
+        raise
+
+
+def validate_horizon_result(directory, manifest, tables):
+    from .ul_subsample_validation import same_table
+
+    options = manifest["settings"]["forecast"]
+    with np.load(directory / "arrays.npz", allow_pickle=False) as saved:
+        time, observed = saved["time"], saved["observation"]
+        if time.shape != observed.shape or time.dtype.kind != "U":
+            raise ValueError("Invalid forecast time labels")
+        check_time_labels(time)
+        result = forecast_horizons(observed, **options)
+        expected_tables, expected_arrays = result_artifacts(time, observed, result, options)
+        if (set(saved.files) != set(expected_arrays) or set(tables) != set(expected_tables)
+                or manifest["horizons"] != result["horizons"]
+                or manifest["selected_by_step"] != {str(h): m for h, m in result["selected"].items()}
+                or manifest["model_settings"] != result["settings"] or manifest["confidence"] != CONFIDENCE):
+            raise ValueError("Saved horizon forecast configuration differs")
+        for name in expected_arrays.keys() - {"time", "observation"}:
+            actual, expected = saved[name], expected_arrays[name]
+            if actual.shape != expected.shape or not np.allclose(actual, expected, rtol=1e-12, atol=1e-12):
+                raise ValueError(f"Horizon forecast array differs: {name}")
+    for name, frame in expected_tables.items():
+        same_table(tables[name], frame, f"Horizon forecast table differs: {name}")

@@ -24,6 +24,10 @@ from .supervised import METRICS, TREE_MODELS, candidates, tree_depth_settings
 
 _ON_DEMAND_HANDLERS = {
     "kalman-track": (".kalman_workflow", "kalman_track_csv"),
+    "forecast-series": (".series_forecast_workflow", "forecast_series_csv"),
+    "forecast-horizons": (".series_horizons_workflow", "forecast_horizons_csv"),
+    "backtest-series": (".series_backtest_workflow", "backtest_series_csv"),
+    "backtest-horizons": (".series_backtest_workflow", "backtest_horizons_csv"),
     "ekf-benchmark": (".ekf_benchmark", "run_ekf_benchmark"),
     "ukf-benchmark": (".ekf_benchmark", "run_ukf_benchmark"),
     "particle-benchmark": (".ekf_benchmark", "run_particle_benchmark"),
@@ -185,6 +189,33 @@ def main():
     p.add_argument("--min-rmse-gain", type=float, help="Required relative RMSE improvement over the last observation (0 to 1)")
     p.add_argument("--compact-report", action="store_true", help="Keep summary worksheets and save the full trace only in NPZ")
     p.add_argument("--output", default=None)
+    for name, help_text in (
+        ("forecast-series", "Select a model and forecast the next observation of one ordered series"),
+        ("forecast-horizons", "Compare several forecast steps from common origins"),
+        ("backtest-series", "Repeat selection and evaluation on nonoverlapping chronological holdouts"),
+        ("backtest-horizons", "Compare forecast steps across nonoverlapping chronological holdouts"),
+    ):
+        p = sub.add_parser(name, help=help_text)
+        p.add_argument("--csv", required=True)
+        p.add_argument("--time-column", required=True)
+        p.add_argument("--value-column", required=True)
+        if name.startswith("backtest-"):
+            p.add_argument("--window-rows", type=int, required=True, help="Held-out observations in each window")
+            p.add_argument("--windows", type=int, default=3)
+        else:
+            p.add_argument("--holdout-rows", type=int, help="Final observations to hold out (default: 20%% rounded up)")
+        if name.endswith("-horizons"):
+            p.add_argument("--horizons", type=int, nargs="+", default=[1, 3, 5], help="Forecast steps (default: 1 3 5)")
+        p.add_argument("--models", metavar="MODEL", nargs="+",
+                       help="Candidates: kalman, trend, ar, seasonal, ses, seasonal_drift, ar_anneal, ar_random")
+        p.add_argument("--season-length", type=int, help="Observations per seasonal cycle, e.g. 12 for monthly observations")
+        p.add_argument("--ar-order", type=int, help="Order of the autoregression")
+        p.add_argument("--transform", choices=("identity", "log"), default="identity")
+        p.add_argument("--min-rmse-gain", type=float, default=.05)
+        p.add_argument("--lag-max", type=int, help="Largest candidate lag for sparse AR")
+        p.add_argument("--lag-budget", type=int, default=16, help="Distinct lag subsets per search")
+        p.add_argument("--lag-seed", type=int, default=42)
+        p.add_argument("--output", default=None)
     for name, help_text in (
         ("ekf-benchmark", "Evaluate the extended Kalman filter on two simulated nonlinear models"),
         ("ukf-benchmark", "Compare EKF and UKF on the same simulated nonlinear trajectories"),

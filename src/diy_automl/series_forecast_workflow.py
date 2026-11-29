@@ -1,0 +1,155 @@
+"""Load, report, and validate the public one-series forecast workflow."""
+
+import csv as csv_module
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from .reporting import fail, file_sha256, prepare, save, summary
+from .series_forecast import CONFIDENCE, forecast_series
+
+
+SCHEMA = 23
+FORECAST_FIELDS = ("forecast", "lower", "upper")
+BLOCK_COLUMNS = ("Model", "Block sessions", "MAE difference", "Lower 95%", "Upper 95%")
+TUNING_COLUMNS = ("Model", "Process ratio", "Selection RMSE")
+SEARCH_COLUMNS = ("Model", "Trial", "Lags", "Selection RMSE", "Move", "Temperature", "Accepted", "Best trial")
+
+
+def read_series_csv(path, time_column, value_column):
+    if not time_column or not value_column or time_column == value_column:
+        raise ValueError("Choose distinct time and value columns")
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        reader = csv_module.reader(stream, strict=True)
+        header = next(reader, [])
+        if len(header) != len(set(header)) or not {time_column, value_column}.issubset(header):
+            raise ValueError("Choose existing columns from a CSV with unique headers")
+        time_index, value_index = header.index(time_column), header.index(value_column)
+        times, values = [], []
+        for row_number, row in enumerate(reader, start=2):
+            if len(row) != len(header):
+                raise ValueError(f"Unexpected column count in CSV record {row_number}")
+            times.append(row[time_index].strip())
+            values.append(row[value_index])
+    labels = np.asarray(times, dtype=str)
+    check_time_labels(labels)
+    return labels, np.asarray(pd.to_numeric(values, errors="raise"), dtype=float)
+
+
+def check_time_labels(labels):
+    if not len(labels) or np.any(labels == ""):
+        raise ValueError("Time labels must be present")
+    time = pd.to_numeric(labels, errors="coerce")
+    if np.isnan(time).all():
+        parsed = pd.to_datetime(labels, format="ISO8601", utc=True, errors="raise")
+        if parsed.isna().any():
+            raise ValueError("Time labels must be present")
+        time = parsed.asi8
+    if not np.isfinite(time).all() or not (time[1:] > time[:-1]).all():
+        raise ValueError("Time labels must be strictly increasing numeric values or ISO 8601 dates")
+
+
+def result_artifacts(time, observation, result, settings, *, diagnostics=True):
+    test_start = result["test_start"]
+    holdout_size = len(observation) - test_start
+    methods = result["models"]
+    rows, next_rows = [], []
+    arrays = {"time": time, "observation": observation}
+    for method in methods:
+        prediction = result["forecasts"][method]
+        arrays.update({f"{method}_{key}": prediction[key] for key in FORECAST_FIELDS})
+        rows.append(pd.DataFrame({"Model": method, "Origin": time[test_start-1:-1],
+                                  "Time": time[test_start:], "Observed": observation[test_start:],
+                                  **{key.title(): prediction[key][test_start:-1] for key in FORECAST_FIELDS}}))
+        next_rows.append({"Model": method, "Selected": method == result["selected"], "Origin": time[-1],
+                          **{key.title(): prediction[key][-1] for key in FORECAST_FIELDS}})
+    sheets = {
+        "Summary": summary([
+            ("Selected model", result["selected"]),
+            ("Selection rule", "Lowest selection RMSE, subject to the minimum gain over last observation"),
+            ("Minimum relative RMSE gain", str(settings["min_rmse_gain"])),
+            ("Fitting rows", str(result["fit_end"])),
+            ("Selection rows", str(result["selection_end"] - result["fit_end"])),
+            ("Calibration rows", str(test_start - result["selection_end"])),
+            ("Holdout rows", str(holdout_size)),
+            ("Forecast step", "Next observed row; model parameters fixed before the holdout"),
+            ("Prediction intervals", f"Empirical {CONFIDENCE:.0%} signed residual quantiles from the pre-holdout calibration segment"),
+            ("MAE differences", "Model minus last observation; paired block bootstrap sensitivity (4,000 draws, seed 43)"),
+        ]),
+        "Scores": pd.DataFrame(result["scores"]),
+        "Noise_Tuning": pd.DataFrame(result["tuning"], columns=TUNING_COLUMNS),
+        "Block_Sensitivity": pd.DataFrame(result["comparisons"], columns=BLOCK_COLUMNS),
+        "Forecasts": pd.concat(rows, ignore_index=True),
+        "Next_Forecast": pd.DataFrame(next_rows),
+    }
+    if diagnostics:
+        sheets["Fit_Scores"] = pd.DataFrame(result["fit_scores"])
+        if result["search_trials"]:
+            sheets["Search_Trials"] = pd.DataFrame(result["search_trials"], columns=SEARCH_COLUMNS)
+    # Dates and numeric identifiers remain display strings in Excel.
+    for name in ("Forecasts", "Next_Forecast"):
+        for col in ("Origin", "Time"):
+            if col in sheets[name]:
+                sheets[name][col] = sheets[name][col].astype(str)
+    return sheets, arrays
+
+
+def forecast_series_csv(csv, output, *, time_column, value_column, holdout_rows=None, models=None,
+                        season_length=None, ar_order=None, transform="identity", min_rmse_gain=.05,
+                        lag_max=None, lag_budget=16, lag_seed=42):
+    """Write a prequential comparison and next-step forecast from one ordered CSV series."""
+    path = Path(csv)
+    digest = file_sha256(path)
+    time, observation = read_series_csv(path, time_column, value_column)
+    result = forecast_series(observation, holdout_rows=holdout_rows, models=models, season_length=season_length,
+                             ar_order=ar_order, transform=transform, min_rmse_gain=min_rmse_gain,
+                             lag_max=lag_max, lag_budget=lag_budget, lag_seed=lag_seed)
+    settings = {"csv": str(path), "time_column": time_column, "value_column": value_column,
+                "holdout_rows": len(observation) - result["test_start"], "models": list(result["models"]),
+                "season_length": season_length, "ar_order": ar_order, "transform": transform,
+                "min_rmse_gain": float(min_rmse_gain), "lag_max": lag_max,
+                "lag_budget": lag_budget, "lag_seed": lag_seed}
+    directory, manifest = prepare(output, SCHEMA, settings)
+    try:
+        if digest != manifest["input_sha256"]:
+            raise ValueError("The source CSV changed while being read or evaluated")
+        manifest.update(selected_model=result["selected"], selection_gain=result["selection_gain"],
+                        model_settings=result["settings"], confidence=CONFIDENCE, diagnostics=True)
+        sheets, arrays = result_artifacts(time, observation, result, settings)
+        return save(directory, manifest, sheets, arrays)
+    except Exception as error:
+        fail(directory, manifest, error)
+        raise
+
+
+def validate_forecast_result(directory, manifest, tables):
+    """Recompute the comparison from the saved observations and settings."""
+    from .ul_subsample_validation import same_table
+
+    settings = manifest["settings"]
+    options = {name: settings[name] for name in (
+        "holdout_rows", "models", "season_length", "ar_order", "transform", "min_rmse_gain",
+        "lag_max", "lag_budget", "lag_seed",
+    ) if name in settings}
+    with np.load(directory / "arrays.npz", allow_pickle=False) as saved:
+        time, observation = saved["time"], saved["observation"]
+        if time.shape != observation.shape or time.dtype.kind != "U":
+            raise ValueError("Invalid time labels")
+        check_time_labels(time)
+        result = forecast_series(observation, **options)
+        expected_tables, expected_arrays = result_artifacts(
+            time, observation, result, settings, diagnostics=manifest.get("diagnostics", False))
+        if (set(saved.files) != set(expected_arrays) or set(tables) != set(expected_tables)
+                or manifest["selected_model"] != result["selected"]
+                or manifest["model_settings"] != result["settings"]
+                or not np.isclose(manifest["selection_gain"], result["selection_gain"], rtol=1e-12, atol=1e-12)
+                or manifest["confidence"] != CONFIDENCE):
+            raise ValueError("Saved series forecast configuration differs")
+        for name in expected_arrays.keys() - {"time", "observation"}:
+            actual, expected = saved[name], expected_arrays[name]
+            if actual.shape != expected.shape or not np.allclose(actual, expected, equal_nan=True,
+                                                                 rtol=1e-12, atol=1e-12):
+                raise ValueError(f"Series forecast array differs: {name}")
+    for name, frame in expected_tables.items():
+        same_table(tables[name], frame, f"Series forecast table differs: {name}")

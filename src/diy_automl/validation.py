@@ -96,16 +96,39 @@ def validate(directory,schema=None,allow_failed=False):
         from .dl_repeat_validation import validate_dl_repeat
         return validate_dl_repeat(root,allow_failed=allow_failed)
     if m["status"]!="completed": raise ValueError("Run did not complete")
-    if version in (18, 19, 20, 21, 22) and set(m["artifacts"]) != {"report.xlsx", "arrays.npz"}:
-        kind = "graph" if version == 22 else "tracking"
+    if version in (18, 19, 20, 21, 22, 23, 24, 25, 26) and set(m["artifacts"]) != {"report.xlsx", "arrays.npz"}:
+        kind = {22: "graph", 23: "series forecast", 24: "series backtest",
+                25: "horizon forecast", 26: "horizon backtest"}.get(version, "tracking")
         raise ValueError(f"Unexpected {kind} artifacts")
     for name,digest in m["artifacts"].items():
         if hashlib.sha256((root/name).read_bytes()).hexdigest()!=digest:
             raise ValueError(f"Artifact checksum mismatch: {name}")
     graph_types = {"Node ID": str, "Label": str, "Logistic regression": str, "GCN": str}
     read_options = {"dtype": graph_types, "keep_default_na": False} if version == 22 else {}
+    if version in (23, 24, 25, 26):
+        read_options = {"dtype": {name: str for name in ("Origin", "Time", "First test", "Last test", "Lags")}}
     sheets=pd.read_excel(root/"report.xlsx",sheet_name=None,**read_options)
     if {k:len(v) for k,v in sheets.items()}!=m["sheets"]: raise ValueError("Sheet row counts differ")
+    if version == 23:
+        from .series_forecast_workflow import validate_forecast_result
+
+        validate_forecast_result(root, m, sheets)
+        return m
+    if version == 24:
+        from .series_backtest_workflow import validate_backtest_result
+
+        validate_backtest_result(root, m, sheets)
+        return m
+    if version == 25:
+        from .series_horizons_workflow import validate_horizon_result
+
+        validate_horizon_result(root, m, sheets)
+        return m
+    if version == 26:
+        from .series_backtest_workflow import validate_horizon_backtest_result
+
+        validate_horizon_backtest_result(root, m, sheets)
+        return m
     if version in (2, 3) and {"tree_max_depth", "tree_max_depths", "cpu_threads", "forest_jobs"} & m["settings"].keys():
         from .sl_compute import sl_compute_options, sl_compute_settings, sl_compute_summary
         from .supervised import TREE_MODELS, tree_depth_options, tree_depth_settings, tree_depth_summary

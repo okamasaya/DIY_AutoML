@@ -1,0 +1,58 @@
+% !TeX program = xelatex
+\documentclass[10pt,a4paper]{article}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{}
+\usepackage{xeCJK}
+\IfFontExistsTF{Harano Aji Mincho}{\setCJKmainfont{Harano Aji Mincho}}{%
+  \IfFontExistsTF{Yu Mincho}{\setCJKmainfont[AutoFakeBold=2]{Yu Mincho}}{\setCJKmainfont{Noto Serif CJK JP}}}
+\usepackage[top=17mm,bottom=17mm,left=21mm,right=21mm]{geometry}
+\usepackage{graphicx,booktabs,tabularx,array,xcolor,hyperref}
+\definecolor{Accent}{HTML}{1C455B}
+\hypersetup{colorlinks=true,linkcolor=Accent,urlcolor=Accent,
+  pdftitle={DIY AutoML 技術短報 軌跡と時系列の予測をどこまで信頼できるか}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.32em}
+\setlength{\emergencystretch}{1.5em}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+{\small\bfseries DIY\_AutoML 技術短報・初稿 \hfill 2026年11月29日\par}
+\vspace{0.55em}
+{\LARGE\bfseries 軌跡と時系列の予測をどこまで信頼できるか\par}
+\vspace{0.35em}
+{\large 誤差、参照データ、予測区間を照合した事例\par}
+\vspace{0.55em}
+
+\textbf{要旨}\quad
+公開航跡、車両の位置推定、一次元時系列の検証結果をまとめた。モデルを評価するには、観測が使えるようになった時刻、参照の作成過程、校正時に含まれた条件を記録し、保留で得た点誤差と区間の被覆を確認する。
+
+\section{判断が変わった事例}
+\begingroup\small
+\renewcommand{\arraystretch}{1.23}
+\begin{tabularx}{\linewidth}{@{}p{0.19\linewidth}Y@{}}
+\toprule
+事例 & 比較した条件と結果\\
+\midrule
+Deep Discoverer & 5秒遅れた観測を到着時に使うと、上昇中100時点の3次元位置RMSEは8.41 mから4.10 m、深度RMSEは0.78 mから2.17 m。公称95\%位置楕円体の被覆は73\%から10\%。\\
+はやぶさ & 降下36分でSPK由来軌道と同じ端点条件の弾道基準との差は最大約0.10 m。SPKとLIDAR CDRの再構成差は中央値5.14 mで、推進剤相当量の試算は0.060 gと0.137 g。\\
+KITTI 02 & 速度とヨーレートを個別に確認すると24/24増分、組み合わせの近傍を条件にすると3/24増分に補正を適用。約2秒窓の水平RMSEは順に80.7 cmと24.7 cm。補正なしは21.5 cm。\\
+\bottomrule
+\end{tabularx}
+\endgroup
+\par\smallskip
+
+AirPassengersでは24か月ずつ3期間を保留し、各13起点で3か月先を評価した。成長補正付き季節ナイーブの保留RMSEは16.88千人、直近値は80.17千人。公称95\%区間の被覆は9/39件で、外れの方向も期間によって変わった。
+
+\begin{center}
+\includegraphics[width=0.96\linewidth]{../papers/DIY_AutoML_Evaluation_Synthesis_20261129/airpassengers-diagnostics.pdf}\par
+{\small 図1\quad AirPassengersの3か月先。左は保留RMSE。右は実測値と選定モデルの区間の位置関係（各13起点）。\par}
+\end{center}
+
+\section{記録する条件と次の検証}
+予測起点、観測の入手時刻、参照間で共有した観測、学習・選定・校正・保留の区間を保存する。UC\_AutoMaiLの \texttt{backtest-horizons} では、採用モデルの直近値とのRMSE差と、予測区間の上下別の外れを帳票で確認できる。次は過去のISSリブースト1件で、計画軌道と観測由来の軌道の対応を確認する。速度変化、機体質量、比推力が確認できる場合に推進剤相当量を試算する。
+
+{\small 出典と再現手順はFull Paper『軌跡推定と時系列予測の妥当性評価』と、付属の資料一覧を参照。\par
+\href{https://github.com/okamasaya/DIY_AutoML}{DIY\_AutoML}
+\quad\href{https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/AirPassengers.html}{AirPassengers}
+\quad\href{https://www.nasa.gov/general/spaceflight-nasa-gov-has-been-retired/}{NASAのISS公開軌道}}
+\end{document}
