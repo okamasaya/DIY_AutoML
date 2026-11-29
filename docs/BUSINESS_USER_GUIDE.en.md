@@ -65,3 +65,20 @@ In the figure, the dot gives the model's macro F1 minus the rule's. A dot to the
 The preview can inspect a file before it is ready for training. Model comparison requires numeric input columns, complete values, recorded outcomes, and enough examples of each outcome for the chosen split. The current workflow evaluates past labeled records. Measuring the value of a business decision calls for additional evidence about outcomes, costs, and how the decision will be used. [Input and split requirements (Japanese)](DATA_AUDIT.md#データ点検の画面を使う)
 
 A Windows installer, a view for choosing chart types and axes, and a Japanese and English display option are possible extensions. [Roadmap (Japanese)](ROADMAP.md) · [Development note on the Windows preview (Japanese)](../articles/diy-automl-development-note-05-bp-preview.md)
+
+## Choose a neural-network backend
+
+If you want to run the neural network on a numeric CSV, install one extra from the repository. Choose TensorFlow if you use Keras or need to repeat a previous default run. Choose PyTorch if your team works in a PyTorch environment or wants to inspect its CPU training loop. Both save test scores and a learning history in the same Excel format.
+
+| Backend | Install | Set in the command |
+| --- | --- | --- |
+| TensorFlow (default) | `python -m pip install -e ".[dl]"` | `--dl-backend tensorflow` |
+| PyTorch (CPU) | `python -m pip install -e ".[dl-torch]"` | `--dl-backend pytorch` |
+
+```powershell
+python -m uc_automail run --csv data/reference/iris.csv --target target --methods dl --dl-backend pytorch --epochs 30 --output runs/iris-pytorch
+```
+
+In the preview, choose **行単位** (*By row*) for the split. After inspecting and extracting the input columns, click **ニューラルネット…** (*Neural network*). Select one installed backend and click **実行する** (*Run*). The preview starts a 30-epoch CPU run, shows correct and incorrect predictions on held-out rows, and saves a workbook with per-class counts and the learning history. Click **グラフを見る…** (*View charts*) for training and validation accuracy by epoch. For evaluation by customer ID, date, or matching inputs, use the five-classifier workflow above. [Preview guide (Japanese)](DATA_AUDIT.md#画面からニューラルネットを試す)
+
+From the command above, open `report.xlsx` and read `DL_Result` for the held-out test scores and `DL_History` for training and validation results by epoch. [Backend guide (Japanese)](DL_BACKENDS.md)

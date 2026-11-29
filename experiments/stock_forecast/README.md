@@ -1,6 +1,6 @@
 # キオクシアの日足終値の予測検証
 
-元のColabノートブック のキオクシアホールディングス（285A.T）を使った。入力は2026年1月5日から8月31日までの161取引日。7月末までの141日を設定・検証区間、8月3日から31日までの20日を保留した。 [JPXの銘柄情報](https://www.jpx.co.jp/listing/stocks/new/mklp77000000m1z6-att/12KioxiaHoldings-Outlinet.pdf)
+[元のColabノートブック](https://colab.research.google.com/drive/18KWabz-9PFioo3RBGoWbOfgmY58PmFkE) のキオクシアホールディングス（285A.T）を使った。入力は2026年1月5日から8月31日までの161取引日。7月末までの141日を設定・検証区間、8月3日から31日までの20日を保留した。 [JPXの銘柄情報](https://www.jpx.co.jp/listing/stocks/new/mklp77000000m1z6-att/12KioxiaHoldings-Outlinet.pdf)
 
 2026年11月29日に[Yahoo Financeの日足](https://finance.yahoo.co.jp/quote/285A.T/history)を取得した。Yahooの取得時点の `close` は10月1日の1株→3株分割を反映していたため、この期間は3倍してノートブック当時の円単位に戻した。先頭5日、7月31日の終値、元の学習後の水準・傾きを照合した。元のノートブックが取得したCSVのアーカイブは未入手。再取得したレスポンスとハッシュはローカルの `runs/stock-kioxia-2026` に記録した。 [株式分割の開示](https://www.kioxia-holdings.com/content/dam/kioxia-hd/en-jp/ir/library/securities/asset/Semi-Annual-Securities-Report-FY2026-EN.pdf)
 

@@ -1,0 +1,63 @@
+{
+  "earth_gm_km3_s2": 398600.435507,
+  "standard_gravity_m_s2": 9.80665,
+  "iss_progress_91p": {
+    "event_utc": "2025-07-16T14:45:17Z",
+    "planned_delta_v_m_s": 1.09,
+    "planned_altitude_increase_km": 1.93,
+    "report_gravity_m_s2": 9.81,
+    "display_steps": {
+      "acceleration_micro_g": 0.1,
+      "duration_s": 1.0
+    },
+    "sams_figures": [
+      {"figure": 3, "sensor": "121f03", "x_acceleration_micro_g": 159.9, "duration_s": 698},
+      {"figure": 4, "sensor": "121f04", "x_acceleration_micro_g": 160.0, "duration_s": 699},
+      {"figure": 5, "sensor": "es18", "x_acceleration_micro_g": 161.3, "duration_s": 698},
+      {"figure": 6, "sensor": "es20", "x_acceleration_micro_g": 161.6, "duration_s": 698},
+      {"figure": 7, "sensor": "121f02", "x_acceleration_micro_g": 160.1, "duration_s": 699},
+      {"figure": 8, "sensor": "121f08", "x_acceleration_micro_g": 159.9, "duration_s": 699},
+      {"figure": 9, "sensor": "121f05", "x_acceleration_micro_g": 160.3, "duration_s": 697}
+    ],
+    "scenario": {
+      "circular_orbit_radius_km": 6771.0,
+      "representative_iss_mass_kg": 419725,
+      "specific_impulse_s": [250, 275, 300, 320]
+    }
+  },
+  "sentinel_1a": {
+    "injection_date": "2014-04-03",
+    "elements_frame": "osculating J2000",
+    "injection_elements": {
+      "semimajor_axis_km": {"nominal": 7064.5360, "achieved": 7056.7096, "required_dispersion": 3.0},
+      "eccentricity": {"nominal": 0.000798999, "achieved": 0.000743475, "required_dispersion": 0.0002},
+      "inclination_deg": {"nominal": 98.265243, "achieved": 98.248994, "required_dispersion": 0.03},
+      "raan_deg": {"nominal": 101.939637, "achieved": 101.957822, "required_dispersion": 0.05}
+    },
+    "reported_tracking_pass_advance_growth_approx_s_per_revolution": 9,
+    "ground_track_acquired_date": "2014-08-04",
+    "orbit_acquisition_campaign_reported_propellant_kg": 8.4
+  },
+  "esa_artemis": {
+    "launch_date": "2001-07-12",
+    "transfer_orbit": {
+      "perigee_altitude_km": {"nominal": 858, "achieved": 590},
+      "apogee_altitude_km": {"nominal": 35853, "achieved": 17487},
+      "inclination_deg": {"nominal": 2, "achieved": 2.94}
+    },
+    "transfer_orbit_from_alenia_paper": {
+      "perigee_altitude_km": {"nominal": 857, "achieved": 592},
+      "apogee_altitude_km": {"nominal": 35837, "achieved": 17518}
+    },
+    "geo_arrival_date": "2003-01-31",
+    "geo_nominal_longitude_deg_east": 21.5,
+    "geo_achieved_longitude_deg_east_as_reported": 21.5,
+    "geo_achieved_inclination_deg": 1.6,
+    "initial_chemical_propellant_kg": 1519,
+    "nominal_chemical_propellant_use_approx_kg": 1184,
+    "early_recovery_reported_chemical_propellant_used_kg": 1449,
+    "remaining_chemical_propellant_at_geo_kg": 40,
+    "remaining_chemical_propellant_reported_range_half_width_kg": 10,
+    "remaining_xenon_at_geo_kg": 25
+  }
+}

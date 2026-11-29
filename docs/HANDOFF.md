@@ -1,10 +1,58 @@
 # 引継ぎと再開の入口
 
-更新日：2026-11-29（日本時間）
+更新日：2026-11-30（日本時間）
 
-軌跡推定と時系列予測の知見をFull Paper、図付きのLetter、Zenn・DEV Community向け下書きにまとめた。深海探査機、はやぶさ、KITTI、合成の停止判断、AirPassengersの出典と再現手順を原稿と一緒にたどれる。次の軌道実験は、過去のISSリブースト1件について参照データの種類と時刻を確認するところから始める。 [論文・投稿原稿・資料一覧](papers/DIY_AutoML_Evaluation_Synthesis_20261129/README.md)
+新しい環境で再開するときは、Gitの復元、配布候補の試用、次の作業をまとめた文書から始める。 [環境移行用の引継ぎ](HANDOFF_20261130_MIGRATION.md)
 
-**配布名はUC_AutoMaiL、pipでは `uc-automail`。** 次の配布候補は `0.4.1a1`。EKFの1ステップ処理、制御入力と拡張した診断を収録し、新規のWindows環境でwheelとソース配布物を試用した。TestPyPIに公開済みの `0.4.1a0` は配布物の再取得とSHA-256の照合まで完了している。 [配布候補からの再開手順](../PyPI/README.md#検証済みの配布候補から再開する) · [TestPyPIの公開版](https://test.pypi.org/project/uc-automail/0.4.1a0/)
+軌跡推定と時系列予測の知見をFull Paper、図付きのLetter、Zenn・DEV Community向け下書きにまとめた。深海探査機、はやぶさ、KITTI、合成の停止判断、AirPassengersの出典と再現手順を原稿と一緒にたどれる。 [論文・投稿原稿・資料一覧](papers/DIY_AutoML_Evaluation_Synthesis_20261129/README.md)
+
+地球周回軌道では、ISSの低軌道リブースト、Sentinel-1Aの太陽同期軌道投入、ARTEMISの静止軌道復旧を公開記録から照合した。ISSの速度変化は計画1.09 m/sに対し加速度計から1.097 m/s。Sentinel-1Aの投入長半径は計画より7.8264 km短く、ARTEMISの静止トランスファー軌道の遠地点は18,366 km低かった。入力と計算を保存し、軌道の時系列評価は同時刻の飛行後再構成データを確保できたときに再開する。 [3事例の出典と再計算手順](../experiments/orbital_mission_review/README.md)
+
+みちびき2号機では、内閣府の確定軌道2日分から8の字と北半球の滞在13時間07分を確認した。最初の2時間で初期状態を合わせ、残り183点の3次元RMSEは二体楕円12.71 km、J2込み4.49 kmだった。別機関CODEの確定軌道との位置差のRMSは同時刻97点で0.234 m。 [地上軌跡・位置誤差と再実行手順](../experiments/qzss_ground_track/README.md)
+
+低軌道では「つばめ」の過去TLEを1,606時点取得し、約217 kmの区間で90分の飛跡をSGP4で復元した。ESAのSwarm-Aは高度約428〜457 kmの精密軌道1日分を取得し、10秒間隔8,640点の位置・速度を読めた。200 km台の精密軌道はESAのGOCE Level 2が候補。 [取得元、参照データの種類と再実行手順](../experiments/vleo_data_check/README.md)
+
+「つばめ」の公開TLEをJAXAの論文と運用報告に照合した。216.8 km保持中の71時点の中央値は216.861 km。8月26日の降交点経度は直前・直後のTLEで0.00368°異なり、公表の経度保持精度を検証するには目標経度とGPS軌道決定値が要る。 [文献、計算条件、比較図](../experiments/vleo_data_check/LITERATURE_COMPARISON.md)
+
+GPS測位の高さ方向を評価するため、`uc_automail.physics` に測地座標・ECEF・ENUの変換と測距の重み付き最小二乗を追加した。既知の遅延を補正した合成データのUp RMSEは、仰角が広い配置で1.53 m、集中した配置で3.31 m。CLASLIBのRINEX・航法暦・L6を取得した。 [API、実験と実測サンプル](../experiments/gnss_height/README.md)
+
+つくば3の同日GEONET F5.1座標を取得し、RTKLIBとCLASLIBの実測比較を行った。RTKLIBのGPS単独測位は共通3,580時点で大気補正なし9.72 m、電離圏・対流圏補正あり1.21 mのUp RMSE。CLASLIBは最初の観測から5秒でFIXし、FIX時点のUp RMSEは4.29 cm、絶対誤差P95は5.23 cmだった。UC_AutoMaiLでの測距再構築はこの結果を比較基準に使う。 [集計、図、再実行手順](../experiments/gnss_height/RTKLIB_COMPARISON.md)
+
+UC_AutoMaiL側でRINEXのGPS L1コードと放送暦から送信時刻の衛星位置・時計、地球自転、大気補正を再構築した。RTKLIBとはGPS衛星の選択が全3,580時点一致し、大気の両補正時のUp差RMSEは0.065 mm。同日に公開されたHERT局の係数を取り寄せて置き換えたが、つくばの観測は電離圏モデルの夜間分岐にあり、測距補正・位置解が同じだった。係数の効果を比較する次の実測には昼間の時間帯を入れる。 [測距再構築と残差の照合](../experiments/gnss_height/GPS_BROADCAST_CROSSCHECK.md)
+
+同じGPSコード擬似距離を直接使うEKFを試した。先行640時点でプロセス雑音を選び、保留2,880時点のUp RMSEは単独測位1.268 m、擬似距離EKF 0.860 m、単独測位解の累積平均0.539 m。EKFの公称95%区間の被覆は14.9%。次は国土地理院の30秒RINEXとF5.1日座標を組にし、昼間の時間帯と別局で再検証する。 [測距EKFの評価・図・再実行](../experiments/gnss_height/GPS_KALMAN_TUNING.md)
+
+AutoGluonとH2Oの公式チュートリアルから、M4 Hourlyの部分集合、HIGGS、Knot Theoryの学習・テストCSVを取得して構成を確認した。ライブラリ間の比較は、時系列ならM4の48時間先、表形式ならHIGGSの公式分割で評価を揃える。 [公開データ、検証項目、取得時のハッシュ](PUBLIC_AUTOML_SAMPLES.md)
+
+M4の200系列・保留9,600点で、初期に広く、実測誤差が増えると広げ直せる予測区間を試した。季節ナイーブの点予測を共通にした公式保留では、固定方式の被覆は97%台で区間スコアも最良だった。残差を2倍にした感度試算では、変化が校正時の直近2ブロックに出ていれば、直近誤差を反映した方式の被覆は97.24%。 [条件別集計・図・再実行](../experiments/m4_hourly_intervals/README.md)
+
+多段時系列のPython・CLIに、`interval_method="adaptive"` と `selection_tolerance` を追加した。Excelの `Interval_Evidence` と `Selection_Band` で、使えた実測と選定を確認できる。AirPassengersの3か月先は、同じ点予測で被覆が9/39から29/39、幅が36.12千人から73.32千人になった。証拠不足のたびに直近値へ切り替えた試算ではRMSEが16.88千人から37.76千人に悪化したため、差が未確定の場合は候補を残し、選定RMSEによる暫定モデルを使う。 [オプション、条件と検証結果](SERIES_FORECAST.md#実測に応じて区間を更新し同程度の候補を残す)
+
+ローカル検証用wheel `0.4.1a1+adaptive.20261130` を作り、以前の時系列検証用wheelと同じ依存を使う別環境に導入した。AirPassengers・キオクシア・合成2系列で既定設定の数値11,257値が過去結果と一致した。区間更新、許容差2%、両方を個別に確認した。キオクシアの5取引日先は被覆34/48から39/48、水準変化の3ステップ先は34/36で、平均区間幅は5.88から19.17になった。 [全条件の比較と再実行](../experiments/horizon_wheel_regression/README.md)
+
+同じwheelでNYC Taxiと公式M4 Hourly 200系列を追加検証し、既定結果は旧wheelと166,116値で一致した。M4の区間更新では、1系列で確定した48時間経路が3本または5本で、被覆が91.3%から79.5%に下がった。NYC Taxiの3時間先を同じ点予測・6,147起点で比べると、24時間経路で校正した被覆87.8%から、3時間経路で校正した95.4%になった。次に予測先ごとの校正長と、経路が少ない系列で使える校正方法を比較する。 [追加結果と再実行](../experiments/horizon_wheel_regression/ADDITIONAL.md)
+
+UCIの家電消費電力量とNABの機械温度を加え、8ケースを95%区間スコアで比較した。改善が最も大きかったAirPassengersは−74.5%、悪化が最も大きかった家電消費電力量は+30.9%。この2ケースをZenn用の日本語原稿とDEV Community用の英語原稿にし、比較図と再実行例を添えた。次の探索空間の検証に向け、追加2系列の各期間・予測先で候補別の選定RMSEも保存した。 [Zennの下書き](../articles/diy-automl-adaptive-forecast-intervals.md) · [DEV Communityの下書き](dev_community/diy-automl-adaptive-forecast-intervals.md) · [8ケースの比較と再実行](../experiments/horizon_wheel_regression/README.md#記事用の比較)
+
+失敗集には、予測区間が実測を外した事例や、参照データの照合が取れず結論を保留した事例を収録した。AirPassengers、合成の水準変化、Deep Discovererの遅着については、対照や区間内の行も含めた評価データを保存した。地球周回軌道については参照データの制約と、みちびきの円軌道近似で生じた差も記録した。 [実験の失敗集と保存データ](EXPERIMENT_FAILURES.md)
+
+**配布名はUC_AutoMaiL、pipでは `uc-automail`。** TestPyPIの公開版は `0.4.1a0`。以前の候補 `0.4.1a1` を経て、次の配布候補 `0.4.1a2` にEKF、複数ステップ先の時系列評価、区間更新、選定の許容差、座標変換と測距をまとめた。WindowsのPython 3.12でwheel、3.13でソース配布物を試用し、TensorFlow・PyTorch入りの開発環境で361件のテストが通過した。 [0.4.1a2の差分と配布物](../PyPI/candidates/0.4.1a2/RELEASE_NOTES.md) · [試用手順](../PyPI/TRIAL.md) · [TestPyPIの公開版](https://test.pypi.org/project/uc-automail/0.4.1a0/)
+
+開発版にはTensorFlowとPyTorchの単独学習、共通条件での比較、およびBP画面で一方を選ぶ入口を追加した。新規ライブラリの導入・結果・負荷を確認するチェック表とスモーク確認を整備し、Windowsでコアのみと両エンジン入りの環境を検証した。Iris・RaisinではBPの標準5モデルと任意のニューラルネットを各2回測った。次の端末確認ではMacBook Airで同じ2つのCSVを実行し、画面での初回利用も試す。 [ライブラリの追加・更新チェック](DL_BACKENDS.md#新しい学習ライブラリの追加更新チェック) · [負荷計測の実行手順と結果](../experiments/bp_preview_resources/README.md)
+
+キオクシアの終値を使った1系列の検証を開始した。元のColabノートブックの2026年8月一括予測を再現し、月初の情報で固定する比較と、毎取引日に更新する翌取引日の比較を実施した。今回の翌取引日予測では先行区間で前日終値を採用し、8月の保留20日でもカルマンよりRMSEが小さかった。 [再現手順と数値](../experiments/stock_forecast/README.md)
+
+株価実験の翌取引日評価とMAE差の計算を共通化し、`forecast-series` と `uc_al.forecast_series_csv` から、1状態カルマンを含む1系列予測として利用できるようにした。キオクシアの1状態カルマンは保留RMSEが約3,604円、前日終値が約3,597円だった。AirPassengersと合成周期データでも比較・選定を確認した。 [1系列の予測とモデル比較](SERIES_FORECAST.md)
+
+Microsoft Fabric応募デモの要件定義と基本設計を `doc/ms_fabric` に保存した。デモ設計は1取引日先を対象にする。AutoML本体では、期間ごとに選定をやり直す `backtest-series` と、複数ステップ先を比較する `backtest-horizons` をキオクシアとAirPassengersで検証した。 [Fabric要件定義](../doc/ms_fabric/requirements.md) · [Fabric基本設計](../doc/ms_fabric/design.md) · [複数ステップ先の検証手順](SERIES_FORECAST.md#複数ステップ先を複数期間で検証する)
+
+時系列の候補に、単純指数平滑、成長補正付き季節ナイーブと、焼きなまし法またはランダム探索でラグを選ぶ自己回帰を追加した。学習時の当てはまり、選定・保留の誤差と探索履歴を照合できる。AirPassengersで採用方式の保留RMSEは28.06千人、キオクシアの採用方式は引き続き前取引日の終値。焼きなまし法は同一予算の乱数10条件で一貫した改善を示さなかった。 [比較条件と結果](SERIES_FORECAST.md#基準モデルと同一予算でのラグ探索)
+
+同じ起点から複数ステップ先を予測する `forecast-horizons` と、時期を変えて選定・校正する `backtest-horizons` を追加した。キオクシアの5取引日先の95%区間の被覆は期間ごとに6/16、12/16、16/16だった。AirPassengersでは3か月先の被覆が9/39。絶対残差で校正する試算では34/39で、平均の区間幅は約2倍だった。 [手順と結果](SERIES_FORECAST.md#複数ステップ先を複数期間で検証する)
+
+株価はキオクシア1銘柄・3期間で一区切りとし、他銘柄や外生情報の追加はToDoに残した。時系列全般では、学習に必要な情報とモデル・区間の判断根拠を明らかにする。`Window_Diagnostics` で上下別の区間外件数や直近値との差を確認できる。AirPassengersと、途中で水準が変わる合成系列で確認した。 [時系列の点検手順](SERIES_FORECAST.md#点予測と予測区間の判断を検証する) · [株価の再開条件](ROADMAP.md#保留中の株価検証)
+
+AutoGluon TimeSeries 1.6.3の直近値・季節ナイーブとの照合では、同じ起点と予測先の点予測456件が一致した。比較用環境は本体と分けて用意する。 [比較手順](../experiments/series_horizons_crosscheck/README.md)
 
 11月24日時点のDS・BPの合意、時系列とGNNの実装状況、環境の復元手順と4媒体向けの資料を保存してある。 [再開用セーブポイント](RECOVERY_CHECKPOINT_20261124.md) · [Full Paper・Letter・Zenn・DEV Communityの資料一覧](PUBLICATION_HANDOFF_20261124.md)
 

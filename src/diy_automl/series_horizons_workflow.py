@@ -14,6 +14,23 @@ from .series_horizons import forecast_horizons
 
 SCHEMA = 25
 ORIGIN_FIELDS = ("selection_origins", "calibration_origins", "test_origins")
+ADAPTIVE_INTERVAL_DESCRIPTION = "Pointwise empirical intervals updated from completed disjoint forecast paths"
+SELECTION_BAND_DESCRIPTION = (
+    "Keep undecided candidates; prefer last observation if its RMSE is supported within tolerance"
+)
+
+
+def interval_evidence_rows(time, origins, steps, evidence, *, include_next=False):
+    if include_next:
+        origins = np.r_[origins, len(time) - 1]
+    end = len(origins)
+    labels = time[np.repeat(origins, len(steps))]
+    counts = np.repeat(evidence["completed_paths"][:end], len(steps))
+    return pd.concat([
+        pd.DataFrame({"Model": model, "Step": np.tile(steps, end), "Origin": labels,
+                      "Completed paths": counts, "Recent floor widened": widened[:end].ravel()})
+        for model, widened in evidence["recent_floor_used"].items()
+    ], ignore_index=True)
 
 
 def result_artifacts(time, observed, result, settings):
@@ -37,12 +54,14 @@ def result_artifacts(time, observed, result, settings):
         "Summary": summary([
             ("Protocol", "One origin per path; common origins across the requested forecast steps"),
             ("Settings", "Candidate parameters tuned for one-step forecasting before calibration and holdout"),
-            ("Selection", "Model chosen per step by selection RMSE, subject to gain over last observation"),
+            ("Selection", SELECTION_BAND_DESCRIPTION if "selection_band" in result else
+             "Model chosen per step by selection RMSE, subject to gain over last observation"),
             ("Minimum relative RMSE gain", str(settings["min_rmse_gain"])),
             ("Selection origins", str(len(result["selection_origins"]))),
             ("Calibration origins", str(len(result["calibration_origins"]))),
             ("Holdout origins", str(len(origins))),
-            ("Prediction intervals", f"Pointwise empirical {CONFIDENCE:.0%} residual quantiles, calibrated separately by step"),
+            ("Prediction intervals", ADAPTIVE_INTERVAL_DESCRIPTION if "interval_evidence" in result else
+             f"Pointwise empirical {CONFIDENCE:.0%} residual quantiles, calibrated separately by step"),
         ]),
         "Selection": pd.DataFrame([{"Step": h, "Selected model": model, "Relative selection gain": result["selection_gain"][h]}
                                    for h, model in result["selected"].items()]),
@@ -53,12 +72,18 @@ def result_artifacts(time, observed, result, settings):
     }
     if result["search_trials"]:
         sheets["Search_Trials"] = pd.DataFrame(result["search_trials"], columns=SEARCH_COLUMNS)
+    if "selection_band" in result:
+        sheets["Selection_Band"] = pd.DataFrame(result["selection_band"])
+    if "interval_evidence" in result:
+        sheets["Interval_Evidence"] = interval_evidence_rows(
+            time, origins, steps, result["interval_evidence"], include_next=True)
     return sheets, arrays
 
 
 def forecast_horizons_csv(csv, output, *, time_column, value_column, horizons=(1, 3, 5),
                           holdout_rows=None, models=None, season_length=None, ar_order=None,
-                          transform="identity", min_rmse_gain=.05, lag_max=None, lag_budget=16, lag_seed=42):
+                          transform="identity", min_rmse_gain=.05, lag_max=None, lag_budget=16, lag_seed=42,
+                          interval_method="empirical", selection_tolerance=None):
     """Write forecast paths, step-specific metrics and intervals to Excel and NPZ."""
     path = Path(csv)
     digest = file_sha256(path)
@@ -68,6 +93,10 @@ def forecast_horizons_csv(csv, output, *, time_column, value_column, horizons=(1
     options = {"horizons": list(horizons), "holdout_rows": holdout_rows, "models": models,
                "season_length": season_length, "ar_order": ar_order, "transform": transform,
                "min_rmse_gain": float(min_rmse_gain), "lag_max": lag_max, "lag_budget": lag_budget, "lag_seed": lag_seed}
+    if interval_method != "empirical":
+        options["interval_method"] = interval_method
+    if selection_tolerance is not None:
+        options["selection_tolerance"] = float(selection_tolerance)
     result = forecast_horizons(observed, **options)
     settings = {"csv": str(path), "time_column": time_column, "value_column": value_column,
                 "forecast": options}

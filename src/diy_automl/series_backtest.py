@@ -78,7 +78,8 @@ def horizon_diagnostics(result, observed, policy):
 
 
 def backtest_horizons(values, *, horizons=(1, 3, 5), window_rows, windows=3, models=None, season_length=None,
-                      ar_order=None, transform="identity", min_rmse_gain=.05, lag_max=None, lag_budget=16, lag_seed=42):
+                      ar_order=None, transform="identity", min_rmse_gain=.05, lag_max=None, lag_budget=16, lag_seed=42,
+                      interval_method="empirical", selection_tolerance=None):
     """Repeat model selection and interval calibration before each multistep holdout."""
     from .series_horizons import forecast_horizons
 
@@ -93,7 +94,8 @@ def backtest_horizons(values, *, horizons=(1, 3, 5), window_rows, windows=3, mod
         try:
             result = forecast_horizons(observed[:stop], horizons=horizons, holdout_rows=starts.step, models=models,
                                        season_length=season_length, ar_order=ar_order, transform=transform,
-                                       min_rmse_gain=min_rmse_gain, lag_max=lag_max, lag_budget=lag_budget, lag_seed=lag_seed)
+                                       min_rmse_gain=min_rmse_gain, lag_max=lag_max, lag_budget=lag_budget, lag_seed=lag_seed,
+                                       interval_method=interval_method, selection_tolerance=selection_tolerance)
         except ValueError as error:
             raise ValueError(f"Window {number} (rows {start + 1}–{stop}): {error}") from error
         candidates = result["forecasts"]
@@ -103,6 +105,7 @@ def backtest_horizons(values, *, horizons=(1, 3, 5), window_rows, windows=3, mod
         folds.append({"start": start, "stop": stop, **{key: result[key] for key in (
             "fit_end", "selection_end", "selection_origins", "calibration_origins", "test_origins",
             "selected", "selection_gain", "settings", "scores", "tuning", "search_trials")},
+                      **{key: result[key] for key in ("interval_evidence", "selection_band") if key in result},
                       "diagnostics": horizon_diagnostics(result, observed, policy)})
         paths.append({**{model: {field: column[:-1] for field, column in trace.items()}
                          for model, trace in candidates.items()}, "auto": policy})

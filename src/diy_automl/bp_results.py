@@ -70,8 +70,12 @@ class EvaluationPanel:
 
     def show(self, directory, result):
         self.directory, self.result = directory, result
-        method = "期間順の5回の比較" if result["confidence"] is None else "学習側の5分割"
-        self.model.set(f"{method}で選んだモデル　{result['model']}\n{split_caption(result)}")
+        if "backend" in result:
+            title = f"{result['model']}　学習 {result['epochs']}エポック／検証 {result['validation_rows']:,}行"
+        else:
+            method = "期間順の5回の比較" if result["confidence"] is None else "学習側の5分割"
+            title = f"{method}で選んだモデル　{result['model']}"
+        self.model.set(f"{title}\n{split_caption(result)}")
         for variable, key in zip(self.totals, ("test_rows", "correct", "incorrect")):
             variable.set(f"{result[key]:,}")
         baseline = (

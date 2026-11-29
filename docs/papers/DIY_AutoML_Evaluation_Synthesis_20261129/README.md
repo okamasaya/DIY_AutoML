@@ -19,6 +19,10 @@ DIY_AutoMLのFull Paper初稿。深海探査機・はやぶさの既存論文に
 
 AirPassengersの図の3行は、`backtest-horizons` の3か月先について、`Window_Scores` の `last` と `seasonal_drift` のRMSE、`Window_Diagnostics` の上下別件数・校正起点数を照合して保存した。区間内件数は各期間の起点数から上下の外れを引いた値。ローカルの元帳票は `runs/series-diagnostics/air-passengers/report.xlsx` にある。図は原稿フォルダーのCSVから再生成できる。
 
+予測区間を外した行や、比較を保留した条件は失敗集から確認できる。AirPassengersとDeep Discovererの評価行も保存している。 [実験の失敗集](../../EXPERIMENT_FAILURES.md)
+
+後続の区間更新の検証では、AirPassengersと家電消費電力量を8ケース中の改善・悪化の両端として比較した。 [追試の集計と対比図](../../../experiments/horizon_wheel_regression/ARTICLE_DRAFT.md) · [Zennの追試記事](../../../articles/diy-automl-adaptive-forecast-intervals.md) · [DEV Communityの英語版](../../dev_community/diy-automl-adaptive-forecast-intervals.md)
+
 ## Letterと投稿用下書き
 
 | 媒体 | 原稿と資料 |

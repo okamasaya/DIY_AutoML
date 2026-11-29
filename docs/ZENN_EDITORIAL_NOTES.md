@@ -1,5 +1,11 @@
 # Zenn原稿の一次稿と確認する観点
 
+## 2026年11月30日 予測区間の更新
+
+AirPassengersと家電消費電力量を対比する新規記事を用意した。8ケースの95%区間スコアの相対変化から、改善・悪化の両端を選んだ。本文では点予測を固定したこと、被覆と幅、上下別の外れを示す。配布候補 `0.4.1a2` を導入したWindowsのPython 3.13で本文の4条件を再実行し、掲載値を照合した。 [Zennの下書き](../articles/diy-automl-adaptive-forecast-intervals.md) · [DEV Communityの英語版](dev_community/diy-automl-adaptive-forecast-intervals.md) · [8ケースの条件と結果](../experiments/horizon_wheel_regression/README.md#記事用の比較)
+
+GitHub連携では原稿と画像を同じ連携ブランチに含める。Webエディターで投稿する場合はPNGをアップロードし、本文の画像参照を差し替える。 [掲載用PNG](../images/diy-automl/adaptive-interval-comparison.png) · [Zennの画像連携ガイド](https://zenn.dev/zenn/articles/deploy-github-images)
+
 ## 2026年11月26日 学習の途中経過とモデル選定
 
 仮題は「AutoMLの最終スコアを、学習の途中経過から読み直す」。分類の途中経過と評価結果を扱う独立した技術記事の一次稿にした。WineのCV平均が上がり、共通の保留では正解が1件減った例から入り、進捗、共通保留での比較、外部のログ、再現手順へ進む。Zenn用の `published: false` と実測図2点を用意した。 [記事の下書き](../articles/diy-automl-training-progress.md)

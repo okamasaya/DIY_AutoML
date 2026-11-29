@@ -62,6 +62,22 @@ def monthly_figure(monthly, labels, family):
     return figure
 
 
+def learning_figure(history, family):
+    figure, axes = chart_axes()
+    labels = ("学習", "検証") if family else ("Training", "Validation")
+    axes.plot(history["Epoch"], history["accuracy"], label=labels[0], color="#0a6d60", linewidth=2)
+    axes.plot(history["Epoch"], history["val_accuracy"], label=labels[1], color="#ad581f", linestyle="--", linewidth=2)
+    axes.set(ylim=(0, 1.03), yticks=np.linspace(0, 1, 6))
+    if family:
+        axes.set_xlabel("エポック（学習回数）", fontfamily=family)
+        axes.set_ylabel("正解率", fontfamily=family)
+    else:
+        axes.set(xlabel="Epoch", ylabel="Accuracy")
+    axes.legend(loc="lower right", frameon=False, prop={"family": family or "sans-serif", "size": 9})
+    axes.grid(axis="y", color="#e1eaeb")
+    return figure
+
+
 def detach_closed_figure(event):
     # Release the Tk canvas on the UI thread before a training worker can collect it.
     event.canvas.figure.set_canvas(None)
@@ -73,20 +89,27 @@ def open_chart_window(parent, directory, result):
     from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
     from matplotlib.font_manager import get_font_names
 
-    calendar = result.get("calendar")
-    candidates, monthly = read_chart_tables(directory, calendar is not None)
     fonts = set(get_font_names())
     family = next((name for name in ("Meiryo", "Yu Gothic", "Noto Sans CJK JP", "Noto Sans JP") if name in fonts), None)
-    tabs = [(
-        "候補モデルの比較", "学習側の5回の検証で得たmacro F1の平均です。",
-        candidate_figure(candidates, family),
-    )]
-    if monthly is not None:
-        labels = (result["model"], calendar_label(calendar), "全体の多数決") if family else METHODS
-        tabs.append((
-            "保留テストの月別推移", "月別のmacro F1です。対象期間と件数は評価Excelの「月別」で確認できます。",
-            monthly_figure(monthly, labels, family),
-        ))
+    if "backend" in result:
+        history = pd.read_excel(directory / "report.xlsx", sheet_name="DL_History")
+        tabs = [(
+            "学習の推移", "各エポックの学習・検証の正解率です。保留テストの成績は評価画面にあります。",
+            learning_figure(history, family),
+        )]
+    else:
+        calendar = result.get("calendar")
+        candidates, monthly = read_chart_tables(directory, calendar is not None)
+        tabs = [(
+            "候補モデルの比較", "学習側の5回の検証で得たmacro F1の平均です。",
+            candidate_figure(candidates, family),
+        )]
+        if monthly is not None:
+            labels = (result["model"], calendar_label(calendar), "全体の多数決") if family else METHODS
+            tabs.append((
+                "保留テストの月別推移", "月別のmacro F1です。対象期間と件数は評価Excelの「月別」で確認できます。",
+                monthly_figure(monthly, labels, family),
+            ))
 
     window = Toplevel(parent)
     window.title("DIY AutoML | 評価グラフ")

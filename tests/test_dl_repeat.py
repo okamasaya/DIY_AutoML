@@ -27,7 +27,7 @@ def test_complete_results_and_single_seed_equivalence(completed):
     assert manifest['sheets'] == {'DL_By_Seed':2,'DL_Seed_Summary':8,'DL_History':4,
                                   'DL_Settings':2,'DL_Splits':150,'Summary':10}
     assert manifest['settings']['training_seeds'] == [43,42]
-    assert 'tensorflow-cpu' in manifest['dependencies']
+    assert {'tensorflow-cpu', 'tensorflow'} & manifest['dependencies'].keys()
     assert manifest['dl_backend']=='tensorflow'
     assert manifest['dl_result_contract']=='dense-32-16-8-v1'
     frames = pd.read_excel(completed/'report.xlsx',sheet_name=None)
@@ -77,7 +77,8 @@ def fake_fit(prepared, seed, epochs, batch_size):
 def test_partial_failure_and_checkpoint(tmp_path,monkeypatch,failure_index):
     attempts=[]
     out=tmp_path/'failure'
-    def fit(prepared, seed, epochs, batch):
+    def fit(prepared, seed, epochs, batch, *, dl_backend):
+        assert dl_backend == 'tensorflow'
         checkpoint=json.loads((out/'manifest.json').read_text())
         assert checkpoint['status']=='running'
         assert checkpoint['seed_states'][len(attempts)]['status']=='running'
@@ -108,7 +109,8 @@ def test_scaler_fit_once_and_only_on_train(tmp_path,monkeypatch):
     def fit(scaler,X,*args,**kwargs):
         fitted.append(X.copy())
         return original(scaler,X,*args,**kwargs)
-    def train(prepared,*args):
+    def train(prepared,*args,dl_backend):
+        assert dl_backend == 'tensorflow'
         prepared_objects.append(prepared)
         assert not prepared.scaled.flags.writeable
         return fake_fit(prepared,*args)

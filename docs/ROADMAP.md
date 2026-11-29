@@ -15,10 +15,11 @@
 | モデル選定・設定探索 | 学習側の共通5foldで選定し、1モデルだけtest評価。固定5モデルと宣言した27設定 | `select` / `tune`。[探索の検証](VALIDATION_SL_TUNING.md) |
 | 分類の順位・誤差・品質 | 共通分割で5モデルを繰り返し比較し、順位の変動、混同行列、クラス別の結果、誤差の診断を保存する | `rank-sl` / `audit-uncertainty`。 [11月18日の作業ログ](THREAD_SUMMARY_20261118.md) |
 | BP画面の分類評価 | CSVの点検、任意のParquet圧縮、列の抽出と再点検、CPUの5モデル比較、日本語Excelの保存 | `bp-preview`。WindowsのPython 3.13.17で検証。 [操作手順](DATA_AUDIT.md#データ点検の画面を使う) |
+| BP画面のニューラルネット | 行単位の分類でTensorFlowかPyTorchを選択。CPUで学習30エポック、保留テストの件数・区間・学習グラフを表示 | `bp-preview` の任意機能。WindowsでIrisを検証。 [操作手順](DATA_AUDIT.md#画面からニューラルネットを試す) |
 | グループ単位の分類評価 | IDまたは同じ数値入力で学習・保留テストと学習側の5分割を分け、固定モデルの評価区間をグループ単位で求める | `select` / BP画面。 [操作手順と検証](DATA_AUDIT.md#グループ単位の分割) |
 | 日付順の分類評価 | 最新の観測日を保留し、過去から延びる学習期間に続く5区間でモデルを比較する | `select` / BP画面。保留期間の性能値、曜日・時間帯ルールとの比較、月別・ラベル別の内訳を出す。 [操作手順と検証](DATA_AUDIT.md#日付順の分割) |
 | DL初期化・学習の感度 | 分割seedと学習seedを分離。固定した分割とscalerで全seedの予測・履歴・重みを保存 | `repeat-dl`。[検証](VALIDATION_DL_REPEAT.md)。最高test seedは選ばない |
-| DLバックエンド追加の準備 | 共通のPreparedDL・結果形式と、TensorFlow固有の学習処理を分離。返された分割/予測/履歴/重み/指標を検査 | 本体の学習はTensorFlow。PyTorchは別の比較実験で使用。 [準備した境界](DL_BACKENDS.md) · [比較実験](../experiments/dl_backend_crosscheck/README.md) |
+| DLバックエンド選択 | TensorFlowとPyTorchで共通の分割・標準化と結果形式を使用。DS向けに同一条件でのCPU比較を用意 | 既定はTensorFlow。PyTorchと両方を使う比較は任意の追加依存。 [選び方と比較手順](DL_BACKENDS.md) |
 | ULの安定性 | 固定データで初期化を変える反復、80%の非復元部分抽出。共通行での割当一致などを保存 | `repeat-ul` / `subsample-ul`。[初期化](VALIDATION_UL_REPEAT.md)・[部分抽出](VALIDATION_UL_SUBSAMPLE.md)。依存するseed対からSEM/CIを作らない |
 | 評価値の統計的な不確かさ | 保存済みSL/DLの4指標とクラス別指標のbootstrap SE・percentile区間。クラス件数固定/通常の行抽出を選択 | `uncertainty`。[手順](METRIC_UNCERTAINTY_GUIDE.md)・[検証](VALIDATION_METRIC_UNCERTAINTY.md)。固定モデルの行単位標本変動 |
 | 保存・図付きExcel | Excel、予測・分割・反復のNPZ、設定/版/ハッシュのmanifestと検証器。元結果を保って別の図付きExcelを作成 | `report` / `uncertainty`。[Excelの検証](VALIDATION_EXCEL_REPORT.md) |
@@ -62,6 +63,7 @@
 
 ### BPデスクトップアプリ（次の計画）
 
+- [x] 点検から評価Excel保存まで、5モデル比較と任意のニューラルネットの処理時間・メモリを計測する手順を用意する。 [Windowsの結果とMacBook Airでの計測手順](../experiments/bp_preview_resources/README.md)
 - [ ] C++とQt Widgetsで、CSVの選択から列の指定、評価結果とExcelの表示までの画面を試作する。
 - [ ] 既存のPython評価を `QProcess` で起動し、進捗・エラー・結果の保存先を画面に表示する。WindowsとMacBook Air M1・8 GBで、起動から評価Excel保存までの動作と所要時間を確認する。
 
@@ -89,12 +91,18 @@
 - 1系列のMAE差は既定で3行と5行のブロック長を使う。適切な長さや定常性、重複する複数ステップ先の予測での扱いを追加検証する。
 - 図には水準・予測する先・評価期間・対象を添え、最大誤差の保証としない。時点別の区間と経路全体の同時被覆、分布変化・系統/数値誤差の確認を区別する。
 
+### 次の時系列検証で探索空間を絞る
+
+- [ ] 予測先ごとに直近値と季節ナイーブを基準に置く。保存した候補別の選定RMSEを使い、自己回帰やカルマンを加えた場合の評価条件を決める。 [候補別の選定結果と8ケースの比較](../experiments/horizon_wheel_regression/README.md#記事用の比較)
+- [ ] 全候補と候補を絞った場合を同じ分割で比較し、保留のRMSEと探索・学習にかかった時間を記録する。区間幅の更新方式は同じ設定で比較する。
+- [ ] 予測先ごとの区間校正は点予測を固定した別の比較で行い、使えた観測数、被覆、上下別の外れ、区間幅を確認する。 [同じ点予測で校正経路を変えた検証](../experiments/horizon_wheel_regression/ADDITIONAL.md)
+
 ### 保留中の株価検証
 
 - [ ] 複数銘柄と未使用の期間を同じ事前設定で比較する。取引日・価格の調整方法を記録し、予測先、基準の直近終値、評価指標を固定する。銘柄ごとに誤差、区間の上下別の外れ、被覆と幅を集計する。
 - [ ] 公表情報などを説明変数に使う場合は、各予測起点で入手可能な情報を確認できるデータを準備する。
 
-キオクシア1銘柄・3期間で、複数ステップ先のバックテストと区間の点検を確認した。ここで株価固有の追加検証を区切る。[キオクシアの検証結果](SERIES_FORECAST.md#3期間の集計)
+キオクシア1銘柄・3期間で、複数ステップ先のバックテストと区間の点検を確認した。ここで株価固有の追加検証を区切る。Fabricの既存設計は1取引日先を扱う。 [キオクシアの検証結果](SERIES_FORECAST.md#3期間の集計) · [Fabric要件定義](../doc/ms_fabric/requirements.md)
 
 実装順・対象モデル・期限を今回確定した意味ではない。DS記事では「今後の課題」として説明し、実装と実測の検証は後続にする。
 
@@ -118,7 +126,7 @@
 
 ## 保留・別の範囲
 
-PyTorchは小規模なCPU比較実験まで実施しました。本体の学習バックエンドへの追加は後続とします。JAXは検討候補、Julia/Rust版は将来展望としてDS記事に記載します。 [DLバックエンドの比較実験](../experiments/dl_backend_crosscheck/README.md)
+JAXは検討候補です。JuliaとRustは別言語版や部分的な実装の候補として扱います。 [DLバックエンドの比較実験](../experiments/dl_backend_crosscheck/README.md)
 
 | 項目 | 扱い |
 | --- | --- |

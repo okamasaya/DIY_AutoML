@@ -1,0 +1,43 @@
+{
+  "inputs_sha256": {
+    "slats-2018-2019.json": "fceef73740ceaa9b8cdc688ff7ed9eae7d5c420473d39ed616e68174601c5be7",
+    "SW_OPER_SP3ACOM_2__20220101T235942_20220102T235942_0201.ZIP": "1b6d1b484ab7b977ebd39714925d2cc98c3c393b62a6d96b9d9e5411d8d79bab"
+  },
+  "slats": {
+    "norad_id": 43066,
+    "archive_records": 2205,
+    "unique_tle_epochs": 1606,
+    "interval_utc": [
+      "2018-04-01T03:35:23.985023+00:00",
+      "2019-10-01T12:31:26.843807+00:00"
+    ],
+    "mean_altitude_examples_km": {
+      "2018-04-01": 391.9595256603652,
+      "2019-04-25": 271.44029185245927,
+      "2019-08-20": 216.83452947364913,
+      "2019-09-29": 167.3526720597365
+    },
+    "sgp4_sample": {
+      "start_utc": "2019-08-20T02:04:46.471871+00:00",
+      "frame": "TEME",
+      "step_s": 60,
+      "points": 91
+    }
+  },
+  "swarm_a": {
+    "sp3_satellite_id": "L47",
+    "member": "SW_OPER_SP3ACOM_2__20220101T235942_20220102T235942_0201.sp3",
+    "frame": "IGb14",
+    "time_system": "GPS",
+    "interval_gpst": [
+      "2022-01-02T00:00:00",
+      "2022-01-02T23:59:50"
+    ],
+    "step_s": 10,
+    "positions_with_velocity": 8640,
+    "geodetic_height_km_min_max": [
+      427.65526631768535,
+      457.18890477214427
+    ]
+  }
+}

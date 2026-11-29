@@ -1,0 +1,116 @@
+{
+  "synthetic_epochs_per_geometry": 512,
+  "seed": 8227,
+  "azimuths_deg": [
+    10,
+    83,
+    166,
+    228,
+    285,
+    335,
+    129,
+    262
+  ],
+  "elevations_deg": {
+    "wide": [
+      10,
+      18,
+      28,
+      37,
+      47,
+      58,
+      71,
+      80
+    ],
+    "clustered": [
+      32,
+      36,
+      40,
+      43,
+      47,
+      51,
+      54,
+      58
+    ]
+  },
+  "zenith_bias_m": 0.7,
+  "zenith_sigma_m": 0.18,
+  "results": {
+    "wide": {
+      "equal_weight_uncorrected": {
+        "vdop_mean": 1.4651405692452335,
+        "horizontal_rmse_m": 1.3530671210206382,
+        "up_bias_m": 3.0187145946071343,
+        "up_rmse_m": 3.468457429865077,
+        "up_absolute_p95_m": 5.937094004835814,
+        "nominal_95_up_coverage": 0.4765625,
+        "nominal_95_up_mean_half_width_m": 2.9090419877533007
+      },
+      "elevation_weight_uncorrected": {
+        "vdop_mean": 1.465140595453422,
+        "horizontal_rmse_m": 1.2215184162570203,
+        "up_bias_m": 2.6616944362558566,
+        "up_rmse_m": 3.0769939374455055,
+        "up_absolute_p95_m": 5.338001598313872,
+        "nominal_95_up_coverage": 0.53125,
+        "nominal_95_up_mean_half_width_m": 2.763287358802807
+      },
+      "corrected_independent_covariance": {
+        "vdop_mean": 1.465140852514764,
+        "horizontal_rmse_m": 1.0715708862169224,
+        "up_bias_m": 0.06141840456111786,
+        "up_rmse_m": 1.5450072591173674,
+        "up_absolute_p95_m": 2.9979169843091134,
+        "nominal_95_up_coverage": 0.92578125,
+        "nominal_95_up_mean_half_width_m": 2.763287806970201
+      },
+      "corrected_full_covariance": {
+        "vdop_mean": 1.4651408517663271,
+        "horizontal_rmse_m": 1.07107912112912,
+        "up_bias_m": 0.06898913180907976,
+        "up_rmse_m": 1.5259230120082474,
+        "up_absolute_p95_m": 2.9350176300567363,
+        "nominal_95_up_coverage": 0.9609375,
+        "nominal_95_up_mean_half_width_m": 3.0468981632652286
+      }
+    },
+    "clustered": {
+      "equal_weight_uncorrected": {
+        "vdop_mean": 4.00157345894965,
+        "horizontal_rmse_m": 0.9588174070162537,
+        "up_bias_m": 1.57492688179275,
+        "up_rmse_m": 3.7004698813182535,
+        "up_absolute_p95_m": 7.546624259893232,
+        "nominal_95_up_coverage": 0.92578125,
+        "nominal_95_up_mean_half_width_m": 6.818005626394189
+      },
+      "elevation_weight_uncorrected": {
+        "vdop_mean": 4.001573458545632,
+        "horizontal_rmse_m": 0.9533602855209333,
+        "up_bias_m": 1.5763276557570292,
+        "up_rmse_m": 3.664913755419223,
+        "up_absolute_p95_m": 7.57164938958918,
+        "nominal_95_up_coverage": 0.921875,
+        "nominal_95_up_mean_half_width_m": 6.722468867106476
+      },
+      "corrected_independent_covariance": {
+        "vdop_mean": 4.0015738359472905,
+        "horizontal_rmse_m": 0.9530217265153033,
+        "up_bias_m": 0.123437764186068,
+        "up_rmse_m": 3.310894578674915,
+        "up_absolute_p95_m": 6.489793464282957,
+        "nominal_95_up_coverage": 0.958984375,
+        "nominal_95_up_mean_half_width_m": 6.722469502567105
+      },
+      "corrected_full_covariance": {
+        "vdop_mean": 4.001573835857489,
+        "horizontal_rmse_m": 0.9530246599368223,
+        "up_bias_m": 0.12378347237687919,
+        "up_rmse_m": 3.3102378112667856,
+        "up_absolute_p95_m": 6.485207853665972,
+        "nominal_95_up_coverage": 0.9609375,
+        "nominal_95_up_mean_half_width_m": 6.762223668397469
+      }
+    }
+  }
+}

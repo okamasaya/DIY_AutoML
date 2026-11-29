@@ -1,0 +1,147 @@
+{
+  "satellite": "J02",
+  "sources": [
+    {
+      "file": "qzf23480.sp3",
+      "sha256": "ff443774e8f404dc998e25973dfa2cb00561f2e5744439fe4df98075dc58b9bc",
+      "frame": "JGS",
+      "time_system": "QZS",
+      "satellite_rows": 96
+    },
+    {
+      "file": "qzf23481.sp3",
+      "sha256": "ec910f35ef52c37c7bed3f65c01d959beba478a4fbcf917a51fa0c1508d17f4b",
+      "frame": "JGS",
+      "time_system": "QZS",
+      "satellite_rows": 96
+    },
+    {
+      "file": "COD0MGXFIN_20250050000_01D_05M_ORB.SP3.gz",
+      "sha256": "7807d1f8357c4d16160419920f65c04dc95f89bf66a386f7bfe5692515d66381",
+      "frame": "IGS20",
+      "time_system": "GPS",
+      "satellite_rows": 289
+    }
+  ],
+  "calibration": {
+    "start_qzs": "2025-01-05T00:00:00",
+    "end_qzs": "2025-01-05T02:00:00",
+    "points": 9,
+    "two_body_position_rmse_m": 25.606009479609483,
+    "with_j2_position_rmse_m": 8.903778037551783
+  },
+  "held_out_end_qzs": "2025-01-06T23:45:00",
+  "ellipse_at_fit_end": {
+    "semimajor_axis_km": 42163.309159603705,
+    "eccentricity": 0.07514676297848129,
+    "geocenter_to_ellipse_center_km": 3168.4361998051686,
+    "inclination_deg": 40.24798066883776,
+    "apogee_geocentric_latitude_deg": 40.24652464976835
+  },
+  "tracks": {
+    "qzf_reference": {
+      "north_hours_per_sidereal_day": 13.111749679738422,
+      "south_hours_per_sidereal_day": 10.822722719480867,
+      "geocentric_radius_km_min_max": [
+        38994.084435268305,
+        45330.66312961781
+      ],
+      "longitude_deg_min_max": [
+        128.0272278162861,
+        155.52725847260436
+      ],
+      "geocentric_latitude_deg_min_max": [
+        -40.24574264437417,
+        40.24499756734613
+      ]
+    },
+    "circular": {
+      "north_hours_per_sidereal_day": 11.967247310023565,
+      "south_hours_per_sidereal_day": 11.967225089195724,
+      "geocentric_radius_km_min_max": [
+        42164.17270926473,
+        42164.17270926502
+      ],
+      "longitude_deg_min_max": [
+        141.4041602943412,
+        156.83601856725204
+      ],
+      "geocentric_latitude_deg_min_max": [
+        -40.24797587700551,
+        40.246367345236685
+      ]
+    },
+    "two_body": {
+      "north_hours_per_sidereal_day": 13.110926567000048,
+      "south_hours_per_sidereal_day": 10.82354583221924,
+      "geocentric_radius_km_min_max": [
+        38995.03910330498,
+        45331.74453944999
+      ],
+      "longitude_deg_min_max": [
+        128.0214287962428,
+        155.51911260727707
+      ],
+      "geocentric_latitude_deg_min_max": [
+        -40.247717706761165,
+        40.24676461166253
+      ]
+    },
+    "with_j2": {
+      "north_hours_per_sidereal_day": 13.11181805274861,
+      "south_hours_per_sidereal_day": 10.822654346470678,
+      "geocentric_radius_km_min_max": [
+        38993.61759955547,
+        45330.98732451042
+      ],
+      "longitude_deg_min_max": [
+        128.02894361108147,
+        155.54131713910596
+      ],
+      "geocentric_latitude_deg_min_max": [
+        -40.24666946538403,
+        40.24589422766594
+      ]
+    }
+  },
+  "holdout": {
+    "circular": {
+      "held_out_points": 183,
+      "held_out_position_rmse_m": 7545764.0239842655,
+      "held_out_position_max_m": 11750950.604466917,
+      "position_error_m_at_hours": {
+        "6": 8781328.602987211,
+        "12": 11200737.681526978,
+        "24": 1623310.2514725202,
+        "36": 11140343.92137615
+      }
+    },
+    "two_body": {
+      "held_out_points": 183,
+      "held_out_position_rmse_m": 12711.367843023263,
+      "held_out_position_max_m": 22533.58153278433,
+      "position_error_m_at_hours": {
+        "6": 3373.88557523926,
+        "12": 7481.78875265012,
+        "24": 11659.689743573274,
+        "36": 19583.106749658666
+      }
+    },
+    "with_j2": {
+      "held_out_points": 183,
+      "held_out_position_rmse_m": 4494.415611372091,
+      "held_out_position_max_m": 10289.439937368415,
+      "position_error_m_at_hours": {
+        "6": 1605.1494223828854,
+        "12": 2417.14346406225,
+        "24": 3793.6705314381024,
+        "36": 5949.111388282843
+      }
+    }
+  },
+  "qzf_code_coordinate_comparison": {
+    "same_nominal_epoch_points": 97,
+    "position_difference_rms_m": 0.23414474759271495,
+    "max_position_difference_m": 0.4192481327169467
+  }
+}

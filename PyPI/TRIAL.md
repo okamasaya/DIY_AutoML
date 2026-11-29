@@ -17,10 +17,10 @@ python -c "import uc_automail as uc_al; print(uc_al.__version__)"
 
 ## Windowsで試す
 
-リポジトリのルートから、Python 3.12以降を使ってPowerShellで実行します。配布候補の `0.4.1a1` には、EKFの1ステップ処理と制御入力、整合性診断の参考帯と検定状態が含まれます。 [収録した新APIの使用例](README.pypi.md#try-the-alpha)
+リポジトリのルートから、Python 3.12以降を使ってPowerShellで実行します。配布候補の `0.4.1a2` ではIrisの比較に加え、複数ステップ先の予測区間とモデル選定の許容差を試せます。 [変更点とwheel](candidates/0.4.1a2/RELEASE_NOTES.md)
 
 ```powershell
-$wheel = 'PyPI/candidates/0.4.1a1/uc_automail-0.4.1a1-py3-none-any.whl'
+$wheel = 'PyPI/candidates/0.4.1a2/uc_automail-0.4.1a2-py3-none-any.whl'
 $trial = "PyPI/runs/alpha-local-$(Get-Date -Format 'yyyyMMdd-HHmmss-fff')"
 python -m venv "$trial/.venv"
 $python = "$trial/.venv/Scripts/python.exe"
@@ -36,15 +36,22 @@ $cli = "$trial/.venv/Scripts/uc-automail.exe"
 
 点検は `iris-audit` にあります。評価と詳細図は `iris-report/report_with_figures.xlsx` を開き、`SL_CV_Mean`、`SL_Test`、`SL_Test_Intervals`、`Progress` の順に確認できます。学習中に記録した `iris-selection/progress.jsonl` も保存されます。同梱のIrisから手元のCSVに変える場合は、`--csv` と、正解ラベル列を指定する `--target` を差し替えてください。
 
+時系列も試す場合は、Pythonの合成データ例を実行するか、下のコマンドで同じ時系列例、EKF、座標変換を一括で検証できます。時系列のExcelでは `Aggregate`、`Interval_Evidence`、`Selection_Band` を確認します。 [短いPython例](README.pypi.md#backtest-a-time-series)
+
+```powershell
+& $python -I PyPI/scripts/smoke_pypi_install.py --version 0.4.1a2 --csv data/reference/iris.csv `
+    --output "$trial/smoke" --kalman --horizons --physics
+```
+
 Windowsの画面も試す場合は、Tcl/Tkが有効なPythonで `& $cli bp-preview --csv data/reference/iris.csv --output-dir "$trial/bp"` を実行します。日本語の画面で `target` を選び、点検、列の選択、5モデル比較へ進みます。 [画面の操作手順](../docs/DATA_AUDIT.md#データ点検の画面を使う)
 
 ## ColabやローカルJupyterで試す
 
-Colabでは、試用ノートブックをCPUランタイムで開き、最初のセルで配布候補の `0.4.1a1` のwheelを選びます。ローカルJupyterでは、リポジトリのルートまたは `PyPI/` から実行すると、保存済みのwheelが自動で選ばれます。 [試用ノートブック](Alpha_Trial.ipynb) · [配布候補の準備](README.md) · [Colabのノートブック読み込み手順](https://research.google.com/colaboratory/faq.html?hl=en)
+Colabでは、試用ノートブックをCPUランタイムで開き、最初のセルで配布候補の `0.4.1a2` のwheelを選びます。ローカルJupyterでは、リポジトリのルートまたは `PyPI/` から実行すると、保存済みのwheelが自動で選ばれます。 [試用ノートブック](Alpha_Trial.ipynb) · [配布候補の準備](README.md) · [Colabのノートブック読み込み手順](https://research.google.com/colaboratory/faq.html?hl=en)
 
 ノートブックは試用専用の仮想環境を作ります。Irisの分類、選定の進捗ログ、詳細図付きExcelと、1系列のカルマンを確認できます。必要に応じてEKF・UKF・粒子フィルタの比較とGCNのセルを実行できます。最後のセルで入力とExcel、NPZ、manifest、ログをZIPにまとめます。
 
-時系列では `kalman/report.xlsx` の `Decision` で採用理由、`Metrics` で誤差と区間被覆を確認します。グラフでは `graph/report.xlsx` の `Comparison` に選定用と保留のスコアがあります。
+時系列では `kalman/report.xlsx` でカルマンの採用理由と誤差、`horizons/report.xlsx` で複数ステップ先の区間と候補の選定を確認します。グラフでは `graph/report.xlsx` の `Comparison` に選定用と保留のスコアがあります。
 
 ## 試用後に機能範囲を決める
 

@@ -1,4 +1,4 @@
-"""Schema 5 validation, including predictions and partial failure records; no TensorFlow."""
+"""Schema 5 validation, including predictions and partial failure records."""
 import hashlib
 import json
 from pathlib import Path
@@ -7,6 +7,8 @@ import numpy as np
 import pandas as pd
 
 from .deep_learning_repeat_workflow import SUMMARY_METRICS, seed_summary
+from .deep_learning import DL_BACKENDS
+from .dl_contract import RESULT_CONTRACT
 from .supervised import metrics
 
 SHEETS = {'DL_By_Seed', 'DL_Seed_Summary', 'DL_History', 'DL_Settings', 'DL_Splits', 'Summary'}
@@ -21,8 +23,9 @@ def validate_dl_repeat(directory, allow_failed=False):
     root = Path(directory)
     manifest = json.loads((root/'manifest.json').read_text())
     require(manifest['schema_version'] == 5, 'Unexpected schema')
-    from .dl_contract import RESULT_CONTRACT
-    require(manifest.get('dl_backend','tensorflow')=='tensorflow','Unsupported DL backend')
+    backend = manifest.get('dl_backend','tensorflow')
+    require(backend in DL_BACKENDS,'Unsupported DL backend')
+    require(manifest['settings'].get('dl_backend', backend) == backend, 'DL backend settings differ')
     require(manifest.get('dl_result_contract',RESULT_CONTRACT)==RESULT_CONTRACT,'Unsupported DL result contract')
     status = manifest['status']
     require(status == 'completed' or (allow_failed and status == 'failed'), 'Run did not complete')

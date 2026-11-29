@@ -81,6 +81,45 @@ def check_kalman(installed, version):
     print("Validated the public import, controlled EKF steps, missing-data diagnostics, NIS and NEES")
 
 
+def check_horizons(cli, output, version):
+    import pandas as pd
+
+    values = np.tile([10., 20., 30., 40.], 40)
+    source = output / "series.csv"
+    pd.DataFrame({"step": np.arange(len(values)), "value": values}).to_csv(source, index=False)
+    subprocess.run([
+        *cli, "backtest-horizons", "--csv", str(source), "--time-column", "step", "--value-column", "value",
+        "--horizons", "1", "3", "5", "--window-rows", "24", "--models", "seasonal", "kalman",
+        "--season-length", "4", "--interval-method", "adaptive", "--selection-tolerance", "0.02",
+        "--output", "horizons",
+    ], cwd=output, check=True)
+    saved = validate(output / "horizons", schema=26)
+    if saved["version"] != version or not {"Interval_Evidence", "Selection_Band"} <= saved["sheets"].keys():
+        raise RuntimeError("The installed backtest did not produce the required interval and selection evidence")
+    with np.load(output / "horizons" / "arrays.npz", allow_pickle=False) as data:
+        targets = data["test_origins"][:, None] + saved["horizons"]
+        np.testing.assert_array_equal(data["auto_forecast"], values[targets])
+    print("Validated multistep forecasts, adaptive interval evidence, and selection tolerance")
+
+
+def check_physics():
+    from uc_automail import physics
+
+    origin = [36.1, 140.08, 45.]
+    ecef = physics.geodetic_to_ecef(origin, ellipsoid=physics.GRS80)
+    np.testing.assert_allclose(physics.ecef_to_geodetic(ecef, ellipsoid=physics.GRS80), origin, atol=1e-8)
+    local = 1e7 * np.array([[1, 0, 2], [0, 1, 1], [-1, 0, 1], [0, -1, 1.5], [.2, .1, 2]])
+    satellites = physics.enu_to_ecef(local, origin, ellipsoid=physics.GRS80)
+    result = physics.solve_pseudoranges(
+        satellites, np.linalg.norm(local, axis=1) + 30.,
+        initial_ecef_m=physics.enu_to_ecef([90., -65., 30.], origin, ellipsoid=physics.GRS80),
+        range_covariance_m2=np.eye(len(satellites)),
+    )
+    np.testing.assert_allclose(result["receiver_ecef_m"], ecef, atol=1e-6, rtol=0)
+    np.testing.assert_allclose(result["clock_bias_m"], 30., atol=1e-6, rtol=0)
+    print("Validated coordinate transforms and the pseudorange solver")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version", required=True, help="Expected installed version")
@@ -88,6 +127,8 @@ def main():
     parser.add_argument("--output", type=Path, required=True, help="New directory for the audit and evaluation")
     parser.add_argument("--storage", action="store_true", help="Check Parquet and DuckDB with the storage extra installed")
     parser.add_argument("--kalman", action="store_true", help="Check the streaming EKF and expanded diagnostics")
+    parser.add_argument("--horizons", action="store_true", help="Check multistep forecasting and its optional diagnostics")
+    parser.add_argument("--physics", action="store_true", help="Check coordinate transforms and pseudorange fit")
     args = parser.parse_args()
 
     installed = distribution("uc-automail")
@@ -98,6 +139,8 @@ def main():
         raise RuntimeError(f"Expected {args.version}, got metadata {installed.version} and code {diy_automl.__version__}")
     if args.kalman:
         check_kalman(installed, args.version)
+    if args.physics:
+        check_physics()
 
     csv = args.csv.resolve(strict=True)
     output = args.output.resolve()
@@ -135,6 +178,8 @@ def main():
     print(f"Validated recorded progress and the illustrated report with {detailed['figure_count']} figures")
 
     check_extraction_and_training(cli, csv, output, result["features"], args.storage)
+    if args.horizons:
+        check_horizons(cli, output, args.version)
     print(f"Validated the audit and evaluation in {output}")
 
 

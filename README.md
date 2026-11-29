@@ -31,9 +31,9 @@ Pythonパッケージの自作コードと配布用ファイルはMITライセ�
 
 ## セットアップ
 
-TestPyPIの **0.4.1a0** は、`import uc_automail as uc_al` でフィルタの整合性を点検できるα版です。配布候補 **0.4.1a1** は、EKFの1ステップ処理と制御入力を追加しています。 [試用手順とノートブック](PyPI/TRIAL.md) · [PyPIの公開作業](PyPI/)
+TestPyPIの公開版は **0.4.1a0** です。配布候補 **0.4.1a2** は、EKFの1ステップ処理と制御入力、複数ステップ先の時系列評価、予測区間の更新とモデル選定の許容差を収録しています。Pythonでは `import uc_automail as uc_al` で使えます。 [変更点と配布物](PyPI/candidates/0.4.1a2/RELEASE_NOTES.md) · [試用手順とノートブック](PyPI/TRIAL.md)
 
-0.4.0a7は、PyTorch追加に向けた共通データ/結果形式とTensorFlow学習処理の分離です。現在の学習バックエンドはTensorFlowのみで、PyTorch/JAXの実装や依存追加はまだありません。Julia/Rust版も将来展望です。[準備した境界と次の条件](docs/DL_BACKENDS.md)を参照してください。
+開発版ではニューラルネットワークの学習にTensorFlowまたはPyTorchを選べます。従来の既定はTensorFlowです。両方を同じ条件で実行する `compare-dl-backends` も用意しています。 [選び方と比較手順](docs/DL_BACKENDS.md)
 
 ```sh
 python3.12 -m venv .venv
@@ -43,7 +43,7 @@ python3.12 -m venv .venv
 .venv/bin/python -m pytest -q
 ```
 
-ロックは今回のPython 3.12/Linux CPU環境のものです。旧環境のロックを復元したものではありません。TensorFlowを使わない場合は `pip install -e .` でコアのみ導入できます。DL用の追加依存は `pip install -e '.[dl]'` です。
+ロックは今回のPython 3.12/Linux CPU環境のものです。コアのみの場合は `pip install -e .` で導入できます。DLの追加依存はTensorFlowが `.[dl]`、PyTorchが `.[dl-torch]`、比較用に両方入れる場合は `.[dl-both]` です。
 
 ## 実行
 
@@ -131,6 +131,8 @@ Gitからの再開手順と、ローカルコミット・pushの確認方法は 
 
 ## カルマンフィルタによる時系列の予測と推定
 
+開発版の `forecast-series` で、1状態のカルマン、直近値、自己回帰、季節ナイーブなどを同じ時系列分割で比較できます。保留区間の誤差と、未観測の次の1点の予測・区間をExcelに保存します。 [1系列の予測とモデル比較](docs/SERIES_FORECAST.md)
+
 状態推定には専用の `kalman-track` を指定します。数値の時刻順に並ぶ1系列から、1ステップ先の予測と観測後の状態推定を計算します。観測誤差と過程ノイズを指定でき、観測が欠けた時刻も予測を続けます。フィルタの実装は、専用コマンドや対応するPython APIを指定したときに読み込みます。
 
 レポートには、力学モデルのみ・直近観測・カルマンフィルタの比較と、予測区間に値が入った割合を記録します。真値を渡せる模擬データでは、観測ノイズを含む次の測定値と、背後にある状態を別々に採点できます。 [模擬軌道での実行手順と結果](docs/UNCERTAINTY_DESIGN.md#カルマンフィルタで数値の時系列を点検する)
@@ -144,6 +146,8 @@ Gitからの再開手順と、ローカルコミット・pushの確認方法は 
 `particle-benchmark` は、同じ系列にブートストラップ粒子フィルタを加えます。粒子数を変えて、予測誤差・分位点の区間・処理時間を比較できます。UCI Bike Sharingの日次データで次の日の観測値を予測する再現例もあります。 [粒子フィルタの検証手順](docs/UNCERTAINTY_DESIGN.md#粒子フィルタの理論比較とuci再現)
 
 Pythonでは `diy_automl.kalman_track_csv` を使えます。力学モデルと観測モデルを指定する多変量の状態推定には、`extended_kalman_filter`、`unscented_kalman_filter`、`bootstrap_particle_filter` を同じパッケージから呼び出せます。 [ボイジャーを題材にした状態推定例](docs/UNCERTAINTY_DESIGN.md#ボイジャーを題材にした合成追跡データ)
+
+開発版のDS向けAPIは、`uc_automail.LongitudinalScenario` と `uc_automail.simulate_longitudinal_feedback` で前走車の減速や測距誤差を含む仮想走行を比較できます。 [自動運転の検証まとめと実行例](docs/VEHICLE_EVALUATION.md)
 
 ## グラフニューラルネットワークによるノード分類
 

@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 
 from .data import load_csv
-from .deep_learning import (HISTORY_COLUMNS, MODEL_CONFIG, TrainingFailure, fit_seed,
+from .deep_learning import (HISTORY_COLUMNS, TrainingFailure, backend_adapter, fit_seed,
                             integer, prepare_data)
 from .reporting import fail, prepare, save, summary
 from .supervised import METRICS
@@ -28,15 +28,17 @@ def seed_summary(results):
 
 
 def repeat_deep_learning_csv(csv, target, output, training_seeds=range(42, 52),
-                             split_seed=42, epochs=100, batch_size=16):
+                             split_seed=42, epochs=100, batch_size=16, *, dl_backend="tensorflow"):
     seeds = [integer(s, 'training_seed', maximum=2**32-1) for s in training_seeds]
     if len(seeds) < 2 or len(seeds) != len(set(seeds)):
         raise ValueError('At least two distinct training seeds are required')
     split_seed = integer(split_seed, 'split_seed', maximum=2**32-1)
     epochs = integer(epochs, 'epochs', minimum=1)
     batch_size = integer(batch_size, 'batch_size', minimum=1)
+    model_config = backend_adapter(dl_backend).MODEL_CONFIG
     settings = dict(csv=str(csv), target=target, training_seeds=seeds, split_seed=split_seed,
-                    epochs=epochs, batch_size=batch_size, methods=['dl'], model=MODEL_CONFIG)
+                    epochs=epochs, batch_size=batch_size, methods=['dl'], model=model_config,
+                    dl_backend=dl_backend)
     out, manifest = prepare(output, 5, settings)
     rows = [{**dict.fromkeys(RESULT_COLUMNS, np.nan), 'Training Seed': seed,
              'Split Seed': split_seed, 'Status': 'not_run', 'Model': 'MLP',
@@ -57,7 +59,7 @@ def repeat_deep_learning_csv(csv, target, output, training_seeds=range(42, 52),
                                'Encoded Target': data.y})
         configurations = pd.DataFrame([
             {'Training Seed': seed, 'Split Seed': split_seed, 'Epochs': epochs,
-             'Batch Size': batch_size, **{k: str(v) for k, v in MODEL_CONFIG.items()}}
+             'Batch Size': batch_size, **{k: str(v) for k, v in model_config.items()}}
             for seed in seeds])
 
         def checkpoint():
@@ -77,7 +79,7 @@ def repeat_deep_learning_csv(csv, target, output, training_seeds=range(42, 52),
                           ('Scope', 'Fixed dataset and split; excludes data/split uncertainty'),
                           ('Selection', 'None; never choose a seed using test scores'),
                           ('Failures', 'Stop after first failure; retain completed/failed/not_run'),
-                          ('Reproducibility', 'Deterministic ops in recorded environment; cross-platform equality not guaranteed'),
+                          ('Reproducibility', 'Seeded initialization and shuffle; rerun in the recorded environment'),
                       ])}
             save(out, manifest, sheets, arrays, finalize=False)
 
@@ -87,7 +89,7 @@ def repeat_deep_learning_csv(csv, target, output, training_seeds=range(42, 52),
             checkpoint()
             started = time.perf_counter()
             try:
-                result, history, trained = fit_seed(fixed, seed, epochs, batch_size)
+                result, history, trained = fit_seed(fixed, seed, epochs, batch_size, dl_backend=dl_backend)
                 row = result.iloc[0].to_dict()
                 row.update({label: float(history.iloc[-1][key]) for key, label in FINAL_METRICS.items()})
                 rows[i].update(row, Status='completed', **{'Train Time (s)': time.perf_counter()-started})

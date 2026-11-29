@@ -14,6 +14,8 @@ Zenn向けの評価記事3本と開発メモ01〜06を、DEV Communityの読者�
 
 [A better forecast can still have a poorly calibrated interval](diy-automl-forecast-interval-diagnostics.md) は、AirPassengersでの複数期間の評価を、深海探査機・はやぶさ・KITTIの知見につないだ新規記事です。開発版の実行例を検証済みです。AirPassengersとはやぶさの図は、コミットを固定した画像URLで原稿に含めています。 [Full Paper・Letter・投稿資料](../papers/DIY_AutoML_Evaluation_Synthesis_20261129/README.md#letterと投稿用下書き)
 
+[The same interval update helped AirPassengers and hurt household energy](diy-automl-adaptive-forecast-intervals.md) は、AirPassengersで95%区間スコアが74.5%改善し、家電消費電力量で30.9%悪化した対比を扱う新規記事です。Python例は `0.4.1a2` を導入した環境で実行し、両データのスコア・被覆・平均幅を照合しました。図の固定URLはGitHubにコミット `50de948` が反映された時点から使えます。先にDEVで画像を確認する場合は、投稿エディターにPNGをアップロードして本文の画像URLを差し替えます。 [比較図のPNG](../../experiments/horizon_wheel_regression/contrast.png) · [日本語のZenn原稿](../../articles/diy-automl-adaptive-forecast-intervals.md)
+
 親記事から入り、関心に応じてDS向けの再現手順とBP向けの業務例に進めます。3本はDEVで同じ連載名を使います。
 
 | 記事 | 内容 |

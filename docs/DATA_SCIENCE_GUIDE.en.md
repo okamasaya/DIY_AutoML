@@ -2,6 +2,10 @@
 
 This guide covers the 0.4.0a7 development version. Use it to compare classifiers, reproduce an evaluation from the saved files, and explain what a reported interval covers. [English overview](../README.en.md) · [Japanese article on uncertainty](../articles/diy-automl-ds-uncertainty.md)
 
+## Evaluate longitudinal feedback in the development source
+
+`uc_automail.LongitudinalScenario` describes a simulated ego vehicle, an optional lead vehicle, and measurement or braking disturbances. `uc_automail.simulate_longitudinal_feedback` returns the feedback mode, estimated gap bounds, speed, acceleration, and outcomes at each update. Keep the scenario fixed and pass the same seed when comparing policies. Use `profile=True` to record update times on the machine running the simulation. [Example, limitations, and reproduction commands (Japanese)](VEHICLE_EVALUATION.md)
+
 ## Reproduce a classification evaluation
 
 The example uses the bundled Wine CSV and the core environment. Run it from the repository root. Training takes a UTF-8 CSV with finite numeric features and a class label column. If you prepare data in Parquet or DuckDB, extract the training columns to CSV before running the evaluation. Use a fresh output directory for each run. [Installation](../README.en.md#try-it-on-iris) · [Data preparation guide (Japanese)](DATA_AUDIT.md)
@@ -215,8 +219,10 @@ In the Wine run with search seed 44, the five features selected by annealing pro
 
 For neural networks, `repeat-dl` varies training seeds on a fixed split and scaler. To estimate variation in the entire learning procedure, repeat the split, preprocessing, model selection, and fitting within an evaluation designed for that purpose. In clustering, separate agreement with the reference labels from agreement between cluster assignments. With ten seeds, the 45 pairwise comparisons reuse seeds, so describe their spread as dependent comparisons. [Neural-network repeats (Japanese)](DL_REPEAT_GUIDE.md) · [Clustering subsamples (Japanese)](UL_SUBSAMPLE_GUIDE.md)
 
+Install the repository with `.[dl-both]` and use `compare-dl-backends` to fit both networks on the same split, Float32 inputs, initial weights, and batch order. Read `Trained_Comparison` for disagreements after training, `Forward_Parity` for inference with shared weights, and `Backend_Differences` for paired test intervals. [Commands and comparison results (Japanese)](DL_BACKENDS.md)
+
 For business datasets, start with the prediction time and the unit represented by each row. In the hotel example, the available columns were based on a snapshot before arrival, so an evaluation at booking time needs an audit of which fields were available then. In the café coupon example, the file lacked respondent IDs, so its row-bootstrap interval describes the observed rows under the row-based assumptions. In the repeat-purchase example, evaluation at a new prediction date requires another observation and follow-up window. [Business dataset evaluation (Japanese)](BUSINESS_QUICK_RESULTS.md)
 
 Date-ordered classification already evaluates later observations after training on earlier ones. Time-series forecasting and prediction intervals for future values are roadmap items. A future value's prediction interval and an interval for an estimated performance metric such as MAE or RMSE answer different questions. A future evaluation of performance differences would need to account for dependence across adjacent dates, for example by studying a block bootstrap. [Roadmap (Japanese)](ROADMAP.md)
 
-The DS distribution goal is a PyPI package with a documented API and verified installation in a fresh environment. The current workflow starts from a repository checkout. TensorFlow is the integrated neural-network backend. The separate PyTorch, AutoGluon, and H2O AutoML experiments document how their results were compared under specified conditions. [Backend status (Japanese)](DL_BACKENDS.md) · [Cross-checks](../README.en.md#what-you-can-do)
+The DS distribution goal is a PyPI package with a documented API and verified installation in a fresh environment. The current workflow starts from a repository checkout. TensorFlow and PyTorch are available for neural-network classification. The AutoGluon and H2O AutoML cross-checks document the conditions under which their results were compared. [Backend status (Japanese)](DL_BACKENDS.md) · [Cross-checks](../README.en.md#what-you-can-do)

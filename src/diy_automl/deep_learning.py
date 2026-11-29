@@ -1,4 +1,6 @@
-"""Shared DL preparation and checked dispatch to the TensorFlow reference adapter."""
+"""Shared DL preparation and checked dispatch to the selected adapter."""
+from importlib import import_module
+
 import numpy as np
 
 from .data import dl_indices, scale_train
@@ -6,6 +8,22 @@ from .dl_contract import (HISTORY_COLUMNS, PreparedDL, TrainingFailure, integer,
                           preparation_fingerprint, require_unchanged_preparation,
                           validate_result)
 from .tensorflow_backend import MODEL_CONFIG
+
+DL_EXTRAS = {"tensorflow": "dl", "pytorch": "dl-torch"}
+DL_BACKENDS = tuple(DL_EXTRAS)
+DL_FRAMEWORK_MODULES = {"tensorflow": ("tensorflow", "keras"), "pytorch": ("torch",)}
+
+
+def check_backend(dl_backend):
+    if dl_backend not in DL_BACKENDS:
+        raise ValueError(f"Unknown DL backend {dl_backend!r}; choose from {', '.join(DL_BACKENDS)}")
+    return dl_backend
+
+
+def backend_adapter(dl_backend):
+    check_backend(dl_backend)
+    return import_module(f".{dl_backend}_backend", __package__)
+
 
 def prepare_data(X, y, split_seed=42):
     split_seed = integer(split_seed, 'split_seed', maximum=2**32-1)
@@ -18,11 +36,18 @@ def prepare_data(X, y, split_seed=42):
     return PreparedDL(*values, split_seed)
 
 
-def fit_seed(prepared, training_seed=42, epochs=100, batch_size=16):
-    from .tensorflow_backend import fit_seed as fit_tensorflow
+def fit_seed(prepared, training_seed=42, epochs=100, batch_size=16, *, dl_backend="tensorflow"):
+    fit = backend_adapter(dl_backend).fit_seed
     fingerprint=preparation_fingerprint(prepared)
     try:
-        result = fit_tensorflow(prepared, training_seed, epochs, batch_size)
+        result = fit(prepared, training_seed, epochs, batch_size)
+    except ModuleNotFoundError as error:
+        require_unchanged_preparation(prepared,fingerprint)
+        if error.name in DL_FRAMEWORK_MODULES[dl_backend]:
+            raise ImportError(
+                f"Install UC_AutoMaiL[{DL_EXTRAS[dl_backend]}] to use the {dl_backend} DL backend."
+            ) from error
+        raise
     except Exception:
         require_unchanged_preparation(prepared,fingerprint)
         raise
@@ -31,8 +56,10 @@ def fit_seed(prepared, training_seed=42, epochs=100, batch_size=16):
     return result
 
 
-def run(X, y, seed=42, split_seed=None, training_seed=None, epochs=100, batch_size=16):
+def run(X, y, seed=42, split_seed=None, training_seed=None, epochs=100, batch_size=16,
+        *, dl_backend="tensorflow"):
     # Legacy seed supplies both defaults; explicit training_seed never changes indices.
     split_seed = seed if split_seed is None else split_seed
     training_seed = seed if training_seed is None else training_seed
-    return fit_seed(prepare_data(X, y, split_seed), training_seed, epochs, batch_size)
+    return fit_seed(prepare_data(X, y, split_seed), training_seed, epochs, batch_size,
+                    dl_backend=dl_backend)

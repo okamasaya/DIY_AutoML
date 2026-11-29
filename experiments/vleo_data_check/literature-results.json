@@ -1,0 +1,180 @@
+{
+  "input_sha256": "fceef73740ceaa9b8cdc688ff7ed9eae7d5c420473d39ed616e68174601c5be7",
+  "altitude_windows": [
+    {
+      "published_altitude_km": 271.5,
+      "window_utc": [
+        "2019-04-03T00:00:00+00:00",
+        "2019-05-10T00:00:00+00:00"
+      ],
+      "tle_epochs": 67,
+      "tle_median_km": 271.44240264163363,
+      "tle_min_max_km": [
+        271.2242506620005,
+        271.47534704806276
+      ],
+      "tle_median_minus_published_m": -57.59735836636537
+    },
+    {
+      "published_altitude_km": 216.8,
+      "window_utc": [
+        "2019-07-22T00:00:00+00:00",
+        "2019-08-29T00:00:00+00:00"
+      ],
+      "tle_epochs": 71,
+      "tle_median_km": 216.86091137592302,
+      "tle_min_max_km": [
+        216.63190345551993,
+        216.993227585981
+      ],
+      "tle_median_minus_published_m": 60.911375923012656
+    },
+    {
+      "published_altitude_km": 181.1,
+      "window_utc": [
+        "2019-09-14T15:00:00+00:00",
+        "2019-09-15T15:00:00+00:00"
+      ],
+      "tle_epochs": 1,
+      "tle_median_km": 181.1964455064135,
+      "tle_min_max_km": [
+        181.1964455064135,
+        181.1964455064135
+      ],
+      "tle_median_minus_published_m": 96.44550641351657
+    },
+    {
+      "published_altitude_km": 167.4,
+      "window_utc": [
+        "2019-09-23T00:42:00+00:00",
+        "2019-09-30T00:42:00+00:00"
+      ],
+      "tle_epochs": 30,
+      "tle_median_km": 167.3529631277279,
+      "tle_min_max_km": [
+        165.7182559674502,
+        168.5961670900142
+      ],
+      "tle_median_minus_published_m": -47.03687227211617
+    }
+  ],
+  "five_day_repeat": {
+    "nodes": [
+      {
+        "tokyo_window_midpoint_jst": "2019-07-22T05:27:00+09:00",
+        "earlier": {
+          "tle_epoch_utc": "2019-07-21T16:06:20.613887+00:00",
+          "crossing_utc": "2019-07-21T21:01:51.190526+00:00",
+          "longitude_deg": -43.199511795434034
+        },
+        "later": {
+          "tle_epoch_utc": "2019-07-22T04:09:23.889887+00:00",
+          "crossing_utc": "2019-07-21T21:01:52.374113+00:00",
+          "longitude_deg": -43.209351591774634
+        },
+        "absolute_between_tles_deg": 0.00983979634060006
+      },
+      {
+        "tokyo_window_midpoint_jst": "2019-07-27T05:33:00+09:00",
+        "earlier": {
+          "tle_epoch_utc": "2019-07-26T17:40:20.252928+00:00",
+          "crossing_utc": "2019-07-26T21:07:32.917150+00:00",
+          "longitude_deg": -43.21323273254808
+        },
+        "later": {
+          "tle_epoch_utc": "2019-07-28T02:39:01.825920+00:00",
+          "crossing_utc": "2019-07-26T21:07:33.438457+00:00",
+          "longitude_deg": -43.21645266366369
+        },
+        "absolute_between_tles_deg": 0.0032199311156091426
+      },
+      {
+        "tokyo_window_midpoint_jst": "2019-08-01T05:38:00+09:00",
+        "earlier": {
+          "tle_epoch_utc": "2019-07-31T17:46:00.178176+00:00",
+          "crossing_utc": "2019-07-31T21:13:14.440879+00:00",
+          "longitude_deg": -43.22303761974183
+        },
+        "later": {
+          "tle_epoch_utc": "2019-08-01T01:25:31.314143+00:00",
+          "crossing_utc": "2019-07-31T21:13:14.437954+00:00",
+          "longitude_deg": -43.224681015201895
+        },
+        "absolute_between_tles_deg": 0.001643395460064312
+      },
+      {
+        "tokyo_window_midpoint_jst": "2019-08-06T05:44:00+09:00",
+        "earlier": {
+          "tle_epoch_utc": "2019-08-05T14:48:36.681407+00:00",
+          "crossing_utc": "2019-08-05T21:18:50.696260+00:00",
+          "longitude_deg": -43.21609940819468
+        },
+        "later": {
+          "tle_epoch_utc": "2019-08-06T03:05:00.312576+00:00",
+          "crossing_utc": "2019-08-05T21:18:50.694781+00:00",
+          "longitude_deg": -43.216334397872686
+        },
+        "absolute_between_tles_deg": 0.00023498967800605897
+      },
+      {
+        "tokyo_window_midpoint_jst": "2019-08-11T05:49:00+09:00",
+        "earlier": {
+          "tle_epoch_utc": "2019-08-10T10:26:09.045887+00:00",
+          "crossing_utc": "2019-08-10T21:24:27.038818+00:00",
+          "longitude_deg": -43.20755465962486
+        },
+        "later": {
+          "tle_epoch_utc": "2019-08-11T01:36:44.059103+00:00",
+          "crossing_utc": "2019-08-10T21:24:26.961300+00:00",
+          "longitude_deg": -43.20577676130051
+        },
+        "absolute_between_tles_deg": 0.0017778983243488256
+      },
+      {
+        "tokyo_window_midpoint_jst": "2019-08-16T05:55:00+09:00",
+        "earlier": {
+          "tle_epoch_utc": "2019-08-15T13:39:13.125887+00:00",
+          "crossing_utc": "2019-08-15T21:30:06.707001+00:00",
+          "longitude_deg": -43.21625626393768
+        },
+        "later": {
+          "tle_epoch_utc": "2019-08-16T03:05:35.196576+00:00",
+          "crossing_utc": "2019-08-15T21:30:06.916330+00:00",
+          "longitude_deg": -43.21824478460087
+        },
+        "absolute_between_tles_deg": 0.0019885206631897745
+      },
+      {
+        "tokyo_window_midpoint_jst": "2019-08-21T06:00:00+09:00",
+        "earlier": {
+          "tle_epoch_utc": "2019-08-20T02:04:46.471871+00:00",
+          "crossing_utc": "2019-08-20T21:35:42.595399+00:00",
+          "longitude_deg": -43.21650770475378
+        },
+        "later": {
+          "tle_epoch_utc": "2019-08-22T16:05:40.977888+00:00",
+          "crossing_utc": "2019-08-20T21:35:43.274625+00:00",
+          "longitude_deg": -43.21650229840162
+        },
+        "absolute_between_tles_deg": 5.4063521588432195e-06
+      },
+      {
+        "tokyo_window_midpoint_jst": "2019-08-26T06:06:00+09:00",
+        "earlier": {
+          "tle_epoch_utc": "2019-08-24T17:02:13.206047+00:00",
+          "crossing_utc": "2019-08-25T21:41:18.473500+00:00",
+          "longitude_deg": -43.21316413436051
+        },
+        "later": {
+          "tle_epoch_utc": "2019-08-26T13:33:51.558911+00:00",
+          "crossing_utc": "2019-08-25T21:41:17.582357+00:00",
+          "longitude_deg": -43.20947944605871
+        },
+        "absolute_between_tles_deg": 0.0036846883018029075
+      }
+    ],
+    "earlier_tle_longitude_span_deg": 0.023525824307796483,
+    "jaxa_late_longitude_band_deg": 0.0025,
+    "late_pass_between_tles_deg": 0.0036846883018029075
+  }
+}

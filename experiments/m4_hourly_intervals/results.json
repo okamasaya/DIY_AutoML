@@ -1,0 +1,390 @@
+{
+  "input_sha256": {
+    "train": "401bdee6efd750527e40542d753844daf12e06dfb514ba7f0d68bb8febcd6357",
+    "test": "9366936f4725b5791cb0b6cfd2318388c730eae7a97d0616d9c6956f2dd372c4"
+  },
+  "series": 200,
+  "holdout_points": 9600,
+  "seasonal_period_hours": 24,
+  "horizon_hours": 48,
+  "target_point_coverage": 0.95,
+  "early_quantile_at_one_round": 0.99,
+  "recent_rounds_for_width_floor": 2,
+  "point_forecast_mean_scaled_absolute_error": 1.1279171462616053,
+  "comparisons": [
+    {
+      "rounds": 1,
+      "early_quantile": 0.99,
+      "horizons_widened_by_recent_floor": 0,
+      "fixed": {
+        "points_covered": 9395,
+        "coverage": 0.9786458333333333,
+        "paths_fully_covered": 150,
+        "series_below_80pct_coverage": 3,
+        "points_below_lower": 98,
+        "points_above_upper": 107,
+        "coverage_by_12_hour_group": [
+          0.9775,
+          0.975,
+          0.9795833333333334,
+          0.9825
+        ],
+        "mean_scaled_width": 9.280491275353134,
+        "mean_scaled_interval_score": 11.1180252012121
+      },
+      "early_margin": {
+        "points_covered": 9569,
+        "coverage": 0.9967708333333334,
+        "paths_fully_covered": 191,
+        "series_below_80pct_coverage": 1,
+        "points_below_lower": 16,
+        "points_above_upper": 15,
+        "coverage_by_12_hour_group": [
+          0.9945833333333334,
+          0.9983333333333333,
+          0.99625,
+          0.9979166666666667
+        ],
+        "mean_scaled_width": 21.201782728172457,
+        "mean_scaled_interval_score": 21.687674202024727
+      },
+      "early_margin_with_recent_floor": {
+        "points_covered": 9569,
+        "coverage": 0.9967708333333334,
+        "paths_fully_covered": 191,
+        "series_below_80pct_coverage": 1,
+        "points_below_lower": 16,
+        "points_above_upper": 15,
+        "coverage_by_12_hour_group": [
+          0.9945833333333334,
+          0.9983333333333333,
+          0.99625,
+          0.9979166666666667
+        ],
+        "mean_scaled_width": 21.201782728172457,
+        "mean_scaled_interval_score": 21.687674202024727
+      }
+    },
+    {
+      "rounds": 2,
+      "early_quantile": 0.9782842712474619,
+      "horizons_widened_by_recent_floor": 0,
+      "fixed": {
+        "points_covered": 9335,
+        "coverage": 0.9723958333333333,
+        "paths_fully_covered": 142,
+        "series_below_80pct_coverage": 4,
+        "points_below_lower": 128,
+        "points_above_upper": 137,
+        "coverage_by_12_hour_group": [
+          0.9675,
+          0.96625,
+          0.9766666666666667,
+          0.9791666666666666
+        ],
+        "mean_scaled_width": 8.49887867726611,
+        "mean_scaled_interval_score": 10.7211302674748
+      },
+      "early_margin": {
+        "points_covered": 9501,
+        "coverage": 0.9896875,
+        "paths_fully_covered": 173,
+        "series_below_80pct_coverage": 1,
+        "points_below_lower": 44,
+        "points_above_upper": 55,
+        "coverage_by_12_hour_group": [
+          0.985,
+          0.9870833333333333,
+          0.9929166666666667,
+          0.99375
+        ],
+        "mean_scaled_width": 13.239375957925306,
+        "mean_scaled_interval_score": 14.370915064618682
+      },
+      "early_margin_with_recent_floor": {
+        "points_covered": 9501,
+        "coverage": 0.9896875,
+        "paths_fully_covered": 173,
+        "series_below_80pct_coverage": 1,
+        "points_below_lower": 44,
+        "points_above_upper": 55,
+        "coverage_by_12_hour_group": [
+          0.985,
+          0.9870833333333333,
+          0.9929166666666667,
+          0.99375
+        ],
+        "mean_scaled_width": 13.239375957925306,
+        "mean_scaled_interval_score": 14.370915064618682
+      }
+    },
+    {
+      "rounds": 4,
+      "early_quantile": 0.97,
+      "horizons_widened_by_recent_floor": 0,
+      "fixed": {
+        "points_covered": 9350,
+        "coverage": 0.9739583333333334,
+        "paths_fully_covered": 146,
+        "series_below_80pct_coverage": 5,
+        "points_below_lower": 117,
+        "points_above_upper": 133,
+        "coverage_by_12_hour_group": [
+          0.9683333333333334,
+          0.9729166666666667,
+          0.975,
+          0.9795833333333334
+        ],
+        "mean_scaled_width": 8.184604830603554,
+        "mean_scaled_interval_score": 10.495436264207205
+      },
+      "early_margin": {
+        "points_covered": 9471,
+        "coverage": 0.9865625,
+        "paths_fully_covered": 169,
+        "series_below_80pct_coverage": 2,
+        "points_below_lower": 61,
+        "points_above_upper": 68,
+        "coverage_by_12_hour_group": [
+          0.9825,
+          0.9879166666666667,
+          0.98375,
+          0.9920833333333333
+        ],
+        "mean_scaled_width": 10.366286008288826,
+        "mean_scaled_interval_score": 11.893423280134781
+      },
+      "early_margin_with_recent_floor": {
+        "points_covered": 9471,
+        "coverage": 0.9865625,
+        "paths_fully_covered": 169,
+        "series_below_80pct_coverage": 2,
+        "points_below_lower": 61,
+        "points_above_upper": 68,
+        "coverage_by_12_hour_group": [
+          0.9825,
+          0.9879166666666667,
+          0.98375,
+          0.9920833333333333
+        ],
+        "mean_scaled_width": 10.366286008288826,
+        "mean_scaled_interval_score": 11.893423280134781
+      }
+    },
+    {
+      "rounds": 8,
+      "early_quantile": 0.964142135623731,
+      "horizons_widened_by_recent_floor": 2,
+      "fixed": {
+        "points_covered": 9351,
+        "coverage": 0.9740625,
+        "paths_fully_covered": 146,
+        "series_below_80pct_coverage": 5,
+        "points_below_lower": 119,
+        "points_above_upper": 130,
+        "coverage_by_12_hour_group": [
+          0.9675,
+          0.97625,
+          0.9754166666666667,
+          0.9770833333333333
+        ],
+        "mean_scaled_width": 8.244525279150215,
+        "mean_scaled_interval_score": 10.509531105614812
+      },
+      "early_margin": {
+        "points_covered": 9435,
+        "coverage": 0.9828125,
+        "paths_fully_covered": 159,
+        "series_below_80pct_coverage": 3,
+        "points_below_lower": 78,
+        "points_above_upper": 87,
+        "coverage_by_12_hour_group": [
+          0.9795833333333334,
+          0.9845833333333334,
+          0.9804166666666667,
+          0.9866666666666667
+        ],
+        "mean_scaled_width": 9.594799393358452,
+        "mean_scaled_interval_score": 11.30296026820166
+      },
+      "early_margin_with_recent_floor": {
+        "points_covered": 9436,
+        "coverage": 0.9829166666666667,
+        "paths_fully_covered": 159,
+        "series_below_80pct_coverage": 3,
+        "points_below_lower": 77,
+        "points_above_upper": 87,
+        "coverage_by_12_hour_group": [
+          0.9795833333333334,
+          0.9845833333333334,
+          0.9808333333333333,
+          0.9866666666666667
+        ],
+        "mean_scaled_width": 9.60516371640115,
+        "mean_scaled_interval_score": 11.308680552233499
+      }
+    },
+    {
+      "rounds": 12,
+      "early_quantile": 0.9615470053837925,
+      "horizons_widened_by_recent_floor": 6,
+      "fixed": {
+        "points_covered": 9371,
+        "coverage": 0.9761458333333334,
+        "paths_fully_covered": 152,
+        "series_below_80pct_coverage": 5,
+        "points_below_lower": 107,
+        "points_above_upper": 122,
+        "coverage_by_12_hour_group": [
+          0.96625,
+          0.9783333333333334,
+          0.9758333333333333,
+          0.9841666666666666
+        ],
+        "mean_scaled_width": 8.44921435660485,
+        "mean_scaled_interval_score": 10.64292708560512
+      },
+      "early_margin": {
+        "points_covered": 9427,
+        "coverage": 0.9819791666666666,
+        "paths_fully_covered": 159,
+        "series_below_80pct_coverage": 3,
+        "points_below_lower": 79,
+        "points_above_upper": 94,
+        "coverage_by_12_hour_group": [
+          0.97375,
+          0.9841666666666666,
+          0.9795833333333334,
+          0.9904166666666666
+        ],
+        "mean_scaled_width": 9.484304262461288,
+        "mean_scaled_interval_score": 11.24703682010311
+      },
+      "early_margin_with_recent_floor": {
+        "points_covered": 9428,
+        "coverage": 0.9820833333333333,
+        "paths_fully_covered": 159,
+        "series_below_80pct_coverage": 3,
+        "points_below_lower": 78,
+        "points_above_upper": 94,
+        "coverage_by_12_hour_group": [
+          0.97375,
+          0.9841666666666666,
+          0.98,
+          0.9904166666666666
+        ],
+        "mean_scaled_width": 9.522980850912523,
+        "mean_scaled_interval_score": 11.270614145113857
+      }
+    }
+  ],
+  "residual_stress_check": {
+    "error_multiplier": 2.0,
+    "holdout_only": {
+      "rounds": 12,
+      "early_quantile": 0.9615470053837925,
+      "horizons_widened_by_recent_floor": 6,
+      "fixed": {
+        "points_covered": 8148,
+        "coverage": 0.84875,
+        "paths_fully_covered": 46,
+        "series_below_80pct_coverage": 65,
+        "points_below_lower": 672,
+        "points_above_upper": 780,
+        "coverage_by_12_hour_group": [
+          0.8508333333333333,
+          0.8691666666666666,
+          0.8520833333333333,
+          0.8229166666666666
+        ],
+        "mean_scaled_width": 8.44921435660485,
+        "mean_scaled_interval_score": 23.151055738242675
+      },
+      "early_margin": {
+        "points_covered": 8439,
+        "coverage": 0.8790625,
+        "paths_fully_covered": 58,
+        "series_below_80pct_coverage": 48,
+        "points_below_lower": 558,
+        "points_above_upper": 603,
+        "coverage_by_12_hour_group": [
+          0.8854166666666666,
+          0.8970833333333333,
+          0.8775,
+          0.85625
+        ],
+        "mean_scaled_width": 9.484304262461288,
+        "mean_scaled_interval_score": 21.90736724496414
+      },
+      "early_margin_with_recent_floor": {
+        "points_covered": 8448,
+        "coverage": 0.88,
+        "paths_fully_covered": 59,
+        "series_below_80pct_coverage": 47,
+        "points_below_lower": 553,
+        "points_above_upper": 599,
+        "coverage_by_12_hour_group": [
+          0.8883333333333333,
+          0.8970833333333333,
+          0.8783333333333333,
+          0.85625
+        ],
+        "mean_scaled_width": 9.522980850912523,
+        "mean_scaled_interval_score": 21.8725400490335
+      }
+    },
+    "also_visible_in_recent_rounds": {
+      "rounds": 12,
+      "early_quantile": 0.9615470053837925,
+      "horizons_widened_by_recent_floor": 48,
+      "fixed": {
+        "points_covered": 8661,
+        "coverage": 0.9021875,
+        "paths_fully_covered": 69,
+        "series_below_80pct_coverage": 33,
+        "points_below_lower": 454,
+        "points_above_upper": 485,
+        "coverage_by_12_hour_group": [
+          0.8995833333333333,
+          0.9029166666666667,
+          0.9029166666666667,
+          0.9033333333333333
+        ],
+        "mean_scaled_width": 10.117520747516894,
+        "mean_scaled_interval_score": 20.798250316795237
+      },
+      "early_margin": {
+        "points_covered": 8869,
+        "coverage": 0.9238541666666666,
+        "paths_fully_covered": 85,
+        "series_below_80pct_coverage": 23,
+        "points_below_lower": 361,
+        "points_above_upper": 370,
+        "coverage_by_12_hour_group": [
+          0.925,
+          0.9241666666666667,
+          0.9229166666666667,
+          0.9233333333333333
+        ],
+        "mean_scaled_width": 11.318977516881503,
+        "mean_scaled_interval_score": 20.204736015343194
+      },
+      "early_margin_with_recent_floor": {
+        "points_covered": 9335,
+        "coverage": 0.9723958333333333,
+        "paths_fully_covered": 142,
+        "series_below_80pct_coverage": 4,
+        "points_below_lower": 128,
+        "points_above_upper": 137,
+        "coverage_by_12_hour_group": [
+          0.9675,
+          0.96625,
+          0.9766666666666667,
+          0.9791666666666666
+        ],
+        "mean_scaled_width": 16.99775735453222,
+        "mean_scaled_interval_score": 21.4422605349496
+      }
+    }
+  }
+}

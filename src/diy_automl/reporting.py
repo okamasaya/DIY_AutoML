@@ -31,16 +31,28 @@ def prepare(output,schema,settings):
     manifest["created_utc"]=datetime.now(timezone.utc).isoformat()
     manifest["platform"]=platform.platform()
     if "dl" in settings.get("methods",[]):
+        from .deep_learning import backend_adapter
         from .dl_contract import RESULT_CONTRACT
-        manifest["dl_backend"]="tensorflow"
+        backend = settings.get("dl_backend", "tensorflow")
+        manifest["dl_backend"] = backend
         manifest["dl_result_contract"]=RESULT_CONTRACT
-        for name in ("tensorflow-cpu","keras"):
+        names = tensorflow_packages() if backend == "tensorflow" else backend_adapter(backend).DISTRIBUTIONS
+        for name in names:
             try: manifest["dependencies"][name]=importlib.metadata.version(name)
             except importlib.metadata.PackageNotFoundError: manifest["dependencies"][name]="not installed"
     csv=settings.get("csv")
     if csv: manifest["input_sha256"]=file_sha256(csv)
     write_json(output/"manifest.json",manifest)
     return output,manifest
+
+def tensorflow_packages():
+    for name in ("tensorflow-cpu", "tensorflow"):
+        try:
+            importlib.metadata.version(name)
+        except importlib.metadata.PackageNotFoundError:
+            continue
+        return (name, "keras")
+    return ("tensorflow-cpu", "keras")
 
 def save(output,manifest,sheets,arrays,finalize=True,*,extra_artifacts=()):
     with pd.ExcelWriter(output/"report.xlsx",engine="openpyxl") as writer:

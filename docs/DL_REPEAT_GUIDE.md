@@ -7,7 +7,7 @@
 .venv/bin/python scripts/validate_dl_repeat.py runs/wine-repeat-dl
 ```
 
-Python入口は `diy_automl.repeat_deep_learning_csv(csv, target, output, training_seeds=range(42,52), split_seed=42, epochs=100, batch_size=16)` です。2件以上の重複しない非負の整数seedが必要です。出力先は新規フォルダだけを受け付けます。数値特徴量・欠損なし・分類ラベル付きCSVという既存の制約を引き継ぎます。
+Python入口は `uc_al.repeat_deep_learning_csv(csv, target, output, training_seeds=range(42,52), split_seed=42, epochs=100, batch_size=16, dl_backend="tensorflow")` です。`import uc_automail as uc_al` の後に呼び出します。PyTorchを使う場合は `dl_backend="pytorch"`、CLIでは `--dl-backend pytorch` を指定します。2件以上の重複しない非負の整数seedと新規の出力先が必要です。CSVには欠損のない数値特徴量と分類ラベルを用意します。 [インストールとバックエンド比較](DL_BACKENDS.md)
 
 ## 反復で固定するものと変えるもの
 
@@ -30,9 +30,9 @@ Python入口は `diy_automl.repeat_deep_learning_csv(csv, target, output, traini
 
 `arrays.npz` には共通train/validation/test index、scaler mean/scale、全target、test正解を保存します。各完了seedの `seed_<seed>_predictions` と `seed_<seed>_weight_0` .. `weight_7` を保存します。失敗途中で取得できた重みは `partial_weight_` とし、完了済み重みと区別します。NPZの重みだけでoptimizer状態まで復元する機能はありません。学習再開用のKeras checkpointではありません。
 
-manifestには全seed・モデル設定・状態、入力/ソース/出力ハッシュ、TensorFlow/Kerasを含む依存版、実行環境を記録します。
+manifestには全seed・モデル設定・状態、入力/ソース/出力ハッシュ、選択したバックエンドの依存版、実行環境を記録します。
 
-0.4.0a7では、DLのmanifestにdl_backend=tensorflowとdl_result_contract=dense-32-16-8-v1を追加しました。共通のデータ/結果検査とTensorFlow学習処理を分離し、旧manifestも検証できます。現在の学習実装はTensorFlowのみです。PyTorch追加の準備と重みの保存形式は[DL_BACKENDS.md](DL_BACKENDS.md)を参照してください。
+0.4.0a7からmanifestに `dl_backend` と `dl_result_contract=dense-32-16-8-v1` を記録しています。TensorFlowとPyTorchのレポートに同じ検証器を使えます。メタデータ追加前のTensorFlowの出力も検証できます。
 
 ## 失敗と途中保存
 

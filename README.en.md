@@ -9,7 +9,7 @@ UC_AutoMaiL, originally called DIY AutoML, helps you compare machine learning mo
 
 The five development notes cover the workflow, library cross-checks, storage benchmarks, feature selection, and the Windows preview. [English development notes](docs/development-notes/README.md)
 
-The `0.4.1a0` alpha on TestPyPI includes consistency diagnostics for state estimation. The `0.4.1a1` release candidate adds a stateful EKF step and control inputs. Use `import uc_automail as uc_al` to access the Python API. [Trial instructions (Japanese)](PyPI/TRIAL.md) · [Colab and Jupyter notebook](PyPI/Alpha_Trial.ipynb) · [PyPI release files](PyPI/)
+The `0.4.1a0` alpha is available on TestPyPI. The `0.4.1a2` release candidate includes stateful EKF updates, control inputs, multistep time-series backtesting, adaptive prediction intervals, and model-selection tolerances. Use `import uc_automail as uc_al` to access the Python API. [Release notes and artifacts](PyPI/candidates/0.4.1a2/RELEASE_NOTES.md) · [Trial instructions (Japanese)](PyPI/TRIAL.md) · [Colab and Jupyter notebook](PyPI/Alpha_Trial.ipynb)
 
 ## What you can do
 
@@ -21,7 +21,7 @@ The `0.4.1a0` alpha on TestPyPI includes consistency diagnostics for state estim
 | Explore feature subsets | Run an optional CPU check that compares simulated annealing and random search with the same number of evaluated subsets. [Annealing check (Japanese)](docs/ANNEALING_CHECK.md) |
 | Review and reproduce results | Open evaluation workbooks or inspect saved arrays and run manifests. The Windows preview also shows a model comparison chart and, for date-ordered evaluations, monthly scores alongside simple baselines. [Output guide (Japanese)](docs/EXCEL_REPORT_GUIDE.md) |
 
-The repository also includes exploratory clustering and a reference neural network trained with TensorFlow. PyTorch, AutoGluon, and H2O AutoML are used in separate cross-check experiments. [TensorFlow and PyTorch cross-check (Japanese)](experiments/dl_backend_crosscheck/README.md) · [AutoGluon cross-check (Japanese)](experiments/autogluon_sl_crosscheck/README.md) · [H2O AutoML cross-check (Japanese)](experiments/h2o_sl_crosscheck/README.md)
+The repository also includes exploratory clustering and a reference neural network that can train with TensorFlow or PyTorch. Use `compare-dl-backends` to compare both on the same inputs. [DL setup and comparison (Japanese)](docs/DL_BACKENDS.md) · [AutoGluon cross-check (Japanese)](experiments/autogluon_sl_crosscheck/README.md) · [H2O AutoML cross-check (Japanese)](experiments/h2o_sl_crosscheck/README.md)
 
 ## Try it on Iris
 
@@ -50,7 +50,7 @@ python3.13 -m venv .venv
 .venv/bin/python -m diy_automl select --csv data/reference/iris.csv --target target --output runs/iris-select
 ```
 
-To add Parquet and DuckDB support, use `-e '.[storage]'` in place of `-e .` in the install command. The `dl` extra adds TensorFlow for the neural-network workflow.
+To add Parquet and DuckDB support, use `-e '.[storage]'` in place of `-e .` in the install command. Use the `dl` extra for TensorFlow, `dl-torch` for PyTorch, or `dl-both` for comparison.
 
 The audit writes a workbook and `profile.json` to `runs/iris-audit`. In `runs/iris-select/report.xlsx`, open `SL_CV_Mean` for the comparison of candidates, `SL_Test` for the held-out score, and `SL_Test_Intervals` for its interval. The same run directory contains `arrays.npz` with split indices and predictions and `manifest.json` with settings and file hashes. Use fresh output directories when repeating the commands.
 
