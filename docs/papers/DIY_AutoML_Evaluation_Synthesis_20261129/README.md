@@ -32,7 +32,7 @@ AirPassengersの図の3行は、`backtest-horizons` の3か月先について、
 
 ZennでGitHub連携を使う場合は、原稿とはやぶさ・AirPassengersの2枚のPNGを同じ連携先に含める。Webエディターで投稿する場合は2枚をアップロードし、本文中の画像参照を差し替える。 [Zennの画像連携ガイド](https://zenn.dev/zenn/articles/deploy-github-images)
 
-DEV版のはやぶさの図は、公開済みのコミットを固定した画像URLを使う。AirPassengersの図は、掲載時にPNGをアップロードし、3期間の表の直後にある `Insert images/diy-automl/airpassengers-interval-diagnostics.png` のコメントを画像タグに置き換える。代替テキストは “Three-month AirPassengers forecasts. The top panel compares RMSE. The bottom panel counts observations below, within, and above the interval in each holdout.” とする。 [DEVのエディターガイド](https://dev.to/p/editor_guide)
+DEV版の図2点は、GitHubのコミットを固定した画像URLを使う。原稿全体をDEVのMarkdownエディターに貼り付けて、プレビューで表と図を確認する。 [DEVのエディターガイド](https://dev.to/p/editor_guide)
 
 ## PDFを再生成する
 
