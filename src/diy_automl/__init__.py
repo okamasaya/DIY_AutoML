@@ -2,7 +2,7 @@
 from importlib import import_module as _import_module
 from typing import TYPE_CHECKING as _TYPE_CHECKING
 
-__version__ = "0.4.1a1"
+__version__ = "0.4.1a2"
 from .workflow import run_csv
 from .selection_workflow import select_csv
 from .clustering_repeat_workflow import repeat_clustering_csv
@@ -19,6 +19,7 @@ from .data_audit import audit_data_csv, prepare_bp_csv
 from .data_extract import extract_data
 
 if _TYPE_CHECKING:
+    from .dl_backend_comparison import compare_dl_backends_csv as compare_dl_backends_csv
     from .kalman_workflow import kalman_track_csv as kalman_track_csv
     from .local_level import local_level_filter as local_level_filter
     from .series_forecast import forecast_series as forecast_series
@@ -44,6 +45,7 @@ if _TYPE_CHECKING:
 
 # Optional workflows load their implementation on first use.
 _ON_DEMAND_EXPORTS = {
+    "compare_dl_backends_csv": ".dl_backend_comparison",
     "kalman_track_csv": ".kalman_workflow",
     "local_level_filter": ".local_level",
     "forecast_series": ".series_forecast",

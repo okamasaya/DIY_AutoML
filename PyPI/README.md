@@ -1,12 +1,12 @@
 # UC_AutoMaiLをPyPIへ公開する手順
 
-表示名は **UC_AutoMaiL**、配布名とCLIは `uc-automail`。配布候補 `0.4.1a1` は `import uc_automail as uc_al` からEKFの1ステップ処理、制御入力、拡張した整合性診断を使える。公開元は既存の [okamasaya/DIY_AutoML](https://github.com/okamasaya/DIY_AutoML)。既存の記事やコードは `import diy_automl` と `diy-automl` を引き続き利用できる。Python 3.12以降が対象で、`storage` と `dl` は追加依存として選べる。 [PyPIの名前の正規化](https://packaging.python.org/en/latest/specifications/name-normalization/)
+表示名は **UC_AutoMaiL**、配布名とCLIは `uc-automail`。次の候補 `0.4.1a2` はPython 3.12以降で動作し、時系列の複数ステップ先の評価、区間更新と選定許容差を収録する。公開元はDIY_AutoML。Pythonでは `import uc_automail as uc_al` を使う。 [変更点・配布物・検証結果](candidates/0.4.1a2/RELEASE_NOTES.md) · [公開元リポジトリ](https://github.com/okamasaya/DIY_AutoML)
 
-- [配布候補 `0.4.1a1` の配布物とSHA-256](candidates/0.4.1a1/) · [TestPyPIの公開版 `0.4.1a0`](https://test.pypi.org/project/uc-automail/0.4.1a0/) · [0.4.1a0の検証記録](candidates/0.4.1a0/release.json) · [0.4.0a9の検証記録](candidates/0.4.0a9/release.json) · [0.4.0a8の検証記録](candidates/0.4.0a8/release.json)
+- [配布候補 `0.4.1a2` のファイルとSHA-256](candidates/0.4.1a2/) · [TestPyPIの公開版 `0.4.1a0`](https://test.pypi.org/project/uc-automail/0.4.1a0/) · [0.4.1a0の検証記録](candidates/0.4.1a0/release.json) · [0.4.0a9の検証記録](candidates/0.4.0a9/release.json) · [0.4.0a8の検証記録](candidates/0.4.0a8/release.json)
 - [PyPIに掲載する英語説明](README.pypi.md) · [Windows・Colabでの試用手順](TRIAL.md) · [試用ノート](Alpha_Trial.ipynb)
 - [ビルド設定](../pyproject.toml) · [ソース配布物の収録設定](../MANIFEST.in) · [ライセンス](../LICENSE)
 
-配布候補 `0.4.1a1` は、両配布物の `twine check --strict`、収録した67モジュールとMITライセンスの照合、回帰テスト312件を通過した。下の2環境でインストールした版を確認し、制御入力を渡したEKFの一括・1ステップ出力、欠測がある場合の診断とNIS・NEES、IrisのSVM評価（保留30件中29件正解）と図4点のExcelを確認した。
+前回の配布候補 `0.4.1a1` は、両配布物の `twine check --strict`、収録した67モジュールとMITライセンスの照合、回帰テスト312件を通過した。下の2環境でインストールした版を確認し、制御入力を渡したEKFの一括・1ステップ出力、欠測がある場合の診断とNIS・NEES、IrisのSVM評価（保留30件中29件正解）と図4点のExcelを確認した。
 
 | Windowsの新規環境 | 導入と追加確認 |
 | --- | --- |
@@ -31,7 +31,7 @@ TestPyPIに公開した `0.4.0a9` のwheelとソース配布物を再取得し�
 
 ```powershell
 $name = 'uc-automail'
-$version = '0.4.1a1'
+$version = '0.4.1a2'
 $dist = "PyPI/dist/$version-$(Get-Date -Format 'yyyyMMdd-HHmmss-fff')"
 python -m build --outdir $dist
 if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
@@ -46,7 +46,7 @@ Get-FileHash -Algorithm SHA256 -LiteralPath $wheel,$sdist
 
 ### 検証済みの配布候補から再開する
 
-`0.4.1a1` は、下の手順で `PyPI/candidates/0.4.1a1/` のSHA-256を照合する。以前の配布物の照合には、`$releaseRoot` にそのバージョンのフォルダーを指定する。
+`0.4.1a2` の2つの配布物を使う場合は、下の手順で `PyPI/candidates/0.4.1a2/` のSHA-256を照合する。以前の配布物の照合には、`$releaseRoot` にそのバージョンのフォルダーを指定する。
 
 初回配布版 `uc-automail==0.4.0a8` は、Gitの `4ff386a` からビルドした。検証時のソースと試用ノートは `7692334` で確認できる。配布物のSHA-256とコミットは `release.json` に記録している。 [初回配布物と検証記録](candidates/0.4.0a8/)
 
@@ -55,7 +55,7 @@ Get-FileHash -Algorithm SHA256 -LiteralPath $wheel,$sdist
 リポジトリのルートで次を実行する。初回配布物の詳細ログは元の開発フォルダーの `runs/pypi-uc-automail-0.4.0a8-ready/` にある。
 
 ```powershell
-$releaseRoot = 'PyPI/candidates/0.4.1a1'
+$releaseRoot = 'PyPI/candidates/0.4.1a2'
 $release = Get-Content -Raw -LiteralPath "$releaseRoot/release.json" | ConvertFrom-Json
 $name = $release.name
 $version = $release.version
@@ -134,11 +134,11 @@ $testPython = "$trial/.venv/Scripts/python.exe"
 if ($LASTEXITCODE -ne 0) { throw 'Install failed' }
 & $testPython -m pip check
 if ($LASTEXITCODE -ne 0) { throw 'Dependency check failed' }
-& $testPython -I PyPI/scripts/smoke_pypi_install.py --version $version --csv data/reference/iris.csv --output "$trial/iris" --kalman
+& $testPython -I PyPI/scripts/smoke_pypi_install.py --version $version --csv data/reference/iris.csv --output "$trial/smoke" --kalman --horizons --physics
 if ($LASTEXITCODE -ne 0) { throw 'Package smoke test failed' }
 ```
 
-`--kalman` は、`0.4.1a1` の公開APIを使って1ステップEKFと一括処理を照合し、欠測を含む診断を確認するオプション。確認用スクリプトは、点検、5モデル比較、進捗ログ、詳細図付きExcel、JSONでの列抽出、木の深さ・CPU並列度を指定した評価も行い、保存結果を検証する。`storage` を導入した環境では `--storage` でParquet・DuckDB出力の確認を追加できる。Colabでは同じバージョンのwheelを試用ノートブックで選べる。 [Colabでの試用](TRIAL.md#colabやローカルjupyterで試す)
+`--kalman` はEKFの1ステップと一括処理、欠測を含む診断を照合する。`--horizons` は区間更新・選定許容差を使う時系列のExcel、`--physics` は座標変換と擬似距離からの位置推定を確認する。確認用スクリプトはIrisの点検・比較、進捗、詳細図、列抽出と計算設定の確認も行う。`storage` を導入した環境では `--storage` でParquet・DuckDB出力を確認できる。 [Colabでの試用](TRIAL.md#colabやローカルjupyterで試す)
 
 取得検証器は、2026年11月27日にTestPyPIと本番PyPIの `sampleproject` で実際に両配布物を取得して確認した。DIY AutoMLのローカル候補を使った模擬応答では、両方が一致する場合と、ソース配布物の欠落、登録ハッシュの不一致、取得したファイルの不一致を確認した。照合を通過したファイルだけ指定の取得先に残る。 [取得検証器](scripts/verify_pypi_downloads.py)
 

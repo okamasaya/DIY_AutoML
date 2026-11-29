@@ -1,0 +1,167 @@
+{
+  "inputs_sha256": "ef3cee9033fde224e1790901629d9f8f9c5fee79ddfd97b4f652c669fbac538f",
+  "iss_progress_91p": {
+    "event_utc": "2025-07-16T14:45:17Z",
+    "planned_delta_v_m_s": 1.09,
+    "sams_x_delta_v_m_s": {
+      "sensors": [
+        {
+          "figure": 3,
+          "sensor": "121f03",
+          "x_acceleration_micro_g": 159.9,
+          "duration_s": 698,
+          "delta_v_m_s": 1.094896062,
+          "delta_v_minus_plan_m_s": 0.004896061999999812,
+          "display_rounding_only_sd_m_s": 0.0004940843126266508
+        },
+        {
+          "figure": 4,
+          "sensor": "121f04",
+          "x_acceleration_micro_g": 160.0,
+          "duration_s": 699,
+          "delta_v_m_s": 1.0971504,
+          "delta_v_minus_plan_m_s": 0.007150400000000001,
+          "display_rounding_only_sd_m_s": 0.0004944571692742962
+        },
+        {
+          "figure": 5,
+          "sensor": "es18",
+          "x_acceleration_micro_g": 161.3,
+          "duration_s": 698,
+          "delta_v_m_s": 1.104482394,
+          "delta_v_minus_plan_m_s": 0.014482393999999843,
+          "display_rounding_only_sd_m_s": 0.000497720398856376
+        },
+        {
+          "figure": 6,
+          "sensor": "es20",
+          "x_acceleration_micro_g": 161.6,
+          "duration_s": 698,
+          "delta_v_m_s": 1.1065366079999999,
+          "delta_v_minus_plan_m_s": 0.016536607999999786,
+          "display_rounding_only_sd_m_s": 0.0004985002119909279
+        },
+        {
+          "figure": 7,
+          "sensor": "121f02",
+          "x_acceleration_micro_g": 160.1,
+          "duration_s": 699,
+          "delta_v_m_s": 1.0978361189999999,
+          "delta_v_minus_plan_m_s": 0.007836118999999808,
+          "display_rounding_only_sd_m_s": 0.0004947166886648357
+        },
+        {
+          "figure": 8,
+          "sensor": "121f08",
+          "x_acceleration_micro_g": 159.9,
+          "duration_s": 699,
+          "delta_v_m_s": 1.0964646809999998,
+          "delta_v_minus_plan_m_s": 0.00646468099999975,
+          "display_rounding_only_sd_m_s": 0.0004941976758782865
+        },
+        {
+          "figure": 9,
+          "sensor": "121f05",
+          "x_acceleration_micro_g": 160.3,
+          "duration_s": 697,
+          "delta_v_m_s": 1.096062471,
+          "delta_v_minus_plan_m_s": 0.006062470999999903,
+          "display_rounding_only_sd_m_s": 0.0004950096903006043
+        }
+      ],
+      "median": 1.0971504,
+      "min_max": [
+        1.094896062,
+        1.1065366079999999
+      ],
+      "median_minus_plan": 0.007150400000000001
+    },
+    "altitude_comparison": {
+      "planned_altitude_increase_km": 1.93,
+      "circular_impulse_model_semimajor_axis_increase_km": 1.937143435166945,
+      "observed_altitude_increase_km": null
+    },
+    "propellant_scenarios": [
+      {
+        "assumed_mass_kg": 419725,
+        "assumed_specific_impulse_s": 250,
+        "planned_delta_v_equivalent_kg": 186.56669244574968,
+        "sams_median_delta_v_equivalent_kg": 187.79029611831572
+      },
+      {
+        "assumed_mass_kg": 419725,
+        "assumed_specific_impulse_s": 275,
+        "planned_delta_v_equivalent_kg": 169.60951138979073,
+        "sams_median_delta_v_equivalent_kg": 170.72192347270564
+      },
+      {
+        "assumed_mass_kg": 419725,
+        "assumed_specific_impulse_s": 300,
+        "planned_delta_v_equivalent_kg": 155.47800361851532,
+        "sams_median_delta_v_equivalent_kg": 156.4977491531907
+      },
+      {
+        "assumed_mass_kg": 419725,
+        "assumed_specific_impulse_s": 320,
+        "planned_delta_v_equivalent_kg": 145.76231592178627,
+        "sams_median_delta_v_equivalent_kg": 146.71834957086733
+      }
+    ],
+    "reported_propellant_used_kg": null
+  },
+  "sentinel_1a": {
+    "injection_date": "2014-04-03",
+    "injection_elements_frame": "osculating J2000",
+    "achieved_minus_nominal": {
+      "semimajor_axis_km": -7.826399999999921,
+      "eccentricity": -5.5524000000000046e-05,
+      "inclination_deg": -0.016249000000001956,
+      "raan_deg": 0.01818499999998835
+    },
+    "difference_over_required_dispersion": {
+      "semimajor_axis_km": -2.608799999999974,
+      "eccentricity": -0.2776200000000002,
+      "inclination_deg": -0.5416333333333986,
+      "raan_deg": 0.363699999999767
+    },
+    "two_body_period_s": {
+      "nominal": 5909.305568377741,
+      "achieved": 5899.488410318443,
+      "achieved_minus_nominal": -9.81715805929798
+    },
+    "reported_tracking_pass_advance_growth_approx_s_per_revolution": 9,
+    "ground_track_acquired_date": "2014-08-04",
+    "orbit_acquisition_campaign_reported_propellant_kg": 8.4,
+    "propellant_kg_due_only_to_injection_difference": null
+  },
+  "esa_artemis": {
+    "launch_date": "2001-07-12",
+    "transfer_orbit_achieved_minus_nominal": {
+      "perigee_altitude_km": -268,
+      "apogee_altitude_km": -18366,
+      "inclination_deg": 0.94
+    },
+    "transfer_orbit_achieved_minus_nominal_alenia_paper": {
+      "perigee_altitude_km": -265,
+      "apogee_altitude_km": -18319
+    },
+    "apogee_shortfall_difference_between_sources_km": 47,
+    "geo_arrival_date": "2003-01-31",
+    "geo_nominal_longitude_deg_east": 21.5,
+    "geo_achieved_longitude_deg_east_as_reported": 21.5,
+    "geo_achieved_inclination_deg": 1.6,
+    "early_recovery_reported_chemical_propellant_used_kg": 1449,
+    "early_recovery_chemical_propellant_fraction": 0.9539170506912442,
+    "nominal_chemical_propellant_use_approx_kg": 1184,
+    "chemical_propellant_used_by_arrival_mass_balance_kg": {
+      "central": 1479,
+      "range_from_reported_remaining_mass": [
+        1469,
+        1489
+      ],
+      "central_minus_nominal_use_approx_kg": 295
+    },
+    "remaining_xenon_at_geo_kg": 25,
+    "total_xenon_used_kg": null
+  }
+}

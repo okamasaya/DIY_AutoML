@@ -102,7 +102,7 @@ def test_mutation_on_failure_preserves_error_context(monkeypatch):
     assert isinstance(caught.value.__context__,dl.TrainingFailure)
 
 
-@pytest.mark.parametrize('field,value',[('dl_backend','pytorch'),('dl_result_contract','unknown')])
+@pytest.mark.parametrize('field,value',[('dl_backend','unknown'),('dl_result_contract','unknown')])
 def test_validator_does_not_claim_an_unsupported_backend(tmp_path,field,value):
     source=Path(__file__).parents[1]/'validation/dl-repeat-0.4.0a2/iris'
     out=tmp_path/'out';shutil.copytree(source,out)
@@ -119,13 +119,16 @@ class BlockFrameworks(importlib.abc.MetaPathFinder):
             raise AssertionError('Framework imported: '+fullname)
 sys.meta_path.insert(0,BlockFrameworks())
 import diy_automl
+import uc_automail
 from diy_automl import deep_learning
-from diy_automl import dl_contract,tensorflow_backend
+from diy_automl import dl_contract,pytorch_backend,tensorflow_backend
 import numpy as np
 x=np.arange(160,dtype=float).reshape(40,4)
 fixed=deep_learning.prepare_data(x,np.arange(40)%2)
 assert not fixed.scaled.flags.writeable
 assert tensorflow_backend.MODEL_CONFIG['layers']==[32,16,8]
+assert pytorch_backend.MODEL_CONFIG['layers']==[32,16,8]
+assert callable(uc_automail.compare_dl_backends_csv)
 '''
     result=subprocess.run([sys.executable,'-c',code],capture_output=True,text=True)
     assert result.returncode==0,result.stderr

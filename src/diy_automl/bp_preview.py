@@ -14,7 +14,9 @@ import sys
 from uuid import uuid4
 
 from .data_audit import bp_summary_rows, prepare_bp_csv
-from .bp_evaluation import evaluate_selection, training_blockers
+from .bp_evaluation import NEURAL_BACKEND_LABELS, evaluate_selection, training_blockers
+from .bp_neural import (BP_NEURAL_EPOCHS, evaluate_neural_selection, install_command,
+                        installed_backends, supported_partition)
 from .bp_results import EvaluationPanel
 from .data_conversion import conversion_blocker
 from .data_extract import CSV_ARTIFACT, extract_data
@@ -253,6 +255,8 @@ class PreviewWindow:
         self.select_button.pack(fill="x", pady=(9, 0))
         self.train_button = ttk.Button(panel, text="5モデルを比較する", command=self.start_evaluation)
         self.train_button.pack(fill="x", pady=(9, 0))
+        self.neural_button = ttk.Button(panel, text="ニューラルネット…", command=self.choose_neural)
+        self.neural_button.pack(fill="x", pady=(6, 0))
         self.evaluation_button = ttk.Button(panel, text="評価結果を見る", command=self.show_evaluation)
         self.evaluation_button.pack(fill="x", pady=(6, 0))
         self.training_label = ttk.Label(panel, textvariable=self.training_hint, style="Quiet.TLabel", wraplength=174)
@@ -384,12 +388,16 @@ class PreviewWindow:
         has_selection = not busy and self.selection is not None
         blockers = training_blockers(self.selection.audit.profile) if self.selection is not None else []
         self.train_button.configure(state="normal" if has_selection and not blockers else "disabled")
+        partition_ok = self.selection is not None and supported_partition(self.selection)
+        self.neural_button.configure(state="normal" if has_selection and partition_ok and not blockers else "disabled")
         viewing_evaluation = self.evaluation_panel.frame.winfo_manager() == "grid"
         self.evaluation_button.configure(
             state="normal" if not busy and self.evaluation is not None and not viewing_evaluation else "disabled",
         )
         if blockers:
             self.training_hint.set("学習前に確認\n" + "、".join(ISSUE_LABELS[code] for code in blockers[:2]))
+        elif has_selection and not partition_ok:
+            self.training_hint.set("ID・日付順・同じ入力の分割は5モデル比較で評価できます。")
         else:
             self.training_hint.set("")
         self.original_view.configure(state="normal" if has_selection and self.result is not self.original else "disabled")
@@ -506,6 +514,71 @@ class PreviewWindow:
             "モデル比較を完了できませんでした。抽出したCSVや保存先を確認してください。",
         )
 
+    def choose_neural(self):
+        from tkinter import StringVar, Toplevel, ttk
+
+        if (self.selection is None or self.job is not None
+                or training_blockers(self.selection.audit.profile) or not supported_partition(self.selection)):
+            return
+        available = installed_backends()
+        dialog = Toplevel(self.root)
+        dialog.title("ニューラルネットを実行")
+        dialog.transient(self.root)
+        dialog.resizable(False, False)
+        panel = ttk.Frame(dialog, padding=18)
+        panel.pack(fill="both", expand=True)
+        ttk.Label(panel, text=f"CPUで学習（{BP_NEURAL_EPOCHS}エポック）").pack(anchor="w")
+        backend = StringVar(dialog, available[0] if available else "tensorflow")
+        for key, label in NEURAL_BACKEND_LABELS.items():
+            caption = f"{label}（Keras）" if key == "tensorflow" else label
+            ttk.Radiobutton(panel, text=caption, value=key, variable=backend).pack(anchor="w", pady=(7, 0))
+
+        note = StringVar(dialog)
+        ttk.Label(panel, textvariable=note, wraplength=400).pack(anchor="w", pady=(12, 4))
+        command = StringVar(dialog)
+        command_box = ttk.Entry(panel, textvariable=command, width=54, state="readonly")
+        command_box.pack(fill="x")
+        actions = ttk.Frame(panel)
+        actions.pack(fill="x", pady=(12, 0))
+
+        def start():
+            selected = backend.get()
+            dialog.destroy()
+            self.start_neural(selected)
+
+        run = ttk.Button(actions, text="実行する", command=start)
+        run.pack(side="left", padx=(0, 8))
+        ttk.Button(actions, text="閉じる", command=dialog.destroy).pack(side="left")
+
+        def update_choice(*_):
+            selected = backend.get()
+            ready = selected in available
+            run.configure(state="normal" if ready else "disabled")
+            if ready:
+                note.set("学習の推移と保留テストの結果をExcelに保存します。")
+                command_box.pack_forget()
+            else:
+                note.set("追加のインストールが必要です。プロジェクトのフォルダーで以下を実行し、アプリを開き直してください。")
+                command.set(install_command(selected))
+                command_box.pack(fill="x", before=actions)
+
+        backend.trace_add("write", update_choice)
+        update_choice()
+        dialog.bind("<Escape>", lambda _: dialog.destroy())
+        dialog.wait_visibility()
+        dialog.grab_set()
+
+    def start_neural(self, backend):
+        self.show_result(self.selection.audit)
+        self.show_audit_panel()
+        label = NEURAL_BACKEND_LABELS[backend]
+        self.status.set(f"{label}で学習し、評価結果をまとめています…")
+        output = result_path(self.selection.audit.directory.parent / "evaluations")
+        self.start_job(
+            evaluate_neural_selection, (self.selection, output, backend), self.receive_evaluation,
+            f"{label}の学習を完了できませんでした。",
+        )
+
     def start_job(self, task, args, show, error_message):
         self.job = self.executor.submit(task, *args)
         self.update_controls()
@@ -541,7 +614,7 @@ class PreviewWindow:
 
     def receive_evaluation(self, evaluation):
         self.evaluation = evaluation
-        self.status.set("モデル比較と評価Excelの保存が完了しました。")
+        self.status.set("評価Excelを保存しました。")
         self.show_evaluation()
 
     def show_audit_panel(self):

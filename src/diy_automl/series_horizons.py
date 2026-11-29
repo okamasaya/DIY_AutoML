@@ -5,6 +5,7 @@ import numpy as np
 from .dl_contract import integer
 from .kalman import filter_series
 from .series_forecast import SEASONAL, errors, interval_scores, prepare_forecasts, select_model
+from .series_horizon_policy import adaptive_offsets, selection_band
 from .series_lags import fit_autoregression
 
 
@@ -54,11 +55,18 @@ def section_origins(start, stop, longest, label, minimum):
 
 def forecast_horizons(values, *, horizons=(1, 3, 5), holdout_rows=None, models=None, season_length=None,
                       ar_order=None, transform="identity", min_rmse_gain=.05,
-                      lag_max=None, lag_budget=16, lag_seed=42):
+                      lag_max=None, lag_budget=16, lag_seed=42, interval_method="empirical",
+                      selection_tolerance=None):
     """Select models per step before holdout and issue forecasts from the last origin."""
     steps = [integer(h, "horizon", minimum=1) for h in horizons]
     if not steps or len(set(steps)) != len(steps):
         raise ValueError("Provide one or more distinct forecast steps")
+    if interval_method not in ("empirical", "adaptive"):
+        raise ValueError("interval_method must be empirical or adaptive")
+    if selection_tolerance is not None:
+        selection_tolerance = float(selection_tolerance)
+        if not 0 <= selection_tolerance <= 1:
+            raise ValueError("selection_tolerance must be between 0 and 1")
     prepared = prepare_forecasts(values, holdout_rows=holdout_rows, models=models, season_length=season_length,
                                  ar_order=ar_order, transform=transform, min_rmse_gain=min_rmse_gain,
                                  lag_max=lag_max, lag_budget=lag_budget, lag_seed=lag_seed)
@@ -77,6 +85,16 @@ def forecast_horizons(values, *, horizons=(1, 3, 5), holdout_rows=None, models=N
     actual_selection, actual_test = observed[select[:, None] + steps], observed[test[:, None] + steps]
     inverse = np.exp if transform == "log" else np.asarray
     scores, forecasts = [], {}
+    selection_errors = []
+    evidence = {}
+    if interval_method == "adaptive":
+        # Anchor the historical paths at the latest eligible one. Following paths
+        # are spaced by the longest step and only enter after their last target.
+        historical = np.arange(len(calibrate) - 1, -1, -longest)[::-1]
+        sampled_paths = np.r_[len(select) + historical, saved_slice.start + np.arange(0, len(test), longest)]
+        completed = np.searchsorted(origins[sampled_paths] + longest, origins[saved_slice], side="right")
+        sample_actual = transformed[origins[sampled_paths, None] + steps]
+        evidence = {"completed_paths": completed, "recent_floor_used": {}}
     with np.errstate(over="raise", invalid="raise"):
         for method in prepared["models"]:
             path = model_paths(prepared, method, origins, steps)
@@ -86,23 +104,42 @@ def forecast_horizons(values, *, horizons=(1, 3, 5), holdout_rows=None, models=N
             elif method == "seasonal":
                 season = prepared["settings"][method]["season_length"]
                 center = observed[origins[:, None] + (steps - 1) % season + 1 - season]
-            residual = transformed[calibrate[:, None] + steps] - path[calibrate_slice]
-            offsets = np.quantile(residual, [.025, .975], axis=0)
-            lower = inverse(path[saved_slice] + offsets[0])
-            upper = inverse(path[saved_slice] + offsets[1])
+            if evidence:
+                radius, widened = adaptive_offsets(sample_actual - path[sampled_paths], completed)
+                evidence["recent_floor_used"][method] = widened
+                lower, upper = inverse(path[saved_slice] - radius), inverse(path[saved_slice] + radius)
+            else:
+                residual = transformed[calibrate[:, None] + steps] - path[calibrate_slice]
+                offsets = np.quantile(residual, [.025, .975], axis=0)
+                lower = inverse(path[saved_slice] + offsets[0])
+                upper = inverse(path[saved_slice] + offsets[1])
             saved_center = center[saved_slice].copy()
             forecasts[method] = {"forecast": saved_center, "lower": lower, "upper": upper}
+            if selection_tolerance is not None:
+                selection_errors.append(center[select_slice] - actual_selection)
             for j, horizon in enumerate(steps):
                 scores.append({"Step": int(horizon), "Model": method,
                                "Selection RMSE": errors(actual_selection[:, j], center[select_slice, j])["RMSE"],
                                **interval_scores(actual_test[:, j], saved_center[:-1, j], lower[:-1, j], upper[:-1, j])})
 
     selected, gains = {}, {}
-    for horizon in steps.tolist():
+    band = []
+    for j, horizon in enumerate(steps.tolist()):
         candidates = [row for row in scores if row["Step"] == horizon]
         selected[horizon], gains[horizon] = select_model(candidates, prepared["min_rmse_gain"])
+        if selection_tolerance is not None:
+            residuals = np.column_stack([error[:, j] for error in selection_errors])
+            rows = selection_band(horizon, residuals, prepared["models"], selection_tolerance)
+            if rows[0]["Status"] == "within_tolerance":
+                selected[horizon] = "last"
+            for row in rows:
+                row["Selected"] = row["Model"] == selected[horizon]
+                row["Retained"] = row["Selected"] or row["Status"] != "outside_tolerance"
+            band.extend(rows)
     return {"horizons": steps.tolist(), "models": prepared["models"], "selected": selected,
             "selection_gain": gains, "fit_end": fit_end, "selection_end": selection_end, "test_start": test_start,
             "selection_origins": select, "calibration_origins": calibrate, "test_origins": test,
             "settings": prepared["settings"], "forecasts": forecasts, "scores": scores,
-            "tuning": prepared["tuning"], "search_trials": prepared["search_trials"]}
+            "tuning": prepared["tuning"], "search_trials": prepared["search_trials"],
+            **({"interval_evidence": evidence} if evidence else {}),
+            **({"selection_band": band} if band else {})}

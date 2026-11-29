@@ -169,6 +169,15 @@ AirPassengersの3か月先では、最初の期間の実測13件がすべて区�
 
 AutoGluon TimeSeries 1.6.3でも同じ起点と予測先で基準モデルを実行した。直近値と季節ナイーブの点予測は、合わせて456件すべてで一致した。 [照合結果と再実行](../experiments/series_horizons_crosscheck/README.md)
 
+### 実測に応じて区間を更新し、同程度の候補を残す
+
+`forecast-horizons` と `backtest-horizons` で次の2つを個別に指定できる。Pythonの `forecast_horizons`、`backtest_horizons` と各CSV版では `interval_method="adaptive"` と `selection_tolerance=0.02` に対応する。
+
+- **`--interval-method adaptive`**。最長予測先の長さで重複しない経路を取り、全予測先の実測が揃った経路の絶対誤差を使う。確定した経路が \(n\) 本のとき、予測先ごとに経験分位点 \(0.95+0.04/\sqrt{n}\) を片幅とする。直近2経路までの95%分位点の方が大きければ、その値まで片幅を広げる。履歴の校正区間で初期化し、保留区間でもその起点までに確定した経路だけを加える。`Interval_Evidence` に起点ごとの経路数と、直近誤差で幅が広がったかを残す。各予測点の経験的な区間で、被覆は `Window_Scores` と `Aggregate` で点検する。 [M4での初期余裕と直近誤差の検証](../experiments/m4_hourly_intervals/README.md)
+- **`--selection-tolerance 0.02`**。選定区間で最小RMSEのモデルを参照に、各候補のRMSEがその1.02倍に収まるかを調べる。同じ起点を連続したブロックで組ごと再標本化し、許容分を引いたRMSE差の両端を求める。ブロック長は3と予測先の大きい方で、4ブロック分に満たない場合は判定保留。区間全体が許容内なら `within_tolerance`、許容外なら `outside_tolerance`、境界をまたぐ場合は `undecided`。差を判断できない候補は残し、その間の点予測には選定RMSEと `min_rmse_gain` による暫定結果を使う。直近値が許容内なら直近値を優先する。`Selection_Band` に参照・判定・残す候補・実際の採用を記録する。区間は選定時の参照と候補を固定した点ごとの感度評価で、時系列依存や候補の多重比較がある。採用後の誤差は別の保留区間で評価する。 [連続ブロックで再標本化する方法](https://doi.org/10.1214/aos/1176347265)
+
+上のAirPassengersのコマンドに両オプションを足し、別の出力先で実行した。3か月先の39件で被覆は9件から29件、平均幅は36.12千人から73.32千人になった。採用モデルとRMSEはこのデータでは同じだった。変化を検知する材料が少ない期間では、被覆と幅を併せて確かめる。 [AirPassengersのデータ](https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/AirPassengers.html)
+
 ## 点予測と予測区間の判断を検証する
 
 `Window_Diagnostics` は、各期間・予測先で事前に選ばれたモデルを点検する。予測区間の外れ方と、直近値に対する点予測の改善を同じ行で確認できる。

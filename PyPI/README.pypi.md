@@ -4,10 +4,10 @@ UC_AutoMaiL is a Python package for comparing machine learning models and evalua
 
 ## Try the alpha
 
-Use Python 3.12 or later and activate a fresh virtual environment. If you have the `0.4.1a1` wheel, place it in your working directory and install it with dependencies from PyPI. For index-based installation, see the release guide. [Release and TestPyPI instructions](https://github.com/okamasaya/DIY_AutoML/blob/main/PyPI/README.md)
+Use Python 3.12 or later and activate a fresh virtual environment. Place the `0.4.1a2` wheel in your working directory and install it with dependencies from PyPI. [Wheel, release notes, and TestPyPI instructions](https://github.com/okamasaya/DIY_AutoML/blob/main/PyPI/README.md)
 
 ```sh
-python -m pip --isolated install --index-url https://pypi.org/simple/ ./uc_automail-0.4.1a1-py3-none-any.whl
+python -m pip --isolated install --index-url https://pypi.org/simple/ ./uc_automail-0.4.1a2-py3-none-any.whl
 python -m pip check
 uc-automail --version
 uc-automail --help
@@ -33,7 +33,32 @@ Open `runs/iris-report/report_with_figures.xlsx` for the comparison, held-out sc
 
 For supervised classification, `select` accepts per-model tree depth limits such as `--decision-tree-max-depth 3` and CPU controls such as `--cpu-threads 2 --forest-jobs 2`. To prepare a smaller dataset, `extract-data --source iris.csv --recipe columns.json --output runs/iris-extract` reads an ordered `columns` array and an optional `format` from JSON. CSV is the default. Install `uc-automail[storage]` for Parquet and DuckDB input or output.
 
-The base install includes tabular evaluation, Excel reports, state estimation, and graph node classification. The `storage` extra adds Parquet and DuckDB support. The `dl` extra adds TensorFlow for the neural-network workflows. The Japanese Windows preview uses Tcl/Tk and a desktop display.
+The base install includes tabular evaluation, Excel reports, state estimation, and graph node classification. The `storage` extra adds Parquet and DuckDB support. Use the `dl` extra for TensorFlow, `dl-torch` for PyTorch, or `dl-both` to compare them with `uc-automail compare-dl-backends`. The Japanese Windows preview uses Tcl/Tk and a desktop display.
+
+## Backtest a time series
+
+Compare several forecast steps over chronological holdouts. This example uses a synthetic series with a four-observation cycle.
+
+```python
+import numpy as np
+import pandas as pd
+import uc_automail as uc_al
+
+values = np.tile([10., 20., 30., 40.], 40)
+pd.DataFrame({"step": np.arange(len(values)), "value": values}).to_csv("series.csv", index=False)
+output = uc_al.backtest_horizons_csv(
+    "series.csv", "runs/series-demo",
+    time_column="step", value_column="value",
+    horizons=(1, 3, 5), window_rows=24, windows=3,
+    models=("seasonal", "kalman"), season_length=4,
+    interval_method="adaptive", selection_tolerance=0.02,
+)
+print(output / "report.xlsx")
+```
+
+`Aggregate` reports RMSE, empirical coverage, and mean interval width by forecast step. With `interval_method="adaptive"`, `Interval_Evidence` records the completed forecast paths used for calibration. `selection_tolerance=0.02` adds the `Selection_Band` sheet with a 2% relative RMSE tolerance, the retained candidates, and the selected model. Coverage changed in both directions in the release benchmarks. [Time-series reference and evaluation results](https://github.com/okamasaya/DIY_AutoML/blob/main/docs/SERIES_FORECAST.md)
+
+## State estimation and coordinates
 
 For streaming observations, construct an EKF once and pass one observation vector at a time. This example uses a one-dimensional state and a known increment at each step.
 
@@ -60,6 +85,16 @@ print(diagnostics["autocorrelation_pairs"], diagnostics["ljung_box_status"])
 ```
 
 `filter_diagnostics` accepts either EKF or UKF batch output. It reports the normalized innovation, NIS, autocorrelations and a per-channel Ljung–Box status. The white-noise reference band and the lags outside it are given for complete channels with varying innovations. When the true state is available, `uc_al.evaluate_filter_consistency(truth, result)` returns pull summaries and NEES. Reported covariance reflects the transition and measurement models and the supplied noise covariances. [State-estimation guide](https://github.com/okamasaya/DIY_AutoML/blob/main/docs/UNCERTAINTY_DESIGN.md)
+
+`uc_automail.physics` provides geodetic, ECEF, and ENU coordinate transforms and a weighted least-squares pseudorange solver.
+
+```python
+from uc_automail import physics
+
+reference = [36.1, 140.08, 45.0]  # latitude and longitude in degrees, ellipsoidal height in meters
+ecef_m = physics.geodetic_to_ecef(reference, ellipsoid=physics.GRS80)
+print(physics.ecef_to_geodetic(ecef_m, ellipsoid=physics.GRS80))
+```
 
 Existing DIY AutoML examples can still use the `diy_automl` import and the `diy-automl` command. The UC_AutoMaiL Python package is available under the MIT License. [License and scope](https://github.com/okamasaya/DIY_AutoML/blob/main/LICENSE)
 

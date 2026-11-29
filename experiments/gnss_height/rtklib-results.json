@@ -1,0 +1,119 @@
+{
+  "input_sha256": {
+    "rnx2rtkp.exe": "14c33c89777a54a1a5a064918307369acd149a40db7c29fdc199725283b1d5de",
+    "0627239Q.obs": "a54edc2dba3fa5cdcbbfb415766c9f3cb8ed551ce401c8d9440c30bd037fc169",
+    "sept_2019239.nav": "6234177c9cf4d9357084f52503dffcc0b4eb80a320d2188fb5175ceda4d50312",
+    "geonet-960627-f51-2019.pos": "4f7825a29a0bf342af50493173403c1401f340e22c157e66ab92eae57cbb5ad9"
+  },
+  "geonet_reference": {
+    "station": "960627",
+    "frame": "ITRF2020",
+    "ecef_m": [
+      -3957235.372,
+      3310368.1743,
+      3737529.6987
+    ]
+  },
+  "expected_gpst_epochs": 3580,
+  "common_epochs": 3580,
+  "same_satellites_common_epochs": 3580,
+  "gps_satellite_set_changes": [
+    {
+      "epoch_gpst": "2019-08-27T16:14:23",
+      "added": [
+        "G16"
+      ],
+      "removed": [],
+      "median_up_30s_before_after_m": {
+        "no_atmosphere": [
+          4.520302011568072,
+          13.247241838059931
+        ],
+        "ionosphere_only": [
+          2.3933487433928997,
+          10.151996387561777
+        ],
+        "troposphere_only": [
+          0.5757823632400199,
+          4.475967703645742
+        ],
+        "both_corrections": [
+          -1.579447325451222,
+          1.3542508263338346
+        ]
+      }
+    }
+  ],
+  "modes": {
+    "no_atmosphere": {
+      "solution_count": 3580,
+      "up_bias_m": 9.414658166324744,
+      "up_rmse_m": 9.724337826055985,
+      "up_absolute_p95_m": 12.73710095293318,
+      "up_standard_deviation_m": 2.4345344044638217,
+      "horizontal_rmse_m": 1.2025808683319166
+    },
+    "ionosphere_only": {
+      "solution_count": 3580,
+      "up_bias_m": 6.755469052054408,
+      "up_rmse_m": 7.086203479294006,
+      "up_absolute_p95_m": 9.695561161159347,
+      "up_standard_deviation_m": 2.1396068883543977,
+      "horizontal_rmse_m": 1.1112231988312828
+    },
+    "troposphere_only": {
+      "solution_count": 3580,
+      "up_bias_m": 3.4026941334536582,
+      "up_rmse_m": 3.6193645836992485,
+      "up_absolute_p95_m": 4.896337500681897,
+      "up_standard_deviation_m": 1.233479883863735,
+      "horizontal_rmse_m": 0.8884736632832362
+    },
+    "both_corrections": {
+      "solution_count": 3580,
+      "up_bias_m": 0.708944253412573,
+      "up_rmse_m": 1.208441609202427,
+      "up_absolute_p95_m": 2.032503731465361,
+      "up_standard_deviation_m": 0.9786363821180166,
+      "horizontal_rmse_m": 0.7970621636365524
+    }
+  },
+  "claslib": {
+    "input_sha256": {
+      "main-rnx2rtkp.exe": "30c92d3d97fc62eb745fdc57b734b2a49d566297e58a8194b93708450eba8a90",
+      "main-static.conf": "ef8a5520c4197ee0e353370ea51f3b348811951c8652dd24021be2f62552efd6",
+      "2019239Q.l6": "9617fa4c03e700e6d0671323a3d3a3537dadedf001a2601bfe6d1f72debedc15",
+      "clas_grid.def": "01a95238f97a77b316dfb2b6e0d02ed1514ed16f2acb2adfd5a4790bd5731a94",
+      "clas_grid.blq": "17e7295452eb4a823b069088b445763f2f5471ce9ee08e388fabb2827d94a6f4",
+      "igu00p01.erp": "fc8f5b9cde40f09cd0304efa0911fe72c33659a6a06188833b6c9bb575f92f9b",
+      "igs14_L5copy.atx": "d3a0f2dc263fd6eae51f9065cd7773b2178dac2f670c476cf0644c96bea47cb9",
+      "isb.tbl": "c137397aebc1b3a12a6d3f2435c8895592ae3bd992480a69d4e958bd2b694f66",
+      "l2csft.tbl": "b5cd4c9bc045d5734fc06f7e62a63ca39135e7762659c6e47ded6ff2a4ecf0ee"
+    },
+    "solution_count": 3580,
+    "epochs_with_both_code_and_clas": 3580,
+    "fix_epochs": 3575,
+    "first_fix_elapsed_s": 5.0,
+    "all_common_epochs": {
+      "up_bias_m": 0.04251518744225007,
+      "up_rmse_m": 0.04336828776718783,
+      "up_absolute_p95_m": 0.052301844015842404,
+      "up_standard_deviation_m": 0.008559627363849178,
+      "horizontal_rmse_m": 0.03932691615266796
+    },
+    "fix_epochs_only": {
+      "up_bias_m": 0.04254910608836884,
+      "up_rmse_m": 0.042870377202027604,
+      "up_absolute_p95_m": 0.052270010325561986,
+      "up_standard_deviation_m": 0.005238588791350453,
+      "horizontal_rmse_m": 0.03924016941347739
+    },
+    "corrected_code_on_same_fix_epochs": {
+      "up_bias_m": 0.7108118584415163,
+      "up_rmse_m": 1.208785557115728,
+      "up_absolute_p95_m": 2.0328123606989728,
+      "up_standard_deviation_m": 0.9777060013063736,
+      "horizontal_rmse_m": 0.7973296259365062
+    }
+  }
+}

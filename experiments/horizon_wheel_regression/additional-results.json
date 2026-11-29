@@ -1,0 +1,1148 @@
+{
+  "default_replay": {
+    "taxi-30min": {
+      "arrays": 3,
+      "floating_values_exact": 25152
+    },
+    "taxi-multistep": {
+      "arrays": 3,
+      "floating_values_exact": 73764
+    },
+    "m4-hourly": {
+      "arrays": 5,
+      "floating_values_exact": 67200
+    }
+  },
+  "previous": {
+    "version": "0.4.1a1",
+    "wheel_sha256": "d505e06dd82c4c755cda08c70fb86e284a0b6560a804b62c115c72975c244267",
+    "input_sha256": {
+      "taxi": "d8fa6f7f0734bf5c8be12c52a94e20a82664c397d9dec4449156bd453d32856d",
+      "m4_train": "401bdee6efd750527e40542d753844daf12e06dfb514ba7f0d68bb8febcd6357",
+      "m4_test": "9366936f4725b5791cb0b6cfd2318388c730eae7a97d0616d9c6956f2dd372c4"
+    },
+    "cases": {
+      "default": {
+        "taxi-30min": {
+          "by_step": {
+            "1": {
+              "points": 6288,
+              "covered": 5985,
+              "below": 147,
+              "above": 156,
+              "rmse": 1218.6201064804009,
+              "mean_width": 4899.92278993346,
+              "mean_interval_score_95": 6533.483569917996
+            }
+          },
+          "selected": [
+            {
+              "first": "2014-09-23T00:00:00",
+              "last": "2014-11-05T15:30:00",
+              "models": {
+                "1": "ar"
+              }
+            },
+            {
+              "first": "2014-11-05T16:00:00",
+              "last": "2014-12-19T07:30:00",
+              "models": {
+                "1": "ar"
+              }
+            },
+            {
+              "first": "2014-12-19T08:00:00",
+              "last": "2015-01-31T23:30:00",
+              "models": {
+                "1": "ar"
+              }
+            }
+          ],
+          "candidate_statuses": {}
+        },
+        "taxi-multistep": {
+          "by_step": {
+            "6": {
+              "points": 6147,
+              "covered": 5816,
+              "below": 154,
+              "above": 177,
+              "rmse": 4666.9186065820795,
+              "mean_width": 22205.63333333333,
+              "mean_interval_score_95": 28865.091280299337
+            },
+            "24": {
+              "points": 6147,
+              "covered": 5809,
+              "below": 154,
+              "above": 184,
+              "rmse": 4681.794085544945,
+              "mean_width": 22046.966666666667,
+              "mean_interval_score_95": 28833.49668130796
+            },
+            "48": {
+              "points": 6147,
+              "covered": 5810,
+              "below": 154,
+              "above": 183,
+              "rmse": 4678.174161842523,
+              "mean_width": 22046.966666666667,
+              "mean_interval_score_95": 28829.55459573776
+            }
+          },
+          "selected": [
+            {
+              "first": "2014-09-23T00:00:00",
+              "last": "2014-11-05T15:30:00",
+              "models": {
+                "6": "seasonal",
+                "24": "seasonal",
+                "48": "last"
+              }
+            },
+            {
+              "first": "2014-11-05T16:00:00",
+              "last": "2014-12-19T07:30:00",
+              "models": {
+                "6": "seasonal",
+                "24": "seasonal",
+                "48": "last"
+              }
+            },
+            {
+              "first": "2014-12-19T08:00:00",
+              "last": "2015-01-31T23:30:00",
+              "models": {
+                "6": "seasonal",
+                "24": "seasonal",
+                "48": "last"
+              }
+            }
+          ],
+          "candidate_statuses": {}
+        },
+        "m4-hourly": {
+          "auto": {
+            "points": 9600,
+            "covered": 8763,
+            "below": 560,
+            "above": 277,
+            "rmse": 1.7460962577958605,
+            "mean_width": 6.911297552383838,
+            "mean_interval_score_95": 10.21667658014712,
+            "paths_fully_covered": 69,
+            "series_below_80pct_coverage": 23,
+            "by_12_hour_group": {
+              "1-12": {
+                "points": 2400,
+                "covered": 2229,
+                "below": 116,
+                "above": 55,
+                "rmse": 1.4406618234122324,
+                "mean_width": 5.762520597917278,
+                "mean_interval_score_95": 8.012099320005492
+              },
+              "13-24": {
+                "points": 2400,
+                "covered": 2194,
+                "below": 116,
+                "above": 90,
+                "rmse": 1.43770491049154,
+                "mean_width": 6.0865351821004845,
+                "mean_interval_score_95": 8.466882261989847
+              },
+              "25-36": {
+                "points": 2400,
+                "covered": 2215,
+                "below": 135,
+                "above": 50,
+                "rmse": 2.024993995427784,
+                "mean_width": 7.754561267637288,
+                "mean_interval_score_95": 11.917293475467746
+              },
+              "37-48": {
+                "points": 2400,
+                "covered": 2125,
+                "below": 193,
+                "above": 82,
+                "rmse": 1.9880407403640672,
+                "mean_width": 8.041573161880299,
+                "mean_interval_score_95": 12.470431263125395
+              }
+            }
+          },
+          "seasonal": {
+            "points": 9600,
+            "covered": 8793,
+            "below": 511,
+            "above": 296,
+            "rmse": 1.7363743296970684,
+            "mean_width": 6.934562433586143,
+            "mean_interval_score_95": 10.160555121508906,
+            "paths_fully_covered": 89,
+            "series_below_80pct_coverage": 26,
+            "by_12_hour_group": {
+              "1-12": {
+                "points": 2400,
+                "covered": 2258,
+                "below": 84,
+                "above": 58,
+                "rmse": 1.4033066484476833,
+                "mean_width": 5.883849018201534,
+                "mean_interval_score_95": 8.047499007764479
+              },
+              "13-24": {
+                "points": 2400,
+                "covered": 2190,
+                "below": 116,
+                "above": 94,
+                "rmse": 1.4459437400621937,
+                "mean_width": 6.083665613335553,
+                "mean_interval_score_95": 8.480531336644086
+              },
+              "25-36": {
+                "points": 2400,
+                "covered": 2231,
+                "below": 109,
+                "above": 60,
+                "rmse": 1.9858409884378803,
+                "mean_width": 7.708233635048764,
+                "mean_interval_score_95": 11.468745653425007
+              },
+              "37-48": {
+                "points": 2400,
+                "covered": 2114,
+                "below": 202,
+                "above": 84,
+                "rmse": 2.0140496446119007,
+                "mean_width": 8.06250146775872,
+                "mean_interval_score_95": 12.64544448820206
+              }
+            }
+          },
+          "selected_counts": {
+            "last": 971,
+            "seasonal": 8629
+          },
+          "candidate_statuses": {},
+          "completed_path_counts": {}
+        }
+      }
+    }
+  },
+  "current": {
+    "version": "0.4.1a1+adaptive.20261130",
+    "wheel_sha256": "a267ab3c25d725402e9c89e6431c5db4685e0adc1273454c3cca6c918a492218",
+    "input_sha256": {
+      "taxi": "d8fa6f7f0734bf5c8be12c52a94e20a82664c397d9dec4449156bd453d32856d",
+      "m4_train": "401bdee6efd750527e40542d753844daf12e06dfb514ba7f0d68bb8febcd6357",
+      "m4_test": "9366936f4725b5791cb0b6cfd2318388c730eae7a97d0616d9c6956f2dd372c4"
+    },
+    "cases": {
+      "default": {
+        "taxi-30min": {
+          "by_step": {
+            "1": {
+              "points": 6288,
+              "covered": 5985,
+              "below": 147,
+              "above": 156,
+              "rmse": 1218.6201064804009,
+              "mean_width": 4899.92278993346,
+              "mean_interval_score_95": 6533.483569917996
+            }
+          },
+          "selected": [
+            {
+              "first": "2014-09-23T00:00:00",
+              "last": "2014-11-05T15:30:00",
+              "models": {
+                "1": "ar"
+              }
+            },
+            {
+              "first": "2014-11-05T16:00:00",
+              "last": "2014-12-19T07:30:00",
+              "models": {
+                "1": "ar"
+              }
+            },
+            {
+              "first": "2014-12-19T08:00:00",
+              "last": "2015-01-31T23:30:00",
+              "models": {
+                "1": "ar"
+              }
+            }
+          ],
+          "candidate_statuses": {}
+        },
+        "taxi-multistep": {
+          "by_step": {
+            "6": {
+              "points": 6147,
+              "covered": 5816,
+              "below": 154,
+              "above": 177,
+              "rmse": 4666.9186065820795,
+              "mean_width": 22205.63333333333,
+              "mean_interval_score_95": 28865.091280299337
+            },
+            "24": {
+              "points": 6147,
+              "covered": 5809,
+              "below": 154,
+              "above": 184,
+              "rmse": 4681.794085544945,
+              "mean_width": 22046.966666666667,
+              "mean_interval_score_95": 28833.49668130796
+            },
+            "48": {
+              "points": 6147,
+              "covered": 5810,
+              "below": 154,
+              "above": 183,
+              "rmse": 4678.174161842523,
+              "mean_width": 22046.966666666667,
+              "mean_interval_score_95": 28829.55459573776
+            }
+          },
+          "selected": [
+            {
+              "first": "2014-09-23T00:00:00",
+              "last": "2014-11-05T15:30:00",
+              "models": {
+                "6": "seasonal",
+                "24": "seasonal",
+                "48": "last"
+              }
+            },
+            {
+              "first": "2014-11-05T16:00:00",
+              "last": "2014-12-19T07:30:00",
+              "models": {
+                "6": "seasonal",
+                "24": "seasonal",
+                "48": "last"
+              }
+            },
+            {
+              "first": "2014-12-19T08:00:00",
+              "last": "2015-01-31T23:30:00",
+              "models": {
+                "6": "seasonal",
+                "24": "seasonal",
+                "48": "last"
+              }
+            }
+          ],
+          "candidate_statuses": {}
+        },
+        "m4-hourly": {
+          "auto": {
+            "points": 9600,
+            "covered": 8763,
+            "below": 560,
+            "above": 277,
+            "rmse": 1.7460962577958605,
+            "mean_width": 6.911297552383838,
+            "mean_interval_score_95": 10.21667658014712,
+            "paths_fully_covered": 69,
+            "series_below_80pct_coverage": 23,
+            "by_12_hour_group": {
+              "1-12": {
+                "points": 2400,
+                "covered": 2229,
+                "below": 116,
+                "above": 55,
+                "rmse": 1.4406618234122324,
+                "mean_width": 5.762520597917278,
+                "mean_interval_score_95": 8.012099320005492
+              },
+              "13-24": {
+                "points": 2400,
+                "covered": 2194,
+                "below": 116,
+                "above": 90,
+                "rmse": 1.43770491049154,
+                "mean_width": 6.0865351821004845,
+                "mean_interval_score_95": 8.466882261989847
+              },
+              "25-36": {
+                "points": 2400,
+                "covered": 2215,
+                "below": 135,
+                "above": 50,
+                "rmse": 2.024993995427784,
+                "mean_width": 7.754561267637288,
+                "mean_interval_score_95": 11.917293475467746
+              },
+              "37-48": {
+                "points": 2400,
+                "covered": 2125,
+                "below": 193,
+                "above": 82,
+                "rmse": 1.9880407403640672,
+                "mean_width": 8.041573161880299,
+                "mean_interval_score_95": 12.470431263125395
+              }
+            }
+          },
+          "seasonal": {
+            "points": 9600,
+            "covered": 8793,
+            "below": 511,
+            "above": 296,
+            "rmse": 1.7363743296970684,
+            "mean_width": 6.934562433586143,
+            "mean_interval_score_95": 10.160555121508906,
+            "paths_fully_covered": 89,
+            "series_below_80pct_coverage": 26,
+            "by_12_hour_group": {
+              "1-12": {
+                "points": 2400,
+                "covered": 2258,
+                "below": 84,
+                "above": 58,
+                "rmse": 1.4033066484476833,
+                "mean_width": 5.883849018201534,
+                "mean_interval_score_95": 8.047499007764479
+              },
+              "13-24": {
+                "points": 2400,
+                "covered": 2190,
+                "below": 116,
+                "above": 94,
+                "rmse": 1.4459437400621937,
+                "mean_width": 6.083665613335553,
+                "mean_interval_score_95": 8.480531336644086
+              },
+              "25-36": {
+                "points": 2400,
+                "covered": 2231,
+                "below": 109,
+                "above": 60,
+                "rmse": 1.9858409884378803,
+                "mean_width": 7.708233635048764,
+                "mean_interval_score_95": 11.468745653425007
+              },
+              "37-48": {
+                "points": 2400,
+                "covered": 2114,
+                "below": 202,
+                "above": 84,
+                "rmse": 2.0140496446119007,
+                "mean_width": 8.06250146775872,
+                "mean_interval_score_95": 12.64544448820206
+              }
+            }
+          },
+          "selected_counts": {
+            "last": 971,
+            "seasonal": 8629
+          },
+          "candidate_statuses": {},
+          "completed_path_counts": {}
+        }
+      },
+      "adaptive": {
+        "taxi-30min": {
+          "by_step": {
+            "1": {
+              "points": 6288,
+              "covered": 6002,
+              "below": 75,
+              "above": 211,
+              "rmse": 1218.6201064804009,
+              "mean_width": 5023.470598566982,
+              "mean_interval_score_95": 6556.366218453364
+            }
+          },
+          "selected": [
+            {
+              "first": "2014-09-23T00:00:00",
+              "last": "2014-11-05T15:30:00",
+              "models": {
+                "1": "ar"
+              }
+            },
+            {
+              "first": "2014-11-05T16:00:00",
+              "last": "2014-12-19T07:30:00",
+              "models": {
+                "1": "ar"
+              }
+            },
+            {
+              "first": "2014-12-19T08:00:00",
+              "last": "2015-01-31T23:30:00",
+              "models": {
+                "1": "ar"
+              }
+            }
+          ],
+          "candidate_statuses": {}
+        },
+        "taxi-multistep": {
+          "by_step": {
+            "6": {
+              "points": 6147,
+              "covered": 5398,
+              "below": 468,
+              "above": 281,
+              "rmse": 4666.9186065820795,
+              "mean_width": 18292.52513421181,
+              "mean_interval_score_95": 40830.22482511794
+            },
+            "24": {
+              "points": 6147,
+              "covered": 5496,
+              "below": 401,
+              "above": 250,
+              "rmse": 4681.794085544945,
+              "mean_width": 17077.513909224013,
+              "mean_interval_score_95": 34950.375467707825
+            },
+            "48": {
+              "points": 6147,
+              "covered": 5738,
+              "below": 255,
+              "above": 154,
+              "rmse": 4678.174161842523,
+              "mean_width": 23416.58662762323,
+              "mean_interval_score_95": 34525.556857003416
+            }
+          },
+          "selected": [
+            {
+              "first": "2014-09-23T00:00:00",
+              "last": "2014-11-05T15:30:00",
+              "models": {
+                "6": "seasonal",
+                "24": "seasonal",
+                "48": "last"
+              }
+            },
+            {
+              "first": "2014-11-05T16:00:00",
+              "last": "2014-12-19T07:30:00",
+              "models": {
+                "6": "seasonal",
+                "24": "seasonal",
+                "48": "last"
+              }
+            },
+            {
+              "first": "2014-12-19T08:00:00",
+              "last": "2015-01-31T23:30:00",
+              "models": {
+                "6": "seasonal",
+                "24": "seasonal",
+                "48": "last"
+              }
+            }
+          ],
+          "candidate_statuses": {}
+        },
+        "m4-hourly": {
+          "auto": {
+            "points": 9600,
+            "covered": 7629,
+            "below": 914,
+            "above": 1057,
+            "rmse": 1.7460962577958605,
+            "mean_width": 4.403444005352265,
+            "mean_interval_score_95": 10.155057843743673,
+            "paths_fully_covered": 15,
+            "series_below_80pct_coverage": 89,
+            "by_12_hour_group": {
+              "1-12": {
+                "points": 2400,
+                "covered": 1827,
+                "below": 310,
+                "above": 263,
+                "rmse": 1.4406618234122324,
+                "mean_width": 3.03634419750443,
+                "mean_interval_score_95": 8.77834842001563
+              },
+              "13-24": {
+                "points": 2400,
+                "covered": 1836,
+                "below": 222,
+                "above": 342,
+                "rmse": 1.43770491049154,
+                "mean_width": 3.8946229834803154,
+                "mean_interval_score_95": 10.086667746961481
+              },
+              "25-36": {
+                "points": 2400,
+                "covered": 1926,
+                "below": 215,
+                "above": 259,
+                "rmse": 2.024993995427784,
+                "mean_width": 5.052099467108764,
+                "mean_interval_score_95": 11.477688209171953
+              },
+              "37-48": {
+                "points": 2400,
+                "covered": 2040,
+                "below": 167,
+                "above": 193,
+                "rmse": 1.9880407403640672,
+                "mean_width": 5.630709373315548,
+                "mean_interval_score_95": 10.277526998825627
+              }
+            }
+          },
+          "seasonal": {
+            "points": 9600,
+            "covered": 7676,
+            "below": 837,
+            "above": 1087,
+            "rmse": 1.7363743296970684,
+            "mean_width": 4.414025699510032,
+            "mean_interval_score_95": 10.136575605731801,
+            "paths_fully_covered": 21,
+            "series_below_80pct_coverage": 86,
+            "by_12_hour_group": {
+              "1-12": {
+                "points": 2400,
+                "covered": 1864,
+                "below": 257,
+                "above": 279,
+                "rmse": 1.4033066484476833,
+                "mean_width": 3.064697983471813,
+                "mean_interval_score_95": 8.875294008897635
+              },
+              "13-24": {
+                "points": 2400,
+                "covered": 1831,
+                "below": 224,
+                "above": 345,
+                "rmse": 1.4459437400621937,
+                "mean_width": 3.8976554065438607,
+                "mean_interval_score_95": 10.220318005336084
+              },
+              "25-36": {
+                "points": 2400,
+                "covered": 1947,
+                "below": 186,
+                "above": 267,
+                "rmse": 1.9858409884378803,
+                "mean_width": 5.039039270090225,
+                "mean_interval_score_95": 11.020388800580783
+              },
+              "37-48": {
+                "points": 2400,
+                "covered": 2034,
+                "below": 170,
+                "above": 196,
+                "rmse": 2.0140496446119007,
+                "mean_width": 5.654710137934227,
+                "mean_interval_score_95": 10.430301608112707
+              }
+            }
+          },
+          "selected_counts": {
+            "last": 971,
+            "seasonal": 8629
+          },
+          "candidate_statuses": {},
+          "completed_path_counts": {
+            "3": 169,
+            "5": 31
+          }
+        }
+      },
+      "tolerance": {
+        "taxi-30min": {
+          "by_step": {
+            "1": {
+              "points": 6288,
+              "covered": 5985,
+              "below": 147,
+              "above": 156,
+              "rmse": 1218.6201064804009,
+              "mean_width": 4899.92278993346,
+              "mean_interval_score_95": 6533.483569917996
+            }
+          },
+          "selected": [
+            {
+              "first": "2014-09-23T00:00:00",
+              "last": "2014-11-05T15:30:00",
+              "models": {
+                "1": "ar"
+              }
+            },
+            {
+              "first": "2014-11-05T16:00:00",
+              "last": "2014-12-19T07:30:00",
+              "models": {
+                "1": "ar"
+              }
+            },
+            {
+              "first": "2014-12-19T08:00:00",
+              "last": "2015-01-31T23:30:00",
+              "models": {
+                "1": "ar"
+              }
+            }
+          ],
+          "candidate_statuses": {
+            "outside_tolerance": 9,
+            "reference": 3
+          }
+        },
+        "taxi-multistep": {
+          "by_step": {
+            "6": {
+              "points": 6147,
+              "covered": 5816,
+              "below": 154,
+              "above": 177,
+              "rmse": 4666.9186065820795,
+              "mean_width": 22205.63333333333,
+              "mean_interval_score_95": 28865.091280299337
+            },
+            "24": {
+              "points": 6147,
+              "covered": 5809,
+              "below": 154,
+              "above": 184,
+              "rmse": 4681.794085544945,
+              "mean_width": 22046.966666666667,
+              "mean_interval_score_95": 28833.49668130796
+            },
+            "48": {
+              "points": 6147,
+              "covered": 5810,
+              "below": 154,
+              "above": 183,
+              "rmse": 4678.174161842523,
+              "mean_width": 22046.966666666667,
+              "mean_interval_score_95": 28829.55459573776
+            }
+          },
+          "selected": [
+            {
+              "first": "2014-09-23T00:00:00",
+              "last": "2014-11-05T15:30:00",
+              "models": {
+                "6": "seasonal",
+                "24": "seasonal",
+                "48": "last"
+              }
+            },
+            {
+              "first": "2014-11-05T16:00:00",
+              "last": "2014-12-19T07:30:00",
+              "models": {
+                "6": "seasonal",
+                "24": "seasonal",
+                "48": "last"
+              }
+            },
+            {
+              "first": "2014-12-19T08:00:00",
+              "last": "2015-01-31T23:30:00",
+              "models": {
+                "6": "seasonal",
+                "24": "seasonal",
+                "48": "last"
+              }
+            }
+          ],
+          "candidate_statuses": {
+            "outside_tolerance": 21,
+            "reference": 9,
+            "undecided": 2,
+            "within_tolerance": 4
+          }
+        },
+        "m4-hourly": {
+          "auto": {
+            "points": 9600,
+            "covered": 8763,
+            "below": 560,
+            "above": 277,
+            "rmse": 1.7460962577958605,
+            "mean_width": 6.911297552383838,
+            "mean_interval_score_95": 10.21667658014712,
+            "paths_fully_covered": 69,
+            "series_below_80pct_coverage": 23,
+            "by_12_hour_group": {
+              "1-12": {
+                "points": 2400,
+                "covered": 2229,
+                "below": 116,
+                "above": 55,
+                "rmse": 1.4406618234122324,
+                "mean_width": 5.762520597917278,
+                "mean_interval_score_95": 8.012099320005492
+              },
+              "13-24": {
+                "points": 2400,
+                "covered": 2194,
+                "below": 116,
+                "above": 90,
+                "rmse": 1.43770491049154,
+                "mean_width": 6.0865351821004845,
+                "mean_interval_score_95": 8.466882261989847
+              },
+              "25-36": {
+                "points": 2400,
+                "covered": 2215,
+                "below": 135,
+                "above": 50,
+                "rmse": 2.024993995427784,
+                "mean_width": 7.754561267637288,
+                "mean_interval_score_95": 11.917293475467746
+              },
+              "37-48": {
+                "points": 2400,
+                "covered": 2125,
+                "below": 193,
+                "above": 82,
+                "rmse": 1.9880407403640672,
+                "mean_width": 8.041573161880299,
+                "mean_interval_score_95": 12.470431263125395
+              }
+            }
+          },
+          "seasonal": {
+            "points": 9600,
+            "covered": 8793,
+            "below": 511,
+            "above": 296,
+            "rmse": 1.7363743296970684,
+            "mean_width": 6.934562433586143,
+            "mean_interval_score_95": 10.160555121508906,
+            "paths_fully_covered": 89,
+            "series_below_80pct_coverage": 26,
+            "by_12_hour_group": {
+              "1-12": {
+                "points": 2400,
+                "covered": 2258,
+                "below": 84,
+                "above": 58,
+                "rmse": 1.4033066484476833,
+                "mean_width": 5.883849018201534,
+                "mean_interval_score_95": 8.047499007764479
+              },
+              "13-24": {
+                "points": 2400,
+                "covered": 2190,
+                "below": 116,
+                "above": 94,
+                "rmse": 1.4459437400621937,
+                "mean_width": 6.083665613335553,
+                "mean_interval_score_95": 8.480531336644086
+              },
+              "25-36": {
+                "points": 2400,
+                "covered": 2231,
+                "below": 109,
+                "above": 60,
+                "rmse": 1.9858409884378803,
+                "mean_width": 7.708233635048764,
+                "mean_interval_score_95": 11.468745653425007
+              },
+              "37-48": {
+                "points": 2400,
+                "covered": 2114,
+                "below": 202,
+                "above": 84,
+                "rmse": 2.0140496446119007,
+                "mean_width": 8.06250146775872,
+                "mean_interval_score_95": 12.64544448820206
+              }
+            }
+          },
+          "selected_counts": {
+            "last": 971,
+            "seasonal": 8629
+          },
+          "candidate_statuses": {
+            "reference": 9600,
+            "undecided": 3636,
+            "outside_tolerance": 5733,
+            "within_tolerance": 231
+          },
+          "completed_path_counts": {}
+        }
+      },
+      "both": {
+        "taxi-30min": {
+          "by_step": {
+            "1": {
+              "points": 6288,
+              "covered": 6002,
+              "below": 75,
+              "above": 211,
+              "rmse": 1218.6201064804009,
+              "mean_width": 5023.470598566982,
+              "mean_interval_score_95": 6556.366218453364
+            }
+          },
+          "selected": [
+            {
+              "first": "2014-09-23T00:00:00",
+              "last": "2014-11-05T15:30:00",
+              "models": {
+                "1": "ar"
+              }
+            },
+            {
+              "first": "2014-11-05T16:00:00",
+              "last": "2014-12-19T07:30:00",
+              "models": {
+                "1": "ar"
+              }
+            },
+            {
+              "first": "2014-12-19T08:00:00",
+              "last": "2015-01-31T23:30:00",
+              "models": {
+                "1": "ar"
+              }
+            }
+          ],
+          "candidate_statuses": {
+            "outside_tolerance": 9,
+            "reference": 3
+          }
+        },
+        "taxi-multistep": {
+          "by_step": {
+            "6": {
+              "points": 6147,
+              "covered": 5398,
+              "below": 468,
+              "above": 281,
+              "rmse": 4666.9186065820795,
+              "mean_width": 18292.52513421181,
+              "mean_interval_score_95": 40830.22482511794
+            },
+            "24": {
+              "points": 6147,
+              "covered": 5496,
+              "below": 401,
+              "above": 250,
+              "rmse": 4681.794085544945,
+              "mean_width": 17077.513909224013,
+              "mean_interval_score_95": 34950.375467707825
+            },
+            "48": {
+              "points": 6147,
+              "covered": 5738,
+              "below": 255,
+              "above": 154,
+              "rmse": 4678.174161842523,
+              "mean_width": 23416.58662762323,
+              "mean_interval_score_95": 34525.556857003416
+            }
+          },
+          "selected": [
+            {
+              "first": "2014-09-23T00:00:00",
+              "last": "2014-11-05T15:30:00",
+              "models": {
+                "6": "seasonal",
+                "24": "seasonal",
+                "48": "last"
+              }
+            },
+            {
+              "first": "2014-11-05T16:00:00",
+              "last": "2014-12-19T07:30:00",
+              "models": {
+                "6": "seasonal",
+                "24": "seasonal",
+                "48": "last"
+              }
+            },
+            {
+              "first": "2014-12-19T08:00:00",
+              "last": "2015-01-31T23:30:00",
+              "models": {
+                "6": "seasonal",
+                "24": "seasonal",
+                "48": "last"
+              }
+            }
+          ],
+          "candidate_statuses": {
+            "outside_tolerance": 21,
+            "reference": 9,
+            "undecided": 2,
+            "within_tolerance": 4
+          }
+        },
+        "m4-hourly": {
+          "auto": {
+            "points": 9600,
+            "covered": 7629,
+            "below": 914,
+            "above": 1057,
+            "rmse": 1.7460962577958605,
+            "mean_width": 4.403444005352265,
+            "mean_interval_score_95": 10.155057843743673,
+            "paths_fully_covered": 15,
+            "series_below_80pct_coverage": 89,
+            "by_12_hour_group": {
+              "1-12": {
+                "points": 2400,
+                "covered": 1827,
+                "below": 310,
+                "above": 263,
+                "rmse": 1.4406618234122324,
+                "mean_width": 3.03634419750443,
+                "mean_interval_score_95": 8.77834842001563
+              },
+              "13-24": {
+                "points": 2400,
+                "covered": 1836,
+                "below": 222,
+                "above": 342,
+                "rmse": 1.43770491049154,
+                "mean_width": 3.8946229834803154,
+                "mean_interval_score_95": 10.086667746961481
+              },
+              "25-36": {
+                "points": 2400,
+                "covered": 1926,
+                "below": 215,
+                "above": 259,
+                "rmse": 2.024993995427784,
+                "mean_width": 5.052099467108764,
+                "mean_interval_score_95": 11.477688209171953
+              },
+              "37-48": {
+                "points": 2400,
+                "covered": 2040,
+                "below": 167,
+                "above": 193,
+                "rmse": 1.9880407403640672,
+                "mean_width": 5.630709373315548,
+                "mean_interval_score_95": 10.277526998825627
+              }
+            }
+          },
+          "seasonal": {
+            "points": 9600,
+            "covered": 7676,
+            "below": 837,
+            "above": 1087,
+            "rmse": 1.7363743296970684,
+            "mean_width": 4.414025699510032,
+            "mean_interval_score_95": 10.136575605731801,
+            "paths_fully_covered": 21,
+            "series_below_80pct_coverage": 86,
+            "by_12_hour_group": {
+              "1-12": {
+                "points": 2400,
+                "covered": 1864,
+                "below": 257,
+                "above": 279,
+                "rmse": 1.4033066484476833,
+                "mean_width": 3.064697983471813,
+                "mean_interval_score_95": 8.875294008897635
+              },
+              "13-24": {
+                "points": 2400,
+                "covered": 1831,
+                "below": 224,
+                "above": 345,
+                "rmse": 1.4459437400621937,
+                "mean_width": 3.8976554065438607,
+                "mean_interval_score_95": 10.220318005336084
+              },
+              "25-36": {
+                "points": 2400,
+                "covered": 1947,
+                "below": 186,
+                "above": 267,
+                "rmse": 1.9858409884378803,
+                "mean_width": 5.039039270090225,
+                "mean_interval_score_95": 11.020388800580783
+              },
+              "37-48": {
+                "points": 2400,
+                "covered": 2034,
+                "below": 170,
+                "above": 196,
+                "rmse": 2.0140496446119007,
+                "mean_width": 5.654710137934227,
+                "mean_interval_score_95": 10.430301608112707
+              }
+            }
+          },
+          "selected_counts": {
+            "last": 971,
+            "seasonal": 8629
+          },
+          "candidate_statuses": {
+            "reference": 9600,
+            "undecided": 3636,
+            "outside_tolerance": 5733,
+            "within_tolerance": 231
+          },
+          "completed_path_counts": {
+            "3": 169,
+            "5": 31
+          }
+        }
+      }
+    }
+  },
+  "diagnostics": {
+    "taxi_matched_3_hour_forecasts": {
+      "same_point_forecasts": true,
+      "points": 6147,
+      "maximum_step_48": {
+        "covered": 5398,
+        "mean_width": 18292.52513421181,
+        "completed_path_range": [
+          21,
+          84
+        ]
+      },
+      "maximum_step_6": {
+        "covered": 5863,
+        "mean_width": 21289.660322108346,
+        "completed_path_range": [
+          168,
+          683
+        ]
+      }
+    },
+    "m4_by_completed_paths": {
+      "3": {
+        "default": {
+          "series": 169,
+          "covered": 7336,
+          "points": 8112
+        },
+        "adaptive": {
+          "series": 169,
+          "covered": 6304,
+          "points": 8112
+        }
+      },
+      "5": {
+        "default": {
+          "series": 31,
+          "covered": 1427,
+          "points": 1488
+        },
+        "adaptive": {
+          "series": 31,
+          "covered": 1325,
+          "points": 1488
+        }
+      }
+    }
+  }
+}

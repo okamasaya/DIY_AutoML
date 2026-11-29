@@ -31,6 +31,7 @@ MODEL_LABELS = {
     "k-NN": "k近傍法",
 }
 CLASS_HEADERS = ("正解ラベル", "評価した行", "正解", "見逃し", "誤検知")
+NEURAL_BACKEND_LABELS = {"tensorflow": "TensorFlow", "pytorch": "PyTorch"}
 
 
 def training_blockers(profile):
@@ -53,7 +54,7 @@ def evaluate_selection(selection, output):
     return directory, manifest["bp_summary"]
 
 
-def summarize_evaluation(data, arrays, test_scores, intervals, manifest, comparison=None):
+def summarize_evaluation(data, arrays, test_scores, intervals, manifest, comparison=None, *, model=None):
     train, test = arrays["train"], arrays["test"]
     truth, predictions = arrays["truth"], arrays["predictions"]
     classes = data.classes
@@ -64,7 +65,8 @@ def summarize_evaluation(data, arrays, test_scores, intervals, manifest, compari
     majority = int(np.argmax(np.bincount(data.y[train], minlength=len(classes))))
     left = pd.MultiIndex.from_frame(pd.DataFrame(data.X[train]).drop_duplicates())
     right = pd.MultiIndex.from_frame(pd.DataFrame(data.X[test]))
-    model = manifest["selected_model"]
+    if model is None:
+        model = manifest["selected_model"]
     score = None if intervals.empty else intervals.set_index("Metric").loc["F1"]
     settings = manifest["settings"]
     result = {
@@ -100,7 +102,29 @@ def summarize_evaluation(data, arrays, test_scores, intervals, manifest, compari
     return result
 
 
+def summarize_neural_evaluation(data, arrays, test_scores, manifest):
+    from .metric_uncertainty import evaluate_metric_uncertainty
+
+    evidence = {name: arrays[f"dl_{name}"] for name in ("train", "test", "predictions")}
+    evidence["truth"] = data.y[evidence["test"]]
+    settings = manifest["settings"]
+    intervals, _, _ = evaluate_metric_uncertainty(
+        evidence["truth"], evidence["predictions"], np.arange(len(data.classes)),
+        repeats=settings["bootstrap_repeats"], confidence=settings["confidence"], seed=settings["bootstrap_seed"],
+    )
+    backend = manifest["dl_backend"]
+    result = summarize_evaluation(
+        data, evidence, test_scores, intervals, manifest,
+        model=f"ニューラルネット（{NEURAL_BACKEND_LABELS[backend]}）",
+    )
+    result.update(backend=backend, epochs=settings["epochs"], validation_rows=len(arrays["dl_validation"]),
+                  seed=int(test_scores["Split Seed"]))
+    return result
+
+
 def split_caption(result):
+    if "backend" in result:
+        return "行単位の層化分割（学習 約64%／検証 約16%／保留 約20%）"
     split = result.get("split")
     if not split:
         return "行単位の層化80/20分割"
@@ -135,9 +159,10 @@ def write_bp_report(directory, result, sheets):
     book = load_workbook(directory / "report.xlsx")
     try:
         overview = book.create_sheet("まず読む", 0)
+        neural = "backend" in result
         model_rows = [
             ("評価する項目", "保留テストの結果"),
-            ("選ばれたモデル", result["model"]),
+            ("実行したモデル" if neural else "選ばれたモデル", result["model"]),
             ("学習行", result["train_rows"]), ("評価した行", result["test_rows"]),
             ("正解", result["correct"]), ("誤分類", result["incorrect"]),
             ("学習側の最多ラベル", result["majority_label"]),
@@ -145,6 +170,11 @@ def write_bp_report(directory, result, sheets):
             ("学習側にも同じ入力があった評価行", result["test_rows_also_in_train"]),
             ("クラスを同じ重みで平均したF1", result["f1"]),
         ]
+        if neural:
+            model_rows.extend([
+                ("検証行", result["validation_rows"]),
+                ("学習回数（エポック）", result["epochs"]),
+            ])
         if result["confidence"] is None:
             model_rows.extend([
                 ("比較した範囲", split_caption(result)),
@@ -156,6 +186,7 @@ def write_bp_report(directory, result, sheets):
             model_rows.extend([
                 (f"{confidence}区間の下端", result["f1_lower"]),
                 (f"{confidence}区間の上端", result["f1_upper"]),
+                ("評価の分割", f"{split_caption(result)}。seed {result['seed']}。") if neural else
                 ("比較した範囲", f"{split_caption(result)}。seed {result['seed']}。学習側の5分割CVで選定。"),
                 ("区間の範囲", f"{interval_caption(result)}（{result['bootstrap_repeats']:,}回）"),
             ])
@@ -169,6 +200,8 @@ def write_bp_report(directory, result, sheets):
                                      f"全体の多数決 {sources['overall']:,}行"),
                 ("内訳と比較表", "単純ルール比較、月別、月別・ラベル別の各シートを参照。"),
             ])
+        elif neural:
+            model_rows.append(("詳しい結果", "ラベル別シートと学習履歴のDL_Historyシートを参照。"))
         else:
             model_rows.append(("内訳と比較表", "ラベル別シートとSL_CV_Meanシートを参照。"))
         if result["test_rows_also_in_train"]:

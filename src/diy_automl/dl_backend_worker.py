@@ -5,10 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
-
-LEARNING_RATE = .001
-BETAS = (.9, .999)
-EPSILON = 1e-7
+from .pytorch_backend import BETAS, EPSILON, LEARNING_RATE, pytorch_model, snapshot
 
 
 def tensorflow_model(weights):
@@ -42,55 +39,11 @@ def tensorflow_model(weights):
     return step, forward, model.get_weights
 
 
-def pytorch_model(weights):
-    import torch
-
-    layers = []
-    for index, (kernel, bias) in enumerate(zip(weights[::2], weights[1::2])):
-        layer = torch.nn.Linear(*kernel.shape, dtype=torch.float32, device="cpu")
-        with torch.no_grad():
-            layer.weight.copy_(torch.as_tensor(kernel.T))
-            layer.bias.copy_(torch.as_tensor(bias))
-        layers.append(layer)
-        if index + 1 < len(weights) // 2:
-            layers.append(torch.nn.ReLU())
-    model = torch.nn.Sequential(*layers)
-    optimizer = torch.optim.Adam(
-        model.parameters(), lr=LEARNING_RATE, betas=BETAS, eps=EPSILON, foreach=False, fused=False,
-    )
-
-    def step(features, target):
-        optimizer.zero_grad()
-        loss = torch.nn.functional.cross_entropy(model(torch.from_numpy(features)), torch.from_numpy(target))
-        loss.backward()
-        optimizer.step()
-
-    def forward(features):
-        with torch.inference_mode():
-            logits = model(torch.from_numpy(features))
-            return logits.numpy(), logits.softmax(dim=1).numpy()
-
-    def get_weights():
-        weights = []
-        for layer in model:
-            if isinstance(layer, torch.nn.Linear):
-                weights.extend([layer.weight.detach().numpy().T.copy(), layer.bias.detach().numpy().copy()])
-        return weights
-
-    return step, forward, get_weights
-
-
-def snapshot(forward, features, target):
-    logits, _ = forward(features)
-    shifted = logits - logits.max(axis=1, keepdims=True)
-    losses = np.log(np.exp(shifted).sum(axis=1)) - shifted[np.arange(len(target)), target]
-    return np.mean(losses), np.mean(logits.argmax(axis=1) == target)
-
-
 def run_worker(backend, plan, output, transferred):
     if backend == "tensorflow":
         import tensorflow as tf
 
+        tf.config.set_visible_devices([], "GPU")
         tf.config.experimental.enable_op_determinism()
         build = tensorflow_model
     else:
@@ -99,7 +52,6 @@ def run_worker(backend, plan, output, transferred):
         torch.set_num_threads(1)
         torch.set_num_interop_threads(1)
         torch.use_deterministic_algorithms(True)
-        torch.manual_seed(0)
         build = pytorch_model
 
     with np.load(plan, allow_pickle=False) as saved:

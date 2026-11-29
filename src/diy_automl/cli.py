@@ -6,6 +6,7 @@ from . import __version__
 from .workflow import run_csv
 from .selection_workflow import select_csv
 from .clustering_repeat_workflow import repeat_clustering_csv
+from .deep_learning import DL_BACKENDS
 from .deep_learning_repeat_workflow import repeat_deep_learning_csv
 from .clustering_subsample_workflow import subsample_clustering_csv
 from .tuning_workflow import tune_csv
@@ -23,6 +24,7 @@ from .sl_compute import sl_compute_settings
 from .supervised import METRICS, TREE_MODELS, candidates, tree_depth_settings
 
 _ON_DEMAND_HANDLERS = {
+    "compare-dl-backends": (".dl_backend_comparison", "compare_dl_backends_csv"),
     "kalman-track": (".kalman_workflow", "kalman_track_csv"),
     "forecast-series": (".series_forecast_workflow", "forecast_series_csv"),
     "forecast-horizons": (".series_horizons_workflow", "forecast_horizons_csv"),
@@ -62,6 +64,8 @@ def main():
             p.add_argument("--methods",nargs="+",choices=["sl","ul","dl"],default=["sl","ul","dl"])
             p.add_argument("--epochs",type=int,default=100)
             p.add_argument("--split-seed",type=int); p.add_argument("--training-seed",type=int)
+            p.add_argument("--dl-backend", choices=DL_BACKENDS,
+                           help="Framework for the dl method (default: tensorflow)")
         elif command in ("select","tune"):
             p.add_argument("--metric",choices=["Accuracy","Precision","Recall","F1"],default="F1")
             p.add_argument("--bootstrap-repeats",type=int,default=1000)
@@ -80,6 +84,7 @@ def main():
             p.add_argument("--split-seed",type=int,default=42)
             p.add_argument("--epochs",type=int,default=100)
             p.add_argument("--batch-size",type=int,default=16)
+            p.add_argument("--dl-backend", choices=DL_BACKENDS, default="tensorflow")
         elif command=="subsample-ul":
             p.add_argument("--sample-seeds",nargs="+",type=int,default=list(range(42,52)))
             p.add_argument("--fraction",type=float,default=.8)
@@ -87,6 +92,15 @@ def main():
             p.add_argument("--clusters",nargs="+",type=int,default=list(range(2,11)))
             p.add_argument("--min-overlap",type=int,default=10)
         else: p.add_argument("--seeds",nargs="+",type=int,default=list(range(42,52)))
+    p = sub.add_parser("compare-dl-backends", help="Compare TensorFlow and PyTorch on shared CPU training inputs")
+    p.add_argument("--csv", required=True)
+    p.add_argument("--target", default="target")
+    p.add_argument("--output", default=None)
+    p.add_argument("--split-seed", type=int, default=42)
+    p.add_argument("--training-seeds", type=int, nargs="+", default=[42, 43, 44])
+    p.add_argument("--epochs", type=int, default=100)
+    p.add_argument("--batch-size", type=int, default=16)
+    p.add_argument("--shift", action="append", default=[], metavar="FEATURE=OFFSET")
     p=sub.add_parser("rank-sl",help="Rank the five fixed classifiers on shared repeated cross-validation")
     p.add_argument("--csv",required=True)
     p.add_argument("--target",required=True)
@@ -206,6 +220,10 @@ def main():
             p.add_argument("--holdout-rows", type=int, help="Final observations to hold out (default: 20%% rounded up)")
         if name.endswith("-horizons"):
             p.add_argument("--horizons", type=int, nargs="+", default=[1, 3, 5], help="Forecast steps (default: 1 3 5)")
+            p.add_argument("--interval-method", choices=("empirical", "adaptive"), default="empirical",
+                           help="Update empirical interval widths from completed paths when adaptive")
+            p.add_argument("--selection-tolerance", type=float,
+                           help="Optional relative RMSE tolerance for paired model-selection evidence (0 to 1)")
         p.add_argument("--models", metavar="MODEL", nargs="+",
                        help="Candidates: kalman, trend, ar, seasonal, ses, seasonal_drift, ar_anneal, ar_random")
         p.add_argument("--season-length", type=int, help="Observations per seasonal cycle, e.g. 12 for monthly observations")

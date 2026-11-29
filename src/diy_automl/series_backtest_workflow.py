@@ -10,6 +10,9 @@ from .series_backtest import backtest_horizons, backtest_series
 from .series_forecast import CONFIDENCE
 from .series_forecast_workflow import (BLOCK_COLUMNS, FORECAST_FIELDS, SEARCH_COLUMNS, TUNING_COLUMNS,
                                        check_time_labels, read_series_csv)
+from .series_horizons_workflow import (
+    ADAPTIVE_INTERVAL_DESCRIPTION, SELECTION_BAND_DESCRIPTION, interval_evidence_rows,
+)
 
 
 SCHEMA = 24
@@ -118,6 +121,8 @@ def check_backtest_artifacts(saved, tables, expected_arrays, expected_tables):
 
 def horizon_backtest_artifacts(time, observed, result, *, diagnostics=True):
     windows, selection, scores, tuning, search = [], [], [], [], []
+    band, evidence = [], []
+    steps = np.asarray(result["horizons"])
     for number, fold in enumerate(result["folds"], start=1):
         start, stop = fold["start"], fold["stop"]
         windows.append({"Window": number, "First test": time[start], "Last test": time[stop - 1],
@@ -130,9 +135,13 @@ def horizon_backtest_artifacts(time, observed, result, *, diagnostics=True):
         scores.extend({"Window": number, **row} for row in fold["scores"])
         tuning.extend({"Window": number, **row} for row in fold["tuning"])
         search.extend({"Window": number, **row} for row in fold["search_trials"])
+        band.extend({"Window": number, **row} for row in fold.get("selection_band", ()))
+        if "interval_evidence" in fold:
+            frame = interval_evidence_rows(time, fold["test_origins"], steps, fold["interval_evidence"])
+            frame.insert(0, "Window", number)
+            evidence.append(frame)
 
     origins = result["test_origins"]
-    steps = np.asarray(result["horizons"])
     targets = (origins[:, None] + steps).ravel()
     window_numbers = np.repeat([row["Window"] for row in windows], [row["Test origins"] for row in windows])
     location = {"Window": np.repeat(window_numbers, len(steps)), "Step": np.tile(steps, len(origins)),
@@ -146,10 +155,12 @@ def horizon_backtest_artifacts(time, observed, result, *, diagnostics=True):
     sheets = {
         "Summary": summary([
             ("Protocol", "Expanding history and disjoint holdouts; common origins across steps in each holdout"),
-            ("Selection", "Fit, tune, choose each step's model and calibrate before each holdout starts"),
+            ("Selection", SELECTION_BAND_DESCRIPTION if band else
+             "Fit, tune, choose each step's model and calibrate before each holdout starts"),
             ("Auto", "Uses the model chosen for that step and holdout"),
             ("Aggregate", "Pool predictions across holdouts separately for each step and calculate errors from pooled rows"),
-            ("Prediction intervals", f"Empirical {CONFIDENCE:.0%} pointwise intervals; calibration repeated by window and step"),
+            ("Prediction intervals", ADAPTIVE_INTERVAL_DESCRIPTION if evidence else
+             f"Empirical {CONFIDENCE:.0%} pointwise intervals; calibration repeated by window and step"),
         ]),
         "Windows": pd.DataFrame(windows),
         "Selection": pd.DataFrame(selection),
@@ -160,6 +171,10 @@ def horizon_backtest_artifacts(time, observed, result, *, diagnostics=True):
     }
     if search:
         sheets["Search_Trials"] = pd.DataFrame(search, columns=("Window", *SEARCH_COLUMNS))
+    if band:
+        sheets["Selection_Band"] = pd.DataFrame(band)
+    if evidence:
+        sheets["Interval_Evidence"] = pd.concat(evidence, ignore_index=True)
     if diagnostics:
         sheets["Window_Diagnostics"] = pd.DataFrame([
             {"Window": number, **row} for number, fold in enumerate(result["folds"], start=1)
@@ -177,7 +192,8 @@ def horizon_backtest_metadata(result):
 
 def backtest_horizons_csv(csv, output, *, time_column, value_column, window_rows, horizons=(1, 3, 5), windows=3,
                           models=None, season_length=None, ar_order=None, transform="identity", min_rmse_gain=.05,
-                          lag_max=None, lag_budget=16, lag_seed=42):
+                          lag_max=None, lag_budget=16, lag_seed=42, interval_method="empirical",
+                          selection_tolerance=None):
     """Save the multistep backtest with per-window and pooled scores."""
     path = Path(csv)
     digest = file_sha256(path)
@@ -187,6 +203,10 @@ def backtest_horizons_csv(csv, output, *, time_column, value_column, window_rows
     options = {"horizons": tuple(horizons), "windows": windows, "window_rows": window_rows, "models": models,
                "season_length": season_length, "ar_order": ar_order, "transform": transform,
                "min_rmse_gain": float(min_rmse_gain), "lag_max": lag_max, "lag_budget": lag_budget, "lag_seed": lag_seed}
+    if interval_method != "empirical":
+        options["interval_method"] = interval_method
+    if selection_tolerance is not None:
+        options["selection_tolerance"] = float(selection_tolerance)
     result = backtest_horizons(observed, **options)
     settings = {"csv": str(path), "time_column": time_column, "value_column": value_column, "backtest": options}
     directory, manifest = prepare(output, HORIZON_SCHEMA, settings)

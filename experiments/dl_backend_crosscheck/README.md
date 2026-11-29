@@ -2,7 +2,7 @@
 
 DIY AutoMLの共通データ準備と MLP 32-16-8 を使って、2つのフレームワークを比較します。最初に保留テストを確保し、標準化は学習行でfitします。両者に同じFloat32入力、初期重み、各epochの行順、100 epoch、batch 16を渡します。Adamの学習率、beta、epsilonの数値は揃え、更新は各フレームワークの実装で行います。Kerasではepsilonが論文のepsilon-hatに相当します。 [Keras Adam](https://keras.io/api/optimizers/adam/) · [PyTorch Adam](https://docs.pytorch.org/docs/stable/generated/torch.optim.Adam.html)
 
-通常の学習入口は `run` と `repeat-dl` です。この比較はWindows CPU、Python 3.13.17、TensorFlow 2.20.0、Keras 3.15.1、PyTorch 2.14.0+cpuで実行します。比較スクリプトはフレームワークごとに別プロセスを順番に起動し、CPUのスレッド数などの設定をmanifestに記録します。
+通常の学習入口は `run` と `repeat-dl` です。同一条件での比較は `compare-dl-backends` で実行できます。Windows CPU、Python 3.13.17、TensorFlow 2.20.0、Keras 3.15.1、PyTorch 2.14.0+cpuで確認しました。フレームワークごとに別プロセスを順番に起動し、CPUのスレッド数などの設定をmanifestに記録します。
 
 ## Windowsで再実行する
 
@@ -18,13 +18,14 @@ DIY AutoMLの共通データ準備と MLP 32-16-8 を使って、2つのフレ�
 出力先には新しいフォルダーを指定します。以下のオフセットは運用時の測定ずれを想定した例です。
 
 ```powershell
-.\.venv-dl\Scripts\python.exe -X utf8 experiments/dl_backend_crosscheck/run.py --csv data/reference/iris.csv --shift "petal width (cm)=0.5" --output runs/iris-dl-backend-comparison
-.\.venv-dl\Scripts\python.exe -X utf8 experiments/dl_backend_crosscheck/run.py --csv data/reference/wine.csv --shift "alcohol=0.5" --output runs/wine-dl-backend-comparison
+.\.venv-dl\Scripts\python.exe -X utf8 -m uc_automail compare-dl-backends --csv data/reference/iris.csv --shift "petal width (cm)=0.5" --output runs/iris-dl-backend-comparison
+.\.venv-dl\Scripts\python.exe -X utf8 -m uc_automail compare-dl-backends --csv data/reference/wine.csv --shift "alcohol=0.5" --output runs/wine-dl-backend-comparison
 ```
 
 ## 出力の読み方
 
 - `Forward_Parity` では共通の初期重みと、TensorFlowで学習済みの重みをPyTorchへ移した場合について、両者のlogit・確率・予測ラベルの差を確認します。
+- `Trained_Comparison` では独立に学習した両者のlogit・確率の最大差と予測ラベルの不一致数を確認します。全seedでラベルが一致したかはmanifestにも記録します。
 - `Test_Intervals` は各学習seedの固定モデルの標本不確かさです。`Backend_Differences` は PyTorch − TensorFlow の差を、共通のテスト行を一緒に再標本化した1,000反復で評価します。
 - `Mean_Seed_Difference` は同じ再標本化行をseed間でも共有した平均です。区間の推定対象は、選んだ3 seedで学習した固定モデル群です。
 - `Offset_Scenarios` は、学習側を固定したまま指定のずれをテスト入力に加えた場合の影響です。実際の系統的な偏りは未測定として記録します。

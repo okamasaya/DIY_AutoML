@@ -1,0 +1,2338 @@
+{
+  "version": "0.4.1a1+adaptive.20261130",
+  "wheel_sha256": "a267ab3c25d725402e9c89e6431c5db4685e0adc1273454c3cca6c918a492218",
+  "new_cases": {
+    "appliances-energy": {
+      "input_sha256": "2fccf354445d886e7917620b0195db1f3e3e34d5a067a93b844694a4c561255a",
+      "source_rows": 19735,
+      "rows_used": 19735,
+      "sampling_minutes": 10,
+      "first": "2016-01-11T17:00:00",
+      "last": "2016-05-27T18:00:00",
+      "timestamp_discontinuity_indices": [],
+      "modes": {
+        "default": {
+          "overall": {
+            "points": 8865,
+            "covered": 8487,
+            "below": 148,
+            "above": 230,
+            "rmse": 78.8320104796874,
+            "mean_width": 309.51390384492333,
+            "mean_interval_score_95": 477.51376512968085
+          },
+          "by_step": {
+            "1": {
+              "points": 2955,
+              "covered": 2801,
+              "below": 78,
+              "above": 76,
+              "rmse": 59.793582361496235,
+              "mean_width": 242.74758006048455,
+              "mean_interval_score_95": 449.3589803554927
+            },
+            "6": {
+              "points": 2955,
+              "covered": 2831,
+              "below": 51,
+              "above": 73,
+              "rmse": 83.27581961707291,
+              "mean_width": 341.64163165278313,
+              "mean_interval_score_95": 486.44165899291676
+            },
+            "24": {
+              "points": 2955,
+              "covered": 2855,
+              "below": 19,
+              "above": 81,
+              "rmse": 90.18493779058858,
+              "mean_width": 344.15249982150226,
+              "mean_interval_score_95": 496.74065604063316
+            }
+          },
+          "windows": [
+            {
+              "start": "2016-05-06T18:10:00",
+              "end": "2016-05-13T18:00:00",
+              "selected": {
+                "1": "ar",
+                "6": "ar",
+                "24": "ar"
+              },
+              "selection_rmse": [
+                {
+                  "Step": 1,
+                  "Model": "last",
+                  "Selection RMSE": 72.77117425634557
+                },
+                {
+                  "Step": 6,
+                  "Model": "last",
+                  "Selection RMSE": 114.46900378669403
+                },
+                {
+                  "Step": 24,
+                  "Model": "last",
+                  "Selection RMSE": 132.91067184667324
+                },
+                {
+                  "Step": 1,
+                  "Model": "seasonal",
+                  "Selection RMSE": 131.50347851525646
+                },
+                {
+                  "Step": 6,
+                  "Model": "seasonal",
+                  "Selection RMSE": 131.5093349328806
+                },
+                {
+                  "Step": 24,
+                  "Model": "seasonal",
+                  "Selection RMSE": 131.03136193243063
+                },
+                {
+                  "Step": 1,
+                  "Model": "ar",
+                  "Selection RMSE": 67.40865514113462
+                },
+                {
+                  "Step": 6,
+                  "Model": "ar",
+                  "Selection RMSE": 96.81530035437503
+                },
+                {
+                  "Step": 24,
+                  "Model": "ar",
+                  "Selection RMSE": 103.28898860243399
+                },
+                {
+                  "Step": 1,
+                  "Model": "kalman",
+                  "Selection RMSE": 72.17219542858648
+                },
+                {
+                  "Step": 6,
+                  "Model": "kalman",
+                  "Selection RMSE": 105.95425676590325
+                },
+                {
+                  "Step": 24,
+                  "Model": "kalman",
+                  "Selection RMSE": 125.17290115699849
+                }
+              ]
+            },
+            {
+              "start": "2016-05-13T18:10:00",
+              "end": "2016-05-20T18:00:00",
+              "selected": {
+                "1": "ar",
+                "6": "ar",
+                "24": "ar"
+              },
+              "selection_rmse": [
+                {
+                  "Step": 1,
+                  "Model": "last",
+                  "Selection RMSE": 73.11475976990265
+                },
+                {
+                  "Step": 6,
+                  "Model": "last",
+                  "Selection RMSE": 115.48223689729042
+                },
+                {
+                  "Step": 24,
+                  "Model": "last",
+                  "Selection RMSE": 135.17068519690525
+                },
+                {
+                  "Step": 1,
+                  "Model": "seasonal",
+                  "Selection RMSE": 132.35855956965784
+                },
+                {
+                  "Step": 6,
+                  "Model": "seasonal",
+                  "Selection RMSE": 132.5438391583809
+                },
+                {
+                  "Step": 24,
+                  "Model": "seasonal",
+                  "Selection RMSE": 132.56891721882212
+                },
+                {
+                  "Step": 1,
+                  "Model": "ar",
+                  "Selection RMSE": 67.5674060016164
+                },
+                {
+                  "Step": 6,
+                  "Model": "ar",
+                  "Selection RMSE": 98.10519212548981
+                },
+                {
+                  "Step": 24,
+                  "Model": "ar",
+                  "Selection RMSE": 104.87347738054422
+                },
+                {
+                  "Step": 1,
+                  "Model": "kalman",
+                  "Selection RMSE": 72.75583919810526
+                },
+                {
+                  "Step": 6,
+                  "Model": "kalman",
+                  "Selection RMSE": 113.78643620037289
+                },
+                {
+                  "Step": 24,
+                  "Model": "kalman",
+                  "Selection RMSE": 133.54343480497133
+                }
+              ]
+            },
+            {
+              "start": "2016-05-20T18:10:00",
+              "end": "2016-05-27T18:00:00",
+              "selected": {
+                "1": "ar",
+                "6": "ar",
+                "24": "ar"
+              },
+              "selection_rmse": [
+                {
+                  "Step": 1,
+                  "Model": "last",
+                  "Selection RMSE": 71.49013383598837
+                },
+                {
+                  "Step": 6,
+                  "Model": "last",
+                  "Selection RMSE": 113.0665837980152
+                },
+                {
+                  "Step": 24,
+                  "Model": "last",
+                  "Selection RMSE": 133.58730373203326
+                },
+                {
+                  "Step": 1,
+                  "Model": "seasonal",
+                  "Selection RMSE": 128.31857958415435
+                },
+                {
+                  "Step": 6,
+                  "Model": "seasonal",
+                  "Selection RMSE": 127.7385147051806
+                },
+                {
+                  "Step": 24,
+                  "Model": "seasonal",
+                  "Selection RMSE": 127.24928423817782
+                },
+                {
+                  "Step": 1,
+                  "Model": "ar",
+                  "Selection RMSE": 65.96575677079421
+                },
+                {
+                  "Step": 6,
+                  "Model": "ar",
+                  "Selection RMSE": 94.69476240760436
+                },
+                {
+                  "Step": 24,
+                  "Model": "ar",
+                  "Selection RMSE": 100.08287614028364
+                },
+                {
+                  "Step": 1,
+                  "Model": "kalman",
+                  "Selection RMSE": 71.13370495480649
+                },
+                {
+                  "Step": 6,
+                  "Model": "kalman",
+                  "Selection RMSE": 111.41210680161115
+                },
+                {
+                  "Step": 24,
+                  "Model": "kalman",
+                  "Selection RMSE": 132.0270863102117
+                }
+              ]
+            }
+          ]
+        },
+        "adaptive": {
+          "overall": {
+            "points": 8865,
+            "covered": 8468,
+            "below": 35,
+            "above": 362,
+            "rmse": 78.8320104796874,
+            "mean_width": 373.83786577214215,
+            "mean_interval_score_95": 625.0784810063366
+          },
+          "by_step": {
+            "1": {
+              "points": 2955,
+              "covered": 2865,
+              "below": 25,
+              "above": 65,
+              "rmse": 59.793582361496235,
+              "mean_width": 373.3290208540789,
+              "mean_interval_score_95": 501.9212755942029
+            },
+            "6": {
+              "points": 2955,
+              "covered": 2737,
+              "below": 10,
+              "above": 208,
+              "rmse": 83.27581961707291,
+              "mean_width": 216.62807143906772,
+              "mean_interval_score_95": 672.28963141412
+            },
+            "24": {
+              "points": 2955,
+              "covered": 2866,
+              "below": 0,
+              "above": 89,
+              "rmse": 90.18493779058858,
+              "mean_width": 531.5565050232799,
+              "mean_interval_score_95": 701.0245360106869
+            }
+          },
+          "windows": [
+            {
+              "start": "2016-05-06T18:10:00",
+              "end": "2016-05-13T18:00:00",
+              "selected": {
+                "1": "ar",
+                "6": "ar",
+                "24": "ar"
+              },
+              "selection_rmse": [
+                {
+                  "Step": 1,
+                  "Model": "last",
+                  "Selection RMSE": 72.77117425634557
+                },
+                {
+                  "Step": 6,
+                  "Model": "last",
+                  "Selection RMSE": 114.46900378669403
+                },
+                {
+                  "Step": 24,
+                  "Model": "last",
+                  "Selection RMSE": 132.91067184667324
+                },
+                {
+                  "Step": 1,
+                  "Model": "seasonal",
+                  "Selection RMSE": 131.50347851525646
+                },
+                {
+                  "Step": 6,
+                  "Model": "seasonal",
+                  "Selection RMSE": 131.5093349328806
+                },
+                {
+                  "Step": 24,
+                  "Model": "seasonal",
+                  "Selection RMSE": 131.03136193243063
+                },
+                {
+                  "Step": 1,
+                  "Model": "ar",
+                  "Selection RMSE": 67.40865514113462
+                },
+                {
+                  "Step": 6,
+                  "Model": "ar",
+                  "Selection RMSE": 96.81530035437503
+                },
+                {
+                  "Step": 24,
+                  "Model": "ar",
+                  "Selection RMSE": 103.28898860243399
+                },
+                {
+                  "Step": 1,
+                  "Model": "kalman",
+                  "Selection RMSE": 72.17219542858648
+                },
+                {
+                  "Step": 6,
+                  "Model": "kalman",
+                  "Selection RMSE": 105.95425676590325
+                },
+                {
+                  "Step": 24,
+                  "Model": "kalman",
+                  "Selection RMSE": 125.17290115699849
+                }
+              ]
+            },
+            {
+              "start": "2016-05-13T18:10:00",
+              "end": "2016-05-20T18:00:00",
+              "selected": {
+                "1": "ar",
+                "6": "ar",
+                "24": "ar"
+              },
+              "selection_rmse": [
+                {
+                  "Step": 1,
+                  "Model": "last",
+                  "Selection RMSE": 73.11475976990265
+                },
+                {
+                  "Step": 6,
+                  "Model": "last",
+                  "Selection RMSE": 115.48223689729042
+                },
+                {
+                  "Step": 24,
+                  "Model": "last",
+                  "Selection RMSE": 135.17068519690525
+                },
+                {
+                  "Step": 1,
+                  "Model": "seasonal",
+                  "Selection RMSE": 132.35855956965784
+                },
+                {
+                  "Step": 6,
+                  "Model": "seasonal",
+                  "Selection RMSE": 132.5438391583809
+                },
+                {
+                  "Step": 24,
+                  "Model": "seasonal",
+                  "Selection RMSE": 132.56891721882212
+                },
+                {
+                  "Step": 1,
+                  "Model": "ar",
+                  "Selection RMSE": 67.5674060016164
+                },
+                {
+                  "Step": 6,
+                  "Model": "ar",
+                  "Selection RMSE": 98.10519212548981
+                },
+                {
+                  "Step": 24,
+                  "Model": "ar",
+                  "Selection RMSE": 104.87347738054422
+                },
+                {
+                  "Step": 1,
+                  "Model": "kalman",
+                  "Selection RMSE": 72.75583919810526
+                },
+                {
+                  "Step": 6,
+                  "Model": "kalman",
+                  "Selection RMSE": 113.78643620037289
+                },
+                {
+                  "Step": 24,
+                  "Model": "kalman",
+                  "Selection RMSE": 133.54343480497133
+                }
+              ]
+            },
+            {
+              "start": "2016-05-20T18:10:00",
+              "end": "2016-05-27T18:00:00",
+              "selected": {
+                "1": "ar",
+                "6": "ar",
+                "24": "ar"
+              },
+              "selection_rmse": [
+                {
+                  "Step": 1,
+                  "Model": "last",
+                  "Selection RMSE": 71.49013383598837
+                },
+                {
+                  "Step": 6,
+                  "Model": "last",
+                  "Selection RMSE": 113.0665837980152
+                },
+                {
+                  "Step": 24,
+                  "Model": "last",
+                  "Selection RMSE": 133.58730373203326
+                },
+                {
+                  "Step": 1,
+                  "Model": "seasonal",
+                  "Selection RMSE": 128.31857958415435
+                },
+                {
+                  "Step": 6,
+                  "Model": "seasonal",
+                  "Selection RMSE": 127.7385147051806
+                },
+                {
+                  "Step": 24,
+                  "Model": "seasonal",
+                  "Selection RMSE": 127.24928423817782
+                },
+                {
+                  "Step": 1,
+                  "Model": "ar",
+                  "Selection RMSE": 65.96575677079421
+                },
+                {
+                  "Step": 6,
+                  "Model": "ar",
+                  "Selection RMSE": 94.69476240760436
+                },
+                {
+                  "Step": 24,
+                  "Model": "ar",
+                  "Selection RMSE": 100.08287614028364
+                },
+                {
+                  "Step": 1,
+                  "Model": "kalman",
+                  "Selection RMSE": 71.13370495480649
+                },
+                {
+                  "Step": 6,
+                  "Model": "kalman",
+                  "Selection RMSE": 111.41210680161115
+                },
+                {
+                  "Step": 24,
+                  "Model": "kalman",
+                  "Selection RMSE": 132.0270863102117
+                }
+              ]
+            }
+          ]
+        },
+        "tolerance": {
+          "overall": {
+            "points": 8865,
+            "covered": 8487,
+            "below": 148,
+            "above": 230,
+            "rmse": 78.8320104796874,
+            "mean_width": 309.51390384492333,
+            "mean_interval_score_95": 477.51376512968085
+          },
+          "by_step": {
+            "1": {
+              "points": 2955,
+              "covered": 2801,
+              "below": 78,
+              "above": 76,
+              "rmse": 59.793582361496235,
+              "mean_width": 242.74758006048455,
+              "mean_interval_score_95": 449.3589803554927
+            },
+            "6": {
+              "points": 2955,
+              "covered": 2831,
+              "below": 51,
+              "above": 73,
+              "rmse": 83.27581961707291,
+              "mean_width": 341.64163165278313,
+              "mean_interval_score_95": 486.44165899291676
+            },
+            "24": {
+              "points": 2955,
+              "covered": 2855,
+              "below": 19,
+              "above": 81,
+              "rmse": 90.18493779058858,
+              "mean_width": 344.15249982150226,
+              "mean_interval_score_95": 496.74065604063316
+            }
+          },
+          "windows": [
+            {
+              "start": "2016-05-06T18:10:00",
+              "end": "2016-05-13T18:00:00",
+              "selected": {
+                "1": "ar",
+                "6": "ar",
+                "24": "ar"
+              },
+              "selection_rmse": [
+                {
+                  "Step": 1,
+                  "Model": "last",
+                  "Selection RMSE": 72.77117425634557
+                },
+                {
+                  "Step": 6,
+                  "Model": "last",
+                  "Selection RMSE": 114.46900378669403
+                },
+                {
+                  "Step": 24,
+                  "Model": "last",
+                  "Selection RMSE": 132.91067184667324
+                },
+                {
+                  "Step": 1,
+                  "Model": "seasonal",
+                  "Selection RMSE": 131.50347851525646
+                },
+                {
+                  "Step": 6,
+                  "Model": "seasonal",
+                  "Selection RMSE": 131.5093349328806
+                },
+                {
+                  "Step": 24,
+                  "Model": "seasonal",
+                  "Selection RMSE": 131.03136193243063
+                },
+                {
+                  "Step": 1,
+                  "Model": "ar",
+                  "Selection RMSE": 67.40865514113462
+                },
+                {
+                  "Step": 6,
+                  "Model": "ar",
+                  "Selection RMSE": 96.81530035437503
+                },
+                {
+                  "Step": 24,
+                  "Model": "ar",
+                  "Selection RMSE": 103.28898860243399
+                },
+                {
+                  "Step": 1,
+                  "Model": "kalman",
+                  "Selection RMSE": 72.17219542858648
+                },
+                {
+                  "Step": 6,
+                  "Model": "kalman",
+                  "Selection RMSE": 105.95425676590325
+                },
+                {
+                  "Step": 24,
+                  "Model": "kalman",
+                  "Selection RMSE": 125.17290115699849
+                }
+              ]
+            },
+            {
+              "start": "2016-05-13T18:10:00",
+              "end": "2016-05-20T18:00:00",
+              "selected": {
+                "1": "ar",
+                "6": "ar",
+                "24": "ar"
+              },
+              "selection_rmse": [
+                {
+                  "Step": 1,
+                  "Model": "last",
+                  "Selection RMSE": 73.11475976990265
+                },
+                {
+                  "Step": 6,
+                  "Model": "last",
+                  "Selection RMSE": 115.48223689729042
+                },
+                {
+                  "Step": 24,
+                  "Model": "last",
+                  "Selection RMSE": 135.17068519690525
+                },
+                {
+                  "Step": 1,
+                  "Model": "seasonal",
+                  "Selection RMSE": 132.35855956965784
+                },
+                {
+                  "Step": 6,
+                  "Model": "seasonal",
+                  "Selection RMSE": 132.5438391583809
+                },
+                {
+                  "Step": 24,
+                  "Model": "seasonal",
+                  "Selection RMSE": 132.56891721882212
+                },
+                {
+                  "Step": 1,
+                  "Model": "ar",
+                  "Selection RMSE": 67.5674060016164
+                },
+                {
+                  "Step": 6,
+                  "Model": "ar",
+                  "Selection RMSE": 98.10519212548981
+                },
+                {
+                  "Step": 24,
+                  "Model": "ar",
+                  "Selection RMSE": 104.87347738054422
+                },
+                {
+                  "Step": 1,
+                  "Model": "kalman",
+                  "Selection RMSE": 72.75583919810526
+                },
+                {
+                  "Step": 6,
+                  "Model": "kalman",
+                  "Selection RMSE": 113.78643620037289
+                },
+                {
+                  "Step": 24,
+                  "Model": "kalman",
+                  "Selection RMSE": 133.54343480497133
+                }
+              ]
+            },
+            {
+              "start": "2016-05-20T18:10:00",
+              "end": "2016-05-27T18:00:00",
+              "selected": {
+                "1": "ar",
+                "6": "ar",
+                "24": "ar"
+              },
+              "selection_rmse": [
+                {
+                  "Step": 1,
+                  "Model": "last",
+                  "Selection RMSE": 71.49013383598837
+                },
+                {
+                  "Step": 6,
+                  "Model": "last",
+                  "Selection RMSE": 113.0665837980152
+                },
+                {
+                  "Step": 24,
+                  "Model": "last",
+                  "Selection RMSE": 133.58730373203326
+                },
+                {
+                  "Step": 1,
+                  "Model": "seasonal",
+                  "Selection RMSE": 128.31857958415435
+                },
+                {
+                  "Step": 6,
+                  "Model": "seasonal",
+                  "Selection RMSE": 127.7385147051806
+                },
+                {
+                  "Step": 24,
+                  "Model": "seasonal",
+                  "Selection RMSE": 127.24928423817782
+                },
+                {
+                  "Step": 1,
+                  "Model": "ar",
+                  "Selection RMSE": 65.96575677079421
+                },
+                {
+                  "Step": 6,
+                  "Model": "ar",
+                  "Selection RMSE": 94.69476240760436
+                },
+                {
+                  "Step": 24,
+                  "Model": "ar",
+                  "Selection RMSE": 100.08287614028364
+                },
+                {
+                  "Step": 1,
+                  "Model": "kalman",
+                  "Selection RMSE": 71.13370495480649
+                },
+                {
+                  "Step": 6,
+                  "Model": "kalman",
+                  "Selection RMSE": 111.41210680161115
+                },
+                {
+                  "Step": 24,
+                  "Model": "kalman",
+                  "Selection RMSE": 132.0270863102117
+                }
+              ]
+            }
+          ]
+        },
+        "both": {
+          "overall": {
+            "points": 8865,
+            "covered": 8468,
+            "below": 35,
+            "above": 362,
+            "rmse": 78.8320104796874,
+            "mean_width": 373.83786577214215,
+            "mean_interval_score_95": 625.0784810063366
+          },
+          "by_step": {
+            "1": {
+              "points": 2955,
+              "covered": 2865,
+              "below": 25,
+              "above": 65,
+              "rmse": 59.793582361496235,
+              "mean_width": 373.3290208540789,
+              "mean_interval_score_95": 501.9212755942029
+            },
+            "6": {
+              "points": 2955,
+              "covered": 2737,
+              "below": 10,
+              "above": 208,
+              "rmse": 83.27581961707291,
+              "mean_width": 216.62807143906772,
+              "mean_interval_score_95": 672.28963141412
+            },
+            "24": {
+              "points": 2955,
+              "covered": 2866,
+              "below": 0,
+              "above": 89,
+              "rmse": 90.18493779058858,
+              "mean_width": 531.5565050232799,
+              "mean_interval_score_95": 701.0245360106869
+            }
+          },
+          "windows": [
+            {
+              "start": "2016-05-06T18:10:00",
+              "end": "2016-05-13T18:00:00",
+              "selected": {
+                "1": "ar",
+                "6": "ar",
+                "24": "ar"
+              },
+              "selection_rmse": [
+                {
+                  "Step": 1,
+                  "Model": "last",
+                  "Selection RMSE": 72.77117425634557
+                },
+                {
+                  "Step": 6,
+                  "Model": "last",
+                  "Selection RMSE": 114.46900378669403
+                },
+                {
+                  "Step": 24,
+                  "Model": "last",
+                  "Selection RMSE": 132.91067184667324
+                },
+                {
+                  "Step": 1,
+                  "Model": "seasonal",
+                  "Selection RMSE": 131.50347851525646
+                },
+                {
+                  "Step": 6,
+                  "Model": "seasonal",
+                  "Selection RMSE": 131.5093349328806
+                },
+                {
+                  "Step": 24,
+                  "Model": "seasonal",
+                  "Selection RMSE": 131.03136193243063
+                },
+                {
+                  "Step": 1,
+                  "Model": "ar",
+                  "Selection RMSE": 67.40865514113462
+                },
+                {
+                  "Step": 6,
+                  "Model": "ar",
+                  "Selection RMSE": 96.81530035437503
+                },
+                {
+                  "Step": 24,
+                  "Model": "ar",
+                  "Selection RMSE": 103.28898860243399
+                },
+                {
+                  "Step": 1,
+                  "Model": "kalman",
+                  "Selection RMSE": 72.17219542858648
+                },
+                {
+                  "Step": 6,
+                  "Model": "kalman",
+                  "Selection RMSE": 105.95425676590325
+                },
+                {
+                  "Step": 24,
+                  "Model": "kalman",
+                  "Selection RMSE": 125.17290115699849
+                }
+              ]
+            },
+            {
+              "start": "2016-05-13T18:10:00",
+              "end": "2016-05-20T18:00:00",
+              "selected": {
+                "1": "ar",
+                "6": "ar",
+                "24": "ar"
+              },
+              "selection_rmse": [
+                {
+                  "Step": 1,
+                  "Model": "last",
+                  "Selection RMSE": 73.11475976990265
+                },
+                {
+                  "Step": 6,
+                  "Model": "last",
+                  "Selection RMSE": 115.48223689729042
+                },
+                {
+                  "Step": 24,
+                  "Model": "last",
+                  "Selection RMSE": 135.17068519690525
+                },
+                {
+                  "Step": 1,
+                  "Model": "seasonal",
+                  "Selection RMSE": 132.35855956965784
+                },
+                {
+                  "Step": 6,
+                  "Model": "seasonal",
+                  "Selection RMSE": 132.5438391583809
+                },
+                {
+                  "Step": 24,
+                  "Model": "seasonal",
+                  "Selection RMSE": 132.56891721882212
+                },
+                {
+                  "Step": 1,
+                  "Model": "ar",
+                  "Selection RMSE": 67.5674060016164
+                },
+                {
+                  "Step": 6,
+                  "Model": "ar",
+                  "Selection RMSE": 98.10519212548981
+                },
+                {
+                  "Step": 24,
+                  "Model": "ar",
+                  "Selection RMSE": 104.87347738054422
+                },
+                {
+                  "Step": 1,
+                  "Model": "kalman",
+                  "Selection RMSE": 72.75583919810526
+                },
+                {
+                  "Step": 6,
+                  "Model": "kalman",
+                  "Selection RMSE": 113.78643620037289
+                },
+                {
+                  "Step": 24,
+                  "Model": "kalman",
+                  "Selection RMSE": 133.54343480497133
+                }
+              ]
+            },
+            {
+              "start": "2016-05-20T18:10:00",
+              "end": "2016-05-27T18:00:00",
+              "selected": {
+                "1": "ar",
+                "6": "ar",
+                "24": "ar"
+              },
+              "selection_rmse": [
+                {
+                  "Step": 1,
+                  "Model": "last",
+                  "Selection RMSE": 71.49013383598837
+                },
+                {
+                  "Step": 6,
+                  "Model": "last",
+                  "Selection RMSE": 113.0665837980152
+                },
+                {
+                  "Step": 24,
+                  "Model": "last",
+                  "Selection RMSE": 133.58730373203326
+                },
+                {
+                  "Step": 1,
+                  "Model": "seasonal",
+                  "Selection RMSE": 128.31857958415435
+                },
+                {
+                  "Step": 6,
+                  "Model": "seasonal",
+                  "Selection RMSE": 127.7385147051806
+                },
+                {
+                  "Step": 24,
+                  "Model": "seasonal",
+                  "Selection RMSE": 127.24928423817782
+                },
+                {
+                  "Step": 1,
+                  "Model": "ar",
+                  "Selection RMSE": 65.96575677079421
+                },
+                {
+                  "Step": 6,
+                  "Model": "ar",
+                  "Selection RMSE": 94.69476240760436
+                },
+                {
+                  "Step": 24,
+                  "Model": "ar",
+                  "Selection RMSE": 100.08287614028364
+                },
+                {
+                  "Step": 1,
+                  "Model": "kalman",
+                  "Selection RMSE": 71.13370495480649
+                },
+                {
+                  "Step": 6,
+                  "Model": "kalman",
+                  "Selection RMSE": 111.41210680161115
+                },
+                {
+                  "Step": 24,
+                  "Model": "kalman",
+                  "Selection RMSE": 132.0270863102117
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "machine-temperature": {
+      "input_sha256": "92bf5b87fc7f9bba8ca0b7ec63ccaac8cb4a1371a258e8c29a10ae9c018d82a4",
+      "source_rows": 22695,
+      "rows_used": 12546,
+      "sampling_minutes": 5,
+      "first": "2014-01-07T02:00:00",
+      "last": "2014-02-19T15:25:00",
+      "timestamp_discontinuity_indices": [
+        10149
+      ],
+      "modes": {
+        "default": {
+          "overall": {
+            "points": 17937,
+            "covered": 17155,
+            "below": 379,
+            "above": 403,
+            "rmse": 4.058154147205896,
+            "mean_width": 12.657842706795316,
+            "mean_interval_score_95": 21.225225931318665
+          },
+          "by_step": {
+            "1": {
+              "points": 5979,
+              "covered": 5711,
+              "below": 137,
+              "above": 131,
+              "rmse": 1.0889931712548426,
+              "mean_width": 3.946833277469287,
+              "mean_interval_score_95": 5.1899996285305585
+            },
+            "6": {
+              "points": 5979,
+              "covered": 5748,
+              "below": 113,
+              "above": 118,
+              "rmse": 2.6195316559139705,
+              "mean_width": 9.186025344583328,
+              "mean_interval_score_95": 15.676879799339984
+            },
+            "24": {
+              "points": 5979,
+              "covered": 5696,
+              "below": 129,
+              "above": 154,
+              "rmse": 6.431018039476968,
+              "mean_width": 24.84066949833333,
+              "mean_interval_score_95": 42.80879836608546
+            }
+          },
+          "windows": [
+            {
+              "start": "2014-01-29T15:30:00",
+              "end": "2014-02-05T15:25:00",
+              "selected": {
+                "1": "ar",
+                "6": "last",
+                "24": "last"
+              },
+              "selection_rmse": [
+                {
+                  "Step": 1,
+                  "Model": "last",
+                  "Selection RMSE": 1.029507050474356
+                },
+                {
+                  "Step": 6,
+                  "Model": "last",
+                  "Selection RMSE": 2.0207625965661524
+                },
+                {
+                  "Step": 24,
+                  "Model": "last",
+                  "Selection RMSE": 4.609382974960905
+                },
+                {
+                  "Step": 1,
+                  "Model": "seasonal",
+                  "Selection RMSE": 8.05525254890356
+                },
+                {
+                  "Step": 6,
+                  "Model": "seasonal",
+                  "Selection RMSE": 8.055283121247925
+                },
+                {
+                  "Step": 24,
+                  "Model": "seasonal",
+                  "Selection RMSE": 8.055400565897022
+                },
+                {
+                  "Step": 1,
+                  "Model": "ar",
+                  "Selection RMSE": 0.9768311006083072
+                },
+                {
+                  "Step": 6,
+                  "Model": "ar",
+                  "Selection RMSE": 2.0117178989300277
+                },
+                {
+                  "Step": 24,
+                  "Model": "ar",
+                  "Selection RMSE": 4.4152426918787215
+                },
+                {
+                  "Step": 1,
+                  "Model": "kalman",
+                  "Selection RMSE": 0.9864006446124616
+                },
+                {
+                  "Step": 6,
+                  "Model": "kalman",
+                  "Selection RMSE": 2.063582034730572
+                },
+                {
+                  "Step": 24,
+                  "Model": "kalman",
+                  "Selection RMSE": 4.625673190534557
+                }
+              ]
+            },
+            {
+              "start": "2014-02-05T15:30:00",
+              "end": "2014-02-12T15:25:00",
+              "selected": {
+                "1": "last",
+                "6": "last",
+                "24": "last"
+              },
+              "selection_rmse": [
+                {
+                  "Step": 1,
+                  "Model": "last",
+                  "Selection RMSE": 1.076397915096109
+                },
+                {
+                  "Step": 6,
+                  "Model": "last",
+                  "Selection RMSE": 2.463580240189036
+                },
+                {
+                  "Step": 24,
+                  "Model": "last",
+                  "Selection RMSE": 5.843048146998638
+                },
+                {
+                  "Step": 1,
+                  "Model": "seasonal",
+                  "Selection RMSE": 12.114024177741456
+                },
+                {
+                  "Step": 6,
+                  "Model": "seasonal",
+                  "Selection RMSE": 12.115159362122819
+                },
+                {
+                  "Step": 24,
+                  "Model": "seasonal",
+                  "Selection RMSE": 12.166844705453672
+                },
+                {
+                  "Step": 1,
+                  "Model": "ar",
+                  "Selection RMSE": 1.0525437359402243
+                },
+                {
+                  "Step": 6,
+                  "Model": "ar",
+                  "Selection RMSE": 2.505715440793426
+                },
+                {
+                  "Step": 24,
+                  "Model": "ar",
+                  "Selection RMSE": 5.773098936388915
+                },
+                {
+                  "Step": 1,
+                  "Model": "kalman",
+                  "Selection RMSE": 1.0579456288483067
+                },
+                {
+                  "Step": 6,
+                  "Model": "kalman",
+                  "Selection RMSE": 2.4694025417008407
+                },
+                {
+                  "Step": 24,
+                  "Model": "kalman",
+                  "Selection RMSE": 5.847304329159027
+                }
+              ]
+            },
+            {
+              "start": "2014-02-12T15:30:00",
+              "end": "2014-02-19T15:25:00",
+              "selected": {
+                "1": "last",
+                "6": "last",
+                "24": "last"
+              },
+              "selection_rmse": [
+                {
+                  "Step": 1,
+                  "Model": "last",
+                  "Selection RMSE": 1.0826183917069618
+                },
+                {
+                  "Step": 6,
+                  "Model": "last",
+                  "Selection RMSE": 2.463241567042943
+                },
+                {
+                  "Step": 24,
+                  "Model": "last",
+                  "Selection RMSE": 6.13521377730382
+                },
+                {
+                  "Step": 1,
+                  "Model": "seasonal",
+                  "Selection RMSE": 15.549352214049614
+                },
+                {
+                  "Step": 6,
+                  "Model": "seasonal",
+                  "Selection RMSE": 15.716274771211852
+                },
+                {
+                  "Step": 24,
+                  "Model": "seasonal",
+                  "Selection RMSE": 16.22506813532478
+                },
+                {
+                  "Step": 1,
+                  "Model": "ar",
+                  "Selection RMSE": 1.0530400835641585
+                },
+                {
+                  "Step": 6,
+                  "Model": "ar",
+                  "Selection RMSE": 2.5327225945302367
+                },
+                {
+                  "Step": 24,
+                  "Model": "ar",
+                  "Selection RMSE": 6.250691891550983
+                },
+                {
+                  "Step": 1,
+                  "Model": "kalman",
+                  "Selection RMSE": 1.0630045431151345
+                },
+                {
+                  "Step": 6,
+                  "Model": "kalman",
+                  "Selection RMSE": 2.4692707552683313
+                },
+                {
+                  "Step": 24,
+                  "Model": "kalman",
+                  "Selection RMSE": 6.142223692872915
+                }
+              ]
+            }
+          ]
+        },
+        "adaptive": {
+          "overall": {
+            "points": 17937,
+            "covered": 17319,
+            "below": 276,
+            "above": 342,
+            "rmse": 4.058154147205896,
+            "mean_width": 14.435106516364682,
+            "mean_interval_score_95": 22.12541630839711
+          },
+          "by_step": {
+            "1": {
+              "points": 5979,
+              "covered": 5779,
+              "below": 94,
+              "above": 106,
+              "rmse": 1.0889931712548426,
+              "mean_width": 4.281352306357804,
+              "mean_interval_score_95": 5.31400058595065
+            },
+            "6": {
+              "points": 5979,
+              "covered": 5768,
+              "below": 78,
+              "above": 133,
+              "rmse": 2.6195316559139705,
+              "mean_width": 11.842124916838934,
+              "mean_interval_score_95": 17.972522313059045
+            },
+            "24": {
+              "points": 5979,
+              "covered": 5772,
+              "below": 104,
+              "above": 103,
+              "rmse": 6.431018039476968,
+              "mean_width": 27.181842325897303,
+              "mean_interval_score_95": 43.08972602618164
+            }
+          },
+          "windows": [
+            {
+              "start": "2014-01-29T15:30:00",
+              "end": "2014-02-05T15:25:00",
+              "selected": {
+                "1": "ar",
+                "6": "last",
+                "24": "last"
+              },
+              "selection_rmse": [
+                {
+                  "Step": 1,
+                  "Model": "last",
+                  "Selection RMSE": 1.029507050474356
+                },
+                {
+                  "Step": 6,
+                  "Model": "last",
+                  "Selection RMSE": 2.0207625965661524
+                },
+                {
+                  "Step": 24,
+                  "Model": "last",
+                  "Selection RMSE": 4.609382974960905
+                },
+                {
+                  "Step": 1,
+                  "Model": "seasonal",
+                  "Selection RMSE": 8.05525254890356
+                },
+                {
+                  "Step": 6,
+                  "Model": "seasonal",
+                  "Selection RMSE": 8.055283121247925
+                },
+                {
+                  "Step": 24,
+                  "Model": "seasonal",
+                  "Selection RMSE": 8.055400565897022
+                },
+                {
+                  "Step": 1,
+                  "Model": "ar",
+                  "Selection RMSE": 0.9768311006083072
+                },
+                {
+                  "Step": 6,
+                  "Model": "ar",
+                  "Selection RMSE": 2.0117178989300277
+                },
+                {
+                  "Step": 24,
+                  "Model": "ar",
+                  "Selection RMSE": 4.4152426918787215
+                },
+                {
+                  "Step": 1,
+                  "Model": "kalman",
+                  "Selection RMSE": 0.9864006446124616
+                },
+                {
+                  "Step": 6,
+                  "Model": "kalman",
+                  "Selection RMSE": 2.063582034730572
+                },
+                {
+                  "Step": 24,
+                  "Model": "kalman",
+                  "Selection RMSE": 4.625673190534557
+                }
+              ]
+            },
+            {
+              "start": "2014-02-05T15:30:00",
+              "end": "2014-02-12T15:25:00",
+              "selected": {
+                "1": "last",
+                "6": "last",
+                "24": "last"
+              },
+              "selection_rmse": [
+                {
+                  "Step": 1,
+                  "Model": "last",
+                  "Selection RMSE": 1.076397915096109
+                },
+                {
+                  "Step": 6,
+                  "Model": "last",
+                  "Selection RMSE": 2.463580240189036
+                },
+                {
+                  "Step": 24,
+                  "Model": "last",
+                  "Selection RMSE": 5.843048146998638
+                },
+                {
+                  "Step": 1,
+                  "Model": "seasonal",
+                  "Selection RMSE": 12.114024177741456
+                },
+                {
+                  "Step": 6,
+                  "Model": "seasonal",
+                  "Selection RMSE": 12.115159362122819
+                },
+                {
+                  "Step": 24,
+                  "Model": "seasonal",
+                  "Selection RMSE": 12.166844705453672
+                },
+                {
+                  "Step": 1,
+                  "Model": "ar",
+                  "Selection RMSE": 1.0525437359402243
+                },
+                {
+                  "Step": 6,
+                  "Model": "ar",
+                  "Selection RMSE": 2.505715440793426
+                },
+                {
+                  "Step": 24,
+                  "Model": "ar",
+                  "Selection RMSE": 5.773098936388915
+                },
+                {
+                  "Step": 1,
+                  "Model": "kalman",
+                  "Selection RMSE": 1.0579456288483067
+                },
+                {
+                  "Step": 6,
+                  "Model": "kalman",
+                  "Selection RMSE": 2.4694025417008407
+                },
+                {
+                  "Step": 24,
+                  "Model": "kalman",
+                  "Selection RMSE": 5.847304329159027
+                }
+              ]
+            },
+            {
+              "start": "2014-02-12T15:30:00",
+              "end": "2014-02-19T15:25:00",
+              "selected": {
+                "1": "last",
+                "6": "last",
+                "24": "last"
+              },
+              "selection_rmse": [
+                {
+                  "Step": 1,
+                  "Model": "last",
+                  "Selection RMSE": 1.0826183917069618
+                },
+                {
+                  "Step": 6,
+                  "Model": "last",
+                  "Selection RMSE": 2.463241567042943
+                },
+                {
+                  "Step": 24,
+                  "Model": "last",
+                  "Selection RMSE": 6.13521377730382
+                },
+                {
+                  "Step": 1,
+                  "Model": "seasonal",
+                  "Selection RMSE": 15.549352214049614
+                },
+                {
+                  "Step": 6,
+                  "Model": "seasonal",
+                  "Selection RMSE": 15.716274771211852
+                },
+                {
+                  "Step": 24,
+                  "Model": "seasonal",
+                  "Selection RMSE": 16.22506813532478
+                },
+                {
+                  "Step": 1,
+                  "Model": "ar",
+                  "Selection RMSE": 1.0530400835641585
+                },
+                {
+                  "Step": 6,
+                  "Model": "ar",
+                  "Selection RMSE": 2.5327225945302367
+                },
+                {
+                  "Step": 24,
+                  "Model": "ar",
+                  "Selection RMSE": 6.250691891550983
+                },
+                {
+                  "Step": 1,
+                  "Model": "kalman",
+                  "Selection RMSE": 1.0630045431151345
+                },
+                {
+                  "Step": 6,
+                  "Model": "kalman",
+                  "Selection RMSE": 2.4692707552683313
+                },
+                {
+                  "Step": 24,
+                  "Model": "kalman",
+                  "Selection RMSE": 6.142223692872915
+                }
+              ]
+            }
+          ]
+        },
+        "tolerance": {
+          "overall": {
+            "points": 17937,
+            "covered": 17155,
+            "below": 379,
+            "above": 403,
+            "rmse": 4.058154147205896,
+            "mean_width": 12.657842706795316,
+            "mean_interval_score_95": 21.225225931318665
+          },
+          "by_step": {
+            "1": {
+              "points": 5979,
+              "covered": 5711,
+              "below": 137,
+              "above": 131,
+              "rmse": 1.0889931712548426,
+              "mean_width": 3.946833277469287,
+              "mean_interval_score_95": 5.1899996285305585
+            },
+            "6": {
+              "points": 5979,
+              "covered": 5748,
+              "below": 113,
+              "above": 118,
+              "rmse": 2.6195316559139705,
+              "mean_width": 9.186025344583328,
+              "mean_interval_score_95": 15.676879799339984
+            },
+            "24": {
+              "points": 5979,
+              "covered": 5696,
+              "below": 129,
+              "above": 154,
+              "rmse": 6.431018039476968,
+              "mean_width": 24.84066949833333,
+              "mean_interval_score_95": 42.80879836608546
+            }
+          },
+          "windows": [
+            {
+              "start": "2014-01-29T15:30:00",
+              "end": "2014-02-05T15:25:00",
+              "selected": {
+                "1": "ar",
+                "6": "last",
+                "24": "last"
+              },
+              "selection_rmse": [
+                {
+                  "Step": 1,
+                  "Model": "last",
+                  "Selection RMSE": 1.029507050474356
+                },
+                {
+                  "Step": 6,
+                  "Model": "last",
+                  "Selection RMSE": 2.0207625965661524
+                },
+                {
+                  "Step": 24,
+                  "Model": "last",
+                  "Selection RMSE": 4.609382974960905
+                },
+                {
+                  "Step": 1,
+                  "Model": "seasonal",
+                  "Selection RMSE": 8.05525254890356
+                },
+                {
+                  "Step": 6,
+                  "Model": "seasonal",
+                  "Selection RMSE": 8.055283121247925
+                },
+                {
+                  "Step": 24,
+                  "Model": "seasonal",
+                  "Selection RMSE": 8.055400565897022
+                },
+                {
+                  "Step": 1,
+                  "Model": "ar",
+                  "Selection RMSE": 0.9768311006083072
+                },
+                {
+                  "Step": 6,
+                  "Model": "ar",
+                  "Selection RMSE": 2.0117178989300277
+                },
+                {
+                  "Step": 24,
+                  "Model": "ar",
+                  "Selection RMSE": 4.4152426918787215
+                },
+                {
+                  "Step": 1,
+                  "Model": "kalman",
+                  "Selection RMSE": 0.9864006446124616
+                },
+                {
+                  "Step": 6,
+                  "Model": "kalman",
+                  "Selection RMSE": 2.063582034730572
+                },
+                {
+                  "Step": 24,
+                  "Model": "kalman",
+                  "Selection RMSE": 4.625673190534557
+                }
+              ]
+            },
+            {
+              "start": "2014-02-05T15:30:00",
+              "end": "2014-02-12T15:25:00",
+              "selected": {
+                "1": "last",
+                "6": "last",
+                "24": "last"
+              },
+              "selection_rmse": [
+                {
+                  "Step": 1,
+                  "Model": "last",
+                  "Selection RMSE": 1.076397915096109
+                },
+                {
+                  "Step": 6,
+                  "Model": "last",
+                  "Selection RMSE": 2.463580240189036
+                },
+                {
+                  "Step": 24,
+                  "Model": "last",
+                  "Selection RMSE": 5.843048146998638
+                },
+                {
+                  "Step": 1,
+                  "Model": "seasonal",
+                  "Selection RMSE": 12.114024177741456
+                },
+                {
+                  "Step": 6,
+                  "Model": "seasonal",
+                  "Selection RMSE": 12.115159362122819
+                },
+                {
+                  "Step": 24,
+                  "Model": "seasonal",
+                  "Selection RMSE": 12.166844705453672
+                },
+                {
+                  "Step": 1,
+                  "Model": "ar",
+                  "Selection RMSE": 1.0525437359402243
+                },
+                {
+                  "Step": 6,
+                  "Model": "ar",
+                  "Selection RMSE": 2.505715440793426
+                },
+                {
+                  "Step": 24,
+                  "Model": "ar",
+                  "Selection RMSE": 5.773098936388915
+                },
+                {
+                  "Step": 1,
+                  "Model": "kalman",
+                  "Selection RMSE": 1.0579456288483067
+                },
+                {
+                  "Step": 6,
+                  "Model": "kalman",
+                  "Selection RMSE": 2.4694025417008407
+                },
+                {
+                  "Step": 24,
+                  "Model": "kalman",
+                  "Selection RMSE": 5.847304329159027
+                }
+              ]
+            },
+            {
+              "start": "2014-02-12T15:30:00",
+              "end": "2014-02-19T15:25:00",
+              "selected": {
+                "1": "last",
+                "6": "last",
+                "24": "last"
+              },
+              "selection_rmse": [
+                {
+                  "Step": 1,
+                  "Model": "last",
+                  "Selection RMSE": 1.0826183917069618
+                },
+                {
+                  "Step": 6,
+                  "Model": "last",
+                  "Selection RMSE": 2.463241567042943
+                },
+                {
+                  "Step": 24,
+                  "Model": "last",
+                  "Selection RMSE": 6.13521377730382
+                },
+                {
+                  "Step": 1,
+                  "Model": "seasonal",
+                  "Selection RMSE": 15.549352214049614
+                },
+                {
+                  "Step": 6,
+                  "Model": "seasonal",
+                  "Selection RMSE": 15.716274771211852
+                },
+                {
+                  "Step": 24,
+                  "Model": "seasonal",
+                  "Selection RMSE": 16.22506813532478
+                },
+                {
+                  "Step": 1,
+                  "Model": "ar",
+                  "Selection RMSE": 1.0530400835641585
+                },
+                {
+                  "Step": 6,
+                  "Model": "ar",
+                  "Selection RMSE": 2.5327225945302367
+                },
+                {
+                  "Step": 24,
+                  "Model": "ar",
+                  "Selection RMSE": 6.250691891550983
+                },
+                {
+                  "Step": 1,
+                  "Model": "kalman",
+                  "Selection RMSE": 1.0630045431151345
+                },
+                {
+                  "Step": 6,
+                  "Model": "kalman",
+                  "Selection RMSE": 2.4692707552683313
+                },
+                {
+                  "Step": 24,
+                  "Model": "kalman",
+                  "Selection RMSE": 6.142223692872915
+                }
+              ]
+            }
+          ]
+        },
+        "both": {
+          "overall": {
+            "points": 17937,
+            "covered": 17319,
+            "below": 276,
+            "above": 342,
+            "rmse": 4.058154147205896,
+            "mean_width": 14.435106516364682,
+            "mean_interval_score_95": 22.12541630839711
+          },
+          "by_step": {
+            "1": {
+              "points": 5979,
+              "covered": 5779,
+              "below": 94,
+              "above": 106,
+              "rmse": 1.0889931712548426,
+              "mean_width": 4.281352306357804,
+              "mean_interval_score_95": 5.31400058595065
+            },
+            "6": {
+              "points": 5979,
+              "covered": 5768,
+              "below": 78,
+              "above": 133,
+              "rmse": 2.6195316559139705,
+              "mean_width": 11.842124916838934,
+              "mean_interval_score_95": 17.972522313059045
+            },
+            "24": {
+              "points": 5979,
+              "covered": 5772,
+              "below": 104,
+              "above": 103,
+              "rmse": 6.431018039476968,
+              "mean_width": 27.181842325897303,
+              "mean_interval_score_95": 43.08972602618164
+            }
+          },
+          "windows": [
+            {
+              "start": "2014-01-29T15:30:00",
+              "end": "2014-02-05T15:25:00",
+              "selected": {
+                "1": "ar",
+                "6": "last",
+                "24": "last"
+              },
+              "selection_rmse": [
+                {
+                  "Step": 1,
+                  "Model": "last",
+                  "Selection RMSE": 1.029507050474356
+                },
+                {
+                  "Step": 6,
+                  "Model": "last",
+                  "Selection RMSE": 2.0207625965661524
+                },
+                {
+                  "Step": 24,
+                  "Model": "last",
+                  "Selection RMSE": 4.609382974960905
+                },
+                {
+                  "Step": 1,
+                  "Model": "seasonal",
+                  "Selection RMSE": 8.05525254890356
+                },
+                {
+                  "Step": 6,
+                  "Model": "seasonal",
+                  "Selection RMSE": 8.055283121247925
+                },
+                {
+                  "Step": 24,
+                  "Model": "seasonal",
+                  "Selection RMSE": 8.055400565897022
+                },
+                {
+                  "Step": 1,
+                  "Model": "ar",
+                  "Selection RMSE": 0.9768311006083072
+                },
+                {
+                  "Step": 6,
+                  "Model": "ar",
+                  "Selection RMSE": 2.0117178989300277
+                },
+                {
+                  "Step": 24,
+                  "Model": "ar",
+                  "Selection RMSE": 4.4152426918787215
+                },
+                {
+                  "Step": 1,
+                  "Model": "kalman",
+                  "Selection RMSE": 0.9864006446124616
+                },
+                {
+                  "Step": 6,
+                  "Model": "kalman",
+                  "Selection RMSE": 2.063582034730572
+                },
+                {
+                  "Step": 24,
+                  "Model": "kalman",
+                  "Selection RMSE": 4.625673190534557
+                }
+              ]
+            },
+            {
+              "start": "2014-02-05T15:30:00",
+              "end": "2014-02-12T15:25:00",
+              "selected": {
+                "1": "last",
+                "6": "last",
+                "24": "last"
+              },
+              "selection_rmse": [
+                {
+                  "Step": 1,
+                  "Model": "last",
+                  "Selection RMSE": 1.076397915096109
+                },
+                {
+                  "Step": 6,
+                  "Model": "last",
+                  "Selection RMSE": 2.463580240189036
+                },
+                {
+                  "Step": 24,
+                  "Model": "last",
+                  "Selection RMSE": 5.843048146998638
+                },
+                {
+                  "Step": 1,
+                  "Model": "seasonal",
+                  "Selection RMSE": 12.114024177741456
+                },
+                {
+                  "Step": 6,
+                  "Model": "seasonal",
+                  "Selection RMSE": 12.115159362122819
+                },
+                {
+                  "Step": 24,
+                  "Model": "seasonal",
+                  "Selection RMSE": 12.166844705453672
+                },
+                {
+                  "Step": 1,
+                  "Model": "ar",
+                  "Selection RMSE": 1.0525437359402243
+                },
+                {
+                  "Step": 6,
+                  "Model": "ar",
+                  "Selection RMSE": 2.505715440793426
+                },
+                {
+                  "Step": 24,
+                  "Model": "ar",
+                  "Selection RMSE": 5.773098936388915
+                },
+                {
+                  "Step": 1,
+                  "Model": "kalman",
+                  "Selection RMSE": 1.0579456288483067
+                },
+                {
+                  "Step": 6,
+                  "Model": "kalman",
+                  "Selection RMSE": 2.4694025417008407
+                },
+                {
+                  "Step": 24,
+                  "Model": "kalman",
+                  "Selection RMSE": 5.847304329159027
+                }
+              ]
+            },
+            {
+              "start": "2014-02-12T15:30:00",
+              "end": "2014-02-19T15:25:00",
+              "selected": {
+                "1": "last",
+                "6": "last",
+                "24": "last"
+              },
+              "selection_rmse": [
+                {
+                  "Step": 1,
+                  "Model": "last",
+                  "Selection RMSE": 1.0826183917069618
+                },
+                {
+                  "Step": 6,
+                  "Model": "last",
+                  "Selection RMSE": 2.463241567042943
+                },
+                {
+                  "Step": 24,
+                  "Model": "last",
+                  "Selection RMSE": 6.13521377730382
+                },
+                {
+                  "Step": 1,
+                  "Model": "seasonal",
+                  "Selection RMSE": 15.549352214049614
+                },
+                {
+                  "Step": 6,
+                  "Model": "seasonal",
+                  "Selection RMSE": 15.716274771211852
+                },
+                {
+                  "Step": 24,
+                  "Model": "seasonal",
+                  "Selection RMSE": 16.22506813532478
+                },
+                {
+                  "Step": 1,
+                  "Model": "ar",
+                  "Selection RMSE": 1.0530400835641585
+                },
+                {
+                  "Step": 6,
+                  "Model": "ar",
+                  "Selection RMSE": 2.5327225945302367
+                },
+                {
+                  "Step": 24,
+                  "Model": "ar",
+                  "Selection RMSE": 6.250691891550983
+                },
+                {
+                  "Step": 1,
+                  "Model": "kalman",
+                  "Selection RMSE": 1.0630045431151345
+                },
+                {
+                  "Step": 6,
+                  "Model": "kalman",
+                  "Selection RMSE": 2.4692707552683313
+                },
+                {
+                  "Step": 24,
+                  "Model": "kalman",
+                  "Selection RMSE": 6.142223692872915
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "case": "air-passengers",
+      "name": "AirPassengers",
+      "default": {
+        "points": 156,
+        "covered": 44,
+        "below": 52,
+        "above": 60,
+        "rmse": 18.381250333391897,
+        "mean_width": 34.921742963382954,
+        "mean_interval_score_95": 496.72117417863757
+      },
+      "adaptive": {
+        "points": 156,
+        "covered": 124,
+        "below": 27,
+        "above": 5,
+        "rmse": 18.381250333391897,
+        "mean_width": 74.66967801655134,
+        "mean_interval_score_95": 126.8125533648124
+      },
+      "score_change_pct": -74.47007295903872
+    },
+    {
+      "case": "kioxia",
+      "name": "Kioxia",
+      "default": {
+        "points": 144,
+        "covered": 112,
+        "below": 27,
+        "above": 5,
+        "rmse": 9756.373522244603,
+        "mean_width": 27143.329579892652,
+        "mean_interval_score_95": 81812.74115070475
+      },
+      "adaptive": {
+        "points": 144,
+        "covered": 121,
+        "below": 14,
+        "above": 9,
+        "rmse": 9756.373522244603,
+        "mean_width": 31571.474792296023,
+        "mean_interval_score_95": 54129.171051345074
+      },
+      "score_change_pct": -33.83772467465015
+    },
+    {
+      "case": "stable",
+      "name": "Synthetic stable",
+      "default": {
+        "points": 108,
+        "covered": 108,
+        "below": 0,
+        "above": 0,
+        "rmse": 0.0,
+        "mean_width": 0.0,
+        "mean_interval_score_95": 0.0
+      },
+      "adaptive": {
+        "points": 108,
+        "covered": 108,
+        "below": 0,
+        "above": 0,
+        "rmse": 0.0,
+        "mean_width": 0.0,
+        "mean_interval_score_95": 0.0
+      },
+      "score_change_pct": null
+    },
+    {
+      "case": "level-shift",
+      "name": "Synthetic level shift",
+      "default": {
+        "points": 108,
+        "covered": 98,
+        "below": 0,
+        "above": 10,
+        "rmse": 4.435755395186476,
+        "mean_width": 6.138888888888887,
+        "mean_interval_score_95": 56.138888888888886
+      },
+      "adaptive": {
+        "points": 108,
+        "covered": 98,
+        "below": 0,
+        "above": 10,
+        "rmse": 4.435755395186476,
+        "mean_width": 12.12962962962963,
+        "mean_interval_score_95": 62.129629629629626
+      },
+      "score_change_pct": 10.671284842487228
+    },
+    {
+      "case": "taxi",
+      "name": "NYC Taxi",
+      "default": {
+        "points": 24729,
+        "covered": 23420,
+        "below": 609,
+        "above": 700,
+        "rmse": 4084.1499957964857,
+        "mean_width": 17726.319333701384,
+        "mean_interval_score_95": 23170.004326403996
+      },
+      "adaptive": {
+        "points": 24729,
+        "covered": 22634,
+        "below": 1199,
+        "above": 896,
+        "rmse": 4084.1499957964857,
+        "mean_width": 15890.208707339123,
+        "mean_interval_score_95": 29086.432074957935
+      },
+      "score_change_pct": 25.534858195135147
+    },
+    {
+      "case": "m4-hourly",
+      "name": "M4 Hourly",
+      "default": {
+        "points": 9600,
+        "covered": 8763,
+        "below": 560,
+        "above": 277,
+        "rmse": 1.7460962577958605,
+        "mean_width": 6.911297552383838,
+        "mean_interval_score_95": 10.21667658014712,
+        "paths_fully_covered": 69,
+        "series_below_80pct_coverage": 23,
+        "by_12_hour_group": {
+          "1-12": {
+            "points": 2400,
+            "covered": 2229,
+            "below": 116,
+            "above": 55,
+            "rmse": 1.4406618234122324,
+            "mean_width": 5.762520597917278,
+            "mean_interval_score_95": 8.012099320005492
+          },
+          "13-24": {
+            "points": 2400,
+            "covered": 2194,
+            "below": 116,
+            "above": 90,
+            "rmse": 1.43770491049154,
+            "mean_width": 6.0865351821004845,
+            "mean_interval_score_95": 8.466882261989847
+          },
+          "25-36": {
+            "points": 2400,
+            "covered": 2215,
+            "below": 135,
+            "above": 50,
+            "rmse": 2.024993995427784,
+            "mean_width": 7.754561267637288,
+            "mean_interval_score_95": 11.917293475467746
+          },
+          "37-48": {
+            "points": 2400,
+            "covered": 2125,
+            "below": 193,
+            "above": 82,
+            "rmse": 1.9880407403640672,
+            "mean_width": 8.041573161880299,
+            "mean_interval_score_95": 12.470431263125395
+          }
+        }
+      },
+      "adaptive": {
+        "points": 9600,
+        "covered": 7629,
+        "below": 914,
+        "above": 1057,
+        "rmse": 1.7460962577958605,
+        "mean_width": 4.403444005352265,
+        "mean_interval_score_95": 10.155057843743673,
+        "paths_fully_covered": 15,
+        "series_below_80pct_coverage": 89,
+        "by_12_hour_group": {
+          "1-12": {
+            "points": 2400,
+            "covered": 1827,
+            "below": 310,
+            "above": 263,
+            "rmse": 1.4406618234122324,
+            "mean_width": 3.03634419750443,
+            "mean_interval_score_95": 8.77834842001563
+          },
+          "13-24": {
+            "points": 2400,
+            "covered": 1836,
+            "below": 222,
+            "above": 342,
+            "rmse": 1.43770491049154,
+            "mean_width": 3.8946229834803154,
+            "mean_interval_score_95": 10.086667746961481
+          },
+          "25-36": {
+            "points": 2400,
+            "covered": 1926,
+            "below": 215,
+            "above": 259,
+            "rmse": 2.024993995427784,
+            "mean_width": 5.052099467108764,
+            "mean_interval_score_95": 11.477688209171953
+          },
+          "37-48": {
+            "points": 2400,
+            "covered": 2040,
+            "below": 167,
+            "above": 193,
+            "rmse": 1.9880407403640672,
+            "mean_width": 5.630709373315548,
+            "mean_interval_score_95": 10.277526998825627
+          }
+        }
+      },
+      "score_change_pct": -0.603119183817391
+    },
+    {
+      "case": "appliances-energy",
+      "name": "Appliances Energy",
+      "default": {
+        "points": 8865,
+        "covered": 8487,
+        "below": 148,
+        "above": 230,
+        "rmse": 78.8320104796874,
+        "mean_width": 309.51390384492333,
+        "mean_interval_score_95": 477.51376512968085
+      },
+      "adaptive": {
+        "points": 8865,
+        "covered": 8468,
+        "below": 35,
+        "above": 362,
+        "rmse": 78.8320104796874,
+        "mean_width": 373.83786577214215,
+        "mean_interval_score_95": 625.0784810063366
+      },
+      "score_change_pct": 30.902714571292165
+    },
+    {
+      "case": "machine-temperature",
+      "name": "Machine Temperature",
+      "default": {
+        "points": 17937,
+        "covered": 17155,
+        "below": 379,
+        "above": 403,
+        "rmse": 4.058154147205896,
+        "mean_width": 12.657842706795316,
+        "mean_interval_score_95": 21.225225931318665
+      },
+      "adaptive": {
+        "points": 17937,
+        "covered": 17319,
+        "below": 276,
+        "above": 342,
+        "rmse": 4.058154147205896,
+        "mean_width": 14.435106516364682,
+        "mean_interval_score_95": 22.12541630839711
+      },
+      "score_change_pct": 4.2411344877614665
+    }
+  ],
+  "best": "air-passengers",
+  "worst": "appliances-energy"
+}

@@ -1,0 +1,154 @@
+{
+  "input_sha256": {
+    "observations": "a54edc2dba3fa5cdcbbfb415766c9f3cb8ed551ce401c8d9440c30bd037fc169",
+    "navigation": "6234177c9cf4d9357084f52503dffcc0b4eb80a320d2188fb5175ceda4d50312",
+    "geonet_reference": "4f7825a29a0bf342af50493173403c1401f340e22c157e66ab92eae57cbb5ad9",
+    "rtklib_positions": {
+      "no_atmosphere": "32de03f3f1f2375d4fe95f5a659b3719df4dcac482e3ddac121e4159e6d652c7",
+      "ionosphere_only": "ba6dfdbc6666d5fd2ff0421632dd9b4e1c1cf0ce9356a902c828c9ccc080c0aa",
+      "troposphere_only": "377e4c752f8beef74b7abfef1026842b5a7731aad014ea0055b708315dc277c7",
+      "both_corrections": "38ac562e576fa392f93803657c941ee6f9cca8c3e0c983aa1336b54701e2cae4"
+    },
+    "rtklib_satellite_status": {
+      "no_atmosphere": "b082cd4ca5290814fd48d650616dc939d111b4585c55546fca958c56759f6388",
+      "ionosphere_only": "3c83c0e28b204f5e48a852fef600c8619515438dc45be8c792409d96a35e524f",
+      "troposphere_only": "f6ed19c1497c9c6800779fd6dcf5884cef0c7ff81c615b72c9cada29d45a82a3",
+      "both_corrections": "3e0051ae94c4bc20824882530c74de69a292c506dc9891c265f2175d3323e1b2"
+    },
+    "ionosphere_navigation": "8c3dc5de61e80cdf419458a95a872a28a08d42c19f31bce36543efc127c7a744"
+  },
+  "ionosphere_coefficient_source": "GPS coefficients from hert2390.19n",
+  "ionosphere_coefficients": {
+    "alpha": [
+      5.5879e-09,
+      1.4901e-08,
+      -5.9605e-08,
+      -1.1921e-07
+    ],
+    "beta": [
+      77824.0,
+      32768.0,
+      -65536.0,
+      -262140.0
+    ]
+  },
+  "geonet_reference_ecef_m": [
+    -3957235.372,
+    3310368.1743,
+    3737529.6987
+  ],
+  "observation_epochs": 3580,
+  "epochs_without_solution": [],
+  "unmatched": [],
+  "modes": {
+    "no_atmosphere": {
+      "epochs_with_same_prns": 3580,
+      "uc_automail_against_geonet": {
+        "up_bias_m": 9.414714601429337,
+        "up_rmse_m": 9.72439218686475,
+        "up_absolute_p95_m": 12.737150791087172,
+        "up_standard_deviation_m": 2.4345332976957734,
+        "horizontal_rmse_m": 1.2025832383910833
+      },
+      "rtklib_against_geonet": {
+        "up_bias_m": 9.414658166324744,
+        "up_rmse_m": 9.724337826055985,
+        "up_absolute_p95_m": 12.73710095293318,
+        "up_standard_deviation_m": 2.4345344044638217,
+        "horizontal_rmse_m": 1.2025808683319166
+      },
+      "uc_automail_minus_rtklib": {
+        "up_bias_m": 5.643510459075199e-05,
+        "up_rmse_m": 6.342972851108104e-05,
+        "up_absolute_p95_m": 0.00010363686822391536,
+        "up_standard_deviation_m": 2.89553005306512e-05,
+        "horizontal_rmse_m": 6.045182783326535e-05,
+        "position_3d_rmse_m": 8.76227935378244e-05,
+        "max_absolute_up_difference_m": 0.00013320337026713724
+      }
+    },
+    "ionosphere_only": {
+      "epochs_with_same_prns": 3580,
+      "uc_automail_against_geonet": {
+        "up_bias_m": 6.755525736141777,
+        "up_rmse_m": 7.086257240652487,
+        "up_absolute_p95_m": 9.69559066765009,
+        "up_standard_deviation_m": 2.1396059705062282,
+        "horizontal_rmse_m": 1.1112249301010808
+      },
+      "rtklib_against_geonet": {
+        "up_bias_m": 6.755469052054408,
+        "up_rmse_m": 7.086203479294006,
+        "up_absolute_p95_m": 9.695561161159347,
+        "up_standard_deviation_m": 2.1396068883543977,
+        "horizontal_rmse_m": 1.1112231988312828
+      },
+      "uc_automail_minus_rtklib": {
+        "up_bias_m": 5.668408736908427e-05,
+        "up_rmse_m": 6.362510486397222e-05,
+        "up_absolute_p95_m": 0.0001029876391284456,
+        "up_standard_deviation_m": 2.8897546748564698e-05,
+        "horizontal_rmse_m": 6.028565701255337e-05,
+        "position_3d_rmse_m": 8.764995385273563e-05,
+        "max_absolute_up_difference_m": 0.00013584700657359627
+      }
+    },
+    "troposphere_only": {
+      "epochs_with_same_prns": 3580,
+      "uc_automail_against_geonet": {
+        "up_bias_m": 3.402750986286872,
+        "up_rmse_m": 3.61941759776797,
+        "up_absolute_p95_m": 4.896399058834568,
+        "up_standard_deviation_m": 1.2334786063633938,
+        "horizontal_rmse_m": 0.8884743184685212
+      },
+      "rtklib_against_geonet": {
+        "up_bias_m": 3.4026941334536582,
+        "up_rmse_m": 3.6193645836992485,
+        "up_absolute_p95_m": 4.896337500681897,
+        "up_standard_deviation_m": 1.2334798838637353,
+        "horizontal_rmse_m": 0.8884736632832362
+      },
+      "uc_automail_minus_rtklib": {
+        "up_bias_m": 5.6852833213897526e-05,
+        "up_rmse_m": 6.392866077236522e-05,
+        "up_absolute_p95_m": 0.00010539946261196811,
+        "up_standard_deviation_m": 2.9234038785308107e-05,
+        "horizontal_rmse_m": 5.879172072532154e-05,
+        "position_3d_rmse_m": 8.685240407721798e-05,
+        "max_absolute_up_difference_m": 0.00014415997016443982
+      }
+    },
+    "both_corrections": {
+      "epochs_with_same_prns": 3580,
+      "uc_automail_against_geonet": {
+        "up_bias_m": 0.7090019835492017,
+        "up_rmse_m": 1.2084749093935065,
+        "up_absolute_p95_m": 2.032579926409284,
+        "up_standard_deviation_m": 0.978635679891624,
+        "horizontal_rmse_m": 0.7970604618760321
+      },
+      "rtklib_against_geonet": {
+        "up_bias_m": 0.708944253412573,
+        "up_rmse_m": 1.208441609202427,
+        "up_absolute_p95_m": 2.032503731465361,
+        "up_standard_deviation_m": 0.9786363821180166,
+        "horizontal_rmse_m": 0.7970621636365524
+      },
+      "uc_automail_minus_rtklib": {
+        "up_bias_m": 5.7730136628656696e-05,
+        "up_rmse_m": 6.467610320489797e-05,
+        "up_absolute_p95_m": 0.00010563057943682456,
+        "up_standard_deviation_m": 2.915869768366283e-05,
+        "horizontal_rmse_m": 5.9427378059395684e-05,
+        "position_3d_rmse_m": 8.783286166797117e-05,
+        "max_absolute_up_difference_m": 0.0001384344770022324
+      }
+    }
+  },
+  "code_residual_comparison_both_corrections": {
+    "satellite_epoch_pairs": 24217,
+    "rmse_m": 2.9306249284596465e-05,
+    "max_absolute_difference_m": 6.132025718691425e-05
+  }
+}
