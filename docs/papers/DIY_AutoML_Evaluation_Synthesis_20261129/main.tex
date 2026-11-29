@@ -1,0 +1,169 @@
+% !TeX program = xelatex
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{}
+\usepackage{xeCJK}
+\IfFontExistsTF{Harano Aji Mincho}{\setCJKmainfont{Harano Aji Mincho}}{%
+  \IfFontExistsTF{Yu Mincho}{\setCJKmainfont[AutoFakeBold=2]{Yu Mincho}}{\setCJKmainfont{Noto Serif CJK JP}}}
+\usepackage[top=23mm,bottom=24mm,left=24mm,right=24mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tabularx,array,graphicx}
+\usepackage[font=small,labelfont=bf,labelsep=quad]{caption}
+\usepackage{xcolor,hyperref}
+\definecolor{Accent}{HTML}{1C455B}
+\hypersetup{colorlinks=true,linkcolor=Accent,citecolor=Accent,urlcolor=Accent,
+  pdftitle={DIY AutoML 軌跡推定と時系列予測の妥当性評価},
+  pdfsubject={公開データと合成データによる事例の比較}}
+\renewcommand{\figurename}{図}
+\renewcommand{\tablename}{表}
+\renewcommand{\refname}{参考文献}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{0.20em}
+\setlength{\emergencystretch}{2em}
+\setlength{\textfloatsep}{14pt plus 3pt minus 3pt}
+\linespread{1.10}
+\clubpenalty=10000
+\widowpenalty=10000
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+\begin{center}
+{\small\bfseries DIY\_AutoML 技術論文・初稿\par}
+\vspace{0.55em}
+{\LARGE\bfseries 軌跡推定と時系列予測の妥当性評価\par}
+\vspace{0.45em}
+{\large 観測時刻、参照データ、校正範囲が判断に与える影響\par}
+\vspace{0.6em}
+{\small 2026年11月29日\par}
+\end{center}
+
+\section*{要旨}
+公開データと合成データを使ったDIY\_AutoMLの既存実験を比較し、モデルの採否や予測区間の妥当性を判断するための評価手順を整理した。Deep Discovererの上昇中に5秒の観測遅延を加えた事例では、遅着値を到着時の値として使うと、3次元位置RMSEは8.41 mから4.10 mに低下し、深度RMSEは0.78 mから2.17 mに増加した。公称95\%位置楕円体の被覆率は73\%から10\%に低下した。はやぶさの接近区間では、2つの公開再構成から得た推進剤相当量に約2.3倍の差があった。KITTIの1保留区間では速度・旋回の組み合わせで補正範囲を限定し、水平RMSEの悪化を抑えた。AirPassengersの3か月先ではモデル選定によって保留RMSEが80.17千人から16.88千人に低下し、予測区間に入った実測値は39件中9件だった。これらの結果から、参照の作成過程、予測時点での情報の利用可否、条件別の誤差と区間幅を報告する手順を示す。最後に、ISSのリブーストを対象とした事後検証のデータ要件と進め方を提案する。
+
+\noindent\textbf{キーワード}\quad 状態推定、時系列予測、予測区間、観測遅延、軌道再構成
+
+\section*{Abstract}
+We synthesize completed DIY\_AutoML case studies to identify what to check before relying on a state estimate, a selected forecast, or its uncertainty interval. In a Deep Discoverer ascent replay, using five-second-old observations at arrival reduced 3D position RMSE from 8.41 to 4.10 m, increased depth RMSE from 0.78 to 2.17 m, and reduced nominal 95\% ellipsoid coverage from 73\% to 10\%. Two archived Hayabusa reconstructions gave propellant-equivalent estimates that differed by a factor of about 2.3. In a KITTI holdout segment, restricting corrections to jointly observed speed and yaw-rate conditions reduced the deterioration in horizontal error. For three-month AirPassengers forecasts, automatic selection reduced pooled holdout RMSE from 80.17 to 16.88 thousand passengers, with 9 of 39 observations covered by the nominal 95\% intervals. We report the reference provenance, information available at each forecast origin, and conditional accuracy and coverage. We also specify how to evaluate an archived ISS reboost.
+
+\section{問題設定}
+精度の良い状態推定や点予測が得られたとき、その差でモデルを採用できるか、予測区間を使って判断できるかは、利用する情報と参照データによって変わる。フィジカルAIでは観測時刻、座標系、力学の外力や拘束が関係する。需要や価格などの一次元時系列では、学習に使った期間の規則性と、予測時点で入手できた情報が重要になる。
+
+本稿は、既存の物理系の技術論文\cite{physical-ai}に車両と複数ステップ先の時系列評価を加え、共通の検証手順に整理した事例研究である。個別の実験で固定した条件と集計単位を引き継ぐ。物理量や予測単位の異なるケースの誤差は、それぞれの条件で解釈する。
+
+\section{評価方法}
+\subsection{時刻と参照の定義}
+予測起点を \(t\)、予測先を \(h\) とする。実時間で更新する場合は、観測の採取時刻と利用できた時刻の双方が起点以前の情報を用いる。予定値、確定観測、後から平滑化した再構成は、利用できる時点と作成過程を記録する。再構成を評価の参照にする場合は、入力と共用した観測やモデルを記録する。観測・参照の座標系、原点、時刻系、単位、補間方法もそろえる。
+
+時系列の比較では予測先を観測行数で指定し、同一保留期間内で全予測先が採点できる共通の起点を使う。学習、モデル選定、区間校正、保留評価の順を守り、後続期間ではそれまでに観測された履歴で手順を繰り返す。これは複数ステップのローリング評価に対応する\cite{fpp}。候補の設定は1ステップ先で調整する。保留に入る前に、予測先ごとに直近値より選定RMSEが5\%以上改善した候補を採用し、採用に至らない条件では直近値を使う\cite{series}。
+
+\subsection{点予測、区間、制御判断}
+実測または参照値を \(y_{t+h}\)、点予測を \(\hat y_{t+h|t}\) とし、符号付き誤差を \(e_{t,h}=y_{t+h}-\hat y_{t+h|t}\) とする。保留評価の分母を \(n_h\) とし、各予測先のRMSE、区間 \([L_{t,h},U_{t,h}]\) の経験被覆率、平均幅を計算する。
+\begin{align}
+  \mathrm{RMSE}_h &= \sqrt{n_h^{-1}\sum_t e_{t,h}^2},\\
+  \mathrm{Cov}_h  &= n_h^{-1}\sum_t \mathbf{1}\{L_{t,h}\le y_{t+h}\le U_{t,h}\},\\
+  W_h             &= n_h^{-1}\sum_t (U_{t,h}-L_{t,h}).
+\end{align}
+時系列の公称95\%区間には校正期間の符号付き残差の2.5\%点と97.5\%点を使う。対数変換した系列は対数空間で校正し、予測と境界を元の単位へ戻す。保留では下限未満と上限超過の件数、平均符号付き誤差を算出する。複数期間のRMSEは残差をプールして求める。重なる起点の誤差には依存があり、経験被覆率は対象の保留期間における点ごとの結果である。
+
+物理系では軸別誤差、位置の共分散と楕円体の被覆を確認し、制御判断を含む合成試験では接触と不要な作動を同じ条件で数える。2つの推定ベクトル \(\mathbf{u},\mathbf{v}\) を比較する場合、誤差の共通成分を次式で扱う。
+\[
+  P_{\mathbf{u}-\mathbf{v}}=P_{\mathbf{u}}+P_{\mathbf{v}}-P_{\mathbf{uv}}-P_{\mathbf{vu}}.
+\]
+交差共分散を評価する情報が限られる場合は、参照製品、力学、期間を切り替えた感度を報告する。予測の採否、区間の校正、制御の結果は、それぞれの評価指標を用いる。
+
+\section{公開軌跡と車両の検証結果}
+\subsection{Deep Discovererと初代はやぶさ}
+Deep Discovererの公開航跡は、航法・深度・高度を補間した製品である\cite{noaa,physical-ai}。上昇区間の遅延対象100時点では、5秒遅れた観測を到着時の状態として使うと水平RMSEが8.37 mから3.48 mに、3次元RMSEが8.41 mから4.10 mになった。深度RMSEは0.78 mから2.17 mに、公称95\%位置楕円体の被覆率は73\%から10\%に変わった。速度の集計間隔を30秒から240秒まで変えた抵抗仕事の感度評価では、直線・等速基準に対する電力量の超過は0.24--7.49\%だった。消費の差を評価するには、観測遅延とともに速度推定に使った集計条件を記録する必要がある。
+
+初代はやぶさの2005年11月11日の降下36分では、公開SPK由来の推定軌道と、同じ端点条件を与えた弾道基準との最大位置差は約0.10 mだった。SPKとLIDAR CDRの位置差の中央値は5.14 mで、観測の一部を共有する公開再構成を切り替えた場合の感度とした（図\ref{fig:hayabusa}）。推進剤相当量はSPKで0.060 g、CDRで0.137 gだった。外力モデルの誤差を含む残差から換算した値であり、区間内の実消費と照合するには時刻の対応が取れた噴射記録が要る\cite{physical-ai,hay-spk,hay-lidar}。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.94\linewidth]{../../../images/diy-automl/hayabusa-reconstruction-comparison.png}
+  \caption{初代はやぶさの公開軌道製品と参照経路の比較。期間は2005年11月11日の降下リハーサルの36分。既存の物理系ケーススタディの図を再掲\cite{physical-ai}。}
+  \label{fig:hayabusa}
+\end{figure}
+
+同じ既存実験では、真値を設定した4,000例で、等速からのずれを許容する運動学的フィットを比較した。派生量の公称95\%区間の被覆は、厳密拘束の89.9\%からソフト拘束の95.3\%に変わった。UC\_AutoMaiLには丸め誤差の共分散、線形拘束つきフィット、派生量への一次共分散伝播がある。実データでは運動拘束が適用できる条件を校正側と保留側で確認する\cite{physical-ai}。
+
+\subsection{KITTIの補正適用範囲と合成停止判断}
+KITTIのLiDAR位置推定では、先に使った04--07の走行で補正を校正し、追加の02からフレーム300--324の短い区間を評価した。02の対象区間は公開参照軌跡を使って速度と旋回の条件から選んだ。速度とヨーレートの各範囲を個別に確認すると24/24増分に補正を適用できた。両者の組み合わせが先行走行の近傍にあることを求めると3/24増分になった。約2秒窓の水平RMSEは前者の条件で80.7 cm、後者で24.7 cm、補正なしで21.5 cmだった。組み合わせの点検で悪化は小さくなり、補正の採否には位置・方位それぞれの指標と校正データの条件が必要だった\cite{kitti,vehicle}。
+
+合成の一次元追従では、前走車の強い減速を常に想定する条件と、通常の段階的減速を比較した。前走車が減速し、測距に偏りがあり制動力が低下した条件では、接触が64/64件から0/64件になった。前走車が等速の条件での緊急制動は0/64件から59/64件になった。観測開始がさらに遅い条件の接触はどちらも64/64件だった。この結果は固定条件の合成試験で、推定の改善を制御の採否に結びつけるときの評価項目を示す\cite{vehicle}。
+
+\clearpage
+\section{複数期間の時系列予測}
+\subsection{公開系列と基準との比較}
+AirPassengersの1955--1960年の72か月を24か月ずつ3期間とし、1、3、6、12か月先を各期間13起点で評価した。直近値、カルマン、自己回帰、季節ナイーブなどの候補を含めた\cite{air,series}。
+キオクシアでは2026年6月5日から8月31日の60取引日を20取引日ずつ3期間とし、1、3、5取引日先を各期間16起点で評価した。終値は分割前に相当する円単位にそろえた。両系列とも対数変換した\cite{series,stock}。
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{AirPassengersの3期間の保留結果。RMSEは千人、被覆の分母は予測先ごとに39起点。}
+  \label{tab:air}
+  \begin{tabular}{rrrr}
+    \toprule
+    予測先（月） & 自動選定のRMSE & 直近値のRMSE & 公称95\%区間の被覆\\
+    \midrule
+    1  & 13.32 & 39.93 & 12/39\\
+    3  & 16.88 & 80.17 &  9/39\\
+    6  & 23.74 & 99.74 &  9/39\\
+    12 & 18.04 & 41.37 & 14/39\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+AirPassengersの3か月先では、全期間で成長補正付き季節ナイーブが採用され、プールしたRMSEは16.88千人だった。区間の被覆は9/39件で、1955--1956年は13件すべてが上側、1957--1958年は12/13件が下側に外れた（図\ref{fig:air}）。校正に使った起点数は順に7、13、19だった。3か月先について、点予測を固定して絶対対数残差の95\%点から区間を試算すると、被覆は34/39件、平均幅は36.12千人から72.62千人になった。同じ保留期間で比較した感度結果であり、校正方式の評価には規則を固定した後の別期間が要る。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{airpassengers-diagnostics.pdf}
+  \caption{AirPassengersの3か月先予測。左は自動選定と直近値の期間別保留RMSE。右は選定モデルの公称95\%区間について、実測値が下側、区間内、上側に入った件数。各期間13起点。}
+  \label{fig:air}
+\end{figure}
+
+キオクシアでは3期間、全予測先で直近終値が採用された。5取引日先のRMSEは12,775円、区間の被覆は期間順に6/16、12/16、16/16件だった。時期による違いを確認する例とし、複数銘柄・未使用期間への展開は保留した。AutoGluon TimeSeries 1.6.3の直近値・季節ナイーブに対しては、両系列の同じ起点・予測先の点予測456件で一致した。照合対象は2種類の基準モデルの点予測である\cite{series,crosscheck,ag}。
+
+\subsection{変化点を設定した対照実験}
+周期4の \(10,20,30,40\) を28回繰り返した系列と、81行目から値を1.5倍にした系列を比較した。直近値、1状態カルマン、季節ナイーブを候補とし、16行ずつ3期間で1、3、5ステップ先を評価した。両系列で季節ナイーブを採用した。5ステップ先の区間外件数は、変化を含む第2期間に水準変化ありで上側4/12件、対照で0/12件だった。水準変化ありでも第3期間は0/12件だった。この例では変化後の観測が季節ナイーブの入力に入ると、新しい水準が反映される。公開系列で同様の偏りを見つけた場合は、観測定義や運用上の変更の記録を確認する\cite{series}。
+
+\section{検証で残す条件と判断根拠}
+以上の事例から、表\ref{tab:evidence}に示す項目を、学習・校正・採否判定の前に記録する。候補の複雑さを上げる前に、比較対象とした単純基準、候補が校正された条件、保留期間で失敗した条件を確認できるようにする。人が施策を決める系列では、確定した計画と事後に記録された実績にそれぞれ入手可能時刻を付ける。予測時点で使える情報をそろえた条件で候補を比較する。
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{評価を再実行し、採否の理由を追跡するための記録。}
+  \label{tab:evidence}
+  \begin{tabularx}{\linewidth}{@{}p{0.21\linewidth}Y Y@{}}
+    \toprule
+    観点 & 固定または記録する項目 & 判断に使う出力\\
+    \midrule
+    時刻と情報 & 採取と入手の時刻、予測起点、単位、欠測、補間方法 & 起点、対象時刻、入力の一覧\\
+    参照と再構成 & 公開製品の版と作成過程、共用した観測、座標・基準点 & 方向別の残差、参照を替えた感度\\
+    候補の適用範囲 & 基準モデル、学習・選定・校正区間、条件の組み合わせ & 保留期間別・予測先別の誤差、採否の記録\\
+    区間と制御 & 校正方法、拘束・外力の仮定、判断量と閾値 & 区間幅、被覆数、上下の外れ、失敗と作動の件数\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+この比較は、1潜航、1つの降下区間、限定した公開走行、2つの時系列からなる。再構成された参照の精度、判断規則を調整したデータへの依存、期間内の誤差の時間相関が解釈範囲を決める。一般化を検証する段階では、未使用の事例を指定し、評価条件を先に固定する。
+
+\section{次の検証計画}
+\subsection{ISSリブーストを1件から調べる}
+既往の軌道維持イベントを1件選び、計画と観測由来の再構成を時刻・座標系で対応づける。NASAが公開するISSのOrbital Ephemeris Message（OEM）には予測の位置・速度とマヌーバ情報が含まれる\cite{nasa-iss}。まず対象期間の発行時刻、参照フレーム、マヌーバ時刻、イベント前後の観測由来データの有無を記録する。比較する製品が同じ観測や予定マヌーバを使う場合は、その範囲を記載する。
+
+評価では、計画と再構成の位置・速度の差を軌道半径方向、円周方向、軌道面法線方向で報告する。イベント前の状態から作った無補正の力学モデルも参照にし、力学仮定を切り替えた残差の変化を確認する。補正に伴う等価速度変化は、記録されたイベントと時間が対応する区間で評価する。
+
+\clearpage
+機体質量と有効比推力が確認できる場合は、それらと等価速度変化の不確かさを伝播して推進剤相当量を報告する\cite{nasa-propellant}。実使用量との比較には、噴射や姿勢制御の記録を照合する。公開資料に応じて、軌道残差、等価速度変化、推進剤相当量のうち評価できた段階を示す。
+
+\subsection{軌道投入事例への展開}
+ISSのケースは既存の低軌道を維持するイベントである。続く軌道投入の比較では、低軌道、太陽同期軌道、静止軌道について、公開された目標軌道と投入後の再構成を照合できる事例を各1件ずつ候補にする\cite{nasa-orbits}。投入後の補正まで評価する場合は、投入時点のずれ、補正イベント、補正後の軌道の時刻をそれぞれ対応づける。各事例で利用できる記録の範囲を先に確認することで、推進剤相当量まで評価できるケースを判断できる。
+
+\section{結論}
+点予測の誤差、方向別の偏り、区間の被覆と幅、運用判断の結果は、比較条件とともに記録する必要がある。Deep Discoverer、はやぶさ、KITTI、公開時系列の実験では、それぞれ観測遅延、参照再構成、補正の適用範囲、校正期間との違いが判断に影響した。UC\_AutoMaiLの複数期間の帳票では、採用モデルの直近値との誤差差、符号付き偏り、区間上下の外れを確認できる。次の軌道事例でも、参照と誤差の定義を固定し、同一の手順でどこまで判断できるかを検証する。
+
+\paragraph{再現資料}
+原稿ディレクトリの \texttt{README.md} に、データ出典、保存済みの実験条件と結果、図の入力と生成手順をまとめた。個別ケースの再実行では各実験の入力識別子とハッシュを参照する。
+
+\input{references.tex}
+\end{document}

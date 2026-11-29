@@ -1,0 +1,478 @@
+{
+  "seed": 20261129,
+  "decision_period_s": 0.1,
+  "actuation_delay_s": 0.25,
+  "synthetic_deceleration_mps2": 5.5,
+  "margin_buffer_m": 0.8,
+  "one_sided_nominal_probability": 0.95,
+  "conditions": {
+    "clean": {
+      "noise_sd_m_mps": [
+        0.25,
+        0.12
+      ],
+      "sensor_age_s": 0.0,
+      "range_bias_m": 0.0,
+      "decision_boundary": {
+        "trials": 320,
+        "lower_bound_covered": 315,
+        "average_margin_error_m": 0.004812254366848448,
+        "margin_rmse_m": 0.15495268542812093
+      },
+      "policies": {
+        "arrival_as_capture": {
+          "retained_trials": 320,
+          "cleared_trials": 320,
+          "contacts": 68,
+          "no_activation_retained": 0,
+          "brake_commands_before_clearance": 175,
+          "median_contact_speed_kmh": 5.065950542652854,
+          "median_stop_margin_m_when_activated": 0.2971697115078342
+        },
+        "timestamp_aligned": {
+          "retained_trials": 320,
+          "cleared_trials": 320,
+          "contacts": 68,
+          "no_activation_retained": 0,
+          "brake_commands_before_clearance": 175,
+          "median_contact_speed_kmh": 5.065950542652854,
+          "median_stop_margin_m_when_activated": 0.2971697115078342
+        },
+        "timestamp_with_uncertainty": {
+          "retained_trials": 320,
+          "cleared_trials": 320,
+          "contacts": 13,
+          "no_activation_retained": 0,
+          "brake_commands_before_clearance": 185,
+          "median_contact_speed_kmh": 5.127254474502837,
+          "median_stop_margin_m_when_activated": 0.5825562974774332
+        }
+      },
+      "fixed_point_buffers_m": {
+        "0.0": {
+          "retained_trials": 320,
+          "cleared_trials": 320,
+          "contacts": 300,
+          "no_activation_retained": 0,
+          "brake_commands_before_clearance": 162,
+          "median_contact_speed_kmh": 8.899345394172473,
+          "median_stop_margin_m_when_activated": -0.5335812521616496
+        },
+        "0.8": {
+          "retained_trials": 320,
+          "cleared_trials": 320,
+          "contacts": 68,
+          "no_activation_retained": 0,
+          "brake_commands_before_clearance": 175,
+          "median_contact_speed_kmh": 5.065950542652854,
+          "median_stop_margin_m_when_activated": 0.2971697115078342
+        },
+        "1.6": {
+          "retained_trials": 320,
+          "cleared_trials": 320,
+          "contacts": 0,
+          "no_activation_retained": 0,
+          "brake_commands_before_clearance": 199,
+          "median_contact_speed_kmh": null,
+          "median_stop_margin_m_when_activated": 1.1328689740808349
+        },
+        "2.0": {
+          "retained_trials": 320,
+          "cleared_trials": 320,
+          "contacts": 0,
+          "no_activation_retained": 0,
+          "brake_commands_before_clearance": 209,
+          "median_contact_speed_kmh": null,
+          "median_stop_margin_m_when_activated": 1.4712223038386991
+        },
+        "2.4": {
+          "retained_trials": 320,
+          "cleared_trials": 320,
+          "contacts": 0,
+          "no_activation_retained": 0,
+          "brake_commands_before_clearance": 216,
+          "median_contact_speed_kmh": null,
+          "median_stop_margin_m_when_activated": 1.9315011519112684
+        },
+        "2.8": {
+          "retained_trials": 320,
+          "cleared_trials": 320,
+          "contacts": 0,
+          "no_activation_retained": 0,
+          "brake_commands_before_clearance": 221,
+          "median_contact_speed_kmh": null,
+          "median_stop_margin_m_when_activated": 2.2722381645732916
+        },
+        "3.2": {
+          "retained_trials": 320,
+          "cleared_trials": 320,
+          "contacts": 0,
+          "no_activation_retained": 0,
+          "brake_commands_before_clearance": 227,
+          "median_contact_speed_kmh": null,
+          "median_stop_margin_m_when_activated": 2.735836376805537
+        },
+        "4.0": {
+          "retained_trials": 320,
+          "cleared_trials": 320,
+          "contacts": 0,
+          "no_activation_retained": 0,
+          "brake_commands_before_clearance": 241,
+          "median_contact_speed_kmh": null,
+          "median_stop_margin_m_when_activated": 3.5237488908521115
+        }
+      }
+    },
+    "noisy": {
+      "noise_sd_m_mps": [
+        1.8,
+        0.7
+      ],
+      "sensor_age_s": 0.0,
+      "range_bias_m": 0.0,
+      "decision_boundary": {
+        "trials": 320,
+        "lower_bound_covered": 315,
+        "average_margin_error_m": -0.020103376325148428,
+        "margin_rmse_m": 0.5745153435195977
+      },
+      "policies": {
+        "arrival_as_capture": {
+          "retained_trials": 320,
+          "cleared_trials": 320,
+          "contacts": 112,
+          "no_activation_retained": 0,
+          "brake_commands_before_clearance": 177,
+          "median_contact_speed_kmh": 7.158935252646055,
+          "median_stop_margin_m_when_activated": 0.2510394648846681
+        },
+        "timestamp_aligned": {
+          "retained_trials": 320,
+          "cleared_trials": 320,
+          "contacts": 112,
+          "no_activation_retained": 0,
+          "brake_commands_before_clearance": 177,
+          "median_contact_speed_kmh": 7.158935252646055,
+          "median_stop_margin_m_when_activated": 0.2510394648846681
+        },
+        "timestamp_with_uncertainty": {
+          "retained_trials": 320,
+          "cleared_trials": 320,
+          "contacts": 4,
+          "no_activation_retained": 0,
+          "brake_commands_before_clearance": 209,
+          "median_contact_speed_kmh": 5.527144515420264,
+          "median_stop_margin_m_when_activated": 1.3856127927309414
+        }
+      },
+      "fixed_point_buffers_m": {
+        "0.0": {
+          "retained_trials": 320,
+          "cleared_trials": 320,
+          "contacts": 229,
+          "no_activation_retained": 0,
+          "brake_commands_before_clearance": 164,
+          "median_contact_speed_kmh": 9.873344111810697,
+          "median_stop_margin_m_when_activated": -0.4843903560033347
+        },
+        "0.8": {
+          "retained_trials": 320,
+          "cleared_trials": 320,
+          "contacts": 112,
+          "no_activation_retained": 0,
+          "brake_commands_before_clearance": 177,
+          "median_contact_speed_kmh": 7.158935252646055,
+          "median_stop_margin_m_when_activated": 0.2510394648846681
+        },
+        "1.6": {
+          "retained_trials": 320,
+          "cleared_trials": 320,
+          "contacts": 11,
+          "no_activation_retained": 0,
+          "brake_commands_before_clearance": 197,
+          "median_contact_speed_kmh": 5.164590117361876,
+          "median_stop_margin_m_when_activated": 1.123111852608785
+        },
+        "2.0": {
+          "retained_trials": 320,
+          "cleared_trials": 320,
+          "contacts": 3,
+          "no_activation_retained": 0,
+          "brake_commands_before_clearance": 210,
+          "median_contact_speed_kmh": 6.373724386818386,
+          "median_stop_margin_m_when_activated": 1.4692330068494899
+        },
+        "2.4": {
+          "retained_trials": 320,
+          "cleared_trials": 320,
+          "contacts": 1,
+          "no_activation_retained": 0,
+          "brake_commands_before_clearance": 216,
+          "median_contact_speed_kmh": 1.5992915476764984,
+          "median_stop_margin_m_when_activated": 1.9601516342280796
+        },
+        "2.8": {
+          "retained_trials": 320,
+          "cleared_trials": 320,
+          "contacts": 0,
+          "no_activation_retained": 0,
+          "brake_commands_before_clearance": 224,
+          "median_contact_speed_kmh": null,
+          "median_stop_margin_m_when_activated": 2.3183032711498592
+        },
+        "3.2": {
+          "retained_trials": 320,
+          "cleared_trials": 320,
+          "contacts": 0,
+          "no_activation_retained": 0,
+          "brake_commands_before_clearance": 229,
+          "median_contact_speed_kmh": null,
+          "median_stop_margin_m_when_activated": 2.808895045428998
+        },
+        "4.0": {
+          "retained_trials": 320,
+          "cleared_trials": 320,
+          "contacts": 0,
+          "no_activation_retained": 0,
+          "brake_commands_before_clearance": 238,
+          "median_contact_speed_kmh": null,
+          "median_stop_margin_m_when_activated": 3.566190168048715
+        }
+      }
+    },
+    "noisy_delayed": {
+      "noise_sd_m_mps": [
+        1.8,
+        0.7
+      ],
+      "sensor_age_s": 0.3,
+      "range_bias_m": 0.0,
+      "decision_boundary": {
+        "trials": 320,
+        "lower_bound_covered": 319,
+        "average_margin_error_m": -0.03292807270504226,
+        "margin_rmse_m": 0.6221359392723392
+      },
+      "policies": {
+        "arrival_as_capture": {
+          "retained_trials": 320,
+          "cleared_trials": 320,
+          "contacts": 320,
+          "no_activation_retained": 0,
+          "brake_commands_before_clearance": 117,
+          "median_contact_speed_kmh": 19.651240003310434,
+          "median_stop_margin_m_when_activated": -2.708834600152753
+        },
+        "timestamp_aligned": {
+          "retained_trials": 320,
+          "cleared_trials": 320,
+          "contacts": 96,
+          "no_activation_retained": 0,
+          "brake_commands_before_clearance": 174,
+          "median_contact_speed_kmh": 8.079091531326707,
+          "median_stop_margin_m_when_activated": 0.3360106996018031
+        },
+        "timestamp_with_uncertainty": {
+          "retained_trials": 320,
+          "cleared_trials": 320,
+          "contacts": 0,
+          "no_activation_retained": 0,
+          "brake_commands_before_clearance": 215,
+          "median_contact_speed_kmh": null,
+          "median_stop_margin_m_when_activated": 1.7991000969933522
+        }
+      },
+      "fixed_point_buffers_m": {
+        "0.0": {
+          "retained_trials": 320,
+          "cleared_trials": 320,
+          "contacts": 234,
+          "no_activation_retained": 0,
+          "brake_commands_before_clearance": 164,
+          "median_contact_speed_kmh": 9.550038827059403,
+          "median_stop_margin_m_when_activated": -0.4686530057719871
+        },
+        "0.8": {
+          "retained_trials": 320,
+          "cleared_trials": 320,
+          "contacts": 96,
+          "no_activation_retained": 0,
+          "brake_commands_before_clearance": 174,
+          "median_contact_speed_kmh": 8.079091531326707,
+          "median_stop_margin_m_when_activated": 0.3360106996018031
+        },
+        "1.6": {
+          "retained_trials": 320,
+          "cleared_trials": 320,
+          "contacts": 17,
+          "no_activation_retained": 0,
+          "brake_commands_before_clearance": 198,
+          "median_contact_speed_kmh": 5.142241982819799,
+          "median_stop_margin_m_when_activated": 1.1746121938196605
+        },
+        "2.0": {
+          "retained_trials": 320,
+          "cleared_trials": 320,
+          "contacts": 4,
+          "no_activation_retained": 0,
+          "brake_commands_before_clearance": 206,
+          "median_contact_speed_kmh": 3.421725537547454,
+          "median_stop_margin_m_when_activated": 1.617016311668885
+        },
+        "2.4": {
+          "retained_trials": 320,
+          "cleared_trials": 320,
+          "contacts": 0,
+          "no_activation_retained": 0,
+          "brake_commands_before_clearance": 219,
+          "median_contact_speed_kmh": null,
+          "median_stop_margin_m_when_activated": 1.9655642618393943
+        },
+        "2.8": {
+          "retained_trials": 320,
+          "cleared_trials": 320,
+          "contacts": 0,
+          "no_activation_retained": 0,
+          "brake_commands_before_clearance": 223,
+          "median_contact_speed_kmh": null,
+          "median_stop_margin_m_when_activated": 2.3376877222960477
+        },
+        "3.2": {
+          "retained_trials": 320,
+          "cleared_trials": 320,
+          "contacts": 0,
+          "no_activation_retained": 0,
+          "brake_commands_before_clearance": 228,
+          "median_contact_speed_kmh": null,
+          "median_stop_margin_m_when_activated": 2.8022484263851135
+        },
+        "4.0": {
+          "retained_trials": 320,
+          "cleared_trials": 320,
+          "contacts": 0,
+          "no_activation_retained": 0,
+          "brake_commands_before_clearance": 237,
+          "median_contact_speed_kmh": null,
+          "median_stop_margin_m_when_activated": 3.5139802569820633
+        }
+      }
+    },
+    "delayed_range_bias": {
+      "noise_sd_m_mps": [
+        1.8,
+        0.7
+      ],
+      "sensor_age_s": 0.3,
+      "range_bias_m": 2.0,
+      "decision_boundary": {
+        "trials": 320,
+        "lower_bound_covered": 60,
+        "average_margin_error_m": 1.9670719272949575,
+        "margin_rmse_m": 2.0628477491356714
+      },
+      "policies": {
+        "arrival_as_capture": {
+          "retained_trials": 320,
+          "cleared_trials": 320,
+          "contacts": 320,
+          "no_activation_retained": 0,
+          "brake_commands_before_clearance": 80,
+          "median_contact_speed_kmh": 25.628300968299428,
+          "median_stop_margin_m_when_activated": -4.607252443065617
+        },
+        "timestamp_aligned": {
+          "retained_trials": 320,
+          "cleared_trials": 320,
+          "contacts": 318,
+          "no_activation_retained": 0,
+          "brake_commands_before_clearance": 139,
+          "median_contact_speed_kmh": 15.391609382792549,
+          "median_stop_margin_m_when_activated": -1.6600528622425061
+        },
+        "timestamp_with_uncertainty": {
+          "retained_trials": 320,
+          "cleared_trials": 320,
+          "contacts": 204,
+          "no_activation_retained": 0,
+          "brake_commands_before_clearance": 166,
+          "median_contact_speed_kmh": 9.211854287399593,
+          "median_stop_margin_m_when_activated": -0.294278782570907
+        }
+      },
+      "fixed_point_buffers_m": {
+        "0.0": {
+          "retained_trials": 320,
+          "cleared_trials": 320,
+          "contacts": 320,
+          "no_activation_retained": 0,
+          "brake_commands_before_clearance": 122,
+          "median_contact_speed_kmh": 18.818767979657913,
+          "median_stop_margin_m_when_activated": -2.484189487637381
+        },
+        "0.8": {
+          "retained_trials": 320,
+          "cleared_trials": 320,
+          "contacts": 318,
+          "no_activation_retained": 0,
+          "brake_commands_before_clearance": 139,
+          "median_contact_speed_kmh": 15.391609382792549,
+          "median_stop_margin_m_when_activated": -1.6600528622425061
+        },
+        "1.6": {
+          "retained_trials": 320,
+          "cleared_trials": 320,
+          "contacts": 290,
+          "no_activation_retained": 0,
+          "brake_commands_before_clearance": 156,
+          "median_contact_speed_kmh": 11.741101571037944,
+          "median_stop_margin_m_when_activated": -0.9046460979270403
+        },
+        "2.0": {
+          "retained_trials": 320,
+          "cleared_trials": 320,
+          "contacts": 234,
+          "no_activation_retained": 0,
+          "brake_commands_before_clearance": 164,
+          "median_contact_speed_kmh": 9.550038827059403,
+          "median_stop_margin_m_when_activated": -0.4686530057719871
+        },
+        "2.4": {
+          "retained_trials": 320,
+          "cleared_trials": 320,
+          "contacts": 165,
+          "no_activation_retained": 0,
+          "brake_commands_before_clearance": 170,
+          "median_contact_speed_kmh": 8.886947278089876,
+          "median_stop_margin_m_when_activated": -0.04157070938345697
+        },
+        "2.8": {
+          "retained_trials": 320,
+          "cleared_trials": 320,
+          "contacts": 96,
+          "no_activation_retained": 0,
+          "brake_commands_before_clearance": 174,
+          "median_contact_speed_kmh": 8.079091531326707,
+          "median_stop_margin_m_when_activated": 0.3360106996018031
+        },
+        "3.2": {
+          "retained_trials": 320,
+          "cleared_trials": 320,
+          "contacts": 45,
+          "no_activation_retained": 0,
+          "brake_commands_before_clearance": 188,
+          "median_contact_speed_kmh": 6.5496066372065815,
+          "median_stop_margin_m_when_activated": 0.7724375421972276
+        },
+        "4.0": {
+          "retained_trials": 320,
+          "cleared_trials": 320,
+          "contacts": 4,
+          "no_activation_retained": 0,
+          "brake_commands_before_clearance": 206,
+          "median_contact_speed_kmh": 3.421725537547454,
+          "median_stop_margin_m_when_activated": 1.617016311668885
+        }
+      }
+    }
+  }
+}

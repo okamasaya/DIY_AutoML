@@ -1,0 +1,222 @@
+{
+  "seed": 20261130,
+  "trials_per_scene": 64,
+  "scenes": {
+    "steady_lead": {
+      "emergency_only": {
+        "trials": 64,
+        "contacts": 0,
+        "emergency_entries": 0,
+        "covered": 7389,
+        "coverage_total": 7488,
+        "median_contact_relative_speed_kmh": null,
+        "median_min_gap_m": 13.699385221941945,
+        "median_last_gap_m": 13.82795345818083,
+        "median_peak_decel_mps2": 0.07693378372054482,
+        "median_peak_jerk_mps3": 1.0,
+        "median_lowest_speed_kmh": 40.000000014488066
+      },
+      "progressive": {
+        "trials": 64,
+        "contacts": 0,
+        "emergency_entries": 0,
+        "covered": 7389,
+        "coverage_total": 7488,
+        "median_contact_relative_speed_kmh": null,
+        "median_min_gap_m": 13.699385221941945,
+        "median_last_gap_m": 13.82795345818083,
+        "median_peak_decel_mps2": 0.07693378372054482,
+        "median_peak_jerk_mps3": 1.0,
+        "median_lowest_speed_kmh": 40.000000014488066
+      },
+      "progressive_guarded": {
+        "trials": 64,
+        "contacts": 0,
+        "emergency_entries": 59,
+        "covered": 7488,
+        "coverage_total": 7488,
+        "median_contact_relative_speed_kmh": null,
+        "median_min_gap_m": 13.708274317103044,
+        "median_last_gap_m": 126.93550606515376,
+        "median_peak_decel_mps2": 5.5,
+        "median_peak_jerk_mps3": 8.000000000000002,
+        "median_lowest_speed_kmh": 0.0
+      },
+      "progressive_confirmed": {
+        "trials": 64,
+        "contacts": 0,
+        "emergency_entries": 55,
+        "covered": 7488,
+        "coverage_total": 7488,
+        "median_contact_relative_speed_kmh": null,
+        "median_min_gap_m": 13.699533060504777,
+        "median_last_gap_m": 78.086831966978,
+        "median_peak_decel_mps2": 5.5,
+        "median_peak_jerk_mps3": 8.000000000000002,
+        "median_lowest_speed_kmh": 0.0
+      }
+    },
+    "lead_brakes": {
+      "emergency_only": {
+        "trials": 64,
+        "contacts": 64,
+        "emergency_entries": 64,
+        "covered": 1514,
+        "coverage_total": 1942,
+        "median_contact_relative_speed_kmh": 30.14523178305459,
+        "median_min_gap_m": 0.0,
+        "median_last_gap_m": 0.0,
+        "median_peak_decel_mps2": 5.5,
+        "median_peak_jerk_mps3": 8.000000000000002,
+        "median_lowest_speed_kmh": 30.14523178305459
+      },
+      "progressive": {
+        "trials": 64,
+        "contacts": 64,
+        "emergency_entries": 64,
+        "covered": 1538,
+        "coverage_total": 1973,
+        "median_contact_relative_speed_kmh": 27.85322544991287,
+        "median_min_gap_m": 0.0,
+        "median_last_gap_m": 0.0,
+        "median_peak_decel_mps2": 5.5,
+        "median_peak_jerk_mps3": 8.000000000000002,
+        "median_lowest_speed_kmh": 27.85322544991287
+      },
+      "progressive_guarded": {
+        "trials": 64,
+        "contacts": 0,
+        "emergency_entries": 64,
+        "covered": 1728,
+        "coverage_total": 1728,
+        "median_contact_relative_speed_kmh": null,
+        "median_min_gap_m": 15.422285770148104,
+        "median_last_gap_m": 15.603910097545954,
+        "median_peak_decel_mps2": 5.5,
+        "median_peak_jerk_mps3": 8.000000000000002,
+        "median_lowest_speed_kmh": 0.0
+      },
+      "progressive_confirmed": {
+        "trials": 64,
+        "contacts": 1,
+        "emergency_entries": 64,
+        "covered": 2360,
+        "coverage_total": 2360,
+        "median_contact_relative_speed_kmh": 4.467922255321622,
+        "median_min_gap_m": 1.9386285516410453,
+        "median_last_gap_m": 1.9386285516410453,
+        "median_peak_decel_mps2": 5.5,
+        "median_peak_jerk_mps3": 8.000000000000002,
+        "median_lowest_speed_kmh": 0.0
+      }
+    },
+    "weak_braking_and_bias": {
+      "emergency_only": {
+        "trials": 64,
+        "contacts": 64,
+        "emergency_entries": 64,
+        "covered": 46,
+        "coverage_total": 1736,
+        "median_contact_relative_speed_kmh": 35.057942180969015,
+        "median_min_gap_m": 0.0,
+        "median_last_gap_m": 0.0,
+        "median_peak_decel_mps2": 3.575,
+        "median_peak_jerk_mps3": 8.000000000000002,
+        "median_lowest_speed_kmh": 35.61810316755372
+      },
+      "progressive": {
+        "trials": 64,
+        "contacts": 64,
+        "emergency_entries": 64,
+        "covered": 46,
+        "coverage_total": 1766,
+        "median_contact_relative_speed_kmh": 33.409068434754516,
+        "median_min_gap_m": 0.0,
+        "median_last_gap_m": 0.0,
+        "median_peak_decel_mps2": 3.575,
+        "median_peak_jerk_mps3": 8.000000000000002,
+        "median_lowest_speed_kmh": 33.644186425920516
+      },
+      "progressive_guarded": {
+        "trials": 64,
+        "contacts": 0,
+        "emergency_entries": 64,
+        "covered": 1799,
+        "coverage_total": 2263,
+        "median_contact_relative_speed_kmh": null,
+        "median_min_gap_m": 7.758198018949198,
+        "median_last_gap_m": 7.758198018949198,
+        "median_peak_decel_mps2": 3.575,
+        "median_peak_jerk_mps3": 8.000000000000002,
+        "median_lowest_speed_kmh": 0.0
+      },
+      "progressive_confirmed": {
+        "trials": 64,
+        "contacts": 53,
+        "emergency_entries": 64,
+        "covered": 1604,
+        "coverage_total": 2039,
+        "median_contact_relative_speed_kmh": 21.57572629016726,
+        "median_min_gap_m": 0.0,
+        "median_last_gap_m": 0.0,
+        "median_peak_decel_mps2": 3.575,
+        "median_peak_jerk_mps3": 8.000000000000002,
+        "median_lowest_speed_kmh": 21.240801591769326
+      }
+    },
+    "late_observation": {
+      "emergency_only": {
+        "trials": 64,
+        "contacts": 64,
+        "emergency_entries": 64,
+        "covered": 22,
+        "coverage_total": 234,
+        "median_contact_relative_speed_kmh": 39.67474206099702,
+        "median_min_gap_m": 0.0,
+        "median_last_gap_m": 0.0,
+        "median_peak_decel_mps2": 1.5389923142832669,
+        "median_peak_jerk_mps3": 8.0,
+        "median_lowest_speed_kmh": 39.56199877618635
+      },
+      "progressive": {
+        "trials": 64,
+        "contacts": 64,
+        "emergency_entries": 64,
+        "covered": 22,
+        "coverage_total": 234,
+        "median_contact_relative_speed_kmh": 39.67474206099702,
+        "median_min_gap_m": 0.0,
+        "median_last_gap_m": 0.0,
+        "median_peak_decel_mps2": 1.5389923142832669,
+        "median_peak_jerk_mps3": 8.0,
+        "median_lowest_speed_kmh": 39.56199877618635
+      },
+      "progressive_guarded": {
+        "trials": 64,
+        "contacts": 64,
+        "emergency_entries": 64,
+        "covered": 222,
+        "coverage_total": 234,
+        "median_contact_relative_speed_kmh": 39.67474206099702,
+        "median_min_gap_m": 0.0,
+        "median_last_gap_m": 0.0,
+        "median_peak_decel_mps2": 1.5389923142832669,
+        "median_peak_jerk_mps3": 8.0,
+        "median_lowest_speed_kmh": 39.56199877618635
+      },
+      "progressive_confirmed": {
+        "trials": 64,
+        "contacts": 64,
+        "emergency_entries": 64,
+        "covered": 222,
+        "coverage_total": 234,
+        "median_contact_relative_speed_kmh": 39.67474206099702,
+        "median_min_gap_m": 0.0,
+        "median_last_gap_m": 0.0,
+        "median_peak_decel_mps2": 1.5389923142832669,
+        "median_peak_jerk_mps3": 8.0,
+        "median_lowest_speed_kmh": 39.56199877618635
+      }
+    }
+  }
+}

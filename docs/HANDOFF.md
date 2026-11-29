@@ -1,6 +1,8 @@
 # 引継ぎと再開の入口
 
-更新日：2026-11-28（日本時間）
+更新日：2026-11-29（日本時間）
+
+軌跡推定と時系列予測の知見をFull Paper、図付きのLetter、Zenn・DEV Community向け下書きにまとめた。深海探査機、はやぶさ、KITTI、合成の停止判断、AirPassengersの出典と再現手順を原稿と一緒にたどれる。次の軌道実験は、過去のISSリブースト1件について参照データの種類と時刻を確認するところから始める。 [論文・投稿原稿・資料一覧](papers/DIY_AutoML_Evaluation_Synthesis_20261129/README.md)
 
 **配布名はUC_AutoMaiL、pipでは `uc-automail`。** 次の配布候補は `0.4.1a1`。EKFの1ステップ処理、制御入力と拡張した診断を収録し、新規のWindows環境でwheelとソース配布物を試用した。TestPyPIに公開済みの `0.4.1a0` は配布物の再取得とSHA-256の照合まで完了している。 [配布候補からの再開手順](../PyPI/README.md#検証済みの配布候補から再開する) · [TestPyPIの公開版](https://test.pypi.org/project/uc-automail/0.4.1a0/)
 

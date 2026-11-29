@@ -20,6 +20,15 @@ from .data_extract import extract_data
 
 if _TYPE_CHECKING:
     from .kalman_workflow import kalman_track_csv as kalman_track_csv
+    from .local_level import local_level_filter as local_level_filter
+    from .series_forecast import forecast_series as forecast_series
+    from .series_forecast_workflow import forecast_series_csv as forecast_series_csv
+    from .series_horizons import forecast_horizons as forecast_horizons
+    from .series_horizons_workflow import forecast_horizons_csv as forecast_horizons_csv
+    from .series_backtest import backtest_series as backtest_series
+    from .series_backtest import backtest_horizons as backtest_horizons
+    from .series_backtest_workflow import backtest_series_csv as backtest_series_csv
+    from .series_backtest_workflow import backtest_horizons_csv as backtest_horizons_csv
     from .extended_kalman import ExtendedKalmanFilter as ExtendedKalmanFilter
     from .extended_kalman import extended_kalman_filter as extended_kalman_filter
     from .unscented_kalman import unscented_kalman_filter as unscented_kalman_filter
@@ -30,10 +39,21 @@ if _TYPE_CHECKING:
     from .kinematic_fit import add_quantization_covariance as add_quantization_covariance
     from .kinematic_fit import fit_linear_constraints as fit_linear_constraints
     from .kinematic_fit import propagate_covariance as propagate_covariance
+    from .longitudinal_feedback import LongitudinalScenario as LongitudinalScenario
+    from .longitudinal_feedback import simulate_longitudinal_feedback as simulate_longitudinal_feedback
 
 # Optional workflows load their implementation on first use.
 _ON_DEMAND_EXPORTS = {
     "kalman_track_csv": ".kalman_workflow",
+    "local_level_filter": ".local_level",
+    "forecast_series": ".series_forecast",
+    "forecast_series_csv": ".series_forecast_workflow",
+    "forecast_horizons": ".series_horizons",
+    "forecast_horizons_csv": ".series_horizons_workflow",
+    "backtest_series": ".series_backtest",
+    "backtest_series_csv": ".series_backtest_workflow",
+    "backtest_horizons": ".series_backtest",
+    "backtest_horizons_csv": ".series_backtest_workflow",
     "ExtendedKalmanFilter": ".extended_kalman",
     "extended_kalman_filter": ".extended_kalman",
     "unscented_kalman_filter": ".unscented_kalman",
@@ -44,6 +64,8 @@ _ON_DEMAND_EXPORTS = {
     "add_quantization_covariance": ".kinematic_fit",
     "fit_linear_constraints": ".kinematic_fit",
     "propagate_covariance": ".kinematic_fit",
+    "LongitudinalScenario": ".longitudinal_feedback",
+    "simulate_longitudinal_feedback": ".longitudinal_feedback",
 }
 __all__ = [
     "run_csv", "select_csv", "repeat_clustering_csv", "repeat_deep_learning_csv",

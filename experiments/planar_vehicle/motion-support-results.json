@@ -1,0 +1,520 @@
+{
+  "pose_archives_sha256": {
+    "data_odometry_poses.zip": "a969190799bb3fc4a15f5f0675b1ee6b7067292599b3269bdafc1e5ba883b9e1",
+    "data_odometry_calib.zip": "fa45d2bbff828776e6df689b161415fb7cd719345454b6d3567c2ff81fa4d075"
+  },
+  "support": {
+    "speed_tolerance_mps": 2.0,
+    "yaw_rate_tolerance_degps": 10.0,
+    "min_neighbors": 5,
+    "calibration": {
+      "04": {
+        "archive": "https://s3.eu-central-1.amazonaws.com/avg-kitti/raw_data/2011_09_30_drive_0016/2011_09_30_drive_0016_sync.zip",
+        "sequence": "04",
+        "window": [
+          60,
+          84
+        ],
+        "sha256": {
+          "0000000060.bin": "4b23c0cc504b517ef3028344c0d6a3cffe999802a64614367c3124434dbb8f62",
+          "0000000061.bin": "dbb9682083b907670940a6a8ada53fbe160902096e5d4b3d1861b8f84fb92e34",
+          "0000000062.bin": "e1fc75d918f0045debd895eaf3a05f91de58b7fe1dc2e7b0060f65d8a4f3c4d4",
+          "0000000063.bin": "bfb0ffab77f71d0691fc6e82b47a21e6018ddfdb52ee2f242c6dfb8e42febea5",
+          "0000000064.bin": "dee40d76e659e882bca9fff8fe74c1b457a45b242722b29b3bc2a3f42e514243",
+          "0000000065.bin": "7cbc323de2507bba1318a0a8fb10feda1c7728d0893aea186581e29f6661c492",
+          "0000000066.bin": "e305d5dc7c1ca63c53b484d7d5e233736a61d217c23232ae9b3010426d9c9d4a",
+          "0000000067.bin": "47983c96eb56021e437b69e500fc4639456ae79f7cf2d65ac041f55f1a330215",
+          "0000000068.bin": "8405872af8ae7d8206a1c53ba2a074b2dbca4116dadac6e37e5252517857172d",
+          "0000000069.bin": "ebadc69c980415a64cb577bc42574cb50a95a639b6980b9c56de7de7b52625ae",
+          "0000000070.bin": "9372013b227966a149d65794945d6eb0a431b88221d4158ea108a58a2051c50b",
+          "0000000071.bin": "87de4a774fa82907edd5228b1343e703b31e687ff7bec8a57d07a6a7af0aedc8",
+          "0000000072.bin": "1fc94d5af94fa35ba257818c3041b7ac5ada25a7b1874e2d0865419b73f53a9c",
+          "0000000073.bin": "d921dd7924632f3512f9ead445ebffda5452b617fb9a60e7113303d2a1736b7b",
+          "0000000074.bin": "97d501f99defcb26bb0064d0e34048fb07855a1e7b5e944c37b8335b09f13cd3",
+          "0000000075.bin": "bec78c4b4e8d345a405b74a923a7e7540aa00543c5a65777d0ecb37147b0dff2",
+          "0000000076.bin": "b9501da8797b5a977a728ca3e27e4071deea2f36cd3080c3eb258097a7ec59ae",
+          "0000000077.bin": "4a64835cec0fec61f222da42e46a288d521de9304b2f9803e2db5e69a074b1b3",
+          "0000000078.bin": "872bf6c490c5709baefa448667ad4ff226bd0656c1609d05d1b3662791c97a9c",
+          "0000000079.bin": "664aeffc41699b312b6e9c641f830659393cc845046b608861c3efbfd23de02c",
+          "0000000080.bin": "3f18b7228b69e0ce2c67c70a8696ed0194e019d967653e958212edf826c0ba7a",
+          "0000000081.bin": "616b99800942b79614f5ff0c7f5ff2984e25b78a9b48596f3fb72fe74d82a462",
+          "0000000082.bin": "09593063bb566acd20ea1a1c86be22627d97d4fa65d613f63ac5f44e3de4655a",
+          "0000000083.bin": "fbf7420d8b5341c10d1c6fd738d122f2d8e99623f78077780454c69b7f98d51a",
+          "0000000084.bin": "6e70626730327109f0ceb12ad88e6155cd6922289651283bf50fc3c55d56fae7",
+          "camera-times.txt": "17a9c18878f9e77a79b850508bdc28dee77e61d4c6c54925069180c6f583570f",
+          "lidar-start.txt": "876427913e1cf8915006c8f9e6037cd6610633e4d137d14f2b054fa4e4b6d8ac",
+          "lidar-end.txt": "9db0c564a42a6f7ad426c5874fea37567b37043a9f94c1f4e96dcbfe3837804c"
+        }
+      },
+      "05": {
+        "archive": "https://s3.eu-central-1.amazonaws.com/avg-kitti/raw_data/2011_09_30_drive_0018/2011_09_30_drive_0018_sync.zip",
+        "sequence": "05",
+        "window": [
+          110,
+          146
+        ],
+        "sha256": {
+          "0000000110.bin": "90eec1dfaad97e8f72ad9685decc8c6d174bb40ae9e1477e29308b7bc2d51da4",
+          "0000000111.bin": "94d754a34a57caaf017064d9b3311db34efe02d24cfb463eb0f24cdd5f63d67e",
+          "0000000112.bin": "00583d45c46911146da3f89654f6475f70dc476c63e514ee27a4624b500db606",
+          "0000000113.bin": "07a6b9e3898101f720c937a60a3f3db839ac8543a80869194cda742686c67673",
+          "0000000114.bin": "a27accd1d9f54683215819a0205636b1ac624b2238c426ccd62ac0cc312f24d5",
+          "0000000115.bin": "213948bd8c54c925aca7eb9f3b3c36e95e586b52ee8d9d64056c4fc4aeb12b2d",
+          "0000000116.bin": "3202767186804ef01c66b64d30e35cbb1e275da635c0fb0d12eb5bb1b5640fc7",
+          "0000000117.bin": "4ffa63afa0ae6b66d6f5e0c423dd953c2467f429d936b6086afa102c5f44986e",
+          "0000000118.bin": "6dae69b592a08ac93c210fad66f96979c0d34bc5645e4082a8883391d9ebc410",
+          "0000000119.bin": "f405de38542d9174432fa48408c6ebb05bbc7e503dcfb5b8ac3abdde55fa571b",
+          "0000000120.bin": "27f9892ce6ce0aa94576f26a734e954416f24a165418646fe582cae963ddbb9d",
+          "0000000121.bin": "023bc9e2d8a4f1745204401c705247e089e51fa17e7b4da7e46a5a65aa99a49e",
+          "0000000122.bin": "36a641b07393f5ad8fb6e30129ed10ae49807373a5cecf683da3c4c45360be6c",
+          "0000000123.bin": "f32962467bc77b221627bd6ff2890613415cb420bdcabe57c2a00aba26c86461",
+          "0000000124.bin": "9eefa6b1bb8423b49510a5921dbe0d31f19b275378318fa9ede4d0e6973fef66",
+          "0000000125.bin": "2b4de7fecc5db4dc4227e7f76aa9ced601f138aa5cf8a7b3456d683ca740a264",
+          "0000000126.bin": "b1e9f738b9ec87b00758fb6b502b73c7dee81418256c6dfaf09ed9f454248aa8",
+          "0000000127.bin": "d4840b7083079de485fd1b552a08f76d12723a09fe945daf4af2626836ced393",
+          "0000000128.bin": "db93712777d12059e0ad35bdb10b7b725d902b6272869737983c2d9ea8ce3a22",
+          "0000000129.bin": "bec22b71ee22c05898b31396eedbe9ec719cd71016a4d24ac7a085ca535e6ae3",
+          "0000000130.bin": "8f6be880928ceea383a05bd0b39c01c86a9f19138a37efb22719506eec0734ce",
+          "0000000131.bin": "e2b866a9e553a2a749c8fdfb0e50bb501fddec1d078862a25b5882e470b491e7",
+          "0000000132.bin": "cda166af4ea8bbf83f8adee073fb2cf3a71fda140965fd9aa78e1c3576f3cd49",
+          "0000000133.bin": "fa1d636e549919767822baef90dfe5145b075c103c28889faf5309d5371ee2fe",
+          "0000000134.bin": "02c9586cd5b7e68d07e0f55640ac2aa18c106920ab8b54f497da8053f9540adb",
+          "0000000135.bin": "58fae8d692a9dcc777685d5fcacc1fbc07c0219572cf63bb5a591df0b426bcd4",
+          "0000000136.bin": "8aba61f904b8f0865ce1c2316f564c60c5f4abc30ba96fad056b5ed36d5d78cd",
+          "0000000137.bin": "6007e4cca385af73e0d9f06ead73bff9a00dfe786d9522713dfec98f450aa018",
+          "0000000138.bin": "4cee43105ba8465a7b7ec177011ec998273ee233f9ed65c0bceee85d94604346",
+          "0000000139.bin": "aab21868a84ea2fd7b40bb35722560f9729302ec2d203f82884891955fb29838",
+          "0000000140.bin": "ad4810305756ddebe6628840c2755f195a78083dac4bda111a95816db7108e55",
+          "0000000141.bin": "92c5da4f6384adb108121a84933f6b533eef46b57adbce8aaf359d5015daf3d6",
+          "0000000142.bin": "df03b18a5e4a2485f3742757e50c5d1e1acc80234fa79239522de9569d539647",
+          "0000000143.bin": "d0f3473979670de9907a5b85dfe57bed44b89928d10d993f44e5f3f01d13bbee",
+          "0000000144.bin": "9dc62b634761d2d81589beb78edab1061cdfce666822c688016444e9fedc6012",
+          "0000000145.bin": "12dcbfc46d43417e6456ebacaca0cdef60003a68a3c28f9a1dba5728ec1c3e9c",
+          "0000000146.bin": "879138e145c2a3d5c2e185a254f76d61db4d52b6f6cdfb1596a09136e4e0f4ee",
+          "camera-times.txt": "5f8e6c3caacf7ec04fbeb6461a181af218ad6a5e0b1361f5d3956f253085fa93",
+          "lidar-start.txt": "cfe9724a8024a3cb080ae1acdf3364e6f2b4d001c3ea6178e3b4a0ef758d26cc",
+          "lidar-end.txt": "7a1b8e4cf1952fb61a49c9efa277be38c7961beed2eb8d65d243558bd17ec3e8"
+        }
+      },
+      "06": {
+        "archive": "https://s3.eu-central-1.amazonaws.com/avg-kitti/raw_data/2011_09_30_drive_0020/2011_09_30_drive_0020_sync.zip",
+        "sequence": "06",
+        "window": [
+          280,
+          304
+        ],
+        "sha256": {
+          "0000000280.bin": "b9b40e24accfe4969bc8863190b6665f2f64c3f20d4fd9202fa7fb6926757a60",
+          "0000000281.bin": "dd4d8cd546e99def386a656501467a6ae0f4ba80523e234360e18b38f15628bb",
+          "0000000282.bin": "5f587cd65d38047777eb42cf7d499036e6e7d942d275cf887543229d46163ab8",
+          "0000000283.bin": "26451315ab3a99ab958d5dc33e462277997f4d0250061fe0f1d48b5c4d54c128",
+          "0000000284.bin": "fdf3ba4883ce46366fb5f5009cb78f35e5d96b4b7e185b2716b8f94538d1e901",
+          "0000000285.bin": "a2ce498479eeae159a5d221481730ef060767cc0d706ab677332b7ee4d0afadb",
+          "0000000286.bin": "b843a0ad6423b49271f2e5425cbdf2b1084f5976673c56237ad2d95657746124",
+          "0000000287.bin": "5697c33e5c4280f207d2a10cd5cc6b9862346a3e94c0463f0b424fc8f2da2323",
+          "0000000288.bin": "f432f2a8c2eefc3baaf736cd9c6b01db01d4e4720a9091fdf14d776803ab6eca",
+          "0000000289.bin": "3f09c7b2459fdbab2c6741b2e67454ce0546822f2744f0dbcce0e33cd352de26",
+          "0000000290.bin": "f0a8a142a8ed95faec98b09f16dd70a87e6f91a0e542f9186353f8e6f8cac03e",
+          "0000000291.bin": "4fc1cc0a52bb535ba2d8f2604e51067a38fec28c5b66dc2612c5070c60b025a2",
+          "0000000292.bin": "b5a58a30f5ac56f871ae2ac40435a29b9c17959ec38f7b302fed95afb90d75c2",
+          "0000000293.bin": "d6919867e932721bbae7f8ac556dfe250b1743f3819078a3a152f2d4ce27594e",
+          "0000000294.bin": "2d738cce6b91ebeb9712f3670a0ff53a5973348a6c26b829b2e75ed2825588d7",
+          "0000000295.bin": "14bb487dc065a23fd6b253d4570fa0d79d005e18150e3de12aea776c01d93cf4",
+          "0000000296.bin": "41a59c4c608b57a1ed07d9eb49175e48476185bb9512c438021db8a976fc5a69",
+          "0000000297.bin": "1766e4adf865bd8a20ac6da19b53f18e65610ce9c36961e20712352c276e5a3c",
+          "0000000298.bin": "e9f098836c653a86d437b066a2fcdba1afab5a1c000eeca03d20b26d4a356bb9",
+          "0000000299.bin": "610e808c933a2db1c018ba573335460d007888cafec1d6902402cb143a201e72",
+          "0000000300.bin": "8cf637048f2a4d3c7e6e16bf25090a1223ae8795b60d8e56f253f24113266830",
+          "0000000301.bin": "3cc20fcaa026d2f5f71eec0d84ab8c1195c0d30bb02f959572c2d8579079eb71",
+          "0000000302.bin": "27541752c3dc80ae8f7794ce2000488f14152fd07bc7d3fc8e4a8bc01e09fd7c",
+          "0000000303.bin": "3f5047fbeeccb6e597bcfe2aa52ace3703dddf02388e1a14c702dd2d8f346413",
+          "0000000304.bin": "c4a747b219d3d5c31ae551497a51cef39cf25b7b5eacf18c40c51aa50ece2550",
+          "camera-times.txt": "d4b8d2b3f71e297ef32ed15e291d2dd3c963ce0207a1afd9246a924a9c8db056",
+          "lidar-start.txt": "a2619f91f321012acf6882c62e0e7941671960789de73603e4bbaa0adf9aaef6",
+          "lidar-end.txt": "e7bf938df4c683cf6fce0580c589aa885cdf8de2d3a35cd81f8fbc74431cbd6f"
+        }
+      },
+      "07": {
+        "archive": "https://s3.eu-central-1.amazonaws.com/avg-kitti/raw_data/2011_09_30_drive_0027/2011_09_30_drive_0027_sync.zip",
+        "sequence": "07",
+        "window": [
+          145,
+          181
+        ],
+        "sha256": {
+          "0000000145.bin": "364bedcb7d867c27527deb330626a9115ffcaeeb4030af18039302821e2ea866",
+          "0000000146.bin": "71f70ec10c25bbd622669cb19448b3c89088e13bd06ed612a0cde866b96ba6d9",
+          "0000000147.bin": "0b4ceb606344a798520af2834c6baae43a28b04e40ac64cc740829e8ccd41b65",
+          "0000000148.bin": "634a84a9945d89edfd65ac0ec13230efa9571e0d5e2184200f9a5e9be3d36311",
+          "0000000149.bin": "1b079d300fc8fbd1105a9de3b14e9b07f0a503fb53a50e0a2d44a721f8dbd7f5",
+          "0000000150.bin": "71e87685dd5a781c46faebf83a46cac3821457e95f3c250bfa85d62082995e95",
+          "0000000151.bin": "4794be0b7d4e92bc6d1a64347c119c94e18db975295ae88c41465fd20c3dfe11",
+          "0000000152.bin": "24f7bf29489bb2ece6b8e34365063758354d0e046bf5fa23ca50b323af889246",
+          "0000000153.bin": "80ec218541c5b2b7ff578b446802d415af76878ac476df68f33f497f6774230e",
+          "0000000154.bin": "8892c016e524064a27713eeb05c1204ab428d58b6a537971fcace79ed85302f9",
+          "0000000155.bin": "a5e9ffebefa9933b0ca52047cb375e979542f723d85edb37e74ed79c625f751c",
+          "0000000156.bin": "1b2f378a156c8d49aa411801cbc51480e38fd1070288ec09c977d0e77c985803",
+          "0000000157.bin": "547d78710290bebc77e4360571197c4a00467737a081f6edfac49767c665670e",
+          "0000000158.bin": "406aa07e99c333325eb834fad7c04a12081fecc68947ca110d9e82c4c1e7c12d",
+          "0000000159.bin": "02765dcb0ad4b75a0bca3ac8a723eb0d10c53b7a0144068a9199085bb13d58ec",
+          "0000000160.bin": "caf93c4be78cb72fd8e245fe90b5740d41862da5fb6df68744c13e3bf16f268c",
+          "0000000161.bin": "9659bba3ff054ea7b195be47fc1d790d07189072cd77bc27e9644b5af1829002",
+          "0000000162.bin": "db2daa3de1d431aa53c166b7a8fc330186da159d600beb96927640e69c631a23",
+          "0000000163.bin": "f2a176bcacbdee4a3363520b4f7b4d83fe9857886b1a8c7b8dc59e874f761c53",
+          "0000000164.bin": "d0c453492d3cebef04ba91e41113b434e3b0af0c16e21c8b1c65e87ba5c6f0ce",
+          "0000000165.bin": "8a64728eb2354c4f421c23242aeede92f3f30e242bdf2a01a4253371a92a27ac",
+          "0000000166.bin": "747e5798aff63a3ffb8c4797cbad06a81690e028fe429a71d51fb63846cf4e8e",
+          "0000000167.bin": "40a360cfeb15376b4e839634de1be8908f02bbc79c7b0387cdc8ecab8766c740",
+          "0000000168.bin": "000293d2060735d28e52f970be6b4690e811bf3e51a863abfcb31b19a7a096aa",
+          "0000000169.bin": "78e85280f09379ae0631f6824884bb1d65fa3f905ecb5f1f9218712a2eb3e94f",
+          "0000000170.bin": "c87dd86b197c2a82c15e616480ffcd9215db84a05fbe4e0d56b08853af17f65e",
+          "0000000171.bin": "8da57ed460966ebaa58119158c9dc5b585c0e1692e6d6c305eaff600ac7543b0",
+          "0000000172.bin": "524383d26027f10a55083ef27d09b44670996411e69acfda3eb3790a2e8f8e17",
+          "0000000173.bin": "a2833d753b849dafaa93f9edc6135c09ec9c239a26a485c71e8bfea2512cdec2",
+          "0000000174.bin": "2935f8150e682bd6b198eab8a6bd1a1bfb5162a8a99943d3c1ab46c16a07192a",
+          "0000000175.bin": "653a63e9f69f855840e8ce7978a8e5f4eae59a488f4048bbf367287f916061d0",
+          "0000000176.bin": "37ffadf6a101f5e7ab74a77c9cde9f57c413be6db53dadf58c2e1fc358a1638b",
+          "0000000177.bin": "3e645eb824cce121f72d95a381ed099191f07fb8aca590bc54e385c33c60ec01",
+          "0000000178.bin": "2706071cfbdf441ad85a32ad00d09b0bb070d4a06b40bd82773f9757c87d7003",
+          "0000000179.bin": "70068ace2413071086932fc197aa8a402152ba8b8d71d00479ba4db9e7edea26",
+          "0000000180.bin": "022bb74a5e9fcec06dd4d3cae9b7e0b1b69f847acbb8698b1a1ead7e41fe685a",
+          "0000000181.bin": "103e92ace57579dd419afdb545e76a81420c199df8f30d001e2a64f3104096a0",
+          "camera-times.txt": "2ef09866fd9b64fbf4e88f2c030e7d5b9d3efc72bd9ed7e275847f4962916062",
+          "lidar-start.txt": "82a717b547e98904db456f94332764c032da44834e6cdd1a8c1c345a0be96367",
+          "lidar-end.txt": "91803d21b00a90536deffc37031bcb47a34dc443086413231bd0379c167e3625"
+        }
+      }
+    },
+    "audit": {
+      "09": {
+        "raw_inputs": {
+          "archive": "https://s3.eu-central-1.amazonaws.com/avg-kitti/raw_data/2011_09_30_drive_0033/2011_09_30_drive_0033_sync.zip",
+          "sequence": "09",
+          "window": [
+            600,
+            624
+          ],
+          "sha256": {
+            "0000000600.bin": "7c4a443f71c86d45e005da95dde68af64710e8159aeb903d10844df83c9f2e15",
+            "0000000601.bin": "befda57635ee5b9ea6ccc67d24d658a42163b2a565ecb0971c1514ed81f5cd76",
+            "0000000602.bin": "c4adcb5f04fadd251d2cc68ba8730a900a53cb8264fedb9a37fc40ecd89f0f13",
+            "0000000603.bin": "c167fe639145cfc45a9be14e50aa43a3b36bb222aee49b3a03efea9fe5237c16",
+            "0000000604.bin": "de55a92fae97892f49e15489fe1836c0f6489e676de4be7271c2959f8b0c1a68",
+            "0000000605.bin": "98bdd565b53fa6ac07a4c09f4787467465f3c256986fb9a375f5d602d08e536d",
+            "0000000606.bin": "7e4172f0d13317510f7f450c798b2b87749808d704dcb1a58bbb1d538c294dcf",
+            "0000000607.bin": "609167f41ad0fe9d6fe6805490e55ad9bf325afe51af0402e0237ef335b6530a",
+            "0000000608.bin": "ecf5883ae7ac54c0ceafd7d89854f9f679ed3017f41abb2d208f05a09bd911b7",
+            "0000000609.bin": "6bbe2475d8d7fbaf4dcde5281339239a5f36be25a7ef5a8f526a81ee9d646f1c",
+            "0000000610.bin": "0416cd8c42f2bd92b3b5335d536430e41fdd7b9e78e1630ae58a63458cc7c800",
+            "0000000611.bin": "9ebf95351114f884ee3af6f4bcb156531168b5b86f7d9bcea55aec396178cc7c",
+            "0000000612.bin": "ce22863ede1d3715a0753924bd84aa0c284314acb5e9677b8448f13f9629389b",
+            "0000000613.bin": "3a02161db050c9d7f534dadafffa357d5c9a39947ac36c69d21d23147acd070f",
+            "0000000614.bin": "bcb3592a7a239e7490653334419aabf3093f425050db17354f74f7cf93efd21e",
+            "0000000615.bin": "e49164573018bc6058c63b3f08a58716df22027bd5e629d460ba7b7a7f032a47",
+            "0000000616.bin": "e2b6f81ccdf0be88e7358113797ef2b48a24857f582c69ef69d0fe9471efeb64",
+            "0000000617.bin": "910d00b9675000c62053ddb03773d79e31cb667e166d050738aec03bf1b8d18c",
+            "0000000618.bin": "927952facd62f5450471edf45492fc9fb5a7780320e134020b8e190b6b167e2f",
+            "0000000619.bin": "fba8ee3548b0cf5ffc3de46f1130db19ddd41a782ca42ade663b8bc350e29630",
+            "0000000620.bin": "1fb6cd92604adb94c502d3cd7a87c6f8fe5081a5cf20b89c0f76ee4a0fb4e472",
+            "0000000621.bin": "7bfa3509b81af34003a7dbc61b261512445586f7370ecc4cdcef8b51cf5ba7fe",
+            "0000000622.bin": "cbd6a7fa5f7e5438fe2f93e4e4c6b3474ab1e84240a418af5a4f8039f0cb3d66",
+            "0000000623.bin": "98bb5f1dc4006c5bd2d35d1455f82274a5908855a71ba13dd5732a8fa7de6726",
+            "0000000624.bin": "cae094cc2ed9a092dcf2a77e63e2ff04ed560805133cecd297349488ffe7c73d",
+            "camera-times.txt": "24c5fa303ad3ab5f882f7f5c01b639e47271f2c3fc62b88dd99d4bccaab29334",
+            "lidar-start.txt": "de33de79300301d43fc32bd5adcf82a9b8876d622749fccc5a5f48fb062fefdd",
+            "lidar-end.txt": "4a2f544a44aa144a573f566a8794013dea36fb62cff3df6b53c1e14c47e40dc2"
+          }
+        },
+        "increments": 24,
+        "marginally_supported": 24,
+        "jointly_supported": 0,
+        "neighbor_counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "methods": {
+          "raw": {
+            "windows": 5,
+            "xy_rmse_m": 0.3141377549932937,
+            "yaw_rmse_deg": 0.21579170950420043
+          },
+          "yaw_gated": {
+            "windows": 5,
+            "xy_rmse_m": 0.21854777459396815,
+            "yaw_rmse_deg": 0.6706376399809961
+          },
+          "joint_gated": {
+            "windows": 5,
+            "xy_rmse_m": 0.3784103249641082,
+            "yaw_rmse_deg": 0.6706376399809961
+          },
+          "yaw_joint_support": {
+            "windows": 5,
+            "xy_rmse_m": 0.3141377549932937,
+            "yaw_rmse_deg": 0.21579170950420043
+          },
+          "joint_supported_correction": {
+            "windows": 5,
+            "xy_rmse_m": 0.3141377549932937,
+            "yaw_rmse_deg": 0.21579170950420043
+          }
+        }
+      },
+      "10": {
+        "raw_inputs": {
+          "archive": "https://s3.eu-central-1.amazonaws.com/avg-kitti/raw_data/2011_09_30_drive_0034/2011_09_30_drive_0034_sync.zip",
+          "sequence": "10",
+          "window": [
+            760,
+            784
+          ],
+          "sha256": {
+            "0000000760.bin": "631f513622f39d8663202bbdba61db365bfd9142cf93ccc8947b592f6f356a89",
+            "0000000761.bin": "5f4b599b3e82777032dd45964a413e4bae266922bc9e43aed564c7d92f7147eb",
+            "0000000762.bin": "5d3d991610a6026026081e2f3860190a0999d9b6696293a12c60e5b080b8f6a4",
+            "0000000763.bin": "daca4b37eed44f523d639edd94e63082d1af3ec69b9eaf49e17cf2b4243a4919",
+            "0000000764.bin": "99889ea4c34975e5294f0c0583f11168ce3ebb61c0c7f070706f689ede828c6c",
+            "0000000765.bin": "deb779eb64b44f3e4c6a502f6e0f4fb5e4e47b9827dc9e4dd3ca51488bf3cbf7",
+            "0000000766.bin": "227348fef79dacf3b8eae5ca6fe65b2dd9ae319b79fc6e897a205a237bfef9c0",
+            "0000000767.bin": "46d647e0404b8b91b8c668220c714733905acec5e9facfac01399ca5b27eb374",
+            "0000000768.bin": "0508259d5a7b348b930965ba88019bdd89149a8f869705d249a83271bb416c44",
+            "0000000769.bin": "e479c7cf6e90da4a3251f4a9a905670c85b193dd235c8b781e4166d3084df346",
+            "0000000770.bin": "dbd95cbef070e8ec35080fe4faaf233f0ff64a09ca8ae708989e29d76b8385f0",
+            "0000000771.bin": "78c7171b46216ce30f5327515c3527b4dfc2114f722e312cc8b0e12ac4f9ac45",
+            "0000000772.bin": "8ffa53a2e2ec69acab4e93a137c30c02e7ca9b73c67932b667b7f477620a8a6c",
+            "0000000773.bin": "5bb6bdc82fde69da30f825a4e319efc53fc7fed6c3e53e0320d84b9f0c5aa90d",
+            "0000000774.bin": "5be9b9b29eec186a7832f8238e3da5a5a72c0a18cd98f83ab6a9819530b805a2",
+            "0000000775.bin": "d309e5a452d57a1f2693ea7c21b547918f2dc35b3ad20319492d9196d3d8b36c",
+            "0000000776.bin": "c9ba396f81522f026c6ce354314239f8369e5b96d4131520a0f1c48e8a00ed45",
+            "0000000777.bin": "c1e6269fc539b5dfb8d1ef71dbc78f6e3f05ebf94d63b62e7d31e19f9383dc6f",
+            "0000000778.bin": "10c06ab50e80a719e3b76ab3392a12bfe6342996589cf86e9e50a0daab47d3db",
+            "0000000779.bin": "a82ad1728f771de443da869f787caf10f9ae2b9743d452eb6e08207f41f9b109",
+            "0000000780.bin": "3aa64867bfeef27e99701b0eef5bd4a5c31c49f1be313d01314c6b14ab656d22",
+            "0000000781.bin": "761462c60de0465ca159838399977b2604ed644338e69fd151fb4c00d0432d3b",
+            "0000000782.bin": "257ec9e741940c182555378e5b8714785015f4872b19405932dd915c9e068ce8",
+            "0000000783.bin": "695f99a21d2205aeeced0c106dd6744434a26e3a08c6d3ccda8132287107434b",
+            "0000000784.bin": "0f656ac59b8ead3c9f1d32d33047a3e73a685a08b18a0d5ac5cc1582f6428f00",
+            "camera-times.txt": "5e29831f7ecaf573baf2fde7a8303f477cb9322a13ed7500e760006c1cab0bf0",
+            "lidar-start.txt": "75d4e0c939878a736e4695ec4408e642e4816a42ade534fa400f45252d2901e0",
+            "lidar-end.txt": "34a2e0f1b17924257b582b1847bbe443e88f02ed48ff75314fe032b73e394e0b"
+          }
+        },
+        "increments": 24,
+        "marginally_supported": 5,
+        "jointly_supported": 5,
+        "neighbor_counts": [
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          24,
+          23,
+          23,
+          15,
+          15,
+          9
+        ],
+        "methods": {
+          "raw": {
+            "windows": 5,
+            "xy_rmse_m": 0.1202661349916023,
+            "yaw_rmse_deg": 0.6493246383945843
+          },
+          "yaw_gated": {
+            "windows": 5,
+            "xy_rmse_m": 0.09492817750970615,
+            "yaw_rmse_deg": 0.46219221223267626
+          },
+          "joint_gated": {
+            "windows": 5,
+            "xy_rmse_m": 0.09621498211962982,
+            "yaw_rmse_deg": 0.46219221223267626
+          },
+          "yaw_joint_support": {
+            "windows": 5,
+            "xy_rmse_m": 0.09492817750970615,
+            "yaw_rmse_deg": 0.46219221223267626
+          },
+          "joint_supported_correction": {
+            "windows": 5,
+            "xy_rmse_m": 0.09621498211962982,
+            "yaw_rmse_deg": 0.46219221223267626
+          }
+        }
+      },
+      "02": {
+        "raw_inputs": {
+          "archive": "https://s3.eu-central-1.amazonaws.com/avg-kitti/raw_data/2011_10_03_drive_0034/2011_10_03_drive_0034_sync.zip",
+          "sequence": "02",
+          "window": [
+            300,
+            324
+          ],
+          "sha256": {
+            "0000000300.bin": "93ea080e3dc5f6280fb2d93c87325f46d937d605fba08867e346584bfd1d7dab",
+            "0000000301.bin": "30b3217a68fbb17b7b9408d67d8854e1b0e655b0b55f44479537ed447f6a31a6",
+            "0000000302.bin": "2f38f04d9c79277e84325f9f7e955d4c2bb3f7604813189dfb5a193e9bc362eb",
+            "0000000303.bin": "b67b179ae3dcf2d86c85c7a9cc8e0c8f80b10e4893d933443872e451d616867c",
+            "0000000304.bin": "7cc0c9c1f4063dc1e266c1f2a3685025e355b5c39596afaa0884c66e104ec67b",
+            "0000000305.bin": "5d0932cfd4889ddda8bc65cfe4aa00ac6dd3451723704c8bdcc95234f8284b92",
+            "0000000306.bin": "80c9fb517361477c9821337e5baeaefa96f7a5e9dfe197859246bf91a76dc4f7",
+            "0000000307.bin": "358e54150d0b9614bd7b23308d5ff071768b32e7b768282dc0f8a382a11bc312",
+            "0000000308.bin": "b0eecc990306b28de7f7559dbcb8f7749ba34ef13ace93e4f5adfad0c695dcab",
+            "0000000309.bin": "d37bfb898344d1c2c6e94e2250dc7966f4c4c46807beefb52aa034cb8d0b2ad6",
+            "0000000310.bin": "375af54c5dd21a01ca6c22bcfa5f33661fefe69e56d419b583b115ad03023e45",
+            "0000000311.bin": "9817650bf29ce2be87bc72e013e041903bac09d469a666227a0c3dc9a29f84e2",
+            "0000000312.bin": "f645d64953aa4c8c801b71cdaa0a13170721d844cdeef95f1183a89ff3983b39",
+            "0000000313.bin": "005c871e4aae119b740f5f5f4badffe86cfedd251e8416afd0363aec4d1d04de",
+            "0000000314.bin": "044c547fa4f83c40cc186082f0027d002e5ff7bb6a722103bd1d7cc91b871554",
+            "0000000315.bin": "41f3fa6c476b5f4d99ae04458b352d5c890b2508cec49256fcf5a7d68e4c1b89",
+            "0000000316.bin": "91cedc34510d57bb196074b6b65f1b7aa1b83393c86e5e1acf6efd3e371a531c",
+            "0000000317.bin": "e9d809abfe59ff1d6ba3e12a18657cd6e5ca352ac1cac4a937a4236a22c97aeb",
+            "0000000318.bin": "c4a6adf683894864e4e6a09d2d8e23aa091b1768b1c9e782a3ce67c9f1021787",
+            "0000000319.bin": "0abefc05ba0e881d776fb468caf0827031a0be0757504fe8cf936e1f376dc272",
+            "0000000320.bin": "8d126dd6fef4ef7d04270b8f2d072c3099f2d76fda05ce352b227416a52b5f35",
+            "0000000321.bin": "34dd58007e364936e301768f2af7a678839d4252bd8710d888b6291db85065af",
+            "0000000322.bin": "c7b2a0e2b8f50d7b263ba5797f2f32121aca6d3c0c91c6eeca21fb4486d24c81",
+            "0000000323.bin": "c8233c25016c8b8b20fb166df5ed7ce10ac7f7afacd0f0e148ede829edc70a60",
+            "0000000324.bin": "33c71132ac8ee1848567cea1f8364ca5b9898d47ee050b3eedfee2f44975efd3",
+            "camera-times.txt": "4e8263a98be319ffc3b96c0a8f9ea9f036a86fdf52d007bc883ec7594ec4a8ec",
+            "lidar-start.txt": "552f460a08fe3a1dfbc5d21d8e1e80affe14e3aaae7ab897d4cee8999795241d",
+            "lidar-end.txt": "4cca627e986810bd2c26b04190a78b62abf81e70366b5908d6406ddc21db69bf"
+          }
+        },
+        "increments": 24,
+        "marginally_supported": 24,
+        "jointly_supported": 3,
+        "neighbor_counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          7,
+          20,
+          23
+        ],
+        "methods": {
+          "raw": {
+            "windows": 5,
+            "xy_rmse_m": 0.21495987371809339,
+            "yaw_rmse_deg": 0.02036619547743708
+          },
+          "yaw_gated": {
+            "windows": 5,
+            "xy_rmse_m": 0.1053722384077769,
+            "yaw_rmse_deg": 0.9560513632853315
+          },
+          "joint_gated": {
+            "windows": 5,
+            "xy_rmse_m": 0.8065318702164971,
+            "yaw_rmse_deg": 0.9560513632853315
+          },
+          "yaw_joint_support": {
+            "windows": 5,
+            "xy_rmse_m": 0.21418747948622413,
+            "yaw_rmse_deg": 0.09584756952887644
+          },
+          "joint_supported_correction": {
+            "windows": 5,
+            "xy_rmse_m": 0.2467568315854094,
+            "yaw_rmse_deg": 0.09584756952887644
+          }
+        }
+      }
+    }
+  },
+  "constraint": {
+    "seed": 20261201,
+    "samples_per_condition": 4000,
+    "alarm_alpha": 0.01,
+    "lateral_mps": [
+      0.0,
+      0.15
+    ],
+    "alarm_counts_by_duration_s": {
+      "0.5": {
+        "0.0": {
+          "sensor_point_as_base": 3414,
+          "corrected_vehicle_base": 47
+        },
+        "0.15": {
+          "sensor_point_as_base": 3998,
+          "corrected_vehicle_base": 1361
+        }
+      },
+      "1.0": {
+        "0.0": {
+          "sensor_point_as_base": 3997,
+          "corrected_vehicle_base": 40
+        },
+        "0.15": {
+          "sensor_point_as_base": 4000,
+          "corrected_vehicle_base": 3026
+        }
+      },
+      "2.0": {
+        "0.0": {
+          "sensor_point_as_base": 4000,
+          "corrected_vehicle_base": 33
+        },
+        "0.15": {
+          "sensor_point_as_base": 4000,
+          "corrected_vehicle_base": 3637
+        }
+      }
+    }
+  }
+}

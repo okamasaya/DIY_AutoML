@@ -12,6 +12,8 @@ Zenn向けの評価記事3本と開発メモ01〜06を、DEV Communityの読者�
 
 軌跡の誤差・被覆率と拘束フィットの検証は、独立した下書き [When a lower trajectory RMSE hides a worse estimate](diy-automl-physical-ai-uncertainty.md) にまとめています。同じケーススタディのFull Paperと合成検証コードは [フィジカルAI向け投稿資料](../papers/DIY_AutoML_Physical_AI_20261129/README.md) にあります。
 
+[A better forecast can still have a poorly calibrated interval](diy-automl-forecast-interval-diagnostics.md) は、AirPassengersでの複数期間の評価を、深海探査機・はやぶさ・KITTIの知見につないだ新規記事です。開発版の実行例を検証済みです。AirPassengersとはやぶさの図は、コミットを固定した画像URLで原稿に含めています。 [Full Paper・Letter・投稿資料](../papers/DIY_AutoML_Evaluation_Synthesis_20261129/README.md#letterと投稿用下書き)
+
 親記事から入り、関心に応じてDS向けの再現手順とBP向けの業務例に進めます。3本はDEVで同じ連載名を使います。
 
 | 記事 | 内容 |
@@ -51,7 +53,7 @@ Windowsの新規Python 3.13.17環境で、TestPyPIからwheelを再取得し、�
 
 [DEV Editor Guide](https://dev.to/p/editor_guide)
 
-図は公開GitHub上のコミット固定URLから読み込めます。本文末尾とFront Matterに英語原稿へのAI利用を明記しています。 [DEVのAI利用ガイドライン](https://dev.to/guidelines-for-ai-assisted-articles-on-dev/)
+公開済みの図はGitHub上のコミット固定URLから読み込めます。本文末尾とFront Matterに英語原稿へのAI利用を明記しています。 [DEVのAI利用ガイドライン](https://dev.to/guidelines-for-ai-assisted-articles-on-dev/)
 
 ## 英語版の図
 

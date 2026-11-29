@@ -1,0 +1,1128 @@
+{
+  "training": {
+    "04": {
+      "archive": "https://s3.eu-central-1.amazonaws.com/avg-kitti/raw_data/2011_09_30_drive_0016/2011_09_30_drive_0016_sync.zip",
+      "sequence": "04",
+      "window": [
+        60,
+        84
+      ],
+      "sha256": {
+        "0000000060.bin": "4b23c0cc504b517ef3028344c0d6a3cffe999802a64614367c3124434dbb8f62",
+        "0000000061.bin": "dbb9682083b907670940a6a8ada53fbe160902096e5d4b3d1861b8f84fb92e34",
+        "0000000062.bin": "e1fc75d918f0045debd895eaf3a05f91de58b7fe1dc2e7b0060f65d8a4f3c4d4",
+        "0000000063.bin": "bfb0ffab77f71d0691fc6e82b47a21e6018ddfdb52ee2f242c6dfb8e42febea5",
+        "0000000064.bin": "dee40d76e659e882bca9fff8fe74c1b457a45b242722b29b3bc2a3f42e514243",
+        "0000000065.bin": "7cbc323de2507bba1318a0a8fb10feda1c7728d0893aea186581e29f6661c492",
+        "0000000066.bin": "e305d5dc7c1ca63c53b484d7d5e233736a61d217c23232ae9b3010426d9c9d4a",
+        "0000000067.bin": "47983c96eb56021e437b69e500fc4639456ae79f7cf2d65ac041f55f1a330215",
+        "0000000068.bin": "8405872af8ae7d8206a1c53ba2a074b2dbca4116dadac6e37e5252517857172d",
+        "0000000069.bin": "ebadc69c980415a64cb577bc42574cb50a95a639b6980b9c56de7de7b52625ae",
+        "0000000070.bin": "9372013b227966a149d65794945d6eb0a431b88221d4158ea108a58a2051c50b",
+        "0000000071.bin": "87de4a774fa82907edd5228b1343e703b31e687ff7bec8a57d07a6a7af0aedc8",
+        "0000000072.bin": "1fc94d5af94fa35ba257818c3041b7ac5ada25a7b1874e2d0865419b73f53a9c",
+        "0000000073.bin": "d921dd7924632f3512f9ead445ebffda5452b617fb9a60e7113303d2a1736b7b",
+        "0000000074.bin": "97d501f99defcb26bb0064d0e34048fb07855a1e7b5e944c37b8335b09f13cd3",
+        "0000000075.bin": "bec78c4b4e8d345a405b74a923a7e7540aa00543c5a65777d0ecb37147b0dff2",
+        "0000000076.bin": "b9501da8797b5a977a728ca3e27e4071deea2f36cd3080c3eb258097a7ec59ae",
+        "0000000077.bin": "4a64835cec0fec61f222da42e46a288d521de9304b2f9803e2db5e69a074b1b3",
+        "0000000078.bin": "872bf6c490c5709baefa448667ad4ff226bd0656c1609d05d1b3662791c97a9c",
+        "0000000079.bin": "664aeffc41699b312b6e9c641f830659393cc845046b608861c3efbfd23de02c",
+        "0000000080.bin": "3f18b7228b69e0ce2c67c70a8696ed0194e019d967653e958212edf826c0ba7a",
+        "0000000081.bin": "616b99800942b79614f5ff0c7f5ff2984e25b78a9b48596f3fb72fe74d82a462",
+        "0000000082.bin": "09593063bb566acd20ea1a1c86be22627d97d4fa65d613f63ac5f44e3de4655a",
+        "0000000083.bin": "fbf7420d8b5341c10d1c6fd738d122f2d8e99623f78077780454c69b7f98d51a",
+        "0000000084.bin": "6e70626730327109f0ceb12ad88e6155cd6922289651283bf50fc3c55d56fae7",
+        "camera-times.txt": "17a9c18878f9e77a79b850508bdc28dee77e61d4c6c54925069180c6f583570f",
+        "lidar-start.txt": "876427913e1cf8915006c8f9e6037cd6610633e4d137d14f2b054fa4e4b6d8ac",
+        "lidar-end.txt": "9db0c564a42a6f7ad426c5874fea37567b37043a9f94c1f4e96dcbfe3837804c"
+      }
+    },
+    "05": {
+      "archive": "https://s3.eu-central-1.amazonaws.com/avg-kitti/raw_data/2011_09_30_drive_0018/2011_09_30_drive_0018_sync.zip",
+      "sequence": "05",
+      "window": [
+        110,
+        146
+      ],
+      "sha256": {
+        "0000000110.bin": "90eec1dfaad97e8f72ad9685decc8c6d174bb40ae9e1477e29308b7bc2d51da4",
+        "0000000111.bin": "94d754a34a57caaf017064d9b3311db34efe02d24cfb463eb0f24cdd5f63d67e",
+        "0000000112.bin": "00583d45c46911146da3f89654f6475f70dc476c63e514ee27a4624b500db606",
+        "0000000113.bin": "07a6b9e3898101f720c937a60a3f3db839ac8543a80869194cda742686c67673",
+        "0000000114.bin": "a27accd1d9f54683215819a0205636b1ac624b2238c426ccd62ac0cc312f24d5",
+        "0000000115.bin": "213948bd8c54c925aca7eb9f3b3c36e95e586b52ee8d9d64056c4fc4aeb12b2d",
+        "0000000116.bin": "3202767186804ef01c66b64d30e35cbb1e275da635c0fb0d12eb5bb1b5640fc7",
+        "0000000117.bin": "4ffa63afa0ae6b66d6f5e0c423dd953c2467f429d936b6086afa102c5f44986e",
+        "0000000118.bin": "6dae69b592a08ac93c210fad66f96979c0d34bc5645e4082a8883391d9ebc410",
+        "0000000119.bin": "f405de38542d9174432fa48408c6ebb05bbc7e503dcfb5b8ac3abdde55fa571b",
+        "0000000120.bin": "27f9892ce6ce0aa94576f26a734e954416f24a165418646fe582cae963ddbb9d",
+        "0000000121.bin": "023bc9e2d8a4f1745204401c705247e089e51fa17e7b4da7e46a5a65aa99a49e",
+        "0000000122.bin": "36a641b07393f5ad8fb6e30129ed10ae49807373a5cecf683da3c4c45360be6c",
+        "0000000123.bin": "f32962467bc77b221627bd6ff2890613415cb420bdcabe57c2a00aba26c86461",
+        "0000000124.bin": "9eefa6b1bb8423b49510a5921dbe0d31f19b275378318fa9ede4d0e6973fef66",
+        "0000000125.bin": "2b4de7fecc5db4dc4227e7f76aa9ced601f138aa5cf8a7b3456d683ca740a264",
+        "0000000126.bin": "b1e9f738b9ec87b00758fb6b502b73c7dee81418256c6dfaf09ed9f454248aa8",
+        "0000000127.bin": "d4840b7083079de485fd1b552a08f76d12723a09fe945daf4af2626836ced393",
+        "0000000128.bin": "db93712777d12059e0ad35bdb10b7b725d902b6272869737983c2d9ea8ce3a22",
+        "0000000129.bin": "bec22b71ee22c05898b31396eedbe9ec719cd71016a4d24ac7a085ca535e6ae3",
+        "0000000130.bin": "8f6be880928ceea383a05bd0b39c01c86a9f19138a37efb22719506eec0734ce",
+        "0000000131.bin": "e2b866a9e553a2a749c8fdfb0e50bb501fddec1d078862a25b5882e470b491e7",
+        "0000000132.bin": "cda166af4ea8bbf83f8adee073fb2cf3a71fda140965fd9aa78e1c3576f3cd49",
+        "0000000133.bin": "fa1d636e549919767822baef90dfe5145b075c103c28889faf5309d5371ee2fe",
+        "0000000134.bin": "02c9586cd5b7e68d07e0f55640ac2aa18c106920ab8b54f497da8053f9540adb",
+        "0000000135.bin": "58fae8d692a9dcc777685d5fcacc1fbc07c0219572cf63bb5a591df0b426bcd4",
+        "0000000136.bin": "8aba61f904b8f0865ce1c2316f564c60c5f4abc30ba96fad056b5ed36d5d78cd",
+        "0000000137.bin": "6007e4cca385af73e0d9f06ead73bff9a00dfe786d9522713dfec98f450aa018",
+        "0000000138.bin": "4cee43105ba8465a7b7ec177011ec998273ee233f9ed65c0bceee85d94604346",
+        "0000000139.bin": "aab21868a84ea2fd7b40bb35722560f9729302ec2d203f82884891955fb29838",
+        "0000000140.bin": "ad4810305756ddebe6628840c2755f195a78083dac4bda111a95816db7108e55",
+        "0000000141.bin": "92c5da4f6384adb108121a84933f6b533eef46b57adbce8aaf359d5015daf3d6",
+        "0000000142.bin": "df03b18a5e4a2485f3742757e50c5d1e1acc80234fa79239522de9569d539647",
+        "0000000143.bin": "d0f3473979670de9907a5b85dfe57bed44b89928d10d993f44e5f3f01d13bbee",
+        "0000000144.bin": "9dc62b634761d2d81589beb78edab1061cdfce666822c688016444e9fedc6012",
+        "0000000145.bin": "12dcbfc46d43417e6456ebacaca0cdef60003a68a3c28f9a1dba5728ec1c3e9c",
+        "0000000146.bin": "879138e145c2a3d5c2e185a254f76d61db4d52b6f6cdfb1596a09136e4e0f4ee",
+        "camera-times.txt": "5f8e6c3caacf7ec04fbeb6461a181af218ad6a5e0b1361f5d3956f253085fa93",
+        "lidar-start.txt": "cfe9724a8024a3cb080ae1acdf3364e6f2b4d001c3ea6178e3b4a0ef758d26cc",
+        "lidar-end.txt": "7a1b8e4cf1952fb61a49c9efa277be38c7961beed2eb8d65d243558bd17ec3e8"
+      }
+    },
+    "06": {
+      "archive": "https://s3.eu-central-1.amazonaws.com/avg-kitti/raw_data/2011_09_30_drive_0020/2011_09_30_drive_0020_sync.zip",
+      "sequence": "06",
+      "window": [
+        280,
+        304
+      ],
+      "sha256": {
+        "0000000280.bin": "b9b40e24accfe4969bc8863190b6665f2f64c3f20d4fd9202fa7fb6926757a60",
+        "0000000281.bin": "dd4d8cd546e99def386a656501467a6ae0f4ba80523e234360e18b38f15628bb",
+        "0000000282.bin": "5f587cd65d38047777eb42cf7d499036e6e7d942d275cf887543229d46163ab8",
+        "0000000283.bin": "26451315ab3a99ab958d5dc33e462277997f4d0250061fe0f1d48b5c4d54c128",
+        "0000000284.bin": "fdf3ba4883ce46366fb5f5009cb78f35e5d96b4b7e185b2716b8f94538d1e901",
+        "0000000285.bin": "a2ce498479eeae159a5d221481730ef060767cc0d706ab677332b7ee4d0afadb",
+        "0000000286.bin": "b843a0ad6423b49271f2e5425cbdf2b1084f5976673c56237ad2d95657746124",
+        "0000000287.bin": "5697c33e5c4280f207d2a10cd5cc6b9862346a3e94c0463f0b424fc8f2da2323",
+        "0000000288.bin": "f432f2a8c2eefc3baaf736cd9c6b01db01d4e4720a9091fdf14d776803ab6eca",
+        "0000000289.bin": "3f09c7b2459fdbab2c6741b2e67454ce0546822f2744f0dbcce0e33cd352de26",
+        "0000000290.bin": "f0a8a142a8ed95faec98b09f16dd70a87e6f91a0e542f9186353f8e6f8cac03e",
+        "0000000291.bin": "4fc1cc0a52bb535ba2d8f2604e51067a38fec28c5b66dc2612c5070c60b025a2",
+        "0000000292.bin": "b5a58a30f5ac56f871ae2ac40435a29b9c17959ec38f7b302fed95afb90d75c2",
+        "0000000293.bin": "d6919867e932721bbae7f8ac556dfe250b1743f3819078a3a152f2d4ce27594e",
+        "0000000294.bin": "2d738cce6b91ebeb9712f3670a0ff53a5973348a6c26b829b2e75ed2825588d7",
+        "0000000295.bin": "14bb487dc065a23fd6b253d4570fa0d79d005e18150e3de12aea776c01d93cf4",
+        "0000000296.bin": "41a59c4c608b57a1ed07d9eb49175e48476185bb9512c438021db8a976fc5a69",
+        "0000000297.bin": "1766e4adf865bd8a20ac6da19b53f18e65610ce9c36961e20712352c276e5a3c",
+        "0000000298.bin": "e9f098836c653a86d437b066a2fcdba1afab5a1c000eeca03d20b26d4a356bb9",
+        "0000000299.bin": "610e808c933a2db1c018ba573335460d007888cafec1d6902402cb143a201e72",
+        "0000000300.bin": "8cf637048f2a4d3c7e6e16bf25090a1223ae8795b60d8e56f253f24113266830",
+        "0000000301.bin": "3cc20fcaa026d2f5f71eec0d84ab8c1195c0d30bb02f959572c2d8579079eb71",
+        "0000000302.bin": "27541752c3dc80ae8f7794ce2000488f14152fd07bc7d3fc8e4a8bc01e09fd7c",
+        "0000000303.bin": "3f5047fbeeccb6e597bcfe2aa52ace3703dddf02388e1a14c702dd2d8f346413",
+        "0000000304.bin": "c4a747b219d3d5c31ae551497a51cef39cf25b7b5eacf18c40c51aa50ece2550",
+        "camera-times.txt": "d4b8d2b3f71e297ef32ed15e291d2dd3c963ce0207a1afd9246a924a9c8db056",
+        "lidar-start.txt": "a2619f91f321012acf6882c62e0e7941671960789de73603e4bbaa0adf9aaef6",
+        "lidar-end.txt": "e7bf938df4c683cf6fce0580c589aa885cdf8de2d3a35cd81f8fbc74431cbd6f"
+      }
+    },
+    "07": {
+      "archive": "https://s3.eu-central-1.amazonaws.com/avg-kitti/raw_data/2011_09_30_drive_0027/2011_09_30_drive_0027_sync.zip",
+      "sequence": "07",
+      "window": [
+        145,
+        181
+      ],
+      "sha256": {
+        "0000000145.bin": "364bedcb7d867c27527deb330626a9115ffcaeeb4030af18039302821e2ea866",
+        "0000000146.bin": "71f70ec10c25bbd622669cb19448b3c89088e13bd06ed612a0cde866b96ba6d9",
+        "0000000147.bin": "0b4ceb606344a798520af2834c6baae43a28b04e40ac64cc740829e8ccd41b65",
+        "0000000148.bin": "634a84a9945d89edfd65ac0ec13230efa9571e0d5e2184200f9a5e9be3d36311",
+        "0000000149.bin": "1b079d300fc8fbd1105a9de3b14e9b07f0a503fb53a50e0a2d44a721f8dbd7f5",
+        "0000000150.bin": "71e87685dd5a781c46faebf83a46cac3821457e95f3c250bfa85d62082995e95",
+        "0000000151.bin": "4794be0b7d4e92bc6d1a64347c119c94e18db975295ae88c41465fd20c3dfe11",
+        "0000000152.bin": "24f7bf29489bb2ece6b8e34365063758354d0e046bf5fa23ca50b323af889246",
+        "0000000153.bin": "80ec218541c5b2b7ff578b446802d415af76878ac476df68f33f497f6774230e",
+        "0000000154.bin": "8892c016e524064a27713eeb05c1204ab428d58b6a537971fcace79ed85302f9",
+        "0000000155.bin": "a5e9ffebefa9933b0ca52047cb375e979542f723d85edb37e74ed79c625f751c",
+        "0000000156.bin": "1b2f378a156c8d49aa411801cbc51480e38fd1070288ec09c977d0e77c985803",
+        "0000000157.bin": "547d78710290bebc77e4360571197c4a00467737a081f6edfac49767c665670e",
+        "0000000158.bin": "406aa07e99c333325eb834fad7c04a12081fecc68947ca110d9e82c4c1e7c12d",
+        "0000000159.bin": "02765dcb0ad4b75a0bca3ac8a723eb0d10c53b7a0144068a9199085bb13d58ec",
+        "0000000160.bin": "caf93c4be78cb72fd8e245fe90b5740d41862da5fb6df68744c13e3bf16f268c",
+        "0000000161.bin": "9659bba3ff054ea7b195be47fc1d790d07189072cd77bc27e9644b5af1829002",
+        "0000000162.bin": "db2daa3de1d431aa53c166b7a8fc330186da159d600beb96927640e69c631a23",
+        "0000000163.bin": "f2a176bcacbdee4a3363520b4f7b4d83fe9857886b1a8c7b8dc59e874f761c53",
+        "0000000164.bin": "d0c453492d3cebef04ba91e41113b434e3b0af0c16e21c8b1c65e87ba5c6f0ce",
+        "0000000165.bin": "8a64728eb2354c4f421c23242aeede92f3f30e242bdf2a01a4253371a92a27ac",
+        "0000000166.bin": "747e5798aff63a3ffb8c4797cbad06a81690e028fe429a71d51fb63846cf4e8e",
+        "0000000167.bin": "40a360cfeb15376b4e839634de1be8908f02bbc79c7b0387cdc8ecab8766c740",
+        "0000000168.bin": "000293d2060735d28e52f970be6b4690e811bf3e51a863abfcb31b19a7a096aa",
+        "0000000169.bin": "78e85280f09379ae0631f6824884bb1d65fa3f905ecb5f1f9218712a2eb3e94f",
+        "0000000170.bin": "c87dd86b197c2a82c15e616480ffcd9215db84a05fbe4e0d56b08853af17f65e",
+        "0000000171.bin": "8da57ed460966ebaa58119158c9dc5b585c0e1692e6d6c305eaff600ac7543b0",
+        "0000000172.bin": "524383d26027f10a55083ef27d09b44670996411e69acfda3eb3790a2e8f8e17",
+        "0000000173.bin": "a2833d753b849dafaa93f9edc6135c09ec9c239a26a485c71e8bfea2512cdec2",
+        "0000000174.bin": "2935f8150e682bd6b198eab8a6bd1a1bfb5162a8a99943d3c1ab46c16a07192a",
+        "0000000175.bin": "653a63e9f69f855840e8ce7978a8e5f4eae59a488f4048bbf367287f916061d0",
+        "0000000176.bin": "37ffadf6a101f5e7ab74a77c9cde9f57c413be6db53dadf58c2e1fc358a1638b",
+        "0000000177.bin": "3e645eb824cce121f72d95a381ed099191f07fb8aca590bc54e385c33c60ec01",
+        "0000000178.bin": "2706071cfbdf441ad85a32ad00d09b0bb070d4a06b40bd82773f9757c87d7003",
+        "0000000179.bin": "70068ace2413071086932fc197aa8a402152ba8b8d71d00479ba4db9e7edea26",
+        "0000000180.bin": "022bb74a5e9fcec06dd4d3cae9b7e0b1b69f847acbb8698b1a1ead7e41fe685a",
+        "0000000181.bin": "103e92ace57579dd419afdb545e76a81420c199df8f30d001e2a64f3104096a0",
+        "camera-times.txt": "2ef09866fd9b64fbf4e88f2c030e7d5b9d3efc72bd9ed7e275847f4962916062",
+        "lidar-start.txt": "82a717b547e98904db456f94332764c032da44834e6cdd1a8c1c345a0be96367",
+        "lidar-end.txt": "91803d21b00a90536deffc37031bcb47a34dc443086413231bd0379c167e3625"
+      }
+    }
+  },
+  "models": {
+    "yaw": {
+      "intercept": 0.004012931001056994,
+      "slopes": [
+        0.00363703550666423,
+        -0.002260433915842676
+      ],
+      "center": [
+        6.637077277531628,
+        -0.027598499096690984
+      ],
+      "scale": [
+        3.227582654125083,
+        0.33505889955102114
+      ],
+      "minimum": [
+        3.2542435597666763,
+        -0.5449664675406761
+      ],
+      "maximum": [
+        12.642660304461705,
+        0.6470676409999956
+      ]
+    },
+    "forward": {
+      "intercept": -0.06489923651375078,
+      "slopes": [
+        -0.20747699688910637,
+        0.07477242600856726
+      ],
+      "center": [
+        6.637077277531628,
+        -0.027598499096690984
+      ],
+      "scale": [
+        3.227582654125083,
+        0.33505889955102114
+      ],
+      "minimum": [
+        3.2542435597666763,
+        -0.5449664675406761
+      ],
+      "maximum": [
+        12.642660304461705,
+        0.6470676409999956
+      ]
+    }
+  },
+  "uncertainty": {
+    "raw": {
+      "rho": 0.5347533122667825,
+      "within_covariance": [
+        [
+          0.0003227819042542163,
+          -0.00030362896887187006,
+          -5.575440044821204e-06
+        ],
+        [
+          -0.00030362896887187006,
+          0.000477349755424462,
+          7.536629220784297e-06
+        ],
+        [
+          -5.575440044821204e-06,
+          7.536629220784297e-06,
+          5.276366814359608e-07
+        ]
+      ],
+      "persistent_yaw_variance_rad2": 3.0156006641141913e-07,
+      "crossfit_mean_residuals_m_m_rad": [
+        [
+          -0.05174890563821862,
+          -0.004538598717393667,
+          0.0010544863016970403
+        ],
+        [
+          0.0005410088494662784,
+          -0.00216893095508446,
+          0.00018480409888141678
+        ],
+        [
+          0.018788297397377,
+          -0.01700248660296522,
+          -0.00020989855755506234
+        ],
+        [
+          -0.0011330398404322478,
+          0.004779922066135377,
+          0.0006436739774572375
+        ]
+      ],
+      "persistent_forward_yaw_covariance": [
+        [
+          0.0009170269746152622,
+          0.0,
+          -1.5035844260773861e-05
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -1.5035844260773861e-05,
+          0.0,
+          3.0156006641141913e-07
+        ]
+      ]
+    },
+    "yaw_clipped": {
+      "rho": 0.5313430388062198,
+      "within_covariance": [
+        [
+          0.0003227819042542163,
+          -0.00030362896887187006,
+          -5.7455706602033484e-06
+        ],
+        [
+          -0.00030362896887187006,
+          0.000477349755424462,
+          7.714559143745415e-06
+        ],
+        [
+          -5.7455706602033484e-06,
+          7.714559143745415e-06,
+          5.290413313404975e-07
+        ]
+      ],
+      "persistent_yaw_variance_rad2": 2.0005745768914086e-07,
+      "crossfit_mean_residuals_m_m_rad": [
+        [
+          -0.05174890563821862,
+          -0.004538598717393667,
+          0.0005122573754422858
+        ],
+        [
+          0.0005410088494662784,
+          -0.00216893095508446,
+          -0.0004880105660401362
+        ],
+        [
+          0.018788297397377,
+          -0.01700248660296522,
+          -0.00022663567771480375
+        ],
+        [
+          -0.0011330398404322478,
+          0.004779922066135377,
+          0.0002198242700448056
+        ]
+      ],
+      "persistent_forward_yaw_covariance": [
+        [
+          0.0009170269746152622,
+          0.0,
+          -1.0377897950892176e-05
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -1.0377897950892176e-05,
+          0.0,
+          2.000574576891409e-07
+        ]
+      ]
+    },
+    "yaw_gated": {
+      "rho": 0.5404754693866795,
+      "within_covariance": [
+        [
+          0.0003227819042542163,
+          -0.00030362896887187006,
+          -5.9102873053161245e-06
+        ],
+        [
+          -0.00030362896887187006,
+          0.000477349755424462,
+          7.573606460531451e-06
+        ],
+        [
+          -5.9102873053161245e-06,
+          7.573606460531451e-06,
+          5.738598381288753e-07
+        ]
+      ],
+      "persistent_yaw_variance_rad2": 2.9180514521598237e-07,
+      "crossfit_mean_residuals_m_m_rad": [
+        [
+          -0.05174890563821862,
+          -0.004538598717393667,
+          0.0010544863016970403
+        ],
+        [
+          0.0005410088494662784,
+          -0.00216893095508446,
+          9.984882871590568e-05
+        ],
+        [
+          0.018788297397377,
+          -0.01700248660296522,
+          -0.00020989855755506234
+        ],
+        [
+          -0.0011330398404322478,
+          0.004779922066135377,
+          0.0002198242700448056
+        ]
+      ],
+      "persistent_forward_yaw_covariance": [
+        [
+          0.0009170269746152622,
+          0.0,
+          -1.6313731064480418e-05
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -1.6313731064480418e-05,
+          0.0,
+          2.9180514521598237e-07
+        ]
+      ]
+    },
+    "joint_clipped": {
+      "rho": 0.5373666501147408,
+      "within_covariance": [
+        [
+          0.0003659308048017427,
+          -0.00031596759176718024,
+          -6.41338980413113e-06
+        ],
+        [
+          -0.00031596759176718024,
+          0.000477349755424462,
+          7.714559143745415e-06
+        ],
+        [
+          -6.41338980413113e-06,
+          7.714559143745415e-06,
+          5.290413313404975e-07
+        ]
+      ],
+      "persistent_yaw_variance_rad2": 2.0005745768914086e-07,
+      "crossfit_mean_residuals_m_m_rad": [
+        [
+          -0.053900023227921035,
+          -0.004538598717393667,
+          0.0005122573754422858
+        ],
+        [
+          -0.021810612362830193,
+          -0.00216893095508446,
+          -0.0004880105660401362
+        ],
+        [
+          0.002424104891765327,
+          -0.01700248660296522,
+          -0.00022663567771480375
+        ],
+        [
+          0.013174454881478424,
+          0.004779922066135377,
+          0.0002198242700448056
+        ]
+      ],
+      "persistent_forward_yaw_covariance": [
+        [
+          0.0008856641489300059,
+          0.0,
+          -4.7860597766253835e-06
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -4.7860597766253835e-06,
+          0.0,
+          2.000574576891409e-07
+        ]
+      ]
+    },
+    "joint_gated": {
+      "rho": 0.5323120433383907,
+      "within_covariance": [
+        [
+          0.000318521804266241,
+          -0.0003007464802292595,
+          -5.020861118667036e-06
+        ],
+        [
+          -0.0003007464802292595,
+          0.000477349755424462,
+          7.573606460531451e-06
+        ],
+        [
+          -5.020861118667036e-06,
+          7.573606460531451e-06,
+          5.738598381288753e-07
+        ]
+      ],
+      "persistent_yaw_variance_rad2": 2.9180514521598237e-07,
+      "crossfit_mean_residuals_m_m_rad": [
+        [
+          -0.05174890563821862,
+          -0.004538598717393667,
+          0.0010544863016970403
+        ],
+        [
+          -0.0022672237209382723,
+          -0.00216893095508446,
+          9.984882871590568e-05
+        ],
+        [
+          0.018788297397377,
+          -0.01700248660296522,
+          -0.00020989855755506234
+        ],
+        [
+          0.013174454881478424,
+          0.004779922066135377,
+          0.0002198242700448056
+        ]
+      ],
+      "persistent_forward_yaw_covariance": [
+        [
+          0.0010293560195029808,
+          0.0,
+          -1.6474497501420653e-05
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -1.6474497501420653e-05,
+          0.0,
+          2.9180514521598237e-07
+        ]
+      ]
+    }
+  },
+  "held_out": {
+    "09": {
+      "raw_inputs": {
+        "archive": "https://s3.eu-central-1.amazonaws.com/avg-kitti/raw_data/2011_09_30_drive_0033/2011_09_30_drive_0033_sync.zip",
+        "sequence": "09",
+        "window": [
+          600,
+          624
+        ],
+        "sha256": {
+          "0000000600.bin": "7c4a443f71c86d45e005da95dde68af64710e8159aeb903d10844df83c9f2e15",
+          "0000000601.bin": "befda57635ee5b9ea6ccc67d24d658a42163b2a565ecb0971c1514ed81f5cd76",
+          "0000000602.bin": "c4adcb5f04fadd251d2cc68ba8730a900a53cb8264fedb9a37fc40ecd89f0f13",
+          "0000000603.bin": "c167fe639145cfc45a9be14e50aa43a3b36bb222aee49b3a03efea9fe5237c16",
+          "0000000604.bin": "de55a92fae97892f49e15489fe1836c0f6489e676de4be7271c2959f8b0c1a68",
+          "0000000605.bin": "98bdd565b53fa6ac07a4c09f4787467465f3c256986fb9a375f5d602d08e536d",
+          "0000000606.bin": "7e4172f0d13317510f7f450c798b2b87749808d704dcb1a58bbb1d538c294dcf",
+          "0000000607.bin": "609167f41ad0fe9d6fe6805490e55ad9bf325afe51af0402e0237ef335b6530a",
+          "0000000608.bin": "ecf5883ae7ac54c0ceafd7d89854f9f679ed3017f41abb2d208f05a09bd911b7",
+          "0000000609.bin": "6bbe2475d8d7fbaf4dcde5281339239a5f36be25a7ef5a8f526a81ee9d646f1c",
+          "0000000610.bin": "0416cd8c42f2bd92b3b5335d536430e41fdd7b9e78e1630ae58a63458cc7c800",
+          "0000000611.bin": "9ebf95351114f884ee3af6f4bcb156531168b5b86f7d9bcea55aec396178cc7c",
+          "0000000612.bin": "ce22863ede1d3715a0753924bd84aa0c284314acb5e9677b8448f13f9629389b",
+          "0000000613.bin": "3a02161db050c9d7f534dadafffa357d5c9a39947ac36c69d21d23147acd070f",
+          "0000000614.bin": "bcb3592a7a239e7490653334419aabf3093f425050db17354f74f7cf93efd21e",
+          "0000000615.bin": "e49164573018bc6058c63b3f08a58716df22027bd5e629d460ba7b7a7f032a47",
+          "0000000616.bin": "e2b6f81ccdf0be88e7358113797ef2b48a24857f582c69ef69d0fe9471efeb64",
+          "0000000617.bin": "910d00b9675000c62053ddb03773d79e31cb667e166d050738aec03bf1b8d18c",
+          "0000000618.bin": "927952facd62f5450471edf45492fc9fb5a7780320e134020b8e190b6b167e2f",
+          "0000000619.bin": "fba8ee3548b0cf5ffc3de46f1130db19ddd41a782ca42ade663b8bc350e29630",
+          "0000000620.bin": "1fb6cd92604adb94c502d3cd7a87c6f8fe5081a5cf20b89c0f76ee4a0fb4e472",
+          "0000000621.bin": "7bfa3509b81af34003a7dbc61b261512445586f7370ecc4cdcef8b51cf5ba7fe",
+          "0000000622.bin": "cbd6a7fa5f7e5438fe2f93e4e4c6b3474ab1e84240a418af5a4f8039f0cb3d66",
+          "0000000623.bin": "98bb5f1dc4006c5bd2d35d1455f82274a5908855a71ba13dd5732a8fa7de6726",
+          "0000000624.bin": "cae094cc2ed9a092dcf2a77e63e2ff04ed560805133cecd297349488ffe7c73d",
+          "camera-times.txt": "24c5fa303ad3ab5f882f7f5c01b639e47271f2c3fc62b88dd99d4bccaab29334",
+          "lidar-start.txt": "de33de79300301d43fc32bd5adcf82a9b8876d622749fccc5a5f48fb062fefdd",
+          "lidar-end.txt": "4a2f544a44aa144a573f566a8794013dea36fb62cff3df6b53c1e14c47e40dc2"
+        }
+      },
+      "increments": 24,
+      "outside_calibration": 0,
+      "outside_indices": [],
+      "duration_s": 2.4895736369999995,
+      "methods": {
+        "raw": {
+          "step_forward_bias_cm": -0.9526082787876131,
+          "step_forward_rmse_cm": 1.9135472786958183,
+          "step_yaw_bias_deg": 0.012450847243885633,
+          "step_yaw_rmse_deg": 0.020101549886751287,
+          "endpoint_xy_error_m": 0.37689034413778116,
+          "endpoint_signed_yaw_error_deg": 0.2988203338532552,
+          "fixed_windows": {
+            "10": {
+              "windows": 15,
+              "xy_rmse_m": 0.17999600127723825,
+              "yaw_rmse_deg": 0.12704640348646323,
+              "intervals": {
+                "ar1": {
+                  "position_inside": 12,
+                  "yaw_inside": 15,
+                  "mean_position_major_semiaxis_m": 0.3648214999724678,
+                  "mean_yaw_half_width_deg": 0.4320698576416693
+                },
+                "ar1_with_drive_forward_yaw_offset": {
+                  "position_inside": 15,
+                  "yaw_inside": 15,
+                  "mean_position_major_semiaxis_m": 0.788551115126453,
+                  "mean_yaw_half_width_deg": 0.7529772156797416
+                }
+              }
+            },
+            "20": {
+              "windows": 5,
+              "xy_rmse_m": 0.3141377549932937,
+              "yaw_rmse_deg": 0.21579170950420043,
+              "intervals": {
+                "ar1": {
+                  "position_inside": 5,
+                  "yaw_inside": 5,
+                  "mean_position_major_semiaxis_m": 0.5755301470059859,
+                  "mean_yaw_half_width_deg": 0.6372756036863872
+                },
+                "ar1_with_drive_forward_yaw_offset": {
+                  "position_inside": 5,
+                  "yaw_inside": 5,
+                  "mean_position_major_semiaxis_m": 1.5577959638779106,
+                  "mean_yaw_half_width_deg": 1.388265643475752
+                }
+              }
+            }
+          }
+        },
+        "yaw_clipped": {
+          "step_forward_bias_cm": -0.9526082787876131,
+          "step_forward_rmse_cm": 1.9135472786958183,
+          "step_yaw_bias_deg": -0.031755433276328036,
+          "step_yaw_rmse_deg": 0.03505044465395453,
+          "endpoint_xy_error_m": 0.24221146144105565,
+          "endpoint_signed_yaw_error_deg": -0.7621303986318221,
+          "fixed_windows": {
+            "10": {
+              "windows": 15,
+              "xy_rmse_m": 0.16090565433699136,
+              "yaw_rmse_deg": 0.36339639354884506,
+              "intervals": {
+                "ar1": {
+                  "position_inside": 11,
+                  "yaw_inside": 12,
+                  "mean_position_major_semiaxis_m": 0.363853170070659,
+                  "mean_yaw_half_width_deg": 0.43101558810790785
+                },
+                "ar1_with_drive_forward_yaw_offset": {
+                  "position_inside": 15,
+                  "yaw_inside": 15,
+                  "mean_position_major_semiaxis_m": 0.7853755591382103,
+                  "mean_yaw_half_width_deg": 0.6618626775499178
+                }
+              }
+            },
+            "20": {
+              "windows": 5,
+              "xy_rmse_m": 0.21854777459396815,
+              "yaw_rmse_deg": 0.6706376399809961,
+              "intervals": {
+                "ar1": {
+                  "position_inside": 4,
+                  "yaw_inside": 1,
+                  "mean_position_major_semiaxis_m": 0.5742195779906407,
+                  "mean_yaw_half_width_deg": 0.6353838303265353
+                },
+                "ar1_with_drive_forward_yaw_offset": {
+                  "position_inside": 5,
+                  "yaw_inside": 5,
+                  "mean_position_major_semiaxis_m": 1.5429810920145424,
+                  "mean_yaw_half_width_deg": 1.1886394233772426
+                }
+              }
+            }
+          }
+        },
+        "yaw_gated": {
+          "step_forward_bias_cm": -0.9526082787876131,
+          "step_forward_rmse_cm": 1.9135472786958183,
+          "step_yaw_bias_deg": -0.031755433276328036,
+          "step_yaw_rmse_deg": 0.03505044465395453,
+          "endpoint_xy_error_m": 0.24221146144105565,
+          "endpoint_signed_yaw_error_deg": -0.7621303986318221,
+          "fixed_windows": {
+            "10": {
+              "windows": 15,
+              "xy_rmse_m": 0.16090565433699136,
+              "yaw_rmse_deg": 0.36339639354884506,
+              "intervals": {
+                "ar1": {
+                  "position_inside": 11,
+                  "yaw_inside": 15,
+                  "mean_position_major_semiaxis_m": 0.3677009054527642,
+                  "mean_yaw_half_width_deg": 0.453469618839419
+                },
+                "ar1_with_drive_forward_yaw_offset": {
+                  "position_inside": 15,
+                  "yaw_inside": 15,
+                  "mean_position_major_semiaxis_m": 0.7899632412349717,
+                  "mean_yaw_half_width_deg": 0.7573792434322029
+                }
+              }
+            },
+            "20": {
+              "windows": 5,
+              "xy_rmse_m": 0.21854777459396815,
+              "yaw_rmse_deg": 0.6706376399809961,
+              "intervals": {
+                "ar1": {
+                  "position_inside": 4,
+                  "yaw_inside": 3,
+                  "mean_position_major_semiaxis_m": 0.581959348333285,
+                  "mean_yaw_half_width_deg": 0.669445668614697
+                },
+                "ar1_with_drive_forward_yaw_offset": {
+                  "position_inside": 5,
+                  "yaw_inside": 5,
+                  "mean_position_major_semiaxis_m": 1.5623913976772614,
+                  "mean_yaw_half_width_deg": 1.385681058509949
+                }
+              }
+            }
+          }
+        },
+        "joint_clipped": {
+          "step_forward_bias_cm": 1.795543310860744,
+          "step_forward_rmse_cm": 2.353625345528237,
+          "step_yaw_bias_deg": -0.031755433276328036,
+          "step_yaw_rmse_deg": 0.03505044465395453,
+          "endpoint_xy_error_m": 0.43779019683962345,
+          "endpoint_signed_yaw_error_deg": -0.7621303986318221,
+          "fixed_windows": {
+            "10": {
+              "windows": 15,
+              "xy_rmse_m": 0.2231128874147587,
+              "yaw_rmse_deg": 0.36339639354884506,
+              "intervals": {
+                "ar1": {
+                  "position_inside": 4,
+                  "yaw_inside": 13,
+                  "mean_position_major_semiaxis_m": 0.3736069746247851,
+                  "mean_yaw_half_width_deg": 0.4339000484740688
+                },
+                "ar1_with_drive_forward_yaw_offset": {
+                  "position_inside": 15,
+                  "yaw_inside": 15,
+                  "mean_position_major_semiaxis_m": 0.7764375488675516,
+                  "mean_yaw_half_width_deg": 0.6637446939956211
+                }
+              }
+            },
+            "20": {
+              "windows": 5,
+              "xy_rmse_m": 0.3784103249641082,
+              "yaw_rmse_deg": 0.6706376399809961,
+              "intervals": {
+                "ar1": {
+                  "position_inside": 0,
+                  "yaw_inside": 1,
+                  "mean_position_major_semiaxis_m": 0.58994405785155,
+                  "mean_yaw_half_width_deg": 0.6402383347017526
+                },
+                "ar1_with_drive_forward_yaw_offset": {
+                  "position_inside": 5,
+                  "yaw_inside": 5,
+                  "mean_position_major_semiaxis_m": 1.5132054711115568,
+                  "mean_yaw_half_width_deg": 1.1912414499956914
+                }
+              }
+            }
+          }
+        },
+        "joint_gated": {
+          "step_forward_bias_cm": 1.795543310860744,
+          "step_forward_rmse_cm": 2.353625345528237,
+          "step_yaw_bias_deg": -0.031755433276328036,
+          "step_yaw_rmse_deg": 0.03505044465395453,
+          "endpoint_xy_error_m": 0.43779019683962345,
+          "endpoint_signed_yaw_error_deg": -0.7621303986318221,
+          "fixed_windows": {
+            "10": {
+              "windows": 15,
+              "xy_rmse_m": 0.2231128874147587,
+              "yaw_rmse_deg": 0.36339639354884506,
+              "intervals": {
+                "ar1": {
+                  "position_inside": 4,
+                  "yaw_inside": 15,
+                  "mean_position_major_semiaxis_m": 0.3631218306309262,
+                  "mean_yaw_half_width_deg": 0.4493825043379402
+                },
+                "ar1_with_drive_forward_yaw_offset": {
+                  "position_inside": 15,
+                  "yaw_inside": 15,
+                  "mean_position_major_semiaxis_m": 0.8290774338404437,
+                  "mean_yaw_half_width_deg": 0.7549392415132541
+                }
+              }
+            },
+            "20": {
+              "windows": 5,
+              "xy_rmse_m": 0.3784103249641082,
+              "yaw_rmse_deg": 0.6706376399809961,
+              "intervals": {
+                "ar1": {
+                  "position_inside": 0,
+                  "yaw_inside": 2,
+                  "mean_position_major_semiaxis_m": 0.5745610318503603,
+                  "mean_yaw_half_width_deg": 0.6625587501732351
+                },
+                "ar1_with_drive_forward_yaw_offset": {
+                  "position_inside": 5,
+                  "yaw_inside": 5,
+                  "mean_position_major_semiaxis_m": 1.6420365000206032,
+                  "mean_yaw_half_width_deg": 1.3823670243887451
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "10": {
+      "raw_inputs": {
+        "archive": "https://s3.eu-central-1.amazonaws.com/avg-kitti/raw_data/2011_09_30_drive_0034/2011_09_30_drive_0034_sync.zip",
+        "sequence": "10",
+        "window": [
+          760,
+          784
+        ],
+        "sha256": {
+          "0000000760.bin": "631f513622f39d8663202bbdba61db365bfd9142cf93ccc8947b592f6f356a89",
+          "0000000761.bin": "5f4b599b3e82777032dd45964a413e4bae266922bc9e43aed564c7d92f7147eb",
+          "0000000762.bin": "5d3d991610a6026026081e2f3860190a0999d9b6696293a12c60e5b080b8f6a4",
+          "0000000763.bin": "daca4b37eed44f523d639edd94e63082d1af3ec69b9eaf49e17cf2b4243a4919",
+          "0000000764.bin": "99889ea4c34975e5294f0c0583f11168ce3ebb61c0c7f070706f689ede828c6c",
+          "0000000765.bin": "deb779eb64b44f3e4c6a502f6e0f4fb5e4e47b9827dc9e4dd3ca51488bf3cbf7",
+          "0000000766.bin": "227348fef79dacf3b8eae5ca6fe65b2dd9ae319b79fc6e897a205a237bfef9c0",
+          "0000000767.bin": "46d647e0404b8b91b8c668220c714733905acec5e9facfac01399ca5b27eb374",
+          "0000000768.bin": "0508259d5a7b348b930965ba88019bdd89149a8f869705d249a83271bb416c44",
+          "0000000769.bin": "e479c7cf6e90da4a3251f4a9a905670c85b193dd235c8b781e4166d3084df346",
+          "0000000770.bin": "dbd95cbef070e8ec35080fe4faaf233f0ff64a09ca8ae708989e29d76b8385f0",
+          "0000000771.bin": "78c7171b46216ce30f5327515c3527b4dfc2114f722e312cc8b0e12ac4f9ac45",
+          "0000000772.bin": "8ffa53a2e2ec69acab4e93a137c30c02e7ca9b73c67932b667b7f477620a8a6c",
+          "0000000773.bin": "5bb6bdc82fde69da30f825a4e319efc53fc7fed6c3e53e0320d84b9f0c5aa90d",
+          "0000000774.bin": "5be9b9b29eec186a7832f8238e3da5a5a72c0a18cd98f83ab6a9819530b805a2",
+          "0000000775.bin": "d309e5a452d57a1f2693ea7c21b547918f2dc35b3ad20319492d9196d3d8b36c",
+          "0000000776.bin": "c9ba396f81522f026c6ce354314239f8369e5b96d4131520a0f1c48e8a00ed45",
+          "0000000777.bin": "c1e6269fc539b5dfb8d1ef71dbc78f6e3f05ebf94d63b62e7d31e19f9383dc6f",
+          "0000000778.bin": "10c06ab50e80a719e3b76ab3392a12bfe6342996589cf86e9e50a0daab47d3db",
+          "0000000779.bin": "a82ad1728f771de443da869f787caf10f9ae2b9743d452eb6e08207f41f9b109",
+          "0000000780.bin": "3aa64867bfeef27e99701b0eef5bd4a5c31c49f1be313d01314c6b14ab656d22",
+          "0000000781.bin": "761462c60de0465ca159838399977b2604ed644338e69fd151fb4c00d0432d3b",
+          "0000000782.bin": "257ec9e741940c182555378e5b8714785015f4872b19405932dd915c9e068ce8",
+          "0000000783.bin": "695f99a21d2205aeeced0c106dd6744434a26e3a08c6d3ccda8132287107434b",
+          "0000000784.bin": "0f656ac59b8ead3c9f1d32d33047a3e73a685a08b18a0d5ac5cc1582f6428f00",
+          "camera-times.txt": "5e29831f7ecaf573baf2fde7a8303f477cb9322a13ed7500e760006c1cab0bf0",
+          "lidar-start.txt": "75d4e0c939878a736e4695ec4408e642e4816a42ade534fa400f45252d2901e0",
+          "lidar-end.txt": "34a2e0f1b17924257b582b1847bbe443e88f02ed48ff75314fe032b73e394e0b"
+        }
+      },
+      "increments": 24,
+      "outside_calibration": 19,
+      "outside_indices": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ],
+      "duration_s": 2.4888420015000037,
+      "methods": {
+        "raw": {
+          "step_forward_bias_cm": -0.6030207736579408,
+          "step_forward_rmse_cm": 3.3834953917878012,
+          "step_yaw_bias_deg": 0.03328132171870366,
+          "step_yaw_rmse_deg": 0.03789005704684441,
+          "endpoint_xy_error_m": 0.2051659187306565,
+          "endpoint_signed_yaw_error_deg": 0.7987517212488625,
+          "fixed_windows": {
+            "10": {
+              "windows": 15,
+              "xy_rmse_m": 0.22101590444213903,
+              "yaw_rmse_deg": 0.3212030838603775,
+              "intervals": {
+                "ar1": {
+                  "position_inside": 4,
+                  "yaw_inside": 15,
+                  "mean_position_major_semiaxis_m": 0.373774278413257,
+                  "mean_yaw_half_width_deg": 0.4320698576416693
+                },
+                "ar1_with_drive_forward_yaw_offset": {
+                  "position_inside": 15,
+                  "yaw_inside": 15,
+                  "mean_position_major_semiaxis_m": 0.7931153727306539,
+                  "mean_yaw_half_width_deg": 0.7529772156797416
+                }
+              }
+            },
+            "20": {
+              "windows": 5,
+              "xy_rmse_m": 0.1202661349916023,
+              "yaw_rmse_deg": 0.6493246383945843,
+              "intervals": {
+                "ar1": {
+                  "position_inside": 5,
+                  "yaw_inside": 2,
+                  "mean_position_major_semiaxis_m": 0.6119760435838547,
+                  "mean_yaw_half_width_deg": 0.6372756036863872
+                },
+                "ar1_with_drive_forward_yaw_offset": {
+                  "position_inside": 5,
+                  "yaw_inside": 5,
+                  "mean_position_major_semiaxis_m": 1.5828807223010237,
+                  "mean_yaw_half_width_deg": 1.388265643475752
+                }
+              }
+            }
+          }
+        },
+        "yaw_clipped": {
+          "step_forward_bias_cm": -0.6030207736579408,
+          "step_forward_rmse_cm": 3.3834953917878012,
+          "step_yaw_bias_deg": -0.030179389275205363,
+          "step_yaw_rmse_deg": 0.03540567796449203,
+          "endpoint_xy_error_m": 0.3352579424674701,
+          "endpoint_signed_yaw_error_deg": -0.7243053426049542,
+          "fixed_windows": {
+            "10": {
+              "windows": 15,
+              "xy_rmse_m": 0.2324356151530126,
+              "yaw_rmse_deg": 0.32423306379194056,
+              "intervals": {
+                "ar1": {
+                  "position_inside": 6,
+                  "yaw_inside": 15,
+                  "mean_position_major_semiaxis_m": 0.3729159639296251,
+                  "mean_yaw_half_width_deg": 0.43101558810790785
+                },
+                "ar1_with_drive_forward_yaw_offset": {
+                  "position_inside": 15,
+                  "yaw_inside": 15,
+                  "mean_position_major_semiaxis_m": 0.7881205357225285,
+                  "mean_yaw_half_width_deg": 0.6618626775499178
+                }
+              }
+            },
+            "20": {
+              "windows": 5,
+              "xy_rmse_m": 0.24769731949067275,
+              "yaw_rmse_deg": 0.6235953338830864,
+              "intervals": {
+                "ar1": {
+                  "position_inside": 4,
+                  "yaw_inside": 3,
+                  "mean_position_major_semiaxis_m": 0.6108111185569081,
+                  "mean_yaw_half_width_deg": 0.6353838303265353
+                },
+                "ar1_with_drive_forward_yaw_offset": {
+                  "position_inside": 5,
+                  "yaw_inside": 5,
+                  "mean_position_major_semiaxis_m": 1.5558838926960303,
+                  "mean_yaw_half_width_deg": 1.1886394233772426
+                }
+              }
+            }
+          }
+        },
+        "yaw_gated": {
+          "step_forward_bias_cm": -0.6030207736579408,
+          "step_forward_rmse_cm": 3.3834953917878012,
+          "step_yaw_bias_deg": 0.02014040740838741,
+          "step_yaw_rmse_deg": 0.031039899664423814,
+          "endpoint_xy_error_m": 0.1447504156614499,
+          "endpoint_signed_yaw_error_deg": 0.48336977780129786,
+          "fixed_windows": {
+            "10": {
+              "windows": 15,
+              "xy_rmse_m": 0.22146934495866952,
+              "yaw_rmse_deg": 0.28744747854583513,
+              "intervals": {
+                "ar1": {
+                  "position_inside": 4,
+                  "yaw_inside": 15,
+                  "mean_position_major_semiaxis_m": 0.3770628743734134,
+                  "mean_yaw_half_width_deg": 0.453469618839419
+                },
+                "ar1_with_drive_forward_yaw_offset": {
+                  "position_inside": 15,
+                  "yaw_inside": 15,
+                  "mean_position_major_semiaxis_m": 0.795199765408015,
+                  "mean_yaw_half_width_deg": 0.7573792434322029
+                }
+              }
+            },
+            "20": {
+              "windows": 5,
+              "xy_rmse_m": 0.09492817750970615,
+              "yaw_rmse_deg": 0.46219221223267626,
+              "intervals": {
+                "ar1": {
+                  "position_inside": 5,
+                  "yaw_inside": 5,
+                  "mean_position_major_semiaxis_m": 0.6204496623038762,
+                  "mean_yaw_half_width_deg": 0.669445668614697
+                },
+                "ar1_with_drive_forward_yaw_offset": {
+                  "position_inside": 5,
+                  "yaw_inside": 5,
+                  "mean_position_major_semiaxis_m": 1.5916135435027807,
+                  "mean_yaw_half_width_deg": 1.385681058509949
+                }
+              }
+            }
+          }
+        },
+        "joint_clipped": {
+          "step_forward_bias_cm": 4.034046568000065,
+          "step_forward_rmse_cm": 5.235128348259433,
+          "step_yaw_bias_deg": -0.030179389275205363,
+          "step_yaw_rmse_deg": 0.03540567796449203,
+          "endpoint_xy_error_m": 1.0125831590050602,
+          "endpoint_signed_yaw_error_deg": -0.7243053426049542,
+          "fixed_windows": {
+            "10": {
+              "windows": 15,
+              "xy_rmse_m": 0.5462400890145148,
+              "yaw_rmse_deg": 0.32423306379194056,
+              "intervals": {
+                "ar1": {
+                  "position_inside": 2,
+                  "yaw_inside": 15,
+                  "mean_position_major_semiaxis_m": 0.38302489689599734,
+                  "mean_yaw_half_width_deg": 0.4339000484740688
+                },
+                "ar1_with_drive_forward_yaw_offset": {
+                  "position_inside": 15,
+                  "yaw_inside": 15,
+                  "mean_position_major_semiaxis_m": 0.7778473178204343,
+                  "mean_yaw_half_width_deg": 0.6637446939956211
+                }
+              }
+            },
+            "20": {
+              "windows": 5,
+              "xy_rmse_m": 0.9133361139774867,
+              "yaw_rmse_deg": 0.6235953338830864,
+              "intervals": {
+                "ar1": {
+                  "position_inside": 0,
+                  "yaw_inside": 3,
+                  "mean_position_major_semiaxis_m": 0.6280174492789894,
+                  "mean_yaw_half_width_deg": 0.6402383347017526
+                },
+                "ar1_with_drive_forward_yaw_offset": {
+                  "position_inside": 5,
+                  "yaw_inside": 5,
+                  "mean_position_major_semiaxis_m": 1.517847028016385,
+                  "mean_yaw_half_width_deg": 1.1912414499956914
+                }
+              }
+            }
+          }
+        },
+        "joint_gated": {
+          "step_forward_bias_cm": 0.3543222972195106,
+          "step_forward_rmse_cm": 2.3438527958382327,
+          "step_yaw_bias_deg": 0.02014040740838741,
+          "step_yaw_rmse_deg": 0.031039899664423814,
+          "endpoint_xy_error_m": 0.08729576634731226,
+          "endpoint_signed_yaw_error_deg": 0.48336977780129786,
+          "fixed_windows": {
+            "10": {
+              "windows": 15,
+              "xy_rmse_m": 0.16895732373011824,
+              "yaw_rmse_deg": 0.28744747854583513,
+              "intervals": {
+                "ar1": {
+                  "position_inside": 6,
+                  "yaw_inside": 15,
+                  "mean_position_major_semiaxis_m": 0.37162837601577425,
+                  "mean_yaw_half_width_deg": 0.4493825043379402
+                },
+                "ar1_with_drive_forward_yaw_offset": {
+                  "position_inside": 15,
+                  "yaw_inside": 15,
+                  "mean_position_major_semiaxis_m": 0.8331323903030364,
+                  "mean_yaw_half_width_deg": 0.7549392415132541
+                }
+              }
+            },
+            "20": {
+              "windows": 5,
+              "xy_rmse_m": 0.09621498211962982,
+              "yaw_rmse_deg": 0.46219221223267626,
+              "intervals": {
+                "ar1": {
+                  "position_inside": 5,
+                  "yaw_inside": 5,
+                  "mean_position_major_semiaxis_m": 0.610211770218333,
+                  "mean_yaw_half_width_deg": 0.6625587501732351
+                },
+                "ar1_with_drive_forward_yaw_offset": {
+                  "position_inside": 5,
+                  "yaw_inside": 5,
+                  "mean_position_major_semiaxis_m": 1.6653017815878741,
+                  "mean_yaw_half_width_deg": 1.3823670243887451
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "sources_sha256": {
+    "data_odometry_poses.zip": "a969190799bb3fc4a15f5f0675b1ee6b7067292599b3269bdafc1e5ba883b9e1",
+    "data_odometry_calib.zip": "fa45d2bbff828776e6df689b161415fb7cd719345454b6d3567c2ff81fa4d075"
+  }
+}
