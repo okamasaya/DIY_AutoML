@@ -2,6 +2,8 @@
 
 更新日：2026-11-30（日本時間）
 
+新しい環境で再開するときは、Gitの復元、配布候補の試用、次の作業をまとめた文書から始める。 [環境移行用の引継ぎ](HANDOFF_20261130_MIGRATION.md)
+
 軌跡推定と時系列予測の知見をFull Paper、図付きのLetter、Zenn・DEV Community向け下書きにまとめた。深海探査機、はやぶさ、KITTI、合成の停止判断、AirPassengersの出典と再現手順を原稿と一緒にたどれる。 [論文・投稿原稿・資料一覧](papers/DIY_AutoML_Evaluation_Synthesis_20261129/README.md)
 
 地球周回軌道では、ISSの低軌道リブースト、Sentinel-1Aの太陽同期軌道投入、ARTEMISの静止軌道復旧を公開記録から照合した。ISSの速度変化は計画1.09 m/sに対し加速度計から1.097 m/s。Sentinel-1Aの投入長半径は計画より7.8264 km短く、ARTEMISの静止トランスファー軌道の遠地点は18,366 km低かった。入力と計算を保存し、軌道の時系列評価は同時刻の飛行後再構成データを確保できたときに再開する。 [3事例の出典と再計算手順](../experiments/orbital_mission_review/README.md)
