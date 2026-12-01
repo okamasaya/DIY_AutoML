@@ -29,6 +29,14 @@ python -m uc_automail --version
 
 まず試すならIrisで、Excelの学習側と保留側の数字を見比べてみてください。時系列を使う場合は、実測値が何点区間に入ったかと、区間幅を一緒に見るところから始められます。 [公開版の変更点と再現手順](https://github.com/okamasaya/DIY_AutoML/blob/426710f5cf8633c34feb43c15a7c91cad75b0699/PyPI/candidates/0.4.1a2/RELEASE_NOTES.md)
 
-現在はアプリで動かす版も作成しております、そちらも完成しましたら告知をします。
+
+## 追記
+ビジネス向けのアプリが出来ました。
+QtベースにWindows版とMac版にしております。
+
+[データを入れると、何が手元に残る？ Excelと3つの実験で読む機械学習の不確かさ](https://zenn.dev/okamasaya/articles/diy-automl-business-three-experiments)
+
+[ダウンロード](https://github.com/okamasaya/DIY_AutoML/releases)
+
 
 使用感などのコメントなどをよろしくお願いします。
