@@ -1,8 +1,8 @@
 # UC_AutoMaiLをPyPIへ公開する手順
 
-表示名は **UC_AutoMaiL**、配布名とCLIは `uc-automail`。次の候補 `0.4.1a2` はPython 3.12以降で動作し、時系列の複数ステップ先の評価、区間更新と選定許容差を収録する。公開元はDIY_AutoML。Pythonでは `import uc_automail as uc_al` を使う。 [変更点・配布物・検証結果](candidates/0.4.1a2/RELEASE_NOTES.md) · [公開元リポジトリ](https://github.com/okamasaya/DIY_AutoML)
+表示名は **UC_AutoMaiL**、配布名とCLIは `uc-automail`。本番PyPIの公開版 `0.4.1a2` はPython 3.12以降で動作し、時系列の複数ステップ先の評価、区間更新と選定許容差を収録する。公開元はDIY_AutoML。Pythonでは `import uc_automail as uc_al` を使う。 [変更点・配布物・検証結果](candidates/0.4.1a2/RELEASE_NOTES.md) · [公開元リポジトリ](https://github.com/okamasaya/DIY_AutoML)
 
-- [配布候補 `0.4.1a2` のファイルとSHA-256](candidates/0.4.1a2/) · [TestPyPIの公開版 `0.4.1a0`](https://test.pypi.org/project/uc-automail/0.4.1a0/) · [0.4.1a0の検証記録](candidates/0.4.1a0/release.json) · [0.4.0a9の検証記録](candidates/0.4.0a9/release.json) · [0.4.0a8の検証記録](candidates/0.4.0a8/release.json)
+- [本番PyPIの公開版 `0.4.1a2`](https://pypi.org/project/uc-automail/0.4.1a2/) · [配布物とSHA-256](candidates/0.4.1a2/) · [TestPyPIの公開版 `0.4.1a0`](https://test.pypi.org/project/uc-automail/0.4.1a0/) · [0.4.1a0の検証記録](candidates/0.4.1a0/release.json) · [0.4.0a9の検証記録](candidates/0.4.0a9/release.json) · [0.4.0a8の検証記録](candidates/0.4.0a8/release.json)
 - [PyPIに掲載する英語説明](README.pypi.md) · [Windows・Colabでの試用手順](TRIAL.md) · [試用ノート](Alpha_Trial.ipynb)
 - [ビルド設定](../pyproject.toml) · [ソース配布物の収録設定](../MANIFEST.in) · [ライセンス](../LICENSE)
 

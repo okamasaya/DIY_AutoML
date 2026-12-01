@@ -6,7 +6,7 @@
   "repository": "https://github.com/okamasaya/DIY_AutoML",
   "import_name": "uc_automail",
   "compatible_import_name": "diy_automl",
-  "stage": "release_candidate",
+  "stage": "published",
   "recorded_utc": "2026-11-29T23:14:53+00:00",
   "source_base": "9f10d2d9fba1ac71ab65dad03051f09c86aa90a1",
   "source_kind": "working_tree_snapshot",
@@ -123,6 +123,15 @@
     "candidate_lookup_http_status": {
       "testpypi": 404,
       "pypi": 404
+    },
+    "pypi_release": {
+      "url": "https://pypi.org/project/uc-automail/0.4.1a2/",
+      "artifact_commit": "426710f5cf8633c34feb43c15a7c91cad75b0699",
+      "verified_utc": "2026-12-01T02:45:41+00:00",
+      "download_sha256_match": true,
+      "windows_python": "3.13.17",
+      "pip_check": "passed",
+      "smoke_pypi_install": "passed"
     }
   },
   "verification": {
