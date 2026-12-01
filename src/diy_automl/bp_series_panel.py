@@ -1,0 +1,208 @@
+"""Qt controls and result display for one BP time-series tab."""
+
+from PySide6.QtCore import Qt, Signal, Slot
+from PySide6.QtWidgets import (
+    QComboBox, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QProgressBar, QPushButton,
+    QSpinBox, QVBoxLayout, QWidget,
+)
+from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
+from matplotlib.figure import Figure
+from matplotlib.font_manager import get_font_names
+import numpy as np
+
+from .bp_series import CHART_COLORS, CHART_FIELDS, MODEL_LABELS, SeriesOptions
+
+
+JAPANESE_FONTS = ("Meiryo", "Yu Gothic", "Hiragino Sans", "Noto Sans CJK JP", "Noto Sans JP")
+
+
+def label(role="detail"):
+    widget = QLabel()
+    widget.setObjectName(role)
+    widget.setWordWrap(True)
+    widget.setTextFormat(Qt.TextFormat.PlainText)
+    return widget
+
+
+class SeriesPanel(QWidget):
+    run_requested = Signal(bool)
+    settings_changed = Signal()
+
+    def __init__(self, detailed):
+        super().__init__()
+        self.detailed = detailed
+        self.directory = None
+        self.saved_report = None
+
+        self.horizon = QSpinBox()
+        self.horizon.setRange(1, 365)
+        self.horizon.setSuffix(" 期先まで")
+        primary = QFormLayout()
+        primary.addRow("予測の長さ", self.horizon)
+        controls = QHBoxLayout()
+        controls.addLayout(primary, stretch=1)
+        self.settings = QWidget()
+        self.settings.setLayout(controls)
+        numbers = [self.horizon]
+        if detailed:
+            self.method = QComboBox()
+            self.method.addItem("全部", "all")
+            for key, name in MODEL_LABELS.items():
+                self.method.addItem(name, key)
+            primary.addRow("比較する方式", self.method)
+            self.season = QSpinBox()
+            self.season.setRange(0, 9999)
+            self.season.setSpecialValueText("自動")
+            self.average_window = QSpinBox()
+            self.average_window.setRange(2, 9999)
+            self.average_window.setValue(3)
+            primary.addRow("移動平均の窓幅", self.average_window)
+            numbers += [self.season, self.average_window]
+            evaluation = QFormLayout()
+            self.first = QLineEdit()
+            self.first.setPlaceholderText("空欄は自動")
+            self.last = QLineEdit()
+            self.last.setPlaceholderText("空欄は最新の観測")
+            for caption, widget in (("評価開始", self.first), ("評価終了", self.last)):
+                widget.setToolTip("CSV の日時を入力してください。例 2026-04-01")
+                evaluation.addRow(caption, widget)
+                widget.textChanged.connect(self.settings_changed)
+            evaluation.addRow("季節周期（観測数）", self.season)
+            controls.addLayout(evaluation, stretch=1)
+            self.method.currentIndexChanged.connect(self.settings_changed)
+        for number in numbers:
+            number.valueChanged.connect(self.settings_changed)
+
+        buttons = QHBoxLayout()
+        self.trend = QPushButton("推移を見る")
+        self.trend.clicked.connect(lambda: self.run_requested.emit(False))
+        self.predict = QPushButton("時系列を比較" if detailed else "予測する")
+        self.predict.setObjectName("runButton")
+        self.predict.clicked.connect(lambda: self.run_requested.emit(True))
+        buttons.addWidget(self.trend)
+        buttons.addWidget(self.predict)
+        buttons.addStretch()
+
+        self.status = label()
+        self.error = label("error")
+        self.error.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        self.summary = label("section")
+        self.details = label()
+        self.progress = QProgressBar()
+        self.progress.setRange(0, 0)
+        self.progress.setTextVisible(False)
+        self.progress.hide()
+        self.chart = None
+        self.chart_layout = QVBoxLayout()
+        self.save = QPushButton("名前を付けて保存…")
+        self.open = QPushButton("評価 Excel を開く")
+        actions = QHBoxLayout()
+        actions.addWidget(self.save)
+        actions.addWidget(self.open)
+        actions.addStretch()
+
+        layout = QVBoxLayout(self)
+        layout.addWidget(self.settings)
+        layout.addLayout(buttons)
+        for widget in (self.status, self.progress, self.error, self.summary, self.details):
+            layout.addWidget(widget)
+        layout.addLayout(actions)
+        layout.addLayout(self.chart_layout, stretch=1)
+        self.clear_result()
+
+    def options(self, time_column, value_column, unit, predict):
+        options = {"detailed": self.detailed, "predict": predict, "horizon": self.horizon.value()}
+        if self.detailed:
+            options.update(model=self.method.currentData(), season=self.season.value(),
+                           average_window=self.average_window.value(), evaluation_start=self.first.text().strip(),
+                           evaluation_end=self.last.text().strip())
+        return SeriesOptions(time_column, value_column, unit, **options)
+
+    def update_controls(self, idle, ready, active):
+        self.settings.setEnabled(idle and ready)
+        self.trend.setEnabled(idle and ready)
+        self.predict.setEnabled(idle and ready)
+        self.progress.setVisible(active)
+        self.save.setEnabled(self.directory is not None)
+        self.open.setEnabled(self.directory is not None)
+
+    def clear_result(self):
+        self.directory = self.saved_report = None
+        for widget in (self.error, self.summary, self.details, self.status):
+            widget.clear()
+            widget.hide()
+        if self.chart is not None:
+            self.chart_layout.removeWidget(self.chart)
+            self.chart.deleteLater()
+            self.chart = None
+
+    @Slot(str)
+    def message(self, text):
+        self.status.setText(text)
+        self.status.show()
+
+    @Slot(str)
+    def show_error(self, text):
+        self.status.hide()
+        self.error.setText(text)
+        self.error.show()
+
+    @Slot(object, object)
+    def show_result(self, directory, result):
+        self.directory = directory
+        self.status.hide()
+        notes = list(result.notices)
+        if result.forecast:
+            step = result.options.horizon
+            selected = result.forecast["selected"][step]
+            scores = sorted((row for row in result.scores if row["Step"] == step),
+                            key=lambda row: row["Selection RMSE"])
+            chosen = next(row for row in scores if row["Model"] == selected)
+            final = result.chart.iloc[-1]
+            unit = f" {result.options.unit}" if result.options.unit else ""
+            self.summary.setText(f"{final['日時']} の予測  {final['予測']:,.4g}{unit}")
+            notes[:0] = [f"予測の幅 {final['予測下限']:,.4g} ～ {final['予測上限']:,.4g}{unit}   /   採用方式 {MODEL_LABELS[selected]}",
+                         f"過去の評価の平均誤差 {chosen['MAE']:,.4g}{unit}（{chosen['Rows']} 起点）"
+                         f"   /   {result.evaluation[0]} ～ {result.evaluation[1]}"]
+            if self.detailed and len(scores) > 1:
+                difference = scores[1]["Selection RMSE"] - scores[0]["Selection RMSE"]
+                notes.append(f"選定時の上位2方式  {MODEL_LABELS[scores[0]['Model']]}、"
+                             f"{MODEL_LABELS[scores[1]['Model']]}（RMSE差 {difference:,.4g}{unit}）")
+        else:
+            last = result.chart.iloc[-1]
+            self.summary.setText(f"最新の実績  {last['日時']}   {last['実績']:,.4g}")
+        self.summary.show()
+        self.details.setText("\n".join(notes))
+        self.details.setVisible(bool(notes))
+        self.chart = series_canvas(result)
+        self.chart_layout.addWidget(self.chart)
+
+
+def series_canvas(result):
+    frame = result.chart
+    figure = Figure(figsize=(7, 2.1), layout="constrained", facecolor="#ffffff")
+    axes = figure.add_subplot()
+    canvas = FigureCanvasQTAgg(figure)
+    canvas.setMinimumHeight(205)
+    fonts = set(get_font_names())
+    family = next((name for name in JAPANESE_FONTS if name in fonts), "sans-serif")
+    rows = np.arange(len(frame))
+    for index, field in enumerate(CHART_FIELDS[:5]):
+        if field in frame and frame[field].notna().any():
+            axes.plot(rows, frame[field], label=field, color=f"#{CHART_COLORS[index]}",
+                      marker="o" if field == "予測" or len(rows) == 1 else None, markersize=3,
+                      alpha=.7 if field in ("前期", "前年同期") else 1)
+    if result.forecast:
+        if result.options.horizon == 1:
+            axes.vlines(rows[-1], frame["予測下限"].iat[-1], frame["予測上限"].iat[-1],
+                        color="#dbab90", linewidth=3, label="予測の幅")
+        else:
+            axes.fill_between(rows, frame["予測下限"], frame["予測上限"], color="#efc4a9", alpha=.55, label="予測の幅")
+    ticks = np.unique(np.linspace(0, len(rows) - 1, min(6, len(rows)), dtype=int))
+    tick_labels = frame["日時"].iloc[ticks]
+    axes.set_xticks(ticks, tick_labels, rotation=18, ha="right", fontfamily=family, fontsize=8)
+    axes.set_xlabel("日時", fontfamily=family)
+    axes.set_ylabel(result.options.value_axis, fontfamily=family)
+    axes.legend(loc="upper left", ncols=3, prop={"family": family, "size": 8}, frameon=False)
+    axes.grid(axis="y", color="#e1eaeb")
+    return canvas

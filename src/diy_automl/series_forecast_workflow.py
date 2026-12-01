@@ -15,6 +15,13 @@ FORECAST_FIELDS = ("forecast", "lower", "upper")
 BLOCK_COLUMNS = ("Model", "Block sessions", "MAE difference", "Lower 95%", "Upper 95%")
 TUNING_COLUMNS = ("Model", "Process ratio", "Selection RMSE")
 SEARCH_COLUMNS = ("Model", "Trial", "Lags", "Selection RMSE", "Move", "Temperature", "Accepted", "Best trial")
+MODEL_TRIAL_COLUMNS = ("Model", "Settings", "Status", "Selection RMSE", "Selected settings", "Reason")
+
+
+def model_trial_table(rows, *, by_window=False):
+    columns = ("Window", *MODEL_TRIAL_COLUMNS) if by_window else MODEL_TRIAL_COLUMNS
+    frame = pd.DataFrame(rows, columns=columns)
+    return frame.where(frame.notna(), np.nan)
 
 
 def read_series_csv(path, time_column, value_column):
@@ -87,6 +94,8 @@ def result_artifacts(time, observation, result, settings, *, diagnostics=True):
         sheets["Fit_Scores"] = pd.DataFrame(result["fit_scores"])
         if result["search_trials"]:
             sheets["Search_Trials"] = pd.DataFrame(result["search_trials"], columns=SEARCH_COLUMNS)
+    if result.get("model_trials"):
+        sheets["Model_Trials"] = model_trial_table(result["model_trials"])
     # Dates and numeric identifiers remain display strings in Excel.
     for name in ("Forecasts", "Next_Forecast"):
         for col in ("Origin", "Time"):
@@ -106,7 +115,8 @@ def forecast_series_csv(csv, output, *, time_column, value_column, holdout_rows=
                              ar_order=ar_order, transform=transform, min_rmse_gain=min_rmse_gain,
                              lag_max=lag_max, lag_budget=lag_budget, lag_seed=lag_seed)
     settings = {"csv": str(path), "time_column": time_column, "value_column": value_column,
-                "holdout_rows": len(observation) - result["test_start"], "models": list(result["models"]),
+                "holdout_rows": len(observation) - result["test_start"],
+                "models": list(result.get("requested_models", result["models"])),
                 "season_length": season_length, "ar_order": ar_order, "transform": transform,
                 "min_rmse_gain": float(min_rmse_gain), "lag_max": lag_max,
                 "lag_budget": lag_budget, "lag_seed": lag_seed}

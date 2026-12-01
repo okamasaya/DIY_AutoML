@@ -160,6 +160,9 @@ def main():
     p=sub.add_parser("bp-preview",help="CSVを選び、学習前のデータ点検を画面で確認します")
     p.add_argument("--csv",help="起動時に選ぶCSVファイル")
     p.add_argument("--output-dir",default="runs/bp-preview",help="点検結果を保存する親フォルダ")
+    p = sub.add_parser("bp-desktop", help="BP 向けの学習比較と時系列分析を Qt 画面で開きます")
+    p.add_argument("--csv", help="起動時に読み込む CSV")
+    p.add_argument("--output-dir", help="評価結果を保存する親フォルダ")
     p=sub.add_parser("extract-data",help="Select columns from a CSV, Parquet or DuckDB file")
     p.add_argument("--source",required=True,help="Path to a .csv, .parquet or .duckdb file")
     columns = p.add_mutually_exclusive_group(required=True)
@@ -225,7 +228,9 @@ def main():
             p.add_argument("--selection-tolerance", type=float,
                            help="Optional relative RMSE tolerance for paired model-selection evidence (0 to 1)")
         p.add_argument("--models", metavar="MODEL", nargs="+",
-                       help="Candidates: kalman, trend, ar, seasonal, ses, seasonal_drift, ar_anneal, ar_random")
+                       help="Candidates: kalman, trend, ar, seasonal, ses, seasonal_drift, ar_anneal, ar_random, "
+                            "moving_average, ma, arma, arima, sarima, ets, theta, croston, lag_gbr. "
+                            "Use expanded alone for a wider search (requires the forecast extra).")
         p.add_argument("--season-length", type=int, help="Observations per seasonal cycle, e.g. 12 for monthly observations")
         p.add_argument("--ar-order", type=int, help="Order of the autoregression")
         p.add_argument("--transform", choices=("identity", "log"), default="identity")
@@ -282,6 +287,14 @@ def main():
         except RuntimeError as error:
             parser.exit(2, f"{error}\n")
         return
+    if command == "bp-desktop":
+        try:
+            from .bp_desktop import launch_desktop
+        except ModuleNotFoundError as error:
+            if error.name == "PySide6":
+                parser.exit(2, 'BP デスクトップを使うには、python -m pip install -e ".[bp-desktop]" を実行してください。\n')
+            raise
+        raise SystemExit(launch_desktop(**args))
     if args["output"] is None: args["output"]="runs/"+command+"-"+datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     handlers={
         "run":run_csv,"select":select_csv,"repeat-ul":repeat_clustering_csv,

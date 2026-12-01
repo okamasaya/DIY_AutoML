@@ -1,0 +1,2435 @@
+{
+  "versions": {
+    "python": "3.13.17",
+    "platform": "Windows",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "scikit-learn": "1.8.0",
+    "statsmodels": "0.14.6"
+  },
+  "horizons": [
+    1,
+    3,
+    5
+  ],
+  "windows": 2,
+  "data": {
+    "air_passengers": {
+      "sha256": "c49d2194f609c2674bb8f941c8625dce0913bfee7977917eca15bc36798c6d7c",
+      "observations": 144,
+      "season_length": 12,
+      "window_rows": 20,
+      "transform": "log",
+      "profiles": {
+        "default": {
+          "models": null,
+          "seconds": 0.0116,
+          "selected": [
+            {
+              "1": "last",
+              "3": "seasonal",
+              "5": "seasonal"
+            },
+            {
+              "1": "last",
+              "3": "seasonal",
+              "5": "seasonal"
+            }
+          ],
+          "scores": [
+            {
+              "Step": 1,
+              "Model": "last",
+              "MAE": 42.0,
+              "RMSE": 49.16744349668793,
+              "Rows": 32,
+              "Covered": 27,
+              "Coverage": 0.84375,
+              "Mean interval width": 141.4826574490175
+            },
+            {
+              "Step": 1,
+              "Model": "kalman",
+              "MAE": 43.426544876405785,
+              "RMSE": 50.82952585175042,
+              "Rows": 32,
+              "Covered": 27,
+              "Coverage": 0.84375,
+              "Mean interval width": 144.8448328816893
+            },
+            {
+              "Step": 1,
+              "Model": "ar",
+              "MAE": 47.920698896131356,
+              "RMSE": 58.95725265896336,
+              "Rows": 32,
+              "Covered": 28,
+              "Coverage": 0.875,
+              "Mean interval width": 131.5549595936286
+            },
+            {
+              "Step": 1,
+              "Model": "seasonal",
+              "MAE": 36.15625,
+              "RMSE": 42.54005465440777,
+              "Rows": 32,
+              "Covered": 15,
+              "Coverage": 0.46875,
+              "Mean interval width": 51.18048822686812
+            },
+            {
+              "Step": 1,
+              "Model": "auto",
+              "MAE": 42.0,
+              "RMSE": 49.16744349668793,
+              "Rows": 32,
+              "Covered": 27,
+              "Coverage": 0.84375,
+              "Mean interval width": 141.4826574490175
+            },
+            {
+              "Step": 3,
+              "Model": "last",
+              "MAE": 81.8125,
+              "RMSE": 103.06157140272992,
+              "Rows": 32,
+              "Covered": 28,
+              "Coverage": 0.875,
+              "Mean interval width": 292.14620229740075
+            },
+            {
+              "Step": 3,
+              "Model": "kalman",
+              "MAE": 81.33780464515016,
+              "RMSE": 102.61554608995554,
+              "Rows": 32,
+              "Covered": 28,
+              "Coverage": 0.875,
+              "Mean interval width": 292.32140098328455
+            },
+            {
+              "Step": 3,
+              "Model": "ar",
+              "MAE": 106.2294084601184,
+              "RMSE": 131.16776523713955,
+              "Rows": 32,
+              "Covered": 26,
+              "Coverage": 0.8125,
+              "Mean interval width": 252.04549096383903
+            },
+            {
+              "Step": 3,
+              "Model": "seasonal",
+              "MAE": 34.875,
+              "RMSE": 41.5052707496289,
+              "Rows": 32,
+              "Covered": 13,
+              "Coverage": 0.40625,
+              "Mean interval width": 50.68733990050736
+            },
+            {
+              "Step": 3,
+              "Model": "auto",
+              "MAE": 34.875,
+              "RMSE": 41.5052707496289,
+              "Rows": 32,
+              "Covered": 13,
+              "Coverage": 0.40625,
+              "Mean interval width": 50.68733990050736
+            },
+            {
+              "Step": 5,
+              "Model": "last",
+              "MAE": 95.0625,
+              "RMSE": 111.99832588034519,
+              "Rows": 32,
+              "Covered": 25,
+              "Coverage": 0.78125,
+              "Mean interval width": 342.28889707263653
+            },
+            {
+              "Step": 5,
+              "Model": "kalman",
+              "MAE": 93.80877415007464,
+              "RMSE": 110.59622017803369,
+              "Rows": 32,
+              "Covered": 25,
+              "Coverage": 0.78125,
+              "Mean interval width": 336.797420020912
+            },
+            {
+              "Step": 5,
+              "Model": "ar",
+              "MAE": 128.86938398524637,
+              "RMSE": 153.26246703072258,
+              "Rows": 32,
+              "Covered": 28,
+              "Coverage": 0.875,
+              "Mean interval width": 260.89059964332216
+            },
+            {
+              "Step": 5,
+              "Model": "seasonal",
+              "MAE": 34.0,
+              "RMSE": 40.56553339967318,
+              "Rows": 32,
+              "Covered": 13,
+              "Coverage": 0.40625,
+              "Mean interval width": 48.63011176864326
+            },
+            {
+              "Step": 5,
+              "Model": "auto",
+              "MAE": 34.0,
+              "RMSE": 40.56553339967318,
+              "Rows": 32,
+              "Covered": 13,
+              "Coverage": 0.40625,
+              "Mean interval width": 48.63011176864326
+            }
+          ],
+          "trials": {
+            "ok": 0,
+            "failed": 0,
+            "unavailable": 0
+          }
+        },
+        "expanded": {
+          "models": "expanded",
+          "seconds": 3.9111,
+          "selected": [
+            {
+              "1": "sarima",
+              "3": "sarima",
+              "5": "sarima"
+            },
+            {
+              "1": "sarima",
+              "3": "sarima",
+              "5": "sarima"
+            }
+          ],
+          "scores": [
+            {
+              "Step": 1,
+              "Model": "last",
+              "MAE": 42.0,
+              "RMSE": 49.16744349668793,
+              "Rows": 32,
+              "Covered": 27,
+              "Coverage": 0.84375,
+              "Mean interval width": 141.4826574490175
+            },
+            {
+              "Step": 1,
+              "Model": "kalman",
+              "MAE": 43.426544876405785,
+              "RMSE": 50.82952585175042,
+              "Rows": 32,
+              "Covered": 27,
+              "Coverage": 0.84375,
+              "Mean interval width": 144.8448328816893
+            },
+            {
+              "Step": 1,
+              "Model": "ar",
+              "MAE": 47.920698896131356,
+              "RMSE": 58.95725265896336,
+              "Rows": 32,
+              "Covered": 28,
+              "Coverage": 0.875,
+              "Mean interval width": 131.5549595936286
+            },
+            {
+              "Step": 1,
+              "Model": "seasonal",
+              "MAE": 36.15625,
+              "RMSE": 42.54005465440777,
+              "Rows": 32,
+              "Covered": 15,
+              "Coverage": 0.46875,
+              "Mean interval width": 51.18048822686812
+            },
+            {
+              "Step": 1,
+              "Model": "trend",
+              "MAE": 48.13539856742871,
+              "RMSE": 61.107116576139624,
+              "Rows": 32,
+              "Covered": 28,
+              "Coverage": 0.875,
+              "Mean interval width": 215.4181889375447
+            },
+            {
+              "Step": 1,
+              "Model": "ses",
+              "MAE": 42.00000000000003,
+              "RMSE": 49.16744349668797,
+              "Rows": 32,
+              "Covered": 27,
+              "Coverage": 0.84375,
+              "Mean interval width": 141.4826574490175
+            },
+            {
+              "Step": 1,
+              "Model": "moving_average",
+              "MAE": 60.438707006212056,
+              "RMSE": 72.34708539601161,
+              "Rows": 32,
+              "Covered": 27,
+              "Coverage": 0.84375,
+              "Mean interval width": 208.54553536696787
+            },
+            {
+              "Step": 1,
+              "Model": "ma",
+              "MAE": 126.20181410262708,
+              "RMSE": 135.64980824647193,
+              "Rows": 32,
+              "Covered": 25,
+              "Coverage": 0.78125,
+              "Mean interval width": 123.5686407567332
+            },
+            {
+              "Step": 1,
+              "Model": "arma",
+              "MAE": 47.0519762784145,
+              "RMSE": 57.11753878142317,
+              "Rows": 32,
+              "Covered": 27,
+              "Coverage": 0.84375,
+              "Mean interval width": 128.82129058398363
+            },
+            {
+              "Step": 1,
+              "Model": "arima",
+              "MAE": 39.371303166858254,
+              "RMSE": 46.034826141346755,
+              "Rows": 32,
+              "Covered": 28,
+              "Coverage": 0.875,
+              "Mean interval width": 134.19514877594307
+            },
+            {
+              "Step": 1,
+              "Model": "sarima",
+              "MAE": 15.894022259351667,
+              "RMSE": 18.913756540301403,
+              "Rows": 32,
+              "Covered": 24,
+              "Coverage": 0.75,
+              "Mean interval width": 46.20084684704216
+            },
+            {
+              "Step": 1,
+              "Model": "ets",
+              "MAE": 45.741563699321865,
+              "RMSE": 53.406407268218324,
+              "Rows": 32,
+              "Covered": 24,
+              "Coverage": 0.75,
+              "Mean interval width": 124.9908963469776
+            },
+            {
+              "Step": 1,
+              "Model": "theta",
+              "MAE": 32.95158204391838,
+              "RMSE": 40.09097012045593,
+              "Rows": 32,
+              "Covered": 26,
+              "Coverage": 0.8125,
+              "Mean interval width": 103.39342751243133
+            },
+            {
+              "Step": 1,
+              "Model": "lag_gbr",
+              "MAE": 184.85207170168243,
+              "RMSE": 201.96724766585731,
+              "Rows": 32,
+              "Covered": 24,
+              "Coverage": 0.75,
+              "Mean interval width": 180.1073097116575
+            },
+            {
+              "Step": 1,
+              "Model": "auto",
+              "MAE": 15.894022259351667,
+              "RMSE": 18.913756540301403,
+              "Rows": 32,
+              "Covered": 24,
+              "Coverage": 0.75,
+              "Mean interval width": 46.20084684704216
+            },
+            {
+              "Step": 3,
+              "Model": "last",
+              "MAE": 81.8125,
+              "RMSE": 103.06157140272992,
+              "Rows": 32,
+              "Covered": 28,
+              "Coverage": 0.875,
+              "Mean interval width": 292.14620229740075
+            },
+            {
+              "Step": 3,
+              "Model": "kalman",
+              "MAE": 81.33780464515016,
+              "RMSE": 102.61554608995554,
+              "Rows": 32,
+              "Covered": 28,
+              "Coverage": 0.875,
+              "Mean interval width": 292.32140098328455
+            },
+            {
+              "Step": 3,
+              "Model": "ar",
+              "MAE": 106.2294084601184,
+              "RMSE": 131.16776523713955,
+              "Rows": 32,
+              "Covered": 26,
+              "Coverage": 0.8125,
+              "Mean interval width": 252.04549096383903
+            },
+            {
+              "Step": 3,
+              "Model": "seasonal",
+              "MAE": 34.875,
+              "RMSE": 41.5052707496289,
+              "Rows": 32,
+              "Covered": 13,
+              "Coverage": 0.40625,
+              "Mean interval width": 50.68733990050736
+            },
+            {
+              "Step": 3,
+              "Model": "trend",
+              "MAE": 135.1068215209466,
+              "RMSE": 179.5736356909025,
+              "Rows": 32,
+              "Covered": 28,
+              "Coverage": 0.875,
+              "Mean interval width": 548.8611551468863
+            },
+            {
+              "Step": 3,
+              "Model": "ses",
+              "MAE": 81.81250000000001,
+              "RMSE": 103.06157140272997,
+              "Rows": 32,
+              "Covered": 28,
+              "Coverage": 0.875,
+              "Mean interval width": 292.14620229740075
+            },
+            {
+              "Step": 3,
+              "Model": "moving_average",
+              "MAE": 87.59789856437465,
+              "RMSE": 103.56659589205192,
+              "Rows": 32,
+              "Covered": 26,
+              "Coverage": 0.8125,
+              "Mean interval width": 292.5648894453287
+            },
+            {
+              "Step": 3,
+              "Model": "ma",
+              "MAE": 260.12335348559714,
+              "RMSE": 273.243164920011,
+              "Rows": 32,
+              "Covered": 23,
+              "Coverage": 0.71875,
+              "Mean interval width": 177.6154312095877
+            },
+            {
+              "Step": 3,
+              "Model": "arma",
+              "MAE": 101.80215760405342,
+              "RMSE": 126.1995780807269,
+              "Rows": 32,
+              "Covered": 27,
+              "Coverage": 0.84375,
+              "Mean interval width": 257.81614155449057
+            },
+            {
+              "Step": 3,
+              "Model": "arima",
+              "MAE": 81.57374686209911,
+              "RMSE": 102.8936757008183,
+              "Rows": 32,
+              "Covered": 27,
+              "Coverage": 0.84375,
+              "Mean interval width": 288.86710100785695
+            },
+            {
+              "Step": 3,
+              "Model": "sarima",
+              "MAE": 19.825246343750873,
+              "RMSE": 24.742293105887406,
+              "Rows": 32,
+              "Covered": 21,
+              "Coverage": 0.65625,
+              "Mean interval width": 65.6195593375707
+            },
+            {
+              "Step": 3,
+              "Model": "ets",
+              "MAE": 65.82729903612442,
+              "RMSE": 77.48743273816426,
+              "Rows": 32,
+              "Covered": 21,
+              "Coverage": 0.65625,
+              "Mean interval width": 186.02398641344888
+            },
+            {
+              "Step": 3,
+              "Model": "theta",
+              "MAE": 55.093982786535115,
+              "RMSE": 75.94105910349619,
+              "Rows": 32,
+              "Covered": 25,
+              "Coverage": 0.78125,
+              "Mean interval width": 182.32562527803645
+            },
+            {
+              "Step": 3,
+              "Model": "lag_gbr",
+              "MAE": 185.72707170168243,
+              "RMSE": 203.4867936782522,
+              "Rows": 32,
+              "Covered": 23,
+              "Coverage": 0.71875,
+              "Mean interval width": 177.6154312095877
+            },
+            {
+              "Step": 3,
+              "Model": "auto",
+              "MAE": 19.825246343750873,
+              "RMSE": 24.742293105887406,
+              "Rows": 32,
+              "Covered": 21,
+              "Coverage": 0.65625,
+              "Mean interval width": 65.6195593375707
+            },
+            {
+              "Step": 5,
+              "Model": "last",
+              "MAE": 95.0625,
+              "RMSE": 111.99832588034519,
+              "Rows": 32,
+              "Covered": 25,
+              "Coverage": 0.78125,
+              "Mean interval width": 342.28889707263653
+            },
+            {
+              "Step": 5,
+              "Model": "kalman",
+              "MAE": 93.80877415007464,
+              "RMSE": 110.59622017803369,
+              "Rows": 32,
+              "Covered": 25,
+              "Coverage": 0.78125,
+              "Mean interval width": 336.797420020912
+            },
+            {
+              "Step": 5,
+              "Model": "ar",
+              "MAE": 128.86938398524637,
+              "RMSE": 153.26246703072258,
+              "Rows": 32,
+              "Covered": 28,
+              "Coverage": 0.875,
+              "Mean interval width": 260.89059964332216
+            },
+            {
+              "Step": 5,
+              "Model": "seasonal",
+              "MAE": 34.0,
+              "RMSE": 40.56553339967318,
+              "Rows": 32,
+              "Covered": 13,
+              "Coverage": 0.40625,
+              "Mean interval width": 48.63011176864326
+            },
+            {
+              "Step": 5,
+              "Model": "trend",
+              "MAE": 221.62222972340368,
+              "RMSE": 286.7418963731227,
+              "Rows": 32,
+              "Covered": 29,
+              "Coverage": 0.90625,
+              "Mean interval width": 1099.665674484204
+            },
+            {
+              "Step": 5,
+              "Model": "ses",
+              "MAE": 95.0625,
+              "RMSE": 111.99832588034519,
+              "Rows": 32,
+              "Covered": 25,
+              "Coverage": 0.78125,
+              "Mean interval width": 342.28889707263653
+            },
+            {
+              "Step": 5,
+              "Model": "moving_average",
+              "MAE": 86.4524008043424,
+              "RMSE": 102.29774918113033,
+              "Rows": 32,
+              "Covered": 27,
+              "Coverage": 0.84375,
+              "Mean interval width": 308.3412316451512
+            },
+            {
+              "Step": 5,
+              "Model": "ma",
+              "MAE": 256.24835348559714,
+              "RMSE": 266.6471436143522,
+              "Rows": 32,
+              "Covered": 26,
+              "Coverage": 0.8125,
+              "Mean interval width": 201.96448970139545
+            },
+            {
+              "Step": 5,
+              "Model": "arma",
+              "MAE": 123.66318991969233,
+              "RMSE": 149.3890030977938,
+              "Rows": 32,
+              "Covered": 29,
+              "Coverage": 0.90625,
+              "Mean interval width": 266.8286967781223
+            },
+            {
+              "Step": 5,
+              "Model": "arima",
+              "MAE": 95.88310887161796,
+              "RMSE": 112.90359405156292,
+              "Rows": 32,
+              "Covered": 26,
+              "Coverage": 0.8125,
+              "Mean interval width": 343.1210284821817
+            },
+            {
+              "Step": 5,
+              "Model": "sarima",
+              "MAE": 19.828700706530697,
+              "RMSE": 26.180535071261858,
+              "Rows": 32,
+              "Covered": 23,
+              "Coverage": 0.71875,
+              "Mean interval width": 71.19370943262116
+            },
+            {
+              "Step": 5,
+              "Model": "ets",
+              "MAE": 80.23120294239061,
+              "RMSE": 91.93736961062889,
+              "Rows": 32,
+              "Covered": 21,
+              "Coverage": 0.65625,
+              "Mean interval width": 229.5072994064426
+            },
+            {
+              "Step": 5,
+              "Model": "theta",
+              "MAE": 62.039362072155264,
+              "RMSE": 81.18201608813959,
+              "Rows": 32,
+              "Covered": 24,
+              "Coverage": 0.75,
+              "Mean interval width": 223.73122976329734
+            },
+            {
+              "Step": 5,
+              "Model": "lag_gbr",
+              "MAE": 181.85207170168243,
+              "RMSE": 196.07800746286617,
+              "Rows": 32,
+              "Covered": 26,
+              "Coverage": 0.8125,
+              "Mean interval width": 201.96448970139545
+            },
+            {
+              "Step": 5,
+              "Model": "auto",
+              "MAE": 19.828700706530697,
+              "RMSE": 26.180535071261858,
+              "Rows": 32,
+              "Covered": 23,
+              "Coverage": 0.71875,
+              "Mean interval width": 71.19370943262116
+            }
+          ],
+          "trials": {
+            "ok": 44,
+            "failed": 2,
+            "unavailable": 0
+          }
+        },
+        "shortlist": {
+          "models": [
+            "seasonal",
+            "ets",
+            "lag_gbr"
+          ],
+          "seconds": 1.801,
+          "selected": [
+            {
+              "1": "ets",
+              "3": "seasonal",
+              "5": "seasonal"
+            },
+            {
+              "1": "ets",
+              "3": "ets",
+              "5": "seasonal"
+            }
+          ],
+          "scores": [
+            {
+              "Step": 1,
+              "Model": "last",
+              "MAE": 42.0,
+              "RMSE": 49.16744349668793,
+              "Rows": 32,
+              "Covered": 27,
+              "Coverage": 0.84375,
+              "Mean interval width": 141.4826574490175
+            },
+            {
+              "Step": 1,
+              "Model": "seasonal",
+              "MAE": 36.15625,
+              "RMSE": 42.54005465440777,
+              "Rows": 32,
+              "Covered": 15,
+              "Coverage": 0.46875,
+              "Mean interval width": 51.18048822686812
+            },
+            {
+              "Step": 1,
+              "Model": "ets",
+              "MAE": 45.741563699321865,
+              "RMSE": 53.406407268218324,
+              "Rows": 32,
+              "Covered": 24,
+              "Coverage": 0.75,
+              "Mean interval width": 124.9908963469776
+            },
+            {
+              "Step": 1,
+              "Model": "lag_gbr",
+              "MAE": 184.85207170168243,
+              "RMSE": 201.96724766585731,
+              "Rows": 32,
+              "Covered": 24,
+              "Coverage": 0.75,
+              "Mean interval width": 180.1073097116575
+            },
+            {
+              "Step": 1,
+              "Model": "auto",
+              "MAE": 45.741563699321865,
+              "RMSE": 53.406407268218324,
+              "Rows": 32,
+              "Covered": 24,
+              "Coverage": 0.75,
+              "Mean interval width": 124.9908963469776
+            },
+            {
+              "Step": 3,
+              "Model": "last",
+              "MAE": 81.8125,
+              "RMSE": 103.06157140272992,
+              "Rows": 32,
+              "Covered": 28,
+              "Coverage": 0.875,
+              "Mean interval width": 292.14620229740075
+            },
+            {
+              "Step": 3,
+              "Model": "seasonal",
+              "MAE": 34.875,
+              "RMSE": 41.5052707496289,
+              "Rows": 32,
+              "Covered": 13,
+              "Coverage": 0.40625,
+              "Mean interval width": 50.68733990050736
+            },
+            {
+              "Step": 3,
+              "Model": "ets",
+              "MAE": 65.82729903612442,
+              "RMSE": 77.48743273816426,
+              "Rows": 32,
+              "Covered": 21,
+              "Coverage": 0.65625,
+              "Mean interval width": 186.02398641344888
+            },
+            {
+              "Step": 3,
+              "Model": "lag_gbr",
+              "MAE": 185.72707170168243,
+              "RMSE": 203.4867936782522,
+              "Rows": 32,
+              "Covered": 23,
+              "Coverage": 0.71875,
+              "Mean interval width": 177.6154312095877
+            },
+            {
+              "Step": 3,
+              "Model": "auto",
+              "MAE": 44.08746504838267,
+              "RMSE": 62.140689559019265,
+              "Rows": 32,
+              "Covered": 17,
+              "Coverage": 0.53125,
+              "Mean interval width": 155.34668932063528
+            },
+            {
+              "Step": 5,
+              "Model": "last",
+              "MAE": 95.0625,
+              "RMSE": 111.99832588034519,
+              "Rows": 32,
+              "Covered": 25,
+              "Coverage": 0.78125,
+              "Mean interval width": 342.28889707263653
+            },
+            {
+              "Step": 5,
+              "Model": "seasonal",
+              "MAE": 34.0,
+              "RMSE": 40.56553339967318,
+              "Rows": 32,
+              "Covered": 13,
+              "Coverage": 0.40625,
+              "Mean interval width": 48.63011176864326
+            },
+            {
+              "Step": 5,
+              "Model": "ets",
+              "MAE": 80.23120294239061,
+              "RMSE": 91.93736961062889,
+              "Rows": 32,
+              "Covered": 21,
+              "Coverage": 0.65625,
+              "Mean interval width": 229.5072994064426
+            },
+            {
+              "Step": 5,
+              "Model": "lag_gbr",
+              "MAE": 181.85207170168243,
+              "RMSE": 196.07800746286617,
+              "Rows": 32,
+              "Covered": 26,
+              "Coverage": 0.8125,
+              "Mean interval width": 201.96448970139545
+            },
+            {
+              "Step": 5,
+              "Model": "auto",
+              "MAE": 34.0,
+              "RMSE": 40.56553339967318,
+              "Rows": 32,
+              "Covered": 13,
+              "Coverage": 0.40625,
+              "Mean interval width": 48.63011176864326
+            }
+          ],
+          "trials": {
+            "ok": 13,
+            "failed": 1,
+            "unavailable": 0
+          }
+        }
+      }
+    },
+    "nyc_taxi": {
+      "sha256": "d8fa6f7f0734bf5c8be12c52a94e20a82664c397d9dec4449156bd453d32856d",
+      "observations": 672,
+      "season_length": 48,
+      "window_rows": 96,
+      "transform": "identity",
+      "profiles": {
+        "default": {
+          "models": null,
+          "seconds": 0.0116,
+          "selected": [
+            {
+              "1": "ar",
+              "3": "ar",
+              "5": "seasonal"
+            },
+            {
+              "1": "ar",
+              "3": "seasonal",
+              "5": "seasonal"
+            }
+          ],
+          "scores": [
+            {
+              "Step": 1,
+              "Model": "last",
+              "MAE": 1394.7989130434783,
+              "RMSE": 1743.0007498938246,
+              "Rows": 184,
+              "Covered": 175,
+              "Coverage": 0.9510869565217391,
+              "Mean interval width": 6868.175000000001
+            },
+            {
+              "Step": 1,
+              "Model": "kalman",
+              "MAE": 1479.3696425149012,
+              "RMSE": 1835.6940910928151,
+              "Rows": 184,
+              "Covered": 176,
+              "Coverage": 0.9565217391304348,
+              "Mean interval width": 7267.099486024872
+            },
+            {
+              "Step": 1,
+              "Model": "ar",
+              "MAE": 1032.3327393469847,
+              "RMSE": 1391.7749874082126,
+              "Rows": 184,
+              "Covered": 173,
+              "Coverage": 0.9402173913043478,
+              "Mean interval width": 5460.2141181594625
+            },
+            {
+              "Step": 1,
+              "Model": "seasonal",
+              "MAE": 3510.353260869565,
+              "RMSE": 5259.269901491948,
+              "Rows": 184,
+              "Covered": 132,
+              "Coverage": 0.717391304347826,
+              "Mean interval width": 11272.675000000001
+            },
+            {
+              "Step": 1,
+              "Model": "auto",
+              "MAE": 1032.3327393469847,
+              "RMSE": 1391.7749874082126,
+              "Rows": 184,
+              "Covered": 173,
+              "Coverage": 0.9402173913043478,
+              "Mean interval width": 5460.2141181594625
+            },
+            {
+              "Step": 3,
+              "Model": "last",
+              "MAE": 3428.4510869565215,
+              "RMSE": 4272.182713305877,
+              "Rows": 184,
+              "Covered": 180,
+              "Coverage": 0.9782608695652174,
+              "Mean interval width": 18096.662500000002
+            },
+            {
+              "Step": 3,
+              "Model": "kalman",
+              "MAE": 3479.402974512153,
+              "RMSE": 4347.81174990838,
+              "Rows": 184,
+              "Covered": 180,
+              "Coverage": 0.9782608695652174,
+              "Mean interval width": 18365.350758492375
+            },
+            {
+              "Step": 3,
+              "Model": "ar",
+              "MAE": 2670.8732220283314,
+              "RMSE": 3384.313491067065,
+              "Rows": 184,
+              "Covered": 174,
+              "Coverage": 0.9456521739130435,
+              "Mean interval width": 13848.68478976159
+            },
+            {
+              "Step": 3,
+              "Model": "seasonal",
+              "MAE": 3537.3858695652175,
+              "RMSE": 5275.636849564065,
+              "Rows": 184,
+              "Covered": 133,
+              "Coverage": 0.7228260869565217,
+              "Mean interval width": 11272.675000000001
+            },
+            {
+              "Step": 3,
+              "Model": "auto",
+              "MAE": 3557.2947309731426,
+              "RMSE": 5036.8528204638515,
+              "Rows": 184,
+              "Covered": 165,
+              "Coverage": 0.8967391304347826,
+              "Mean interval width": 16116.241969544259
+            },
+            {
+              "Step": 5,
+              "Model": "last",
+              "MAE": 4940.945652173913,
+              "RMSE": 6224.035602788806,
+              "Rows": 184,
+              "Covered": 184,
+              "Coverage": 1.0,
+              "Mean interval width": 27239.875
+            },
+            {
+              "Step": 5,
+              "Model": "kalman",
+              "MAE": 4980.885794802528,
+              "RMSE": 6281.063831403185,
+              "Rows": 184,
+              "Covered": 184,
+              "Coverage": 1.0,
+              "Mean interval width": 27564.518354798318
+            },
+            {
+              "Step": 5,
+              "Model": "ar",
+              "MAE": 3977.8882106036435,
+              "RMSE": 4872.427998154354,
+              "Rows": 184,
+              "Covered": 177,
+              "Coverage": 0.9619565217391305,
+              "Mean interval width": 19768.330531535175
+            },
+            {
+              "Step": 5,
+              "Model": "seasonal",
+              "MAE": 3526.086956521739,
+              "RMSE": 5267.4345985498485,
+              "Rows": 184,
+              "Covered": 134,
+              "Coverage": 0.7282608695652174,
+              "Mean interval width": 11272.675000000001
+            },
+            {
+              "Step": 5,
+              "Model": "auto",
+              "MAE": 3526.086956521739,
+              "RMSE": 5267.4345985498485,
+              "Rows": 184,
+              "Covered": 134,
+              "Coverage": 0.7282608695652174,
+              "Mean interval width": 11272.675000000001
+            }
+          ],
+          "trials": {
+            "ok": 0,
+            "failed": 0,
+            "unavailable": 0
+          }
+        },
+        "expanded": {
+          "models": "expanded",
+          "seconds": 46.74,
+          "selected": [
+            {
+              "1": "theta",
+              "3": "theta",
+              "5": "theta"
+            },
+            {
+              "1": "sarima",
+              "3": "sarima",
+              "5": "seasonal"
+            }
+          ],
+          "scores": [
+            {
+              "Step": 1,
+              "Model": "last",
+              "MAE": 1394.7989130434783,
+              "RMSE": 1743.0007498938246,
+              "Rows": 184,
+              "Covered": 175,
+              "Coverage": 0.9510869565217391,
+              "Mean interval width": 6868.175000000001
+            },
+            {
+              "Step": 1,
+              "Model": "kalman",
+              "MAE": 1479.3696425149012,
+              "RMSE": 1835.6940910928151,
+              "Rows": 184,
+              "Covered": 176,
+              "Coverage": 0.9565217391304348,
+              "Mean interval width": 7267.099486024872
+            },
+            {
+              "Step": 1,
+              "Model": "ar",
+              "MAE": 1032.3327393469847,
+              "RMSE": 1391.7749874082126,
+              "Rows": 184,
+              "Covered": 173,
+              "Coverage": 0.9402173913043478,
+              "Mean interval width": 5460.2141181594625
+            },
+            {
+              "Step": 1,
+              "Model": "seasonal",
+              "MAE": 3510.353260869565,
+              "RMSE": 5259.269901491948,
+              "Rows": 184,
+              "Covered": 132,
+              "Coverage": 0.717391304347826,
+              "Mean interval width": 11272.675000000001
+            },
+            {
+              "Step": 1,
+              "Model": "trend",
+              "MAE": 1170.7635533525279,
+              "RMSE": 1570.1493162523138,
+              "Rows": 184,
+              "Covered": 173,
+              "Coverage": 0.9402173913043478,
+              "Mean interval width": 5919.015233254577
+            },
+            {
+              "Step": 1,
+              "Model": "ses",
+              "MAE": 1394.7989130434783,
+              "RMSE": 1743.0007498938246,
+              "Rows": 184,
+              "Covered": 175,
+              "Coverage": 0.9510869565217391,
+              "Mean interval width": 6868.175000000001
+            },
+            {
+              "Step": 1,
+              "Model": "moving_average",
+              "MAE": 2372.699275362319,
+              "RMSE": 2933.785150686136,
+              "Rows": 184,
+              "Covered": 181,
+              "Coverage": 0.9836956521739131,
+              "Mean interval width": 12450.170833333332
+            },
+            {
+              "Step": 1,
+              "Model": "ma",
+              "MAE": 2141.346094014851,
+              "RMSE": 2581.694578928066,
+              "Rows": 184,
+              "Covered": 175,
+              "Coverage": 0.9510869565217391,
+              "Mean interval width": 9311.79414548782
+            },
+            {
+              "Step": 1,
+              "Model": "arma",
+              "MAE": 1062.8565041084753,
+              "RMSE": 1416.952780942894,
+              "Rows": 184,
+              "Covered": 174,
+              "Coverage": 0.9456521739130435,
+              "Mean interval width": 5514.631699200362
+            },
+            {
+              "Step": 1,
+              "Model": "arima",
+              "MAE": 1124.7034514018371,
+              "RMSE": 1458.5939964495626,
+              "Rows": 184,
+              "Covered": 173,
+              "Coverage": 0.9402173913043478,
+              "Mean interval width": 5927.6488124237685
+            },
+            {
+              "Step": 1,
+              "Model": "sarima",
+              "MAE": 1109.9117627774638,
+              "RMSE": 1432.3430842710266,
+              "Rows": 184,
+              "Covered": 154,
+              "Coverage": 0.8369565217391305,
+              "Mean interval width": 3987.819510049956
+            },
+            {
+              "Step": 1,
+              "Model": "ets",
+              "MAE": 1129.2585639654533,
+              "RMSE": 1473.4849946397014,
+              "Rows": 184,
+              "Covered": 175,
+              "Coverage": 0.9510869565217391,
+              "Mean interval width": 6193.642712127035
+            },
+            {
+              "Step": 1,
+              "Model": "theta",
+              "MAE": 990.6990248678235,
+              "RMSE": 1258.6951348182345,
+              "Rows": 184,
+              "Covered": 171,
+              "Coverage": 0.9293478260869565,
+              "Mean interval width": 4240.874531406972
+            },
+            {
+              "Step": 1,
+              "Model": "lag_gbr",
+              "MAE": 1206.0769772869132,
+              "RMSE": 1552.8333861479182,
+              "Rows": 184,
+              "Covered": 171,
+              "Coverage": 0.9293478260869565,
+              "Mean interval width": 5690.847501878612
+            },
+            {
+              "Step": 1,
+              "Model": "auto",
+              "MAE": 1067.7810922800907,
+              "RMSE": 1354.9673984086705,
+              "Rows": 184,
+              "Covered": 167,
+              "Coverage": 0.907608695652174,
+              "Mean interval width": 4428.6658042872805
+            },
+            {
+              "Step": 3,
+              "Model": "last",
+              "MAE": 3428.4510869565215,
+              "RMSE": 4272.182713305877,
+              "Rows": 184,
+              "Covered": 180,
+              "Coverage": 0.9782608695652174,
+              "Mean interval width": 18096.662500000002
+            },
+            {
+              "Step": 3,
+              "Model": "kalman",
+              "MAE": 3479.402974512153,
+              "RMSE": 4347.81174990838,
+              "Rows": 184,
+              "Covered": 180,
+              "Coverage": 0.9782608695652174,
+              "Mean interval width": 18365.350758492375
+            },
+            {
+              "Step": 3,
+              "Model": "ar",
+              "MAE": 2670.8732220283314,
+              "RMSE": 3384.313491067065,
+              "Rows": 184,
+              "Covered": 174,
+              "Coverage": 0.9456521739130435,
+              "Mean interval width": 13848.68478976159
+            },
+            {
+              "Step": 3,
+              "Model": "seasonal",
+              "MAE": 3537.3858695652175,
+              "RMSE": 5275.636849564065,
+              "Rows": 184,
+              "Covered": 133,
+              "Coverage": 0.7228260869565217,
+              "Mean interval width": 11272.675000000001
+            },
+            {
+              "Step": 3,
+              "Model": "trend",
+              "MAE": 3801.6914402582543,
+              "RMSE": 4827.443717383711,
+              "Rows": 184,
+              "Covered": 176,
+              "Coverage": 0.9565217391304348,
+              "Mean interval width": 19847.984584255246
+            },
+            {
+              "Step": 3,
+              "Model": "ses",
+              "MAE": 3428.4510869565215,
+              "RMSE": 4272.182713305877,
+              "Rows": 184,
+              "Covered": 180,
+              "Coverage": 0.9782608695652174,
+              "Mean interval width": 18096.662500000002
+            },
+            {
+              "Step": 3,
+              "Model": "moving_average",
+              "MAE": 4119.170289855073,
+              "RMSE": 5189.441002912097,
+              "Rows": 184,
+              "Covered": 182,
+              "Coverage": 0.9891304347826086,
+              "Mean interval width": 22134.866666666665
+            },
+            {
+              "Step": 3,
+              "Model": "ma",
+              "MAE": 5762.096603260869,
+              "RMSE": 6669.754633880487,
+              "Rows": 184,
+              "Covered": 174,
+              "Coverage": 0.9456521739130435,
+              "Mean interval width": 23100.8875
+            },
+            {
+              "Step": 3,
+              "Model": "arma",
+              "MAE": 2784.167557516138,
+              "RMSE": 3511.5012873487217,
+              "Rows": 184,
+              "Covered": 172,
+              "Coverage": 0.9347826086956522,
+              "Mean interval width": 13921.272278082193
+            },
+            {
+              "Step": 3,
+              "Model": "arima",
+              "MAE": 3081.41641037868,
+              "RMSE": 3816.8480156878195,
+              "Rows": 184,
+              "Covered": 178,
+              "Coverage": 0.967391304347826,
+              "Mean interval width": 16018.504416809004
+            },
+            {
+              "Step": 3,
+              "Model": "sarima",
+              "MAE": 2560.119189313154,
+              "RMSE": 3362.723127872218,
+              "Rows": 184,
+              "Covered": 159,
+              "Coverage": 0.8641304347826086,
+              "Mean interval width": 10615.369894527134
+            },
+            {
+              "Step": 3,
+              "Model": "ets",
+              "MAE": 3135.551239754865,
+              "RMSE": 3865.966514209165,
+              "Rows": 184,
+              "Covered": 180,
+              "Coverage": 0.9782608695652174,
+              "Mean interval width": 16164.823204498467
+            },
+            {
+              "Step": 3,
+              "Model": "theta",
+              "MAE": 2252.531271433713,
+              "RMSE": 2788.562047313539,
+              "Rows": 184,
+              "Covered": 169,
+              "Coverage": 0.9184782608695652,
+              "Mean interval width": 9688.86438451871
+            },
+            {
+              "Step": 3,
+              "Model": "lag_gbr",
+              "MAE": 2439.394607061488,
+              "RMSE": 3157.798572671038,
+              "Rows": 184,
+              "Covered": 169,
+              "Coverage": 0.9184782608695652,
+              "Mean interval width": 13656.049844377661
+            },
+            {
+              "Step": 3,
+              "Model": "auto",
+              "MAE": 2487.845116071467,
+              "RMSE": 3122.550511587296,
+              "Rows": 184,
+              "Covered": 173,
+              "Coverage": 0.9402173913043478,
+              "Mean interval width": 11535.148685966029
+            },
+            {
+              "Step": 5,
+              "Model": "last",
+              "MAE": 4940.945652173913,
+              "RMSE": 6224.035602788806,
+              "Rows": 184,
+              "Covered": 184,
+              "Coverage": 1.0,
+              "Mean interval width": 27239.875
+            },
+            {
+              "Step": 5,
+              "Model": "kalman",
+              "MAE": 4980.885794802528,
+              "RMSE": 6281.063831403185,
+              "Rows": 184,
+              "Covered": 184,
+              "Coverage": 1.0,
+              "Mean interval width": 27564.518354798318
+            },
+            {
+              "Step": 5,
+              "Model": "ar",
+              "MAE": 3977.8882106036435,
+              "RMSE": 4872.427998154354,
+              "Rows": 184,
+              "Covered": 177,
+              "Coverage": 0.9619565217391305,
+              "Mean interval width": 19768.330531535175
+            },
+            {
+              "Step": 5,
+              "Model": "seasonal",
+              "MAE": 3526.086956521739,
+              "RMSE": 5267.4345985498485,
+              "Rows": 184,
+              "Covered": 134,
+              "Coverage": 0.7282608695652174,
+              "Mean interval width": 11272.675000000001
+            },
+            {
+              "Step": 5,
+              "Model": "trend",
+              "MAE": 6857.653075735246,
+              "RMSE": 8538.17110688363,
+              "Rows": 184,
+              "Covered": 178,
+              "Coverage": 0.967391304347826,
+              "Mean interval width": 33884.56191650631
+            },
+            {
+              "Step": 5,
+              "Model": "ses",
+              "MAE": 4940.945652173913,
+              "RMSE": 6224.035602788806,
+              "Rows": 184,
+              "Covered": 184,
+              "Coverage": 1.0,
+              "Mean interval width": 27239.875
+            },
+            {
+              "Step": 5,
+              "Model": "moving_average",
+              "MAE": 5430.769927536232,
+              "RMSE": 6932.1570767049925,
+              "Rows": 184,
+              "Covered": 183,
+              "Coverage": 0.9945652173913043,
+              "Mean interval width": 30145.012500000004
+            },
+            {
+              "Step": 5,
+              "Model": "ma",
+              "MAE": 5789.295705012078,
+              "RMSE": 6710.090918190467,
+              "Rows": 184,
+              "Covered": 174,
+              "Coverage": 0.9456521739130435,
+              "Mean interval width": 23100.8875
+            },
+            {
+              "Step": 5,
+              "Model": "arma",
+              "MAE": 4005.6755677369833,
+              "RMSE": 4943.002598656316,
+              "Rows": 184,
+              "Covered": 176,
+              "Coverage": 0.9565217391304348,
+              "Mean interval width": 19857.25341288836
+            },
+            {
+              "Step": 5,
+              "Model": "arima",
+              "MAE": 4735.4691557687565,
+              "RMSE": 5843.585087197183,
+              "Rows": 184,
+              "Covered": 183,
+              "Coverage": 0.9945652173913043,
+              "Mean interval width": 24702.234699361747
+            },
+            {
+              "Step": 5,
+              "Model": "sarima",
+              "MAE": 3864.7610526030408,
+              "RMSE": 5056.0620901035245,
+              "Rows": 184,
+              "Covered": 157,
+              "Coverage": 0.8532608695652174,
+              "Mean interval width": 14616.916582871512
+            },
+            {
+              "Step": 5,
+              "Model": "ets",
+              "MAE": 4854.821236017919,
+              "RMSE": 5960.563361377161,
+              "Rows": 184,
+              "Covered": 179,
+              "Coverage": 0.9728260869565217,
+              "Mean interval width": 24426.408748502738
+            },
+            {
+              "Step": 5,
+              "Model": "theta",
+              "MAE": 3307.7087773518283,
+              "RMSE": 4124.5186663797485,
+              "Rows": 184,
+              "Covered": 167,
+              "Coverage": 0.907608695652174,
+              "Mean interval width": 13904.41109993934
+            },
+            {
+              "Step": 5,
+              "Model": "lag_gbr",
+              "MAE": 3508.743298332145,
+              "RMSE": 4531.069087833091,
+              "Rows": 184,
+              "Covered": 165,
+              "Coverage": 0.8967391304347826,
+              "Mean interval width": 18212.63508924172
+            },
+            {
+              "Step": 5,
+              "Model": "auto",
+              "MAE": 3898.9291884804943,
+              "RMSE": 5340.301073090702,
+              "Rows": 184,
+              "Covered": 157,
+              "Coverage": 0.8532608695652174,
+              "Mean interval width": 15150.119229882626
+            }
+          ],
+          "trials": {
+            "ok": 40,
+            "failed": 6,
+            "unavailable": 0
+          }
+        },
+        "shortlist": {
+          "models": [
+            "seasonal",
+            "ets",
+            "lag_gbr"
+          ],
+          "seconds": 30.8557,
+          "selected": [
+            {
+              "1": "ets",
+              "3": "lag_gbr",
+              "5": "seasonal"
+            },
+            {
+              "1": "lag_gbr",
+              "3": "lag_gbr",
+              "5": "seasonal"
+            }
+          ],
+          "scores": [
+            {
+              "Step": 1,
+              "Model": "last",
+              "MAE": 1394.7989130434783,
+              "RMSE": 1743.0007498938246,
+              "Rows": 184,
+              "Covered": 175,
+              "Coverage": 0.9510869565217391,
+              "Mean interval width": 6868.175000000001
+            },
+            {
+              "Step": 1,
+              "Model": "seasonal",
+              "MAE": 3510.353260869565,
+              "RMSE": 5259.269901491948,
+              "Rows": 184,
+              "Covered": 132,
+              "Coverage": 0.717391304347826,
+              "Mean interval width": 11272.675000000001
+            },
+            {
+              "Step": 1,
+              "Model": "ets",
+              "MAE": 1129.2585639654533,
+              "RMSE": 1473.4849946397014,
+              "Rows": 184,
+              "Covered": 175,
+              "Coverage": 0.9510869565217391,
+              "Mean interval width": 6193.642712127035
+            },
+            {
+              "Step": 1,
+              "Model": "lag_gbr",
+              "MAE": 1206.0769772869132,
+              "RMSE": 1552.8333861479182,
+              "Rows": 184,
+              "Covered": 171,
+              "Coverage": 0.9293478260869565,
+              "Mean interval width": 5690.847501878612
+            },
+            {
+              "Step": 1,
+              "Model": "auto",
+              "MAE": 1192.1327639704962,
+              "RMSE": 1534.0184514646044,
+              "Rows": 184,
+              "Covered": 172,
+              "Coverage": 0.9347826086956522,
+              "Mean interval width": 6126.584021808645
+            },
+            {
+              "Step": 3,
+              "Model": "last",
+              "MAE": 3428.4510869565215,
+              "RMSE": 4272.182713305877,
+              "Rows": 184,
+              "Covered": 180,
+              "Coverage": 0.9782608695652174,
+              "Mean interval width": 18096.662500000002
+            },
+            {
+              "Step": 3,
+              "Model": "seasonal",
+              "MAE": 3537.3858695652175,
+              "RMSE": 5275.636849564065,
+              "Rows": 184,
+              "Covered": 133,
+              "Coverage": 0.7228260869565217,
+              "Mean interval width": 11272.675000000001
+            },
+            {
+              "Step": 3,
+              "Model": "ets",
+              "MAE": 3135.551239754865,
+              "RMSE": 3865.966514209165,
+              "Rows": 184,
+              "Covered": 180,
+              "Coverage": 0.9782608695652174,
+              "Mean interval width": 16164.823204498467
+            },
+            {
+              "Step": 3,
+              "Model": "lag_gbr",
+              "MAE": 2439.394607061488,
+              "RMSE": 3157.798572671038,
+              "Rows": 184,
+              "Covered": 169,
+              "Coverage": 0.9184782608695652,
+              "Mean interval width": 13656.049844377661
+            },
+            {
+              "Step": 3,
+              "Model": "auto",
+              "MAE": 2439.394607061488,
+              "RMSE": 3157.798572671038,
+              "Rows": 184,
+              "Covered": 169,
+              "Coverage": 0.9184782608695652,
+              "Mean interval width": 13656.049844377661
+            },
+            {
+              "Step": 5,
+              "Model": "last",
+              "MAE": 4940.945652173913,
+              "RMSE": 6224.035602788806,
+              "Rows": 184,
+              "Covered": 184,
+              "Coverage": 1.0,
+              "Mean interval width": 27239.875
+            },
+            {
+              "Step": 5,
+              "Model": "seasonal",
+              "MAE": 3526.086956521739,
+              "RMSE": 5267.4345985498485,
+              "Rows": 184,
+              "Covered": 134,
+              "Coverage": 0.7282608695652174,
+              "Mean interval width": 11272.675000000001
+            },
+            {
+              "Step": 5,
+              "Model": "ets",
+              "MAE": 4854.821236017919,
+              "RMSE": 5960.563361377161,
+              "Rows": 184,
+              "Covered": 179,
+              "Coverage": 0.9728260869565217,
+              "Mean interval width": 24426.408748502738
+            },
+            {
+              "Step": 5,
+              "Model": "lag_gbr",
+              "MAE": 3508.743298332145,
+              "RMSE": 4531.069087833091,
+              "Rows": 184,
+              "Covered": 165,
+              "Coverage": 0.8967391304347826,
+              "Mean interval width": 18212.63508924172
+            },
+            {
+              "Step": 5,
+              "Model": "auto",
+              "MAE": 3526.086956521739,
+              "RMSE": 5267.4345985498485,
+              "Rows": 184,
+              "Covered": 134,
+              "Coverage": 0.7282608695652174,
+              "Mean interval width": 11272.675000000001
+            }
+          ],
+          "trials": {
+            "ok": 10,
+            "failed": 4,
+            "unavailable": 0
+          }
+        }
+      }
+    },
+    "intermittent": {
+      "observations": 240,
+      "season_length": null,
+      "window_rows": 30,
+      "transform": "identity",
+      "profiles": {
+        "default": {
+          "models": null,
+          "seconds": 0.0058,
+          "selected": [
+            {
+              "1": "kalman",
+              "3": "ar",
+              "5": "ar"
+            },
+            {
+              "1": "ar",
+              "3": "ar",
+              "5": "ar"
+            }
+          ],
+          "scores": [
+            {
+              "Step": 1,
+              "Model": "last",
+              "MAE": 1.6153846153846154,
+              "RMSE": 4.104406637524338,
+              "Rows": 52,
+              "Covered": 49,
+              "Coverage": 0.9423076923076923,
+              "Mean interval width": 24.899999999999995
+            },
+            {
+              "Step": 1,
+              "Model": "kalman",
+              "MAE": 2.0404696530477957,
+              "RMSE": 3.1437227228156206,
+              "Rows": 52,
+              "Covered": 44,
+              "Coverage": 0.8461538461538461,
+              "Mean interval width": 13.570647292263669
+            },
+            {
+              "Step": 1,
+              "Model": "ar",
+              "MAE": 1.8383058277597575,
+              "RMSE": 3.094916551177332,
+              "Rows": 52,
+              "Covered": 50,
+              "Coverage": 0.9615384615384616,
+              "Mean interval width": 13.657752094195764
+            },
+            {
+              "Step": 1,
+              "Model": "auto",
+              "MAE": 1.9629307815597168,
+              "RMSE": 3.123726228188426,
+              "Rows": 52,
+              "Covered": 44,
+              "Coverage": 0.8461538461538461,
+              "Mean interval width": 13.494136566056405
+            },
+            {
+              "Step": 3,
+              "Model": "last",
+              "MAE": 1.7115384615384615,
+              "RMSE": 4.253957433514568,
+              "Rows": 52,
+              "Covered": 51,
+              "Coverage": 0.9807692307692307,
+              "Mean interval width": 26.79999999999999
+            },
+            {
+              "Step": 3,
+              "Model": "kalman",
+              "MAE": 1.840665964363367,
+              "RMSE": 2.6985545783889604,
+              "Rows": 52,
+              "Covered": 45,
+              "Coverage": 0.8653846153846154,
+              "Mean interval width": 13.555984729664583
+            },
+            {
+              "Step": 3,
+              "Model": "ar",
+              "MAE": 1.6447809039717116,
+              "RMSE": 2.645110998981986,
+              "Rows": 52,
+              "Covered": 51,
+              "Coverage": 0.9807692307692307,
+              "Mean interval width": 13.399594808641925
+            },
+            {
+              "Step": 3,
+              "Model": "auto",
+              "MAE": 1.6447809039717116,
+              "RMSE": 2.645110998981986,
+              "Rows": 52,
+              "Covered": 51,
+              "Coverage": 0.9807692307692307,
+              "Mean interval width": 13.399594808641925
+            },
+            {
+              "Step": 5,
+              "Model": "last",
+              "MAE": 1.5769230769230769,
+              "RMSE": 3.9467610868816316,
+              "Rows": 52,
+              "Covered": 52,
+              "Coverage": 1.0,
+              "Mean interval width": 25.599999999999998
+            },
+            {
+              "Step": 5,
+              "Model": "kalman",
+              "MAE": 1.8854751479758332,
+              "RMSE": 2.7382213470674834,
+              "Rows": 52,
+              "Covered": 40,
+              "Coverage": 0.7692307692307693,
+              "Mean interval width": 13.032330637054924
+            },
+            {
+              "Step": 5,
+              "Model": "ar",
+              "MAE": 1.7007361332013498,
+              "RMSE": 2.699951281317335,
+              "Rows": 52,
+              "Covered": 51,
+              "Coverage": 0.9807692307692307,
+              "Mean interval width": 12.915852491451481
+            },
+            {
+              "Step": 5,
+              "Model": "auto",
+              "MAE": 1.7007361332013498,
+              "RMSE": 2.699951281317335,
+              "Rows": 52,
+              "Covered": 51,
+              "Coverage": 0.9807692307692307,
+              "Mean interval width": 12.915852491451481
+            }
+          ],
+          "trials": {
+            "ok": 0,
+            "failed": 0,
+            "unavailable": 0
+          }
+        },
+        "expanded": {
+          "models": [
+            "kalman",
+            "ar",
+            "trend",
+            "ses",
+            "moving_average",
+            "ma",
+            "arma",
+            "arima",
+            "ets",
+            "theta",
+            "croston",
+            "lag_gbr"
+          ],
+          "seconds": 1.6735,
+          "selected": [
+            {
+              "1": "ma",
+              "3": "ar",
+              "5": "lag_gbr"
+            },
+            {
+              "1": "ar",
+              "3": "ar",
+              "5": "ma"
+            }
+          ],
+          "scores": [
+            {
+              "Step": 1,
+              "Model": "last",
+              "MAE": 1.6153846153846154,
+              "RMSE": 4.104406637524338,
+              "Rows": 52,
+              "Covered": 49,
+              "Coverage": 0.9423076923076923,
+              "Mean interval width": 24.899999999999995
+            },
+            {
+              "Step": 1,
+              "Model": "kalman",
+              "MAE": 2.0404696530477957,
+              "RMSE": 3.1437227228156206,
+              "Rows": 52,
+              "Covered": 44,
+              "Coverage": 0.8461538461538461,
+              "Mean interval width": 13.570647292263669
+            },
+            {
+              "Step": 1,
+              "Model": "ar",
+              "MAE": 1.8383058277597575,
+              "RMSE": 3.094916551177332,
+              "Rows": 52,
+              "Covered": 50,
+              "Coverage": 0.9615384615384616,
+              "Mean interval width": 13.657752094195764
+            },
+            {
+              "Step": 1,
+              "Model": "trend",
+              "MAE": 2.1823125005289246,
+              "RMSE": 3.199183755389739,
+              "Rows": 52,
+              "Covered": 45,
+              "Coverage": 0.8653846153846154,
+              "Mean interval width": 14.100034734807704
+            },
+            {
+              "Step": 1,
+              "Model": "ses",
+              "MAE": 2.1262774393030104,
+              "RMSE": 3.248556015150263,
+              "Rows": 52,
+              "Covered": 50,
+              "Coverage": 0.9615384615384616,
+              "Mean interval width": 14.439612774021358
+            },
+            {
+              "Step": 1,
+              "Model": "moving_average",
+              "MAE": 1.8766025641025634,
+              "RMSE": 3.3335136169195465,
+              "Rows": 52,
+              "Covered": 49,
+              "Coverage": 0.9423076923076923,
+              "Mean interval width": 15.325
+            },
+            {
+              "Step": 1,
+              "Model": "ma",
+              "MAE": 1.8994085521150974,
+              "RMSE": 3.1056464593327258,
+              "Rows": 52,
+              "Covered": 51,
+              "Coverage": 0.9807692307692307,
+              "Mean interval width": 13.457878227219405
+            },
+            {
+              "Step": 1,
+              "Model": "arma",
+              "MAE": 1.8817260332813501,
+              "RMSE": 3.109737203244475,
+              "Rows": 52,
+              "Covered": 51,
+              "Coverage": 0.9807692307692307,
+              "Mean interval width": 13.589225983230858
+            },
+            {
+              "Step": 1,
+              "Model": "arima",
+              "MAE": 2.082653378407835,
+              "RMSE": 3.2352535356356467,
+              "Rows": 52,
+              "Covered": 50,
+              "Coverage": 0.9615384615384616,
+              "Mean interval width": 14.050712078413158
+            },
+            {
+              "Step": 1,
+              "Model": "ets",
+              "MAE": 1.6924907245434708,
+              "RMSE": 3.115813134259041,
+              "Rows": 52,
+              "Covered": 5,
+              "Coverage": 0.09615384615384616,
+              "Mean interval width": 13.42570065477435
+            },
+            {
+              "Step": 1,
+              "Model": "theta",
+              "MAE": 1.705008715282196,
+              "RMSE": 3.2774615961995464,
+              "Rows": 52,
+              "Covered": 50,
+              "Coverage": 0.9615384615384616,
+              "Mean interval width": 16.369077615760588
+            },
+            {
+              "Step": 1,
+              "Model": "croston",
+              "MAE": 2.3281088788243305,
+              "RMSE": 3.24330254501614,
+              "Rows": 52,
+              "Covered": 28,
+              "Coverage": 0.5384615384615384,
+              "Mean interval width": 13.772818706853071
+            },
+            {
+              "Step": 1,
+              "Model": "lag_gbr",
+              "MAE": 1.8915770330523385,
+              "RMSE": 3.2787500700819368,
+              "Rows": 52,
+              "Covered": 49,
+              "Coverage": 0.9423076923076923,
+              "Mean interval width": 16.40506632923792
+            },
+            {
+              "Step": 1,
+              "Model": "auto",
+              "MAE": 1.8718560751980675,
+              "RMSE": 3.099987367069133,
+              "Rows": 52,
+              "Covered": 51,
+              "Coverage": 0.9807692307692307,
+              "Mean interval width": 13.457479192589224
+            },
+            {
+              "Step": 3,
+              "Model": "last",
+              "MAE": 1.7115384615384615,
+              "RMSE": 4.253957433514568,
+              "Rows": 52,
+              "Covered": 51,
+              "Coverage": 0.9807692307692307,
+              "Mean interval width": 26.79999999999999
+            },
+            {
+              "Step": 3,
+              "Model": "kalman",
+              "MAE": 1.840665964363367,
+              "RMSE": 2.6985545783889604,
+              "Rows": 52,
+              "Covered": 45,
+              "Coverage": 0.8653846153846154,
+              "Mean interval width": 13.555984729664583
+            },
+            {
+              "Step": 3,
+              "Model": "ar",
+              "MAE": 1.6447809039717116,
+              "RMSE": 2.645110998981986,
+              "Rows": 52,
+              "Covered": 51,
+              "Coverage": 0.9807692307692307,
+              "Mean interval width": 13.399594808641925
+            },
+            {
+              "Step": 3,
+              "Model": "trend",
+              "MAE": 1.9911904388181545,
+              "RMSE": 2.7764126985485853,
+              "Rows": 52,
+              "Covered": 46,
+              "Coverage": 0.8846153846153846,
+              "Mean interval width": 14.055684704591565
+            },
+            {
+              "Step": 3,
+              "Model": "ses",
+              "MAE": 1.9343164147094134,
+              "RMSE": 2.8325829618263594,
+              "Rows": 52,
+              "Covered": 51,
+              "Coverage": 0.9807692307692307,
+              "Mean interval width": 14.297543118394033
+            },
+            {
+              "Step": 3,
+              "Model": "moving_average",
+              "MAE": 1.6971153846153841,
+              "RMSE": 2.983953702867171,
+              "Rows": 52,
+              "Covered": 49,
+              "Coverage": 0.9423076923076923,
+              "Mean interval width": 15.25
+            },
+            {
+              "Step": 3,
+              "Model": "ma",
+              "MAE": 1.7045177045177045,
+              "RMSE": 2.6601139037582375,
+              "Rows": 52,
+              "Covered": 52,
+              "Coverage": 1.0,
+              "Mean interval width": 13.399999999999995
+            },
+            {
+              "Step": 3,
+              "Model": "arma",
+              "MAE": 1.6993799602835713,
+              "RMSE": 2.6787626943496394,
+              "Rows": 52,
+              "Covered": 52,
+              "Coverage": 1.0,
+              "Mean interval width": 13.495531490834708
+            },
+            {
+              "Step": 3,
+              "Model": "arima",
+              "MAE": 1.8948913300593897,
+              "RMSE": 2.8290092220452747,
+              "Rows": 52,
+              "Covered": 51,
+              "Coverage": 0.9807692307692307,
+              "Mean interval width": 13.93923068433941
+            },
+            {
+              "Step": 3,
+              "Model": "ets",
+              "MAE": 1.4803681963360047,
+              "RMSE": 2.634981114402161,
+              "Rows": 52,
+              "Covered": 6,
+              "Coverage": 0.11538461538461539,
+              "Mean interval width": 13.426508443164012
+            },
+            {
+              "Step": 3,
+              "Model": "theta",
+              "MAE": 1.5781955808287438,
+              "RMSE": 2.983041977389674,
+              "Rows": 52,
+              "Covered": 51,
+              "Coverage": 0.9807692307692307,
+              "Mean interval width": 15.58314843835866
+            },
+            {
+              "Step": 3,
+              "Model": "croston",
+              "MAE": 2.096035509739842,
+              "RMSE": 2.7644280014969214,
+              "Rows": 52,
+              "Covered": 30,
+              "Coverage": 0.5769230769230769,
+              "Mean interval width": 13.772818706853071
+            },
+            {
+              "Step": 3,
+              "Model": "lag_gbr",
+              "MAE": 1.9730032492664962,
+              "RMSE": 3.0345776170166237,
+              "Rows": 52,
+              "Covered": 52,
+              "Coverage": 1.0,
+              "Mean interval width": 16.93802471901269
+            },
+            {
+              "Step": 3,
+              "Model": "auto",
+              "MAE": 1.6447809039717116,
+              "RMSE": 2.645110998981986,
+              "Rows": 52,
+              "Covered": 51,
+              "Coverage": 0.9807692307692307,
+              "Mean interval width": 13.399594808641925
+            },
+            {
+              "Step": 5,
+              "Model": "last",
+              "MAE": 1.5769230769230769,
+              "RMSE": 3.9467610868816316,
+              "Rows": 52,
+              "Covered": 52,
+              "Coverage": 1.0,
+              "Mean interval width": 25.599999999999998
+            },
+            {
+              "Step": 5,
+              "Model": "kalman",
+              "MAE": 1.8854751479758332,
+              "RMSE": 2.7382213470674834,
+              "Rows": 52,
+              "Covered": 40,
+              "Coverage": 0.7692307692307693,
+              "Mean interval width": 13.032330637054924
+            },
+            {
+              "Step": 5,
+              "Model": "ar",
+              "MAE": 1.7007361332013498,
+              "RMSE": 2.699951281317335,
+              "Rows": 52,
+              "Covered": 51,
+              "Coverage": 0.9807692307692307,
+              "Mean interval width": 12.915852491451481
+            },
+            {
+              "Step": 5,
+              "Model": "trend",
+              "MAE": 2.030273332782224,
+              "RMSE": 2.804194015433299,
+              "Rows": 52,
+              "Covered": 44,
+              "Coverage": 0.8461538461538461,
+              "Mean interval width": 13.457532600158258
+            },
+            {
+              "Step": 5,
+              "Model": "ses",
+              "MAE": 1.9678715585889153,
+              "RMSE": 2.85051675497056,
+              "Rows": 52,
+              "Covered": 48,
+              "Coverage": 0.9230769230769231,
+              "Mean interval width": 13.921064379967255
+            },
+            {
+              "Step": 5,
+              "Model": "moving_average",
+              "MAE": 1.741987179487179,
+              "RMSE": 3.0053593510693246,
+              "Rows": 52,
+              "Covered": 49,
+              "Coverage": 0.9423076923076923,
+              "Mean interval width": 15.225000000000001
+            },
+            {
+              "Step": 5,
+              "Model": "ma",
+              "MAE": 1.7548840048840049,
+              "RMSE": 2.7070348137398215,
+              "Rows": 52,
+              "Covered": 52,
+              "Coverage": 1.0,
+              "Mean interval width": 12.899999999999995
+            },
+            {
+              "Step": 5,
+              "Model": "arma",
+              "MAE": 1.7508375680027173,
+              "RMSE": 2.7204819815010097,
+              "Rows": 52,
+              "Covered": 51,
+              "Coverage": 0.9807692307692307,
+              "Mean interval width": 13.034496338614229
+            },
+            {
+              "Step": 5,
+              "Model": "arima",
+              "MAE": 1.9341150793630268,
+              "RMSE": 2.8560209888243175,
+              "Rows": 52,
+              "Covered": 49,
+              "Coverage": 0.9423076923076923,
+              "Mean interval width": 13.504723136167295
+            },
+            {
+              "Step": 5,
+              "Model": "ets",
+              "MAE": 1.53948185118699,
+              "RMSE": 2.6900640692345057,
+              "Rows": 52,
+              "Covered": 7,
+              "Coverage": 0.1346153846153846,
+              "Mean interval width": 12.917878778305376
+            },
+            {
+              "Step": 5,
+              "Model": "theta",
+              "MAE": 1.5669146922849195,
+              "RMSE": 2.965603887910145,
+              "Rows": 52,
+              "Covered": 50,
+              "Coverage": 0.9615384615384616,
+              "Mean interval width": 16.15179821054176
+            },
+            {
+              "Step": 5,
+              "Model": "croston",
+              "MAE": 2.1446177067637233,
+              "RMSE": 2.808019437357881,
+              "Rows": 52,
+              "Covered": 30,
+              "Coverage": 0.5769230769230769,
+              "Mean interval width": 13.227679847697495
+            },
+            {
+              "Step": 5,
+              "Model": "lag_gbr",
+              "MAE": 1.9955826169125632,
+              "RMSE": 3.024660176350382,
+              "Rows": 52,
+              "Covered": 52,
+              "Coverage": 1.0,
+              "Mean interval width": 16.04727845202097
+            },
+            {
+              "Step": 5,
+              "Model": "auto",
+              "MAE": 1.7848387967944324,
+              "RMSE": 2.812856199532407,
+              "Rows": 52,
+              "Covered": 52,
+              "Coverage": 1.0,
+              "Mean interval width": 14.508737170432031
+            }
+          ],
+          "trials": {
+            "ok": 40,
+            "failed": 0,
+            "unavailable": 0
+          }
+        },
+        "shortlist": {
+          "models": [
+            "moving_average",
+            "croston"
+          ],
+          "seconds": 0.0025,
+          "selected": [
+            {
+              "1": "croston",
+              "3": "croston",
+              "5": "croston"
+            },
+            {
+              "1": "croston",
+              "3": "croston",
+              "5": "croston"
+            }
+          ],
+          "scores": [
+            {
+              "Step": 1,
+              "Model": "last",
+              "MAE": 1.6153846153846154,
+              "RMSE": 4.104406637524338,
+              "Rows": 52,
+              "Covered": 49,
+              "Coverage": 0.9423076923076923,
+              "Mean interval width": 24.899999999999995
+            },
+            {
+              "Step": 1,
+              "Model": "moving_average",
+              "MAE": 1.8766025641025634,
+              "RMSE": 3.3335136169195465,
+              "Rows": 52,
+              "Covered": 49,
+              "Coverage": 0.9423076923076923,
+              "Mean interval width": 15.325
+            },
+            {
+              "Step": 1,
+              "Model": "croston",
+              "MAE": 2.3281088788243305,
+              "RMSE": 3.24330254501614,
+              "Rows": 52,
+              "Covered": 28,
+              "Coverage": 0.5384615384615384,
+              "Mean interval width": 13.772818706853071
+            },
+            {
+              "Step": 1,
+              "Model": "auto",
+              "MAE": 2.3281088788243305,
+              "RMSE": 3.24330254501614,
+              "Rows": 52,
+              "Covered": 28,
+              "Coverage": 0.5384615384615384,
+              "Mean interval width": 13.772818706853071
+            },
+            {
+              "Step": 3,
+              "Model": "last",
+              "MAE": 1.7115384615384615,
+              "RMSE": 4.253957433514568,
+              "Rows": 52,
+              "Covered": 51,
+              "Coverage": 0.9807692307692307,
+              "Mean interval width": 26.79999999999999
+            },
+            {
+              "Step": 3,
+              "Model": "moving_average",
+              "MAE": 1.6971153846153841,
+              "RMSE": 2.983953702867171,
+              "Rows": 52,
+              "Covered": 49,
+              "Coverage": 0.9423076923076923,
+              "Mean interval width": 15.25
+            },
+            {
+              "Step": 3,
+              "Model": "croston",
+              "MAE": 2.096035509739842,
+              "RMSE": 2.7644280014969214,
+              "Rows": 52,
+              "Covered": 30,
+              "Coverage": 0.5769230769230769,
+              "Mean interval width": 13.772818706853071
+            },
+            {
+              "Step": 3,
+              "Model": "auto",
+              "MAE": 2.096035509739842,
+              "RMSE": 2.7644280014969214,
+              "Rows": 52,
+              "Covered": 30,
+              "Coverage": 0.5769230769230769,
+              "Mean interval width": 13.772818706853071
+            },
+            {
+              "Step": 5,
+              "Model": "last",
+              "MAE": 1.5769230769230769,
+              "RMSE": 3.9467610868816316,
+              "Rows": 52,
+              "Covered": 52,
+              "Coverage": 1.0,
+              "Mean interval width": 25.599999999999998
+            },
+            {
+              "Step": 5,
+              "Model": "moving_average",
+              "MAE": 1.741987179487179,
+              "RMSE": 3.0053593510693246,
+              "Rows": 52,
+              "Covered": 49,
+              "Coverage": 0.9423076923076923,
+              "Mean interval width": 15.225000000000001
+            },
+            {
+              "Step": 5,
+              "Model": "croston",
+              "MAE": 2.1446177067637233,
+              "RMSE": 2.808019437357881,
+              "Rows": 52,
+              "Covered": 30,
+              "Coverage": 0.5769230769230769,
+              "Mean interval width": 13.227679847697495
+            },
+            {
+              "Step": 5,
+              "Model": "auto",
+              "MAE": 2.1446177067637233,
+              "RMSE": 2.808019437357881,
+              "Rows": 52,
+              "Covered": 30,
+              "Coverage": 0.5769230769230769,
+              "Mean interval width": 13.227679847697495
+            }
+          ],
+          "trials": {
+            "ok": 14,
+            "failed": 0,
+            "unavailable": 0
+          }
+        }
+      }
+    }
+  }
+}

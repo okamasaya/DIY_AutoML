@@ -28,6 +28,8 @@ def model_paths(prepared, method, origins, horizons):
     if horizons[-1] == 1 or method in ("last", "ses", "kalman"):
         # These level forecasts hold the most recent estimated level at every step.
         return np.broadcast_to(first[:, None], (len(origins), len(horizons)))
+    if method in prepared["predictors"]:
+        return prepared["predictors"][method](values, origins, horizons)
     settings = prepared["settings"][method]
     if method in SEASONAL:
         season = settings["season_length"]
@@ -56,7 +58,7 @@ def section_origins(start, stop, longest, label, minimum):
 def forecast_horizons(values, *, horizons=(1, 3, 5), holdout_rows=None, models=None, season_length=None,
                       ar_order=None, transform="identity", min_rmse_gain=.05,
                       lag_max=None, lag_budget=16, lag_seed=42, interval_method="empirical",
-                      selection_tolerance=None):
+                      selection_tolerance=None, moving_average_window=None):
     """Select models per step before holdout and issue forecasts from the last origin."""
     steps = [integer(h, "horizon", minimum=1) for h in horizons]
     if not steps or len(set(steps)) != len(steps):
@@ -69,7 +71,8 @@ def forecast_horizons(values, *, horizons=(1, 3, 5), holdout_rows=None, models=N
             raise ValueError("selection_tolerance must be between 0 and 1")
     prepared = prepare_forecasts(values, holdout_rows=holdout_rows, models=models, season_length=season_length,
                                  ar_order=ar_order, transform=transform, min_rmse_gain=min_rmse_gain,
-                                 lag_max=lag_max, lag_budget=lag_budget, lag_seed=lag_seed)
+                                 lag_max=lag_max, lag_budget=lag_budget, lag_seed=lag_seed,
+                                 moving_average_window=moving_average_window)
     observed, transformed = prepared["observed"], prepared["model_values"]
     n = len(observed)
     fit_end, selection_end, test_start = (prepared[key] for key in ("fit_end", "selection_end", "test_start"))
@@ -141,5 +144,6 @@ def forecast_horizons(values, *, horizons=(1, 3, 5), holdout_rows=None, models=N
             "selection_origins": select, "calibration_origins": calibrate, "test_origins": test,
             "settings": prepared["settings"], "forecasts": forecasts, "scores": scores,
             "tuning": prepared["tuning"], "search_trials": prepared["search_trials"],
+            **({"model_trials": prepared["model_trials"]} if prepared["model_trials"] else {}),
             **({"interval_evidence": evidence} if evidence else {}),
             **({"selection_band": band} if band else {})}
