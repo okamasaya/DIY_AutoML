@@ -23,6 +23,32 @@ def adaptive_offsets(residuals, completed):
     return radius, widened
 
 
+def asymmetric_offsets(residuals, completed, *, lower_stress=False):
+    """Calibrate the two tails using only forecast paths observed at each origin."""
+    down = np.empty((len(completed), residuals.shape[1]))
+    up = np.empty_like(down)
+    counts, starts = np.unique(completed, return_index=True)
+    tail_level = (1 + CONFIDENCE) / 2
+    for count, start, stop in zip(counts, starts, np.r_[starts[1:], len(completed)], strict=True):
+        observed = residuals[:count]
+        low = np.maximum(0, np.quantile(-observed, tail_level, axis=0, method="higher"))
+        high = np.maximum(0, np.quantile(observed, tail_level, axis=0, method="higher"))
+        if lower_stress:
+            low = np.maximum(low, np.max(np.abs(observed), axis=0))
+        down[start:stop] = np.maximum.accumulate(low)
+        up[start:stop] = np.maximum.accumulate(high)
+    return down, up
+
+
+def tail_counts(actual, reference, lower, upper):
+    """Count out-of-band cases, and isolate large movements for diagnostics."""
+    below, above = actual < lower, actual > upper
+    movement = np.abs(actual - reference)
+    stress = movement >= np.quantile(movement, .75)
+    return {"Below": int(below.sum()), "Above": int(above.sum()), "Stress rows": int(stress.sum()),
+            "Stress below": int((below & stress).sum()), "Stress above": int((above & stress).sum())}
+
+
 def paired_rmse_draws(residuals, block):
     """Resample the same contiguous blocks for all candidates."""
     size = len(residuals)

@@ -38,7 +38,7 @@ class SeriesPanel(QWidget):
         self.horizon.setRange(1, 365)
         self.horizon.setSuffix(" 期先まで")
         primary = QFormLayout()
-        primary.addRow("予測の長さ", self.horizon)
+        primary.addRow("何期先まで予測するか", self.horizon)
         controls = QHBoxLayout()
         controls.addLayout(primary, stretch=1)
         self.settings = QWidget()
@@ -63,7 +63,7 @@ class SeriesPanel(QWidget):
             self.first.setPlaceholderText("空欄は自動")
             self.last = QLineEdit()
             self.last.setPlaceholderText("空欄は最新の観測")
-            for caption, widget in (("評価開始", self.first), ("評価終了", self.last)):
+            for caption, widget in (("過去の評価開始", self.first), ("過去の評価終了", self.last)):
                 widget.setToolTip("CSV の日時を入力してください。例 2026-04-01")
                 evaluation.addRow(caption, widget)
                 widget.textChanged.connect(self.settings_changed)
@@ -76,7 +76,7 @@ class SeriesPanel(QWidget):
         buttons = QHBoxLayout()
         self.trend = QPushButton("推移を見る")
         self.trend.clicked.connect(lambda: self.run_requested.emit(False))
-        self.predict = QPushButton("時系列を比較" if detailed else "予測する")
+        self.predict = QPushButton("比較して予測する" if detailed else "予測する")
         self.predict.setObjectName("runButton")
         self.predict.clicked.connect(lambda: self.run_requested.emit(True))
         buttons.addWidget(self.trend)
@@ -110,8 +110,9 @@ class SeriesPanel(QWidget):
         layout.addLayout(self.chart_layout, stretch=1)
         self.clear_result()
 
-    def options(self, time_column, value_column, unit, predict):
-        options = {"detailed": self.detailed, "predict": predict, "horizon": self.horizon.value()}
+    def options(self, time_column, value_column, unit, predict, *, standard_session=False):
+        options = {"detailed": self.detailed, "predict": predict, "horizon": self.horizon.value(),
+                   "standard_session": standard_session}
         if self.detailed:
             options.update(model=self.method.currentData(), season=self.season.value(),
                            average_window=self.average_window.value(), evaluation_start=self.first.text().strip(),
@@ -160,10 +161,15 @@ class SeriesPanel(QWidget):
             chosen = next(row for row in scores if row["Model"] == selected)
             final = result.chart.iloc[-1]
             unit = f" {result.options.unit}" if result.options.unit else ""
-            self.summary.setText(f"{final['日時']} の予測  {final['予測']:,.4g}{unit}")
-            notes[:0] = [f"予測の幅 {final['予測下限']:,.4g} ～ {final['予測上限']:,.4g}{unit}   /   採用方式 {MODEL_LABELS[selected]}",
-                         f"過去の評価の平均誤差 {chosen['MAE']:,.4g}{unit}（{chosen['Rows']} 起点）"
-                         f"   /   {result.evaluation[0]} ～ {result.evaluation[1]}"]
+            first = result.chart["日時"].iat[-step]
+            self.summary.setText(f"{final['日時']} の予測値  {final['予測']:,.4g}{unit}")
+            notes[:0] = [f"予測期間 {first} ～ {final['日時']}（{step}期先まで）",
+                         f"最終期の予測区間 {final['予測下限']:,.4g} ～ {final['予測上限']:,.4g}{unit}"
+                         f"   /   採用方式 {MODEL_LABELS[selected]}   /   評価条件 {result.interval_policy}",
+                         f"過去の評価期間 {result.evaluation[0]} ～ {result.evaluation[1]}"
+                         f"   /   MAE {chosen['MAE']:,.4g}{unit}",
+                         f"区間内 {chosen['Covered']}/{chosen['Rows']} 件（{chosen['Coverage']:.0%}）"
+                         f"   /   下限外 {chosen['Below']} 件   /   上限外 {chosen['Above']} 件"]
             if self.detailed and len(scores) > 1:
                 difference = scores[1]["Selection RMSE"] - scores[0]["Selection RMSE"]
                 notes.append(f"選定時の上位2方式  {MODEL_LABELS[scores[0]['Model']]}、"
@@ -191,13 +197,15 @@ def series_canvas(result):
         if field in frame and frame[field].notna().any():
             axes.plot(rows, frame[field], label=field, color=f"#{CHART_COLORS[index]}",
                       marker="o" if field == "予測" or len(rows) == 1 else None, markersize=3,
+                      linestyle="--" if field == "予測" else "-",
                       alpha=.7 if field in ("前期", "前年同期") else 1)
     if result.forecast:
+        axes.axvline(rows[-result.options.horizon] - .5, color="#85909a", linestyle=":", linewidth=1)
         if result.options.horizon == 1:
             axes.vlines(rows[-1], frame["予測下限"].iat[-1], frame["予測上限"].iat[-1],
-                        color="#dbab90", linewidth=3, label="予測の幅")
+                        color="#dbab90", linewidth=3, label="予測区間")
         else:
-            axes.fill_between(rows, frame["予測下限"], frame["予測上限"], color="#efc4a9", alpha=.55, label="予測の幅")
+            axes.fill_between(rows, frame["予測下限"], frame["予測上限"], color="#efc4a9", alpha=.55, label="予測区間")
     ticks = np.unique(np.linspace(0, len(rows) - 1, min(6, len(rows)), dtype=int))
     tick_labels = frame["日時"].iloc[ticks]
     axes.set_xticks(ticks, tick_labels, rotation=18, ha="right", fontfamily=family, fontsize=8)

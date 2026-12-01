@@ -135,6 +135,8 @@ def build(output, work):
     smoke = work / "smoke"
     smoke.mkdir()
     environment = {key: value for key, value in os.environ.items() if key not in ("PYTHONPATH", "PYTHONHOME", "VIRTUAL_ENV")}
+    if (ROOT / "src/diy_automl/_bp_build_profile.py").is_file():
+        environment["BP_VERIFY_PROFILE"] = "1"
     try:
         run([program, "--self-test", smoke], cwd=smoke, env=environment, timeout=550)
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:

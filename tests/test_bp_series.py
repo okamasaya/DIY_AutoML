@@ -35,12 +35,16 @@ def test_trend_and_detail_workbooks_share_time_and_labeled_charts(tmp_path):
     folder, result = run_series(source, tmp_path / "detail", options, lambda _: None)
     assert result.evaluation == ("2024-07-01", "2024-12-01")
     assert result.forecast["settings"]["moving_average"] == {"window": 6}
-    assert result.chart["日時"].iloc[-2:].tolist() == ["2025-01-01", "2025-02-01"]
+    assert result.chart["日時"].iloc[-2:].tolist() == ["2026-01-01", "2026-02-01"]
     assert result.chart["実績"].iloc[-2:].isna().all()
     future = result.chart.iloc[-2:]
     assert (future["予測下限"] <= future["予測"]).all() and (future["予測"] <= future["予測上限"]).all()
     workbook = load_workbook(folder / BP_REPORT)
     assert {"まず読む", "時系列", "採用結果", "方式別結果", "候補設定"} == set(workbook.sheetnames)
+    adopted = list(workbook["採用結果"].values)
+    assert adopted[0][8:11] == ("区間内の割合", "下限を下回る件数", "上限を上回る件数")
+    for score in result.scores:
+        assert score["Rows"] == score["Covered"] + score["Below"] + score["Above"] == 5
     chart = workbook["時系列"]._charts[0]
     assert axis_text(chart.x_axis) == "日時"
     assert axis_text(chart.y_axis) == "件数（人）"
@@ -94,7 +98,9 @@ def test_qt_tabs_reuse_inputs_and_save_separate_reports(tmp_path, monkeypatch):
         assert window.job is None
 
     try:
-        assert [window.tabs.tabText(i) for i in range(3)] == ["学習比較", "時系列（詳細）", "時系列（Lite）"]
+        assert [window.tabs.tabText(i) for i in range(window.tabs.count())] == [
+            "学習比較", "時系列（詳細）", "時系列（Lite）", "入力データ",
+        ]
         assert window.tabs.currentIndex() == 0
         window.load_csv(str(source))
         window.tabs.setCurrentIndex(2)
@@ -150,6 +156,7 @@ def test_qt_tabs_reuse_inputs_and_save_separate_reports(tmp_path, monkeypatch):
         window.tabs.setCurrentIndex(0)
         iris = Path(__file__).resolve().parents[1] / "data/reference/iris.csv"
         window.load_csv(str(iris))
+        assert not window.tabs.isTabEnabled(1) and not window.tabs.isTabEnabled(2)
         window.target.setCurrentIndex(window.target.findData("target"))
         window.depth.setCurrentIndex(window.depth.findData("shallow"))
         window.run_button.click()

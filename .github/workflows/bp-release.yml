@@ -42,6 +42,11 @@ jobs:
           python -m pip install --only-binary=:all: -r requirements-bp-release.txt
           python -m pip install --no-build-isolation --no-deps .
           python -m pip check
+      - name: Prepare the official build configuration
+        if: github.repository == 'okamasaya/DIY_AutoML'
+        env:
+          BP_DESKTOP_RELEASE_PROFILE: ${{ secrets.BP_DESKTOP_RELEASE_PROFILE }}
+        run: python -c "import json, os; from pathlib import Path; data = json.loads(os.environ['BP_DESKTOP_RELEASE_PROFILE']); Path('src/diy_automl/_bp_build_profile.py').write_text('DATA = ' + repr(data) + chr(10), encoding='utf-8')"
       - name: Build and test the extracted archive
         run: python scripts/build_bp_release.py --output dist/bp --work-dir runs/bp-package
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6

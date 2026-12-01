@@ -8,7 +8,7 @@ import platform
 import sys
 
 
-BP_VERSION = "0.1.1"
+BP_VERSION = "0.1.2"
 
 
 def smoke_test(output):
@@ -25,7 +25,11 @@ def smoke_test(output):
 
     from diy_automl.bp_desktop import BpWindow, save_workbook_copy
     from diy_automl.bp_evaluation import BP_REPORT
+    from diy_automl.bp_profile import desktop_profile
     from diy_automl.bp_series import MODEL_LABELS
+
+    if os.environ.get("BP_VERIFY_PROFILE") == "1" and not desktop_profile():
+        raise RuntimeError("The build configuration is missing from the unpacked app")
 
     rng = np.random.default_rng(42)
     t = np.arange(84)
@@ -44,7 +48,7 @@ def smoke_test(output):
     window = BpWindow(output / "runs", release_version=BP_VERSION)
     window.show()
     tabs = [window.tabs.tabText(i) for i in range(window.tabs.count())]
-    if tabs != ["学習比較", "時系列（詳細）", "時系列（Lite）"] or window.tabs.currentIndex() != 0:
+    if tabs != ["学習比較", "時系列（詳細）", "時系列（Lite）", "入力データ"] or window.tabs.currentIndex() != 0:
         raise RuntimeError(f"Unexpected tabs: {tabs}")
 
     def run(button, page, name):
@@ -68,6 +72,16 @@ def smoke_test(output):
         return load_workbook(destination)
 
     window.load_csv(str(learning))
+    if window.tabs.currentIndex() != window.input_tab or any(window.tabs.isTabEnabled(i) for i in (1, 2)):
+        raise RuntimeError("The input tab did not open or offered time series without a time column")
+    window.move_tab(1)
+    if window.tabs.currentIndex() != 0:
+        raise RuntimeError("Tab navigation did not skip disabled tabs")
+    window.show_help()
+    window.help_window.search.setText("予測区間")
+    if not window.help_window.matches or "予測区間" not in window.help_window.body.toPlainText():
+        raise RuntimeError("The help search did not find the corresponding instructions")
+    window.help_window.close()
     window.target.setCurrentIndex(window.target.findData("種類"))
     window.depth.setCurrentIndex(window.depth.findData("shallow"))
     workbook = run(window.run_button, window, "learning")
@@ -75,6 +89,13 @@ def smoke_test(output):
         raise RuntimeError("Missing learning chart")
 
     window.load_csv(str(monthly))
+    model = window.input_page.model
+    if not model.setData(model.index(0, 1), "101"):
+        raise RuntimeError("Could not edit an input cell")
+    edited = output / "monthly-edited.csv"
+    window.save_input_copy(edited)
+    if window.source != edited or int(pd.read_csv(edited)["件数"].iat[0]) != 101 or not window.tabs.isTabEnabled(2):
+        raise RuntimeError("The edited copy was not saved and activated")
     window.tabs.setCurrentIndex(2)
     window.unit.setText("件")
     workbook = run(window.lite_series.trend, window.lite_series, "trend")
@@ -84,6 +105,9 @@ def smoke_test(output):
     workbook = run(window.lite_series.predict, window.lite_series, "lite")
     if workbook["採用結果"].max_row != 4 or not workbook["時系列"]._charts:
         raise RuntimeError("Incomplete Lite forecast")
+    summary = dict(workbook["まず読む"].values)
+    if summary["予測開始"] != "2027-01-01" or summary["予測終了"] != "2027-03-01":
+        raise RuntimeError("The forecast is not based on the most recent observation")
 
     window.tabs.setCurrentIndex(1)
     window.detail_series.horizon.setValue(3)

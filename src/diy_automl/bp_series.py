@@ -3,6 +3,7 @@
 import json
 from dataclasses import dataclass
 from math import ceil
+from unicodedata import normalize
 
 import numpy as np
 import pandas as pd
@@ -12,6 +13,7 @@ from openpyxl.chart.data_source import AxDataSource, StrRef
 
 from .bp_csv import CSV_ENCODING_ERROR, bp_csv_encoding
 from .bp_evaluation import BP_REPORT, append_rows
+from .bp_profile import desktop_profile
 from .reporting import file_sha256
 from .series_forecast_workflow import read_series_csv
 from .series_horizons import forecast_horizons
@@ -40,6 +42,7 @@ class SeriesOptions:
     average_window: int = 3
     evaluation_start: str = ""
     evaluation_end: str = ""
+    standard_session: bool = False
 
     @property
     def value_axis(self):
@@ -56,6 +59,7 @@ class SeriesResult:
     unavailable: list
     season: int | None
     evaluation: tuple | None
+    interval_policy: str = ""
 
 
 def time_index(labels):
@@ -122,6 +126,13 @@ def requested_models(options, values, season, fit_rows):
     return tuple(model for model in requested if model not in unavailable), unavailable
 
 
+def uses_conservative_policy(options):
+    name = normalize("NFKC", options.value_column).strip().casefold().replace(" ", "_")
+    profile = desktop_profile()
+    return not options.standard_session and (name in profile.get("exact_columns", ()) or
+                                             any(word in name for word in profile.get("column_fragments", ())))
+
+
 def analyze_series(source, options):
     if options.time_column == options.value_column:
         raise ValueError("日時列と数値列は別々に選んでください。")
@@ -135,19 +146,6 @@ def analyze_series(source, options):
                          f"{error}") from error
     if not np.isfinite(values).all():
         raise ValueError("数値列に空欄または無限大があります。元の CSV を確認してください。")
-
-    holdout = None
-    if options.detailed and options.evaluation_start:
-        start = row_number(labels, options.evaluation_start, "評価開始")
-    else:
-        start = None
-    if options.detailed and options.evaluation_end:
-        end = row_number(labels, options.evaluation_end, "評価終了") + 1
-        labels, values = labels[:end], values[:end]
-    if start is not None:
-        holdout = len(labels) - start
-        if holdout <= 0:
-            raise ValueError("評価終了には評価開始と同じか、それより後の日時を指定してください。")
 
     index, spacing, inferred_season = time_index(labels)
     period = options.season or inferred_season
@@ -168,18 +166,24 @@ def analyze_series(source, options):
         raise ValueError("季節周期には「自動」または 2 以上の観測数を指定してください。")
 
     horizon = options.horizon
-    if holdout is None:
-        holdout = max(horizon, ceil(len(values) * .2))
-    test_start = len(values) - holdout
+    end = row_number(labels, options.evaluation_end, "評価終了") + 1 if options.detailed and options.evaluation_end else len(values)
+    if options.detailed and options.evaluation_start:
+        test_start = row_number(labels, options.evaluation_start, "評価開始")
+        if test_start >= end:
+            raise ValueError("評価終了には評価開始と同じか、それより後の日時を指定してください。")
+    else:
+        test_start = end - max(horizon, ceil(end * .2))
     fit_rows = test_start // 2
     selection_end = 3 * test_start // 4
-    if test_start < 8 or holdout < horizon or min(selection_end - fit_rows, test_start - selection_end) <= horizon:
+    if test_start < 8 or end - test_start < horizon or min(selection_end - fit_rows, test_start - selection_end) <= horizon:
         raise ValueError("この予測の長さに対し、学習・選定・評価の行が足りません。"
                          "予測を短くするか、観測行を増やしてから実行してください。")
     models, unavailable = requested_models(options, values, period, fit_rows)
-    forecast = forecast_horizons(values, horizons=range(1, horizon + 1), holdout_rows=holdout,
-                                 season_length=period, models=models, min_rmse_gain=0.,
-                                 interval_method="adaptive",
+    conservative = uses_conservative_policy(options)
+    forecast = forecast_horizons(values, horizons=range(1, horizon + 1), holdout_rows=len(values) - test_start,
+                                 evaluation_stop=end, season_length=period, models=models,
+                                 min_rmse_gain=desktop_profile()["minimum_gain"] if conservative else 0.,
+                                 interval_method="asymmetric_stress" if conservative else "asymmetric",
                                  moving_average_window=options.average_window if options.detailed else None)
     scores = [row.copy() for row in forecast["scores"]]
     for method, reason in unavailable.items():
@@ -187,6 +191,9 @@ def analyze_series(source, options):
     unavailable = [model for model in (*models, *unavailable) if model not in forecast["models"]]
     if unavailable:
         notices.append("評価できなかった方式があります。" + "、".join(MODEL_LABELS[method] for method in unavailable))
+    paths = int(forecast["interval_evidence"]["completed_paths"][-1])
+    if paths < 40:
+        notices.append(f"予測区間の根拠が不足しています（区間の算定に使えた重複しない予測経路は {paths} 件）。")
     future = {field: [] for field in ("予測", "予測下限", "予測上限")}
     for step, model in forecast["selected"].items():
         for label, field in zip(future, ("forecast", "lower", "upper"), strict=True):
@@ -194,15 +201,18 @@ def analyze_series(source, options):
     next_rows = pd.DataFrame({"日時": forecast_dates(index, labels, spacing, horizon), **future})
     chart = pd.concat([chart, next_rows], ignore_index=True)
     return SeriesResult(options, chart, notices, forecast, scores, unavailable, period,
-                        (str(labels[test_start]), str(labels[-1])))
+                        (str(labels[test_start]), str(labels[end - 1])), "保守" if conservative else "標準")
 
 
 def score_row(row):
     return [row["Step"], MODEL_LABELS[row["Model"]], row["Selection RMSE"], row["MAE"], row["RMSE"],
-            row["Rows"], row["Covered"], row["Mean interval width"]]
+            row["Rows"], row["Covered"], row["Mean interval width"], row["Coverage"], row["Below"], row["Above"],
+            row["Stress rows"], row["Stress below"], row["Stress above"]]
 
 
-SCORE_HEADERS = ("予測先", "方式", "選定RMSE", "評価MAE", "評価RMSE", "起点数", "区間内の件数", "平均区間幅")
+SCORE_HEADERS = ("予測先", "方式", "選定RMSE", "評価MAE", "評価RMSE", "起点数", "区間内の件数", "平均区間幅",
+                 "区間内の割合", "下限を下回る件数", "上限を上回る件数", "変動上位の件数", "変動上位の下限外", "変動上位の上限外")
+SCORE_WIDTHS = (13, 25, 16, 16, 16, 12, 16, 16, 16, 20, 20, 18, 20, 20)
 
 
 def write_series_report(path, source, digest, result):
@@ -214,9 +224,12 @@ def write_series_report(path, source, digest, result):
             ["日時列", options.time_column], ["対象", options.value_axis], ["移動平均の窓幅", options.average_window],
             ["季節周期（観測数）", result.season], ["実行", "詳細" if options.detailed else "Lite"]]
     if result.evaluation:
-        meta += [["評価開始", result.evaluation[0]], ["評価終了", result.evaluation[1]],
+        meta += [["予測開始", result.chart["日時"].iat[-options.horizon]], ["予測終了", result.chart["日時"].iat[-1]],
+                 ["予測先の期数", options.horizon], ["過去の評価開始", result.evaluation[0]], ["過去の評価終了", result.evaluation[1]],
+                 ["評価条件", result.interval_policy],
                  ["平均誤差", "評価MAEは過去の評価期間で実績と予測が平均でどれだけ離れたかを示します。"],
-                 ["予測の幅", "各予測起点までに結果が確定した過去の誤差で更新する、公称95%の予測区間です。"]]
+                 ["予測区間", "各予測起点までに結果が確定した誤差から、上下の幅を別々に算定します。目標の区間内割合は95%です。"],
+                 ["変動上位", "評価期間で、予測起点から実績までの絶対変動が75パーセンタイル以上の起点です。"]]
     meta += [["確認事項", notice] for notice in result.notices]
     append_rows(summary, meta, (25, 78))
 
@@ -236,16 +249,22 @@ def write_series_report(path, source, digest, result):
         series.cat = AxDataSource(strRef=StrRef(f=dates))
         series.graphicalProperties.line.solidFill = CHART_COLORS[CHART_FIELDS.index(name)]
         if name.startswith("予測"):
+            series.graphicalProperties.line.prstDash = "dash"
             series.marker.symbol = "circle"
             series.marker.size = 4
     history.add_chart(chart, f"{chr(ord('C') + len(fields))}2")
     if forecast:
         selected = forecast["selected"]
         adopted = [score_row(row) for row in result.scores if selected[row["Step"]] == row["Model"]]
-        append_rows(book.create_sheet("採用結果"), [SCORE_HEADERS, *sorted(adopted)], (13, 25, 16, 16, 16, 12, 16, 16))
+        append_rows(book.create_sheet("採用結果"), [SCORE_HEADERS, *sorted(adopted)], SCORE_WIDTHS)
         if options.detailed:
             append_rows(book.create_sheet("方式別結果"), [SCORE_HEADERS, *map(score_row, result.scores)],
-                        (13, 25, 16, 16, 16, 12, 16, 16))
+                        SCORE_WIDTHS)
+        for name in ("採用結果", "方式別結果"):
+            if name in book:
+                for cell in book[name]["I"][1:]:
+                    cell.number_format = "0.0%"
+        if options.detailed:
             rows = [["方式", "状態", "設定", "選定RMSE", "採用設定", "理由"]]
             for method, settings in forecast["settings"].items():
                 rows.append([MODEL_LABELS[method], "評価済み", json.dumps(settings, ensure_ascii=False), None, True, None])

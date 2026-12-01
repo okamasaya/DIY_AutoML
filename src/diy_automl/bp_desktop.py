@@ -7,11 +7,11 @@ from pathlib import Path
 import sys
 import time
 
-from PySide6.QtCore import QIODevice, QSaveFile, QSignalBlocker, QStandardPaths, QThread, Qt, QUrl, Signal, Slot
-from PySide6.QtGui import QDesktopServices, QFontDatabase
+from PySide6.QtCore import QIODevice, QKeyCombination, QSaveFile, QSignalBlocker, QStandardPaths, QThread, Qt, QUrl, Signal, Slot
+from PySide6.QtGui import QDesktopServices, QFontDatabase, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QApplication, QComboBox, QDialog, QFileDialog, QFrame, QHBoxLayout, QLabel, QLineEdit, QProgressBar,
-    QPushButton, QScrollArea, QTabWidget, QVBoxLayout, QWidget,
+    QMenuBar, QMessageBox, QPushButton, QScrollArea, QTabWidget, QVBoxLayout, QWidget,
 )
 
 from .bp_csv import CSV_ENCODING_ERROR, bp_csv_encoding
@@ -20,7 +20,10 @@ from .bp_desktop_workflow import (
     compare_csv, model_label,
 )
 from .bp_evaluation import BP_REPORT
+from .bp_help import HelpWindow
+from .bp_input import InputPanel, read_input, time_columns
 from .bp_preview import preview_columns, result_path
+from .bp_profile import desktop_profile
 from .bp_reinforcement import COLUMNS, INPUT_HINT
 from .bp_series import run_series
 from .bp_series_panel import JAPANESE_FONTS, SeriesPanel
@@ -79,6 +82,19 @@ QPushButton#runButton {
 QPushButton#runButton:hover { background: #193c6b; }
 QPushButton#runButton:focus { border: 2px solid #80a5d6; }
 QPushButton#runButton:disabled { background: #e0e7f1; border-color: #e0e7f1; color: #596b82; }
+"""
+
+SESSION_STYLE = """
+QWidget#bpWindow, QDialog#bpHelp {
+    background: qlineargradient(x1: 0, y1: 0, x2: 1, y2: 1, stop: 0 #170809, stop: .6 #4b1018, stop: 1 #921b2d);
+}
+QFrame#dropArea, QFrame#resultPanel { background: #201319; border-color: #a34e58; }
+QWidget#bpWindow QLabel, QDialog#bpHelp QLabel { color: #fff2f2; }
+QWidget#bpWindow QLabel#error { color: #ffb3bc; }
+QWidget#bpWindow QTabWidget > QStackedWidget, QWidget#bpWindow QScrollArea, QWidget#bpWindow QScrollArea > QWidget > QWidget {
+    background: #35151c;
+}
+QWidget#bpWindow QPushButton#runButton:enabled { background: #942035; border-color: #b24c5d; }
 """
 
 
@@ -207,6 +223,10 @@ class BpWindow(QWidget):
         self.series_job_panel = None
         self.results = {}
         self.result_manually_selected = False
+        self.help_window = None
+        self.standard_session = False
+        self.active_columns = ()
+        self.detected_times = ()
 
         self.setObjectName("bpWindow")
         self.setWindowTitle(f"DIY AutoML  |  BP {release_version}" if release_version else "DIY AutoML  |  BP")
@@ -358,6 +378,11 @@ class BpWindow(QWidget):
             scroll.setWidgetResizable(True)
             scroll.setWidget(page)
             self.tabs.addTab(scroll, title)
+        self.input_page = InputPanel()
+        self.input_tab = self.tabs.addTab(self.input_page, "入力データ")
+        self.input_page.save_requested.connect(self.save_input_as)
+        self.input_page.date_column.currentIndexChanged.connect(self.input_time_changed)
+        self.input_page.model.edited.connect(self.update_input_notice)
         self.tabs.currentChanged.connect(self.update_controls)
         self.source_error = text_label(role="error")
         self.source_error.hide()
@@ -365,6 +390,10 @@ class BpWindow(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(24, 18, 24, 18)
         layout.setSpacing(10)
+        menu = QMenuBar(self)
+        help_action = menu.addMenu("ヘルプ").addAction("使い方…")
+        help_action.triggered.connect(self.show_help)
+        layout.setMenuBar(menu)
         layout.addWidget(self.drop_area)
         layout.addWidget(self.source_error)
         layout.addWidget(self.tabs, stretch=1)
@@ -372,7 +401,40 @@ class BpWindow(QWidget):
         self.method.currentIndexChanged.connect(self.settings_changed)
         self.depth.currentIndexChanged.connect(self.settings_changed)
         self.target.currentIndexChanged.connect(self.settings_changed)
+        modifier = Qt.KeyboardModifier.MetaModifier if sys.platform == "darwin" else Qt.KeyboardModifier.ControlModifier
+        self.tab_shortcuts = []
+        for direction, modifiers in ((1, modifier), (-1, modifier | Qt.KeyboardModifier.ShiftModifier)):
+            shortcut = QShortcut(QKeySequence(QKeyCombination(modifiers, Qt.Key.Key_Tab)), self)
+            shortcut.activated.connect(lambda step=direction: self.move_tab(step))
+            self.tab_shortcuts.append(shortcut)
         self.update_controls()
+        self.update_input_notice()
+
+    def move_tab(self, step):
+        current = self.tabs.currentIndex()
+        for offset in range(1, self.tabs.count()):
+            index = (current + step * offset) % self.tabs.count()
+            if self.tabs.isTabEnabled(index):
+                self.tabs.setCurrentIndex(index)
+                break
+
+    def show_help(self):
+        if self.help_window is None:
+            self.help_window = HelpWindow(self)
+            self.help_window.setObjectName("bpHelp")
+            self.help_window.session_requested.connect(self.open_standard_session)
+        self.help_window.show()
+        self.help_window.raise_()
+        self.help_window.activateWindow()
+        self.help_window.search.setFocus()
+
+    def open_standard_session(self):
+        message = desktop_profile().get("message")
+        if self.standard_session or not message:
+            return
+        self.standard_session = True
+        self.setStyleSheet(STYLE + SESSION_STYLE)
+        QMessageBox.information(self.help_window, "DIY AutoML BP", message)
 
     def update_controls(self):
         idle = self.job is None
@@ -401,15 +463,22 @@ class BpWindow(QWidget):
             REINFORCEMENT: INPUT_HINT,
             ALL: "正解列を指定すると教師ありも、環境 CSV を指定すると強化学習も実行します。",
         }[mode])
+        self.input_page.save.setEnabled(idle and self.source is not None)
+        self.input_page.date_column.setEnabled(idle and self.source is not None)
+        self.input_page.table.setEnabled(idle)
+        time_column, value_column = self.time_column.currentData(), self.value_column.currentData()
+        can_use_time = self.source is not None and time_column is not None
+        for index in range(1, 1 + len(self.series_panels)):
+            self.tabs.setTabEnabled(index, can_use_time)
         tab = self.tabs.currentIndex()
-        if tab > 0:
+        in_series = 0 < tab <= len(self.series_panels)
+        if in_series:
             panel = self.series_panels[tab - 1]
             if self.shared_series.parentWidget() is not panel:
                 panel.layout().insertWidget(0, self.shared_series)
-        self.shared_series.setVisible(tab > 0)
-        self.shared_series.setEnabled(idle and self.source is not None)
-        time_column, value_column = self.time_column.currentData(), self.value_column.currentData()
-        ready = self.source is not None and time_column is not None and value_column is not None and time_column != value_column
+        self.shared_series.setVisible(in_series)
+        self.shared_series.setEnabled(idle and can_use_time)
+        ready = can_use_time and value_column is not None and time_column != value_column
         for panel in self.series_panels:
             panel.update_controls(idle, ready, self.series_job_panel is panel)
 
@@ -419,21 +488,41 @@ class BpWindow(QWidget):
                 panel.clear_result()
             self.update_controls()
 
-    def set_series_columns(self, columns):
-        date_names = {"time", "date", "datetime", "timestamp", "step", "日時", "日付", "時刻", "年月"}
+    def set_series_columns(self, columns, time):
         value_names = {"value", "actual", "値", "実績", "売上", "件数"}
-        time = next((c for c in columns if c.lower() in date_names), columns[0] if columns else None)
         value = next((c for c in columns if c != time and c.lower() in value_names),
                      next((c for c in columns if c != time), None))
         for field, selected in ((self.time_column, time), (self.value_column, value)):
             with QSignalBlocker(field):
                 field.clear()
-                field.addItem("列を選択", None)
+                if field is self.value_column or time is None:
+                    field.addItem("列を選択", None)
                 for name in columns:
                     field.addItem(name, name)
                 field.setCurrentIndex(field.findData(selected))
-        self.unit.clear()
         self.series_inputs_changed()
+
+    def input_time_changed(self):
+        time = self.input_page.date_column.currentData()
+        if time is None and self.detected_times:
+            time = self.detected_times[0]
+        self.set_series_columns(self.active_columns, time)
+        self.update_input_notice()
+
+    def update_input_notice(self):
+        model = self.input_page.model
+        if self.source is None:
+            self.input_page.summary.setText("CSV を読み込むと、ここに使用中のデータが表示されます。")
+            self.input_page.notice.clear()
+            return
+        self.input_page.summary.setText(f"{self.source.name}　{len(model.rows):,} 行 × {len(model.columns):,} 列")
+        self.drop_area.caption.setText(f"{self.source.name}（編集は未保存）" if model.dirty else self.source.name)
+        notes = ["セルと列名はダブルクリックで編集できます。"]
+        if model.dirty:
+            notes.append("未保存の編集があります。分析に使うには CSV を保存してください。")
+        if self.time_column.currentData() is None:
+            notes.append("日時列が見つかりません。時系列を使う場合は CSV を確認し、日時列を指定してください。")
+        self.input_page.notice.setText("\n".join(notes))
 
     def clear_result(self):
         self.directory = None
@@ -486,34 +575,83 @@ class BpWindow(QWidget):
     def load_csv(self, path):
         if self.job is not None:
             return
-        self.source = None
-        self.source_error.hide()
-        self.clear_result()
-        self.set_series_columns([])
-        self.target.clear()
-        self.drop_area.caption.setText("CSV をここにドロップ")
-        self.drop_area.caption.setToolTip("")
-        self.update_controls()
         try:
-            source, columns = csv_source(path)
+            source = Path(path).resolve(strict=True)
+            if source.suffix.lower() != ".csv" or not source.is_file():
+                raise ValueError("CSV ファイルを1つ選んでください。")
+            columns, rows, _ = read_input(source)
         except (OSError, RuntimeError, ValueError) as error:
             self.source_error.setText(str(error))
             self.source_error.show()
-        else:
-            self.source = source
-            self.drop_area.caption.setText(source.name)
-            self.drop_area.caption.setToolTip(str(source))
+            return
+        if self.discard_input_changes():
+            self.activate_input(source, columns, rows)
+
+    def discard_input_changes(self):
+        if not self.input_page.model.dirty:
+            return True
+        buttons = QMessageBox.StandardButton
+        return QMessageBox.question(self, "未保存の編集", "入力データの未保存の編集を破棄しますか？",
+                                    buttons.Discard | buttons.Cancel, buttons.Cancel) == buttons.Discard
+
+    def activate_input(self, source, columns, rows, *, manual_time=None):
+        self.source = source
+        self.active_columns = tuple(columns)
+        self.detected_times = time_columns(columns, rows)
+        self.input_page.model.replace(columns, rows)
+        self.source_error.hide()
+        self.clear_result()
+        self.unit.clear()
+        self.drop_area.caption.setText(source.name)
+        self.drop_area.caption.setToolTip(str(source))
+        with QSignalBlocker(self.target):
+            self.target.clear()
             self.target.addItem("指定しない", None)
             for column in columns:
                 self.target.addItem(column, column)
-            self.set_series_columns(columns)
-            self.update_controls()
+        field = self.input_page.date_column
+        with QSignalBlocker(field):
+            field.clear()
+            field.addItem(f"自動（{self.detected_times[0]}）" if self.detected_times else "自動（候補なし）", None)
+            for column in columns:
+                field.addItem(column, column)
+            field.setCurrentIndex(max(0, field.findData(manual_time)))
+        self.input_time_changed()
+        self.tabs.setCurrentIndex(self.input_tab)
+
+    def save_input_as(self):
+        if self.source is None or self.job is not None:
+            return
+        suggested = self.source.with_name(f"{self.source.stem}_編集.csv")
+        dialog = QFileDialog(self, "入力 CSV に名前を付けて保存", str(suggested.parent), "CSV ファイル (*.csv)")
+        dialog.setAcceptMode(QFileDialog.AcceptMode.AcceptSave)
+        dialog.setDefaultSuffix("csv")
+        dialog.selectFile(suggested.name)
+        selected = dialog.selectedFiles() if dialog.exec() == QDialog.DialogCode.Accepted else []
+        dialog.deleteLater()
+        if not selected:
+            return
+        try:
+            self.save_input_copy(Path(selected[0]))
+        except (OSError, RuntimeError, ValueError) as error:
+            self.input_page.notice.setText(str(error))
+
+    def save_input_copy(self, path):
+        destination = path.resolve()
+        if destination.suffix.lower() != ".csv" or destination == self.source:
+            raise ValueError("元のファイルを残すため、別の名前の .csv ファイルを指定してください。")
+        model = self.input_page.model
+        model.save_copy(destination)
+        self.activate_input(destination, model.columns, model.rows, manual_time=self.input_page.date_column.currentData())
+        self.input_page.notice.setText(f"{destination.name} を保存し、各タブの入力に切り替えました。\n"
+                                       f"{self.input_page.notice.text()}")
 
     def start_series(self, panel, predict):
         if self.job is not None or not (panel.predict if predict else panel.trend).isEnabled():
             return
         panel.clear_result()
-        options = panel.options(self.time_column.currentData(), self.value_column.currentData(), self.unit.text().strip(), predict)
+        options = panel.options(self.time_column.currentData(), self.value_column.currentData(), self.unit.text().strip(),
+                                predict, standard_session=self.standard_session)
         self.series_job_panel = panel
         self.job = SeriesJob(self.source, self.output, options, self)
         self.job.progress.connect(panel.message)
@@ -672,6 +810,8 @@ class BpWindow(QWidget):
             else:
                 self.tabs.setCurrentIndex(self.series_panels.index(self.series_job_panel) + 1)
                 self.series_job_panel.message("処理が終わってからウィンドウを閉じてください。")
+            event.ignore()
+        elif not self.discard_input_changes():
             event.ignore()
         else:
             super().closeEvent(event)
