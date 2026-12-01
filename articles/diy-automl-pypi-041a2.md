@@ -1,5 +1,5 @@
 ---
-title: "DIY AutoMLのUC_AutoMaiL 0.4.1a2をPyPIに公開しました"
+title: "DIY AutoMLをUC_AutoMaiL 0.4.1a2としてPyPIに公開しました"
 emoji: "📦"
 type: "tech"
 topics: ["python", "automl", "機械学習", "時系列解析", "pypi"]
@@ -28,5 +28,7 @@ python -m uc_automail --version
 区間を更新するとどんな変化が出るか、点予測と採用モデルを揃えて比べました。区間の幅と、そこから外れた値までの距離をまとめた95%区間スコアは、小さい方が良い指標です。AirPassengersでは更新後に74.5%下がり、家電消費電力量では30.9%上がりました。同じ更新方法でも、使う系列によって結果が変わります。 [8ケースの比較条件と結果](https://github.com/okamasaya/DIY_AutoML/blob/426710f5cf8633c34feb43c15a7c91cad75b0699/experiments/horizon_wheel_regression/README.md#記事用の比較)
 
 まず試すならIrisで、Excelの学習側と保留側の数字を見比べてみてください。時系列を使う場合は、実測値が何点区間に入ったかと、区間幅を一緒に見るところから始められます。 [公開版の変更点と再現手順](https://github.com/okamasaya/DIY_AutoML/blob/426710f5cf8633c34feb43c15a7c91cad75b0699/PyPI/candidates/0.4.1a2/RELEASE_NOTES.md)
+
+現在はアプリで動かす版も作成しております、そちらも完成しましたら告知をします。
 
 使用感などのコメントなどをよろしくお願いします。
