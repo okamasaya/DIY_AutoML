@@ -26,6 +26,8 @@ jobs:
             target: macos-x64
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
+    outputs:
+      release_profile: ${{ steps.profile.outputs.configured }}
     env:
       OPENBLAS_NUM_THREADS: '1'
       LOKY_MAX_CPU_COUNT: '1'
@@ -43,10 +45,11 @@ jobs:
           python -m pip install --no-build-isolation --no-deps .
           python -m pip check
       - name: Prepare the official build configuration
+        id: profile
         if: github.repository == 'okamasaya/DIY_AutoML'
         env:
           BP_DESKTOP_RELEASE_PROFILE: ${{ secrets.BP_DESKTOP_RELEASE_PROFILE }}
-        run: python -c "import json, os; from pathlib import Path; data = json.loads(os.environ['BP_DESKTOP_RELEASE_PROFILE']); Path('src/diy_automl/_bp_build_profile.py').write_text('DATA = ' + repr(data) + chr(10), encoding='utf-8')"
+        run: python scripts/prepare_bp_build_profile.py
       - name: Build and test the extracted archive
         run: python scripts/build_bp_release.py --output dist/bp --work-dir runs/bp-package
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
@@ -58,7 +61,7 @@ jobs:
 
   draft:
     name: Assemble the GitHub release draft
-    if: github.repository == 'okamasaya/DIY_AutoML'
+    if: github.repository == 'okamasaya/DIY_AutoML' && needs.package.outputs.release_profile == 'true'
     needs: package
     runs-on: ubuntu-24.04
     timeout-minutes: 10
