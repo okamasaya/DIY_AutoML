@@ -8,7 +8,7 @@ import pandas as pd
 from .reporting import fail, file_sha256, prepare, save, summary
 from .series_forecast import CONFIDENCE
 from .series_forecast_workflow import (FORECAST_FIELDS, SEARCH_COLUMNS, TUNING_COLUMNS,
-                                       check_time_labels, read_series_csv)
+                                       check_time_labels, model_trial_table, read_series_csv)
 from .series_horizons import forecast_horizons
 
 
@@ -72,6 +72,8 @@ def result_artifacts(time, observed, result, settings):
     }
     if result["search_trials"]:
         sheets["Search_Trials"] = pd.DataFrame(result["search_trials"], columns=SEARCH_COLUMNS)
+    if result.get("model_trials"):
+        sheets["Model_Trials"] = model_trial_table(result["model_trials"])
     if "selection_band" in result:
         sheets["Selection_Band"] = pd.DataFrame(result["selection_band"])
     if "interval_evidence" in result:

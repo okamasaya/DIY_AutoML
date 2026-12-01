@@ -59,6 +59,8 @@ python3.12 -m venv .venv
 
 Windowsでは `bp-preview` でCSVの点検、使う列の抽出と再点検、主要5モデルのCPU比較まで実行できます。保留テストの正解・誤分類とラベル別の見逃し・誤検知を画面で確認し、モデル比較表と評価区間をExcelで開けます。 [画面の起動と使い方](docs/DATA_AUDIT.md#データ点検の画面を使う)
 
+開発版の `bp-desktop` で、学習比較と2種類の時系列分析をQt画面から実行できます。 [BPデスクトップの起動と使い方](docs/BP_DESKTOP.md)
+
 ```sh
 .venv/bin/python -m diy_automl run --csv data/reference/wine.csv --target target --output runs/wine
 .venv/bin/python -m diy_automl select --csv data/reference/wine.csv --target target --output runs/wine-select

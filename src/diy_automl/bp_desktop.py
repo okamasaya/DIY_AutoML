@@ -1,0 +1,841 @@
+"""Qt desktop entry point for comparing learning methods from a local CSV."""
+
+import argparse
+from datetime import date
+import logging
+from pathlib import Path
+import sys
+import time
+
+from PySide6.QtCore import QIODevice, QKeyCombination, QSaveFile, QSignalBlocker, QStandardPaths, QThread, Qt, QUrl, Signal, Slot
+from PySide6.QtGui import QDesktopServices, QFontDatabase, QKeySequence, QShortcut
+from PySide6.QtWidgets import (
+    QApplication, QComboBox, QDialog, QFileDialog, QFrame, QHBoxLayout, QLabel, QLineEdit, QProgressBar,
+    QMenuBar, QMessageBox, QPushButton, QScrollArea, QTabWidget, QVBoxLayout, QWidget,
+)
+
+from .bp_csv import CSV_ENCODING_ERROR, bp_csv_encoding
+from .bp_desktop_workflow import (
+    ALL, CLASSIFICATION, CLUSTERING, DEPTH_LABELS, METRICS, MODE_LABELS, REINFORCEMENT,
+    compare_csv, model_label,
+)
+from .bp_evaluation import BP_REPORT
+from .bp_help import HelpWindow
+from .bp_input import InputPanel, read_input, time_columns
+from .bp_preview import preview_columns, result_path
+from .bp_profile import desktop_profile
+from .bp_reinforcement import COLUMNS, INPUT_HINT
+from .bp_series import run_series
+from .bp_series_panel import JAPANESE_FONTS, SeriesPanel
+
+
+def csv_source(path):
+    source = Path(path).resolve(strict=True)
+    if source.suffix.lower() != ".csv" or not source.is_file():
+        raise ValueError("CSV ファイルを1つ選んでください。")
+    columns, error = preview_columns(source, encoding=bp_csv_encoding(source))
+    if error and error["type"] == "UnicodeDecodeError":
+        raise ValueError(CSV_ENCODING_ERROR)
+    if error or not columns:
+        raise ValueError("見出しに名前のある列が必要です。")
+    return source, columns
+
+
+def save_workbook_copy(source, destination):
+    data = source.read_bytes()
+    output = QSaveFile(str(destination))
+    if not output.open(QIODevice.OpenModeFlag.WriteOnly):
+        raise OSError(output.errorString())
+    if output.write(data) != len(data):
+        message = output.errorString()
+        output.cancelWriting()
+        raise OSError(message)
+    if not output.commit():
+        raise OSError(output.errorString())
+
+
+STYLE = """
+QWidget#bpWindow { background: #f3f6fb; }
+QLabel { color: #1b2b42; }
+QLabel#heading { font-size: 28px; font-weight: bold; }
+QLabel#section { font-size: 17px; font-weight: bold; }
+QLabel#detail { color: #4d617a; }
+QLabel#error { color: #9b2828; }
+QLabel#metric { font-size: 22px; font-weight: bold; color: #173967; }
+QFrame#dropArea {
+    background: #ffffff;
+    border: 2px dashed #a9bdd7;
+    border-radius: 12px;
+}
+QFrame#resultPanel { background: #ffffff; border-radius: 12px; }
+QComboBox { min-height: 30px; }
+QLineEdit, QSpinBox { min-height: 26px; }
+QTabBar::tab { padding: 10px 15px; }
+QPushButton { padding: 6px 13px; min-height: 23px; }
+QPushButton#runButton {
+    background: #234d85;
+    border: 1px solid #234d85;
+    border-radius: 6px;
+    color: white;
+    font-weight: bold;
+}
+QPushButton#runButton:hover { background: #193c6b; }
+QPushButton#runButton:focus { border: 2px solid #80a5d6; }
+QPushButton#runButton:disabled { background: #e0e7f1; border-color: #e0e7f1; color: #596b82; }
+"""
+
+SESSION_STYLE = """
+QWidget#bpWindow, QDialog#bpHelp {
+    background: qlineargradient(x1: 0, y1: 0, x2: 1, y2: 1, stop: 0 #170809, stop: .6 #4b1018, stop: 1 #921b2d);
+}
+QFrame#dropArea, QFrame#resultPanel { background: #201319; border-color: #a34e58; }
+QWidget#bpWindow QLabel, QDialog#bpHelp QLabel { color: #fff2f2; }
+QWidget#bpWindow QLabel#error { color: #ffb3bc; }
+QWidget#bpWindow QTabWidget > QStackedWidget, QWidget#bpWindow QScrollArea, QWidget#bpWindow QScrollArea > QWidget > QWidget {
+    background: #35151c;
+}
+QWidget#bpWindow QPushButton#runButton:enabled { background: #942035; border-color: #b24c5d; }
+"""
+
+
+def text_label(text="", role=None):
+    label = QLabel(text)
+    label.setTextFormat(Qt.TextFormat.PlainText)
+    label.setWordWrap(True)
+    if role:
+        label.setObjectName(role)
+    return label
+
+
+def japanese_font_family():
+    available = set(QFontDatabase.families(QFontDatabase.WritingSystem.Japanese))
+    if available:
+        return next((name for name in JAPANESE_FONTS if name in available), sorted(available)[0])
+    # Some Qt platforms do not expose their system font database, even when font files are installed.
+    from matplotlib.font_manager import findfont, get_font_names
+
+    available = set(get_font_names())
+    family = next((name for name in JAPANESE_FONTS if name in available), None)
+    if family is not None:
+        font_id = QFontDatabase.addApplicationFont(findfont(family))
+        families = QFontDatabase.applicationFontFamilies(font_id)
+        return families[0] if families else None
+    return None
+
+
+class CsvDropArea(QFrame):
+    file_dropped = Signal(str)
+
+    def __init__(self):
+        super().__init__()
+        self.setObjectName("dropArea")
+        self.setAcceptDrops(True)
+        self.caption = text_label("CSV をここにドロップ", "section")
+        self.caption.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.choose = QPushButton("CSV ファイルを選ぶ…")
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(16, 15, 16, 15)
+        layout.addWidget(self.caption)
+        layout.addWidget(self.choose, alignment=Qt.AlignmentFlag.AlignHCenter)
+
+    @staticmethod
+    def csv_path(event):
+        urls = event.mimeData().urls()
+        if len(urls) == 1 and urls[0].isLocalFile():
+            path = urls[0].toLocalFile()
+            if Path(path).suffix.lower() == ".csv":
+                return path
+        return None
+
+    def dragEnterEvent(self, event):
+        if self.csv_path(event):
+            event.acceptProposedAction()
+        else:
+            event.ignore()
+
+    def dropEvent(self, event):
+        if path := self.csv_path(event):
+            self.file_dropped.emit(path)
+            event.acceptProposedAction()
+        else:
+            event.ignore()
+
+
+class ComparisonJob(QThread):
+    progress = Signal(str)
+    evaluated = Signal(object)
+    saved = Signal(object, float)
+    failed = Signal(str)
+
+    def __init__(self, source, output, mode, target, depth, environment, parent):
+        super().__init__(parent)
+        self.source = source
+        self.output = output
+        self.mode = mode
+        self.target = target
+        self.depth = depth
+        self.environment = environment
+
+    def run(self):
+        start = time.perf_counter()
+        try:
+            directory = compare_csv(
+                self.source, result_path(self.output), self.mode, self.target, self.depth,
+                environment_csv=self.environment, progress=self.progress.emit, on_result=self.evaluated.emit,
+            )
+        except Exception as error:
+            logging.exception("BP comparison failed")
+            self.failed.emit(f"比較を完了できませんでした。\n{error}")
+        else:
+            self.saved.emit(directory, time.perf_counter() - start)
+
+
+class SeriesJob(QThread):
+    progress = Signal(str)
+    completed = Signal(object, object)
+    failed = Signal(str)
+
+    def __init__(self, source, output, options, parent):
+        super().__init__(parent)
+        self.source, self.output, self.options = source, output, options
+
+    def run(self):
+        try:
+            output, result = run_series(self.source, result_path(self.output), self.options, self.progress.emit)
+        except (OSError, ValueError, ImportError) as error:
+            self.failed.emit(str(error))
+        except Exception as error:
+            logging.exception("BP time-series analysis failed")
+            self.failed.emit(f"時系列の処理を完了できませんでした。\n{error}")
+        else:
+            self.completed.emit(output, result)
+
+
+class BpWindow(QWidget):
+    def __init__(self, output, *, release_version=None):
+        super().__init__()
+        self.output = output
+        self.source = None
+        self.environment = None
+        self.directory = None
+        self.saved_report = None
+        self.job = None
+        self.series_job_panel = None
+        self.results = {}
+        self.result_manually_selected = False
+        self.help_window = None
+        self.standard_session = False
+        self.active_columns = ()
+        self.detected_times = ()
+
+        self.setObjectName("bpWindow")
+        self.setWindowTitle(f"DIY AutoML  |  BP {release_version}" if release_version else "DIY AutoML  |  BP")
+        self.setMinimumWidth(550)
+        self.resize(830, 765)
+        family = japanese_font_family()
+        if family is not None:
+            font = self.font()
+            font.setFamily(family)
+            self.setFont(font)
+        self.setStyleSheet(STYLE)
+
+        self.drop_area = CsvDropArea()
+        self.drop_area.choose.clicked.connect(self.choose_csv)
+        self.drop_area.file_dropped.connect(self.load_csv)
+        self.method = QComboBox()
+        for key, label in MODE_LABELS.items():
+            self.method.addItem(label, key)
+        self.depth = QComboBox()
+        for key, label in DEPTH_LABELS.items():
+            self.depth.addItem(label, key)
+        self.depth.setCurrentIndex(self.depth.findData("normal"))
+        self.target = QComboBox()
+        self.target_label = text_label("正解列")
+        self.target_label.setBuddy(self.target)
+        self.run_button = QPushButton("比較を実行")
+        self.run_button.setObjectName("runButton")
+        self.run_button.clicked.connect(self.start_comparison)
+        self.hint = text_label(role="detail")
+        self.status = text_label(role="detail")
+        self.error = text_label(role="error")
+        self.error.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        self.error.hide()
+        self.progress = QProgressBar()
+        self.progress.setRange(0, 0)
+        self.progress.setTextVisible(False)
+
+        settings = QHBoxLayout()
+        method_label = text_label("学習方法")
+        method_label.setBuddy(self.method)
+        settings.addWidget(method_label)
+        settings.addWidget(self.method, stretch=1)
+        depth_label = text_label("探索の深さ")
+        depth_label.setBuddy(self.depth)
+        settings.addWidget(depth_label)
+        settings.addWidget(self.depth, stretch=1)
+
+        inputs = QHBoxLayout()
+        inputs.addWidget(self.target_label)
+        inputs.addWidget(self.target, stretch=1)
+        inputs.addWidget(self.run_button)
+
+        self.environment_row = QWidget()
+        environment_layout = QHBoxLayout(self.environment_row)
+        environment_layout.setContentsMargins(0, 0, 0, 0)
+        environment_layout.addWidget(text_label("環境 CSV（任意）"))
+        self.environment_name = text_label("未指定", "detail")
+        environment_layout.addWidget(self.environment_name, stretch=1)
+        self.environment_choose = QPushButton("環境 CSV を選ぶ…")
+        self.environment_choose.clicked.connect(self.choose_environment)
+        environment_layout.addWidget(self.environment_choose)
+        self.environment_clear = QPushButton("解除")
+        self.environment_clear.clicked.connect(self.clear_environment)
+        environment_layout.addWidget(self.environment_clear)
+
+        self.result_panel = QFrame()
+        self.result_panel.setObjectName("resultPanel")
+        result_layout = QVBoxLayout(self.result_panel)
+        result_layout.setContentsMargins(17, 14, 17, 14)
+        result_header = QHBoxLayout()
+        result_header.addWidget(text_label("速報", "section"), stretch=1)
+        self.result_mode = QComboBox()
+        self.result_mode.currentIndexChanged.connect(self.render_result)
+        self.result_mode.activated.connect(self.select_result)
+        result_header.addWidget(self.result_mode)
+        result_layout.addLayout(result_header)
+        self.model = text_label(role="section")
+        self.conditions = text_label(role="detail")
+        result_layout.addWidget(self.model)
+        self.runner_up = text_label(role="detail")
+        result_layout.addWidget(self.runner_up)
+        result_layout.addWidget(self.conditions)
+
+        metrics = QHBoxLayout()
+        self.metrics = []
+        for _ in range(5):
+            card = QWidget()
+            metric = QVBoxLayout(card)
+            metric.setContentsMargins(0, 0, 0, 0)
+            label = text_label(role="detail")
+            value = text_label(role="metric")
+            metric.addWidget(label)
+            metric.addWidget(value)
+            self.metrics.append((card, label, value))
+            metrics.addWidget(card, stretch=1)
+        result_layout.addLayout(metrics)
+        self.note = text_label(role="detail")
+        result_layout.addWidget(self.note)
+        self.save_button = QPushButton("名前を付けて保存…")
+        self.save_button.clicked.connect(self.save_report_as)
+        self.report_button = QPushButton("評価 Excel を開く")
+        self.report_button.clicked.connect(self.open_result)
+        self.folder_button = QPushButton("保存先を開く")
+        self.folder_button.clicked.connect(lambda: self.open_result(folder=True))
+        actions = QHBoxLayout()
+        actions.addWidget(self.save_button)
+        actions.addWidget(self.report_button)
+        actions.addWidget(self.folder_button)
+        actions.addStretch()
+        result_layout.addLayout(actions)
+
+        learning = QWidget()
+        learning_layout = QVBoxLayout(learning)
+        learning_layout.addLayout(settings)
+        learning_layout.addLayout(inputs)
+        for widget in (self.environment_row, self.hint, self.status, self.progress, self.error, self.result_panel):
+            learning_layout.addWidget(widget)
+        learning_layout.addStretch()
+
+        self.time_column = QComboBox()
+        self.value_column = QComboBox()
+        self.unit = QLineEdit()
+        self.unit.setPlaceholderText("例  件")
+        self.shared_series = QWidget()
+        shared = QHBoxLayout(self.shared_series)
+        shared.setContentsMargins(0, 0, 0, 0)
+        for caption, widget in (("日時列", self.time_column), ("数値列", self.value_column), ("単位（任意）", self.unit)):
+            field = text_label(caption)
+            field.setBuddy(widget)
+            shared.addWidget(field)
+            shared.addWidget(widget, stretch=1)
+        self.time_column.currentIndexChanged.connect(self.series_inputs_changed)
+        self.value_column.currentIndexChanged.connect(self.series_inputs_changed)
+        self.unit.textChanged.connect(self.series_inputs_changed)
+
+        self.detail_series = SeriesPanel(detailed=True)
+        self.lite_series = SeriesPanel(detailed=False)
+        self.series_panels = (self.detail_series, self.lite_series)
+        for panel in self.series_panels:
+            panel.run_requested.connect(lambda predict, page=panel: self.start_series(page, predict))
+            panel.settings_changed.connect(lambda page=panel: self.series_inputs_changed(page=page))
+            panel.save.clicked.connect(lambda checked=False, page=panel: self.save_report_as(panel=page))
+            panel.open.clicked.connect(lambda checked=False, page=panel: self.open_result(panel=page))
+
+        self.tabs = QTabWidget()
+        for title, page in zip(("学習比較", "時系列（詳細）", "時系列（Lite）"), (learning, *self.series_panels), strict=True):
+            scroll = QScrollArea()
+            scroll.setFrameShape(QFrame.Shape.NoFrame)
+            scroll.setWidgetResizable(True)
+            scroll.setWidget(page)
+            self.tabs.addTab(scroll, title)
+        self.input_page = InputPanel()
+        self.input_tab = self.tabs.addTab(self.input_page, "入力データ")
+        self.input_page.save_requested.connect(self.save_input_as)
+        self.input_page.date_column.currentIndexChanged.connect(self.input_time_changed)
+        self.input_page.model.edited.connect(self.update_input_notice)
+        self.tabs.currentChanged.connect(self.update_controls)
+        self.source_error = text_label(role="error")
+        self.source_error.hide()
+
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(24, 18, 24, 18)
+        layout.setSpacing(10)
+        menu = QMenuBar(self)
+        help_action = menu.addMenu("ヘルプ").addAction("使い方…")
+        help_action.triggered.connect(self.show_help)
+        layout.setMenuBar(menu)
+        layout.addWidget(self.drop_area)
+        layout.addWidget(self.source_error)
+        layout.addWidget(self.tabs, stretch=1)
+        self.result_panel.hide()
+        self.method.currentIndexChanged.connect(self.settings_changed)
+        self.depth.currentIndexChanged.connect(self.settings_changed)
+        self.target.currentIndexChanged.connect(self.settings_changed)
+        modifier = Qt.KeyboardModifier.MetaModifier if sys.platform == "darwin" else Qt.KeyboardModifier.ControlModifier
+        self.tab_shortcuts = []
+        for direction, modifiers in ((1, modifier), (-1, modifier | Qt.KeyboardModifier.ShiftModifier)):
+            shortcut = QShortcut(QKeySequence(QKeyCombination(modifiers, Qt.Key.Key_Tab)), self)
+            shortcut.activated.connect(lambda step=direction: self.move_tab(step))
+            self.tab_shortcuts.append(shortcut)
+        self.update_controls()
+        self.update_input_notice()
+
+    def move_tab(self, step):
+        current = self.tabs.currentIndex()
+        for offset in range(1, self.tabs.count()):
+            index = (current + step * offset) % self.tabs.count()
+            if self.tabs.isTabEnabled(index):
+                self.tabs.setCurrentIndex(index)
+                break
+
+    def show_help(self):
+        if self.help_window is None:
+            self.help_window = HelpWindow(self)
+            self.help_window.setObjectName("bpHelp")
+            self.help_window.session_requested.connect(self.open_standard_session)
+        self.help_window.show()
+        self.help_window.raise_()
+        self.help_window.activateWindow()
+        self.help_window.search.setFocus()
+
+    def open_standard_session(self):
+        message = desktop_profile().get("message")
+        if self.standard_session or not message:
+            return
+        self.standard_session = True
+        self.setStyleSheet(STYLE + SESSION_STYLE)
+        QMessageBox.information(self.help_window, "DIY AutoML BP", message)
+
+    def update_controls(self):
+        idle = self.job is None
+        mode = self.method.currentData()
+        self.drop_area.setEnabled(idle)
+        self.method.setEnabled(idle)
+        self.depth.setEnabled(idle)
+        self.target_label.setVisible(mode != REINFORCEMENT)
+        self.target_label.setText("正解列" if mode == CLASSIFICATION else "正解列（任意）")
+        self.target.setVisible(mode != REINFORCEMENT)
+        self.target.setEnabled(idle and self.source is not None)
+        self.environment_row.setVisible(mode == ALL)
+        self.environment_choose.setEnabled(idle)
+        self.environment_clear.setEnabled(idle and self.environment is not None)
+        self.environment_name.setText(self.environment.name if self.environment else "未指定")
+        self.environment_name.setToolTip(str(self.environment) if self.environment else "")
+        needs_target = mode == CLASSIFICATION and self.target.currentData() is None
+        self.run_button.setEnabled(idle and self.source is not None and not needs_target)
+        self.progress.setVisible(not idle and self.series_job_panel is None)
+        self.save_button.setEnabled(self.directory is not None)
+        self.report_button.setEnabled(self.directory is not None)
+        self.folder_button.setEnabled(self.directory is not None)
+        self.hint.setText({
+            CLASSIFICATION: "正解列を指定すると、残りの数値列で分類モデルを比較します。",
+            CLUSTERING: "数値列でクラスタリングを比較します。正解列を選ぶと、その列を特徴量から外します。",
+            REINFORCEMENT: INPUT_HINT,
+            ALL: "正解列を指定すると教師ありも、環境 CSV を指定すると強化学習も実行します。",
+        }[mode])
+        self.input_page.save.setEnabled(idle and self.source is not None)
+        self.input_page.date_column.setEnabled(idle and self.source is not None)
+        self.input_page.table.setEnabled(idle)
+        time_column, value_column = self.time_column.currentData(), self.value_column.currentData()
+        can_use_time = self.source is not None and time_column is not None
+        for index in range(1, 1 + len(self.series_panels)):
+            self.tabs.setTabEnabled(index, can_use_time)
+        tab = self.tabs.currentIndex()
+        in_series = 0 < tab <= len(self.series_panels)
+        if in_series:
+            panel = self.series_panels[tab - 1]
+            if self.shared_series.parentWidget() is not panel:
+                panel.layout().insertWidget(0, self.shared_series)
+        self.shared_series.setVisible(in_series)
+        self.shared_series.setEnabled(idle and can_use_time)
+        ready = can_use_time and value_column is not None and time_column != value_column
+        for panel in self.series_panels:
+            panel.update_controls(idle, ready, self.series_job_panel is panel)
+
+    def series_inputs_changed(self, *, page=None):
+        if self.job is None:
+            for panel in (page,) if page is not None else self.series_panels:
+                panel.clear_result()
+            self.update_controls()
+
+    def set_series_columns(self, columns, time):
+        value_names = {"value", "actual", "値", "実績", "売上", "件数"}
+        value = next((c for c in columns if c != time and c.lower() in value_names),
+                     next((c for c in columns if c != time), None))
+        for field, selected in ((self.time_column, time), (self.value_column, value)):
+            with QSignalBlocker(field):
+                field.clear()
+                if field is self.value_column or time is None:
+                    field.addItem("列を選択", None)
+                for name in columns:
+                    field.addItem(name, name)
+                field.setCurrentIndex(field.findData(selected))
+        self.series_inputs_changed()
+
+    def input_time_changed(self):
+        time = self.input_page.date_column.currentData()
+        if time is None and self.detected_times:
+            time = self.detected_times[0]
+        self.set_series_columns(self.active_columns, time)
+        self.update_input_notice()
+
+    def update_input_notice(self):
+        model = self.input_page.model
+        if self.source is None:
+            self.input_page.summary.setText("CSV を読み込むと、ここに使用中のデータが表示されます。")
+            self.input_page.notice.clear()
+            return
+        self.input_page.summary.setText(f"{self.source.name}　{len(model.rows):,} 行 × {len(model.columns):,} 列")
+        self.drop_area.caption.setText(f"{self.source.name}（編集は未保存）" if model.dirty else self.source.name)
+        notes = ["セルと列名はダブルクリックで編集できます。"]
+        if model.dirty:
+            notes.append("未保存の編集があります。分析に使うには CSV を保存してください。")
+        if self.time_column.currentData() is None:
+            notes.append("日時列が見つかりません。時系列を使う場合は CSV を確認し、日時列を指定してください。")
+        self.input_page.notice.setText("\n".join(notes))
+
+    def clear_result(self):
+        self.directory = None
+        self.saved_report = None
+        self.results.clear()
+        self.result_panel.hide()
+        self.result_mode.clear()
+        self.error.hide()
+        self.status.clear()
+
+    @Slot()
+    def settings_changed(self):
+        if self.job is None:
+            self.clear_result()
+            self.update_controls()
+
+    @Slot()
+    def choose_csv(self):
+        start = str(self.source.parent) if self.source else ""
+        path, _ = QFileDialog.getOpenFileName(self, "比較する CSV を選ぶ", start, "CSV (*.csv *.CSV)")
+        if path:
+            self.load_csv(path)
+
+    @Slot()
+    def choose_environment(self):
+        start = str(self.source.parent) if self.source else ""
+        path, _ = QFileDialog.getOpenFileName(self, "強化学習の環境 CSV を選ぶ", start, "CSV (*.csv *.CSV)")
+        if path:
+            self.load_environment(path)
+
+    @Slot()
+    def clear_environment(self):
+        self.environment = None
+        self.clear_result()
+        self.update_controls()
+
+    def load_environment(self, path):
+        self.clear_environment()
+        try:
+            source, columns = csv_source(path)
+            if not set(COLUMNS).issubset(columns):
+                raise ValueError(INPUT_HINT)
+        except (OSError, RuntimeError, ValueError) as error:
+            self.show_error(str(error))
+        else:
+            self.environment = source
+            self.update_controls()
+
+    @Slot(str)
+    def load_csv(self, path):
+        if self.job is not None:
+            return
+        try:
+            source = Path(path).resolve(strict=True)
+            if source.suffix.lower() != ".csv" or not source.is_file():
+                raise ValueError("CSV ファイルを1つ選んでください。")
+            columns, rows, _ = read_input(source)
+        except (OSError, RuntimeError, ValueError) as error:
+            self.source_error.setText(str(error))
+            self.source_error.show()
+            return
+        if self.discard_input_changes():
+            self.activate_input(source, columns, rows)
+
+    def discard_input_changes(self):
+        if not self.input_page.model.dirty:
+            return True
+        buttons = QMessageBox.StandardButton
+        return QMessageBox.question(self, "未保存の編集", "入力データの未保存の編集を破棄しますか？",
+                                    buttons.Discard | buttons.Cancel, buttons.Cancel) == buttons.Discard
+
+    def activate_input(self, source, columns, rows, *, manual_time=None):
+        self.source = source
+        self.active_columns = tuple(columns)
+        self.detected_times = time_columns(columns, rows)
+        self.input_page.model.replace(columns, rows)
+        self.source_error.hide()
+        self.clear_result()
+        self.unit.clear()
+        self.drop_area.caption.setText(source.name)
+        self.drop_area.caption.setToolTip(str(source))
+        with QSignalBlocker(self.target):
+            self.target.clear()
+            self.target.addItem("指定しない", None)
+            for column in columns:
+                self.target.addItem(column, column)
+        field = self.input_page.date_column
+        with QSignalBlocker(field):
+            field.clear()
+            field.addItem(f"自動（{self.detected_times[0]}）" if self.detected_times else "自動（候補なし）", None)
+            for column in columns:
+                field.addItem(column, column)
+            field.setCurrentIndex(max(0, field.findData(manual_time)))
+        self.input_time_changed()
+        self.tabs.setCurrentIndex(self.input_tab)
+
+    def save_input_as(self):
+        if self.source is None or self.job is not None:
+            return
+        suggested = self.source.with_name(f"{self.source.stem}_編集.csv")
+        dialog = QFileDialog(self, "入力 CSV に名前を付けて保存", str(suggested.parent), "CSV ファイル (*.csv)")
+        dialog.setAcceptMode(QFileDialog.AcceptMode.AcceptSave)
+        dialog.setDefaultSuffix("csv")
+        dialog.selectFile(suggested.name)
+        selected = dialog.selectedFiles() if dialog.exec() == QDialog.DialogCode.Accepted else []
+        dialog.deleteLater()
+        if not selected:
+            return
+        try:
+            self.save_input_copy(Path(selected[0]))
+        except (OSError, RuntimeError, ValueError) as error:
+            self.input_page.notice.setText(str(error))
+
+    def save_input_copy(self, path):
+        destination = path.resolve()
+        if destination.suffix.lower() != ".csv" or destination == self.source:
+            raise ValueError("元のファイルを残すため、別の名前の .csv ファイルを指定してください。")
+        model = self.input_page.model
+        model.save_copy(destination)
+        self.activate_input(destination, model.columns, model.rows, manual_time=self.input_page.date_column.currentData())
+        self.input_page.notice.setText(f"{destination.name} を保存し、各タブの入力に切り替えました。\n"
+                                       f"{self.input_page.notice.text()}")
+
+    def start_series(self, panel, predict):
+        if self.job is not None or not (panel.predict if predict else panel.trend).isEnabled():
+            return
+        panel.clear_result()
+        options = panel.options(self.time_column.currentData(), self.value_column.currentData(), self.unit.text().strip(),
+                                predict, standard_session=self.standard_session)
+        self.series_job_panel = panel
+        self.job = SeriesJob(self.source, self.output, options, self)
+        self.job.progress.connect(panel.message)
+        self.job.completed.connect(panel.show_result)
+        self.job.failed.connect(panel.show_error)
+        self.job.finished.connect(self.job_finished)
+        self.update_controls()
+        self.job.start()
+
+    @Slot()
+    def start_comparison(self):
+        if not self.run_button.isEnabled():
+            return
+        self.clear_result()
+        mode = self.method.currentData()
+        self.result_manually_selected = False
+        for key in METRICS if mode == ALL else (mode,):
+            self.result_mode.addItem(MODE_LABELS[key], key)
+        self.result_mode.setVisible(mode == ALL)
+        self.result_panel.show()
+        self.status.setText("データを点検しています…")
+        self.job = ComparisonJob(
+            self.source, self.output, mode, self.target.currentData(), self.depth.currentData(), self.environment, self,
+        )
+        self.job.progress.connect(self.status.setText)
+        self.job.evaluated.connect(self.show_result)
+        self.job.saved.connect(self.show_report)
+        self.job.failed.connect(self.show_error)
+        self.job.finished.connect(self.job_finished)
+        self.update_controls()
+        self.job.start()
+
+    @Slot()
+    def job_finished(self):
+        self.job.deleteLater()
+        self.job = None
+        self.series_job_panel = None
+        self.update_controls()
+
+    @Slot(str)
+    def show_error(self, message):
+        self.status.clear()
+        self.error.setText(message)
+        self.error.show()
+
+    @Slot(object)
+    def show_result(self, result):
+        self.results[result.mode] = result
+        current = self.results.get(self.result_mode.currentData())
+        if result.winner and not self.result_manually_selected and (current is None or current.winner is None):
+            self.result_mode.setCurrentIndex(self.result_mode.findData(result.mode))
+        self.render_result()
+
+    @Slot()
+    def select_result(self):
+        self.result_manually_selected = True
+
+    @Slot()
+    def render_result(self):
+        result = self.results.get(self.result_mode.currentData())
+        self.conditions.setText(result.conditions if result else "")
+        self.conditions.setVisible(bool(result and result.conditions))
+        scores = []
+        note = ""
+        runner_up = ""
+        ranking = result.ranking if result else []
+        if result is None:
+            title = "評価結果を待っています…"
+        elif not ranking:
+            title = "評価結果がありません"
+            note = result.note or "各メソッドの実行状態は評価 Excel で確認できます。"
+        else:
+            name, trial = ranking[0]
+            title = f"最良メソッド  {model_label(name)}"
+            scores.append((METRICS[result.mode], f"{trial.score:.3f}"))
+            if len(ranking) > 1:
+                next_name, next_trial = ranking[1]
+                difference = trial.score - next_trial.score
+                gap_text = "同点" if difference == 0 else (
+                    "差 0.001 未満" if difference < .001 else f"差 {difference:.3f}"
+                )
+                runner_up = f"次点  {model_label(next_name)}  {next_trial.score:.3f}（{gap_text}）"
+            note = result.note
+            if holdout := result.holdout:
+                scores.extend([
+                    ("保留評価", f"{holdout['test_rows']:,} 件"),
+                    ("正解", f"{holdout['correct']:,} 件"),
+                    ("誤分類", f"{holdout['incorrect']:,} 件"),
+                    ("保留 macro F1", f"{holdout['f1']:.3f}"),
+                ])
+                note = f"保留 macro F1 の95%区間  {holdout['f1_lower']:.3f}～{holdout['f1_upper']:.3f}"
+        self.model.setText(title)
+        self.runner_up.setText(runner_up)
+        self.runner_up.setVisible(bool(runner_up))
+        self.note.setText(note)
+        self.note.setVisible(bool(note))
+        for index, (card, label, value) in enumerate(self.metrics):
+            card.setVisible(index < len(scores))
+            if index < len(scores):
+                caption, score = scores[index]
+                label.setText(caption)
+                value.setText(score)
+
+    @Slot(object, float)
+    def show_report(self, directory, seconds):
+        self.directory = directory
+        self.status.setText(f"比較が完了しました（{seconds:.1f} 秒）。名前を付けて Excel を保存できます。")
+        self.update_controls()
+
+    @Slot()
+    def save_report_as(self, *, panel=None):
+        result_page = panel if panel is not None else self
+        if result_page.directory is None or self.source is None:
+            return
+        suggested = result_page.saved_report or self.source.with_name(f"{self.source.stem}_{date.today():%y%m%d}.xlsx")
+        dialog = QFileDialog(self, "評価 Excel に名前を付けて保存", str(suggested.parent), "Excel ブック (*.xlsx)")
+        dialog.setAcceptMode(QFileDialog.AcceptMode.AcceptSave)
+        dialog.setDefaultSuffix("xlsx")
+        dialog.selectFile(suggested.name)
+        selected = dialog.selectedFiles() if dialog.exec() == QDialog.DialogCode.Accepted else []
+        dialog.deleteLater()
+        if not selected:
+            return
+        destination = Path(selected[0])
+        if destination.suffix.lower() != ".xlsx":
+            result_page.show_error("ファイル名の拡張子を .xlsx にしてください。")
+            return
+        try:
+            save_workbook_copy(result_page.directory / BP_REPORT, destination)
+        except OSError as error:
+            result_page.show_error(f"Excel を保存できませんでした。\n{destination}\n{error}")
+            return
+        result_page.saved_report = destination
+        result_page.error.hide()
+        message = f"Excel を保存しました。{destination.name}"
+        if panel is None:
+            self.status.setText(message)
+        else:
+            panel.message(message)
+
+    @Slot()
+    def open_result(self, *, folder=False, panel=None):
+        result_page = panel if panel is not None else self
+        if result_page.directory is None:
+            return
+        report = result_page.saved_report or (result_page.directory / BP_REPORT)
+        path = report.parent if folder else report
+        if not path.exists() or not QDesktopServices.openUrl(QUrl.fromLocalFile(str(path))):
+            result_page.show_error(f"開けませんでした。\n{path}")
+
+    def closeEvent(self, event):
+        if self.job is not None:
+            if self.series_job_panel is None:
+                self.tabs.setCurrentIndex(0)
+                self.status.setText("モデル比較が終わってからウィンドウを閉じてください。")
+            else:
+                self.tabs.setCurrentIndex(self.series_panels.index(self.series_job_panel) + 1)
+                self.series_job_panel.message("処理が終わってからウィンドウを閉じてください。")
+            event.ignore()
+        elif not self.discard_input_changes():
+            event.ignore()
+        else:
+            super().closeEvent(event)
+
+
+def main(argv=None, *, release_version=None):
+    parser = argparse.ArgumentParser(description="BP 向けの学習比較・時系列分析を開く")
+    parser.add_argument("--csv", type=Path, help="起動時に読み込む CSV")
+    parser.add_argument("--output-dir", type=Path, help="点検と評価結果の保存先")
+    return launch_desktop(release_version=release_version, **vars(parser.parse_args(argv)))
+
+
+def launch_desktop(csv=None, output_dir=None, *, release_version=None):
+    app = QApplication([sys.argv[0]])
+    app.setApplicationName("DIY AutoML BP")
+    output = Path(output_dir) if output_dir is not None else None
+    if output is None:
+        output = Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppLocalDataLocation)) / "runs"
+    window = BpWindow(output.resolve(), release_version=release_version)
+    if csv:
+        window.load_csv(str(csv))
+    window.show()
+    return app.exec()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

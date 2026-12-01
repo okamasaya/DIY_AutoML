@@ -7,10 +7,12 @@ import numpy as np
 from .dl_contract import integer
 from .kalman import filter_series
 from .local_level import local_level_filter
+from .series_candidates import ADDITIONAL_METHODS, fit_additional
 from .series_lags import autoregression, search_lags
 
 
-METHODS = ("last", "kalman", "trend", "ar", "seasonal", "ses", "seasonal_drift", "ar_anneal", "ar_random")
+METHODS = ("last", "kalman", "trend", "ar", "seasonal", "ses", "seasonal_drift", "ar_anneal", "ar_random",
+           *ADDITIONAL_METHODS)
 SPARSE_AR = ("ar_anneal", "ar_random")
 SEASONAL = ("seasonal", "seasonal_drift")
 NOISE_RATIOS = (0., .001, .01, .1, 1., 10.)
@@ -82,7 +84,7 @@ def kalman_forecasts(values, scale, ratio, method):
 
 
 def prepare_forecasts(values, *, holdout_rows, models, season_length, ar_order, transform, min_rmse_gain,
-                      lag_max, lag_budget, lag_seed):
+                      lag_max, lag_budget, lag_seed, moving_average_window=None):
     """Fit and tune the shared candidates using the ordered pre-holdout sections."""
     observed = np.asarray(values, dtype=float)
     if observed.ndim != 1 or not np.isfinite(observed).all():
@@ -100,13 +102,19 @@ def prepare_forecasts(values, *, holdout_rows, models, season_length, ar_order, 
     fit_end, select_end = test_start // 2, 3 * test_start // 4
     if season_length is not None:
         season_length = integer(season_length, "season_length", minimum=2)
-    if models is None:
-        models = ("kalman", "ar") if season_length is None else ("kalman", "ar", "seasonal")
-    else:
-        models = (models,) if isinstance(models, str) else tuple(models)
+    default_models = ("kalman", "ar") if season_length is None else ("kalman", "ar", "seasonal")
+    models = default_models if models is None else (models,) if isinstance(models, str) else tuple(models)
+    if models == ("expanded",):
+        models = (*default_models, "trend", "ses",
+                  *(method for method in ADDITIONAL_METHODS if method != "croston"
+                    and (method != "sarima" or season_length is not None)))
     if any(method not in METHODS for method in models) or len(set(models)) != len(models):
-        raise ValueError(f"Choose distinct models from {', '.join(METHODS)}")
+        raise ValueError(f"Choose distinct models from {', '.join(METHODS)}, or use expanded alone")
     methods = ("last", *(method for method in models if method != "last"))
+    if "croston" in methods and (transform != "identity" or np.any(observed < 0)):
+        raise ValueError("Croston requires nonnegative observations with the identity transform")
+    if moving_average_window is not None:
+        moving_average_window = integer(moving_average_window, "moving_average_window", minimum=2)
     if set(SEASONAL).intersection(methods) and (season_length is None or season_length > fit_end):
         raise ValueError("The seasonal model needs a season_length within the fitting prefix")
     if "seasonal_drift" in methods and season_length == fit_end:
@@ -130,6 +138,8 @@ def prepare_forecasts(values, *, holdout_rows, models, season_length, ar_order, 
     traces = {}
     tuning = []
     search_trials = []
+    model_trials = []
+    predictors = {}
     settings = {}
 
     def selection_rmse(trace):
@@ -162,6 +172,13 @@ def prepare_forecasts(values, *, holdout_rows, models, season_length, ar_order, 
                 traces[method] = autoregression(model_values, fit_end, lags, lag_max)
                 settings[method] = {"lags": lags, "max_lag": lag_max, "evaluations": len(trials)}
                 search_trials.extend(trials)
+            elif method in ADDITIONAL_METHODS:
+                setting, predictor, trace, trials = fit_additional(
+                    method, model_values, fit_end, select_end, season_length, observed, inverse,
+                    moving_average_window=moving_average_window)
+                model_trials.extend(trials)
+                if predictor is not None:
+                    settings[method], predictors[method], traces[method] = setting, predictor, trace
             else:
                 candidates = []
                 for ratio in NOISE_RATIOS:
@@ -175,9 +192,10 @@ def prepare_forecasts(values, *, holdout_rows, models, season_length, ar_order, 
                                     "process_noise": scale**2 * best_ratio}
 
     return {"observed": observed, "model_values": model_values, "fit_end": fit_end,
-            "selection_end": select_end, "test_start": test_start, "models": methods,
+            "selection_end": select_end, "test_start": test_start, "models": tuple(traces),
             "min_rmse_gain": threshold, "traces": traces, "settings": settings,
-            "tuning": tuning, "search_trials": search_trials}
+            "tuning": tuning, "search_trials": search_trials, "predictors": predictors,
+            "requested_models": methods, "model_trials": model_trials}
 
 
 def forecast_series(values, *, holdout_rows=None, models=None, season_length=None, ar_order=None,
@@ -232,4 +250,5 @@ def forecast_series(values, *, holdout_rows=None, models=None, season_length=Non
             "selection_end": select_end, "test_start": test_start, "models": methods,
             "settings": settings, "forecasts": forecasts, "scores": scores,
             "fit_scores": fit_scores, "tuning": prepared["tuning"], "comparisons": comparisons,
-            "search_trials": prepared["search_trials"]}
+            "search_trials": prepared["search_trials"],
+            **({key: prepared[key] for key in ("requested_models", "model_trials")} if prepared["model_trials"] else {})}

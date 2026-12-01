@@ -18,6 +18,19 @@ def backtest_windows(values, window_rows, windows):
     return observed, range(first, len(observed), window_rows)
 
 
+def pool_window_forecasts(paths):
+    """Keep available predictions even when a candidate is absent from another window."""
+    models = dict.fromkeys(model for window in paths for model in window)
+    pooled = {}
+    for model in models:
+        pooled[model] = {
+            field: np.concatenate([window[model][field] if model in window else np.full_like(window["auto"][field], np.nan)
+                                   for window in paths])
+            for field in ("forecast", "lower", "upper")
+        }
+    return pooled
+
+
 def backtest_series(values, *, window_rows, windows=3, models=None, season_length=None, ar_order=None,
                     transform="identity", min_rmse_gain=.05, lag_max=None, lag_budget=16, lag_seed=42):
     """Evaluate expanding input prefixes with nonoverlapping held-out windows."""
@@ -27,7 +40,7 @@ def backtest_series(values, *, window_rows, windows=3, models=None, season_lengt
     if models is not None and not isinstance(models, str):
         models = tuple(models)
     folds = []
-    tracks = {}
+    paths = []
     for start in starts:
         stop = start + starts.step
         result = forecast_series(observed[:stop], holdout_rows=starts.step, models=models,
@@ -37,22 +50,16 @@ def backtest_series(values, *, window_rows, windows=3, models=None, season_lengt
                       "selection_gain": result["selection_gain"], "fit_end": result["fit_end"],
                       "selection_end": result["selection_end"], "model_settings": result["settings"],
                       "scores": result["scores"], "comparisons": result["comparisons"],
-                      "fit_scores": result["fit_scores"], "search_trials": result["search_trials"]})
-        for method, values_by_field in result["forecasts"].items():
-            if method not in tracks:
-                tracks[method] = {field: [] for field in values_by_field}
-            for field, pieces in tracks[method].items():
-                pieces.append(values_by_field[field][start:stop].copy())
+                      "fit_scores": result["fit_scores"], "search_trials": result["search_trials"],
+                      **({"model_trials": result["model_trials"]} if "model_trials" in result else {})})
+        paths.append({method: {field: column[start:stop] for field, column in trace.items()}
+                      for method, trace in result["forecasts"].items()})
+        paths[-1]["auto"] = paths[-1][result["selected"]]
 
-    forecast = {model: {field: np.concatenate(pieces) for field, pieces in fields.items()}
-                for model, fields in tracks.items()}
-    # The auto policy uses what was selected before each window began.
-    policy = {field: np.concatenate([tracks[fold["selected"]][field][i]
-                                     for i, fold in enumerate(folds)])
-              for field in ("forecast", "lower", "upper")}
-    forecast["auto"] = policy
+    forecast = pool_window_forecasts(paths)
     final = observed[first:]
-    aggregate = [{"Model": model, **interval_scores(final, **trace)} for model, trace in forecast.items()]
+    aggregate = [{"Model": model, **interval_scores(final, **trace)} for model, trace in forecast.items()
+                 if np.isfinite(trace["forecast"]).all()]
     return {"first_test": first, "folds": folds, "forecasts": forecast, "aggregate": aggregate}
 
 
@@ -105,7 +112,7 @@ def backtest_horizons(values, *, horizons=(1, 3, 5), window_rows, windows=3, mod
         folds.append({"start": start, "stop": stop, **{key: result[key] for key in (
             "fit_end", "selection_end", "selection_origins", "calibration_origins", "test_origins",
             "selected", "selection_gain", "settings", "scores", "tuning", "search_trials")},
-                      **{key: result[key] for key in ("interval_evidence", "selection_band") if key in result},
+                      **{key: result[key] for key in ("interval_evidence", "selection_band", "model_trials") if key in result},
                       "diagnostics": horizon_diagnostics(result, observed, policy)})
         paths.append({**{model: {field: column[:-1] for field, column in trace.items()}
                          for model, trace in candidates.items()}, "auto": policy})
@@ -113,11 +120,10 @@ def backtest_horizons(values, *, horizons=(1, 3, 5), window_rows, windows=3, mod
     steps = result["horizons"]
     origins = np.concatenate([fold["test_origins"] for fold in folds])
     actual = observed[origins[:, None] + steps]
-    forecasts = {model: {field: np.concatenate([path[model][field] for path in paths])
-                         for field in trace} for model, trace in paths[0].items()}
+    forecasts = pool_window_forecasts(paths)
     aggregate = [
         {"Step": step, "Model": model, **interval_scores(actual[:, j], **{field: path[:, j] for field, path in trace.items()})}
-        for j, step in enumerate(steps) for model, trace in forecasts.items()
+        for j, step in enumerate(steps) for model, trace in forecasts.items() if np.isfinite(trace["forecast"]).all()
     ]
     return {"first_test": starts.start, "horizons": steps, "test_origins": origins,
             "folds": folds, "forecasts": forecasts, "aggregate": aggregate}

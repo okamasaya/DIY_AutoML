@@ -1,0 +1,5 @@
+state,action,next_state,reward
+entry,advance,counter,-0.1
+entry,leave,done,0
+counter,complete,done,2
+counter,return,entry,-0.2

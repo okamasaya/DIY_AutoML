@@ -28,6 +28,29 @@ output = uc_al.forecast_series_csv(
 
 モデルを省略すると直近値・1状態カルマン・自己回帰を比較します。周期を指定した場合は季節ナイーブも候補に入ります。自己回帰の既定の次数は3で、学習行が少ない場合は下げます。`--transform log` は正の値の系列に使えます。誤差の集計とExcelは元の値の単位で出力します。 [水準の状態空間モデル](https://www.statsmodels.org/stable/generated/statsmodels.tsa.statespace.structural.UnobservedComponents.html) · [時系列の評価と基準モデル](https://otexts.com/fpp3/toolbox.html)
 
+## DS版で候補を追加する
+
+このリポジトリの開発版で、ARIMA系・ETS・Thetaを試す場合は、追加依存とともにインストールします。`forecast-series`、`forecast-horizons`、`backtest-series`、`backtest-horizons` のいずれでも同じモデル名を指定できます。
+
+```sh
+python -m pip install -e ".[forecast]"
+python -m uc_automail backtest-horizons --csv series.csv --time-column Date --value-column Value --season-length 12 --horizons 1 3 5 --window-rows 20 --windows 2 --models expanded --output runs/series-expanded
+```
+
+| モデル | 特徴と条件 |
+| --- | --- |
+| `moving_average` | 直近3・6・12観測の単純移動平均から窓幅を選ぶ。各起点から先は同じ水準を使う。 |
+| `ma`、`arma`、`arima` | MAは過去の予測誤差、ARMAは過去の値と予測誤差、ARIMAは差分も使う。各方式で少数の次数を比較する。 |
+| `sarima` | 季節ARまたは季節差分・季節MAを含む設定を比較する。`--season-length` と、学習部分に2周期を超える観測が必要。 |
+| `ets` | 加法型の誤差とトレンドを持つ指数平滑。減衰の有無を比較し、学習側に2周期以上あれば加法型の季節候補も試す。 |
+| `theta` | 単純指数平滑と線形トレンドを組み合わせる。学習側に2周期以上あれば、加法型の季節調整も比較する。 |
+| `croston` | ゼロが多い間欠需要向けのSyntetos–Boylan補正。非負の原系列を `identity` で使う。 |
+| `lag_gbr` | 過去の値を特徴量とするヒストグラム勾配ブースティング。学習用の特徴量と目的値の組が20以上必要。複数ステップ先は直前までの予測を使い、順に進める。 |
+
+`--models expanded` は既定候補に `trend`、`ses`、上表の汎用候補を加えます。周期指定があると `sarima` も入り、間欠需要用の `croston` はモデル名で個別に指定します。Pythonでは `models="expanded"` または `models=("seasonal", "ets", "lag_gbr")` のように指定します。`moving_average`、`croston`、`lag_gbr` には追加依存が不要です。 [statsmodelsの状態空間モデル](https://www.statsmodels.org/stable/statespace.html) · [Theta](https://www.statsmodels.org/stable/examples/notebooks/generated/theta-model.html) · [候補数と精度・所要時間の比較](../experiments/series_model_expansion/README.md)
+
+追加候補の設定は、同じ学習部分で推定し、選定期間の1ステップ先RMSEで方式ごとに1組選びます。複数ステップ先の評価では、その設定を固定してから予測先ごとに方式を選びます。Excelの `Model_Trials` に設定、選定RMSE、採否、データ不足や収束失敗の理由を記録します。バックテストの `Aggregate` は全窓で評価できた方式を集計します。一部の窓だけで推定できた方式の予測と誤差は `Forecasts` と `Window_Scores` に残ります。
+
 ## 選定と誤差評価
 
 最後の20%（切り上げ）を既定の保留区間とします。それ以前を前半・次の約4分の1・残りに分け、順に学習、モデル選定、予測区間の校正に使います。カルマンのノイズ比を6候補から選び、候補中の最小RMSEが直近値から既定で5%以上改善した場合に採用します。採用モデルとその設定は保留区間に入る前に確定します。保留区間では、各観測を確定後に取り込み、その次の行を予測します。

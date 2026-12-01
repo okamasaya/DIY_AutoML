@@ -5,7 +5,7 @@ import numpy as np
 from .dl_contract import integer
 from .kalman import filter_series
 from .series_forecast import SEASONAL, errors, interval_scores, prepare_forecasts, select_model
-from .series_horizon_policy import adaptive_offsets, selection_band
+from .series_horizon_policy import adaptive_offsets, asymmetric_offsets, selection_band, tail_counts
 from .series_lags import fit_autoregression
 
 
@@ -28,6 +28,8 @@ def model_paths(prepared, method, origins, horizons):
     if horizons[-1] == 1 or method in ("last", "ses", "kalman"):
         # These level forecasts hold the most recent estimated level at every step.
         return np.broadcast_to(first[:, None], (len(origins), len(horizons)))
+    if method in prepared["predictors"]:
+        return prepared["predictors"][method](values, origins, horizons)
     settings = prepared["settings"][method]
     if method in SEASONAL:
         season = settings["season_length"]
@@ -56,20 +58,22 @@ def section_origins(start, stop, longest, label, minimum):
 def forecast_horizons(values, *, horizons=(1, 3, 5), holdout_rows=None, models=None, season_length=None,
                       ar_order=None, transform="identity", min_rmse_gain=.05,
                       lag_max=None, lag_budget=16, lag_seed=42, interval_method="empirical",
-                      selection_tolerance=None):
+                      selection_tolerance=None, moving_average_window=None, evaluation_stop=None):
     """Select models per step before holdout and issue forecasts from the last origin."""
     steps = [integer(h, "horizon", minimum=1) for h in horizons]
     if not steps or len(set(steps)) != len(steps):
         raise ValueError("Provide one or more distinct forecast steps")
-    if interval_method not in ("empirical", "adaptive"):
-        raise ValueError("interval_method must be empirical or adaptive")
+    if interval_method not in ("empirical", "adaptive", "asymmetric", "asymmetric_stress"):
+        raise ValueError("Unknown prediction interval method")
+    asymmetric = interval_method in ("asymmetric", "asymmetric_stress")
     if selection_tolerance is not None:
         selection_tolerance = float(selection_tolerance)
         if not 0 <= selection_tolerance <= 1:
             raise ValueError("selection_tolerance must be between 0 and 1")
     prepared = prepare_forecasts(values, holdout_rows=holdout_rows, models=models, season_length=season_length,
                                  ar_order=ar_order, transform=transform, min_rmse_gain=min_rmse_gain,
-                                 lag_max=lag_max, lag_budget=lag_budget, lag_seed=lag_seed)
+                                 lag_max=lag_max, lag_budget=lag_budget, lag_seed=lag_seed,
+                                 moving_average_window=moving_average_window)
     observed, transformed = prepared["observed"], prepared["model_values"]
     n = len(observed)
     fit_end, selection_end, test_start = (prepared[key] for key in ("fit_end", "selection_end", "test_start"))
@@ -77,17 +81,23 @@ def forecast_horizons(values, *, horizons=(1, 3, 5), holdout_rows=None, models=N
     select = section_origins(fit_end, selection_end, longest, "selection", 2)
     calibrate = section_origins(selection_end, test_start, longest, "calibration", 2)
     test = section_origins(test_start, n, longest, "holdout", 1)
+    if evaluation_stop is None:
+        evaluated = test
+    else:
+        evaluation_stop = integer(evaluation_stop, "evaluation_stop", minimum=test_start + longest, maximum=n)
+        evaluated = test[:evaluation_stop - test_start - longest + 1]
     steps = np.asarray(sorted(steps))
     origins = np.r_[select, calibrate, test, n-1]
     select_slice = slice(0, len(select))
     calibrate_slice = slice(len(select), len(select) + len(calibrate))
     saved_slice = slice(len(select) + len(calibrate), None)
-    actual_selection, actual_test = observed[select[:, None] + steps], observed[test[:, None] + steps]
+    actual_selection, actual_test = observed[select[:, None] + steps], observed[evaluated[:, None] + steps]
+    score_slice = slice(0, len(evaluated))
     inverse = np.exp if transform == "log" else np.asarray
     scores, forecasts = [], {}
     selection_errors = []
     evidence = {}
-    if interval_method == "adaptive":
+    if interval_method == "adaptive" or asymmetric:
         # Anchor the historical paths at the latest eligible one. Following paths
         # are spaced by the longest step and only enter after their last target.
         historical = np.arange(len(calibrate) - 1, -1, -longest)[::-1]
@@ -104,7 +114,11 @@ def forecast_horizons(values, *, horizons=(1, 3, 5), holdout_rows=None, models=N
             elif method == "seasonal":
                 season = prepared["settings"][method]["season_length"]
                 center = observed[origins[:, None] + (steps - 1) % season + 1 - season]
-            if evidence:
+            if asymmetric:
+                down, up = asymmetric_offsets(sample_actual - path[sampled_paths], completed,
+                                              lower_stress=interval_method == "asymmetric_stress")
+                lower, upper = inverse(path[saved_slice] - down), inverse(path[saved_slice] + up)
+            elif evidence:
                 radius, widened = adaptive_offsets(sample_actual - path[sampled_paths], completed)
                 evidence["recent_floor_used"][method] = widened
                 lower, upper = inverse(path[saved_slice] - radius), inverse(path[saved_slice] + radius)
@@ -118,9 +132,13 @@ def forecast_horizons(values, *, horizons=(1, 3, 5), holdout_rows=None, models=N
             if selection_tolerance is not None:
                 selection_errors.append(center[select_slice] - actual_selection)
             for j, horizon in enumerate(steps):
+                actual = actual_test[:, j]
+                low, high = lower[score_slice, j], upper[score_slice, j]
                 scores.append({"Step": int(horizon), "Model": method,
                                "Selection RMSE": errors(actual_selection[:, j], center[select_slice, j])["RMSE"],
-                               **interval_scores(actual_test[:, j], saved_center[:-1, j], lower[:-1, j], upper[:-1, j])})
+                               **interval_scores(actual, saved_center[score_slice, j], low, high)})
+                if asymmetric:
+                    scores[-1].update(tail_counts(actual, observed[evaluated], low, high))
 
     selected, gains = {}, {}
     band = []
@@ -139,7 +157,9 @@ def forecast_horizons(values, *, horizons=(1, 3, 5), holdout_rows=None, models=N
     return {"horizons": steps.tolist(), "models": prepared["models"], "selected": selected,
             "selection_gain": gains, "fit_end": fit_end, "selection_end": selection_end, "test_start": test_start,
             "selection_origins": select, "calibration_origins": calibrate, "test_origins": test,
+            **({"evaluation_origins": evaluated} if evaluation_stop is not None else {}),
             "settings": prepared["settings"], "forecasts": forecasts, "scores": scores,
             "tuning": prepared["tuning"], "search_trials": prepared["search_trials"],
+            **({"model_trials": prepared["model_trials"]} if prepared["model_trials"] else {}),
             **({"interval_evidence": evidence} if evidence else {}),
             **({"selection_band": band} if band else {})}

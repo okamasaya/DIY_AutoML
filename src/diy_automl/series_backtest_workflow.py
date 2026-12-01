@@ -9,7 +9,7 @@ from .reporting import fail, file_sha256, prepare, save, summary
 from .series_backtest import backtest_horizons, backtest_series
 from .series_forecast import CONFIDENCE
 from .series_forecast_workflow import (BLOCK_COLUMNS, FORECAST_FIELDS, SEARCH_COLUMNS, TUNING_COLUMNS,
-                                       check_time_labels, read_series_csv)
+                                       check_time_labels, model_trial_table, read_series_csv)
 from .series_horizons_workflow import (
     ADAPTIVE_INTERVAL_DESCRIPTION, SELECTION_BAND_DESCRIPTION, interval_evidence_rows,
 )
@@ -62,6 +62,10 @@ def result_artifacts(time, observed, result, *, diagnostics=True):
         sheets["Fit_Scores"] = pd.DataFrame(fit_scores)
         if search_trials:
             sheets["Search_Trials"] = pd.DataFrame(search_trials, columns=("Window", *SEARCH_COLUMNS))
+    model_trials = [{"Window": number, **row} for number, fold in enumerate(result["folds"], start=1)
+                    for row in fold.get("model_trials", ())]
+    if model_trials:
+        sheets["Model_Trials"] = model_trial_table(model_trials, by_window=True)
     return sheets, arrays
 
 
@@ -113,7 +117,7 @@ def check_backtest_artifacts(saved, tables, expected_arrays, expected_tables):
         raise ValueError("Unexpected backtest tables or arrays")
     for name in expected_arrays.keys() - {"time", "observation"}:
         actual, expected = saved[name], expected_arrays[name]
-        if actual.shape != expected.shape or not np.allclose(actual, expected, rtol=1e-12, atol=1e-12):
+        if actual.shape != expected.shape or not np.allclose(actual, expected, equal_nan=True, rtol=1e-12, atol=1e-12):
             raise ValueError(f"Backtest array differs: {name}")
     for name, frame in expected_tables.items():
         same_table(tables[name], frame, f"Backtest table differs: {name}")
@@ -171,6 +175,10 @@ def horizon_backtest_artifacts(time, observed, result, *, diagnostics=True):
     }
     if search:
         sheets["Search_Trials"] = pd.DataFrame(search, columns=("Window", *SEARCH_COLUMNS))
+    model_trials = [{"Window": number, **row} for number, fold in enumerate(result["folds"], start=1)
+                    for row in fold.get("model_trials", ())]
+    if model_trials:
+        sheets["Model_Trials"] = model_trial_table(model_trials, by_window=True)
     if band:
         sheets["Selection_Band"] = pd.DataFrame(band)
     if evidence:

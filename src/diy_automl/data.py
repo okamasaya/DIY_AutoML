@@ -20,8 +20,8 @@ class Dataset:
     clock: str | None = None
     observation_hours: np.ndarray | None = None
 
-def load_csv(csv, target, *, target_as_text=False, group_column=None, time_column=None):
-    with Path(csv).open(encoding="utf-8-sig", newline="") as stream:
+def load_csv(csv, target, *, target_as_text=False, group_column=None, time_column=None, encoding=None):
+    with Path(csv).open(encoding=encoding or "utf-8-sig", newline="") as stream:
         header = next(csv_module.reader(stream), [])
     if len(header) != len(set(header)):
         raise ValueError("Duplicate CSV columns are not supported")
@@ -34,7 +34,8 @@ def load_csv(csv, target, *, target_as_text=False, group_column=None, time_colum
         if time_column in (target, group_column) or time_column not in header:
             raise ValueError("Choose an existing timestamp column distinct from the target and identifier")
         types[time_column] = str
-    frame = pd.read_csv(csv, engine="python", dtype=types) if types else pd.read_csv(csv)
+    options = {"engine": "python", "dtype": types} if types else {}
+    frame = pd.read_csv(csv, encoding=encoding, **options)
     if not frame.columns.is_unique or target not in frame:
         raise ValueError("A unique target column is required")
     excluded = [target]

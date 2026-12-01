@@ -7,3 +7,5 @@ __pycache__/
 build/
 dist/
 runs/
+src/diy_automl/bp_profile.json
+src/diy_automl/_bp_build_profile.py
