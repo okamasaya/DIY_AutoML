@@ -1,12 +1,12 @@
-# DIY AutoML BP 0.1.0
+# DIY AutoML BP 0.1.1
 
-CSVを開き、学習比較と時系列分析を行うデスクトップアプリの初回配布版です。WindowsとmacOS向けのZIPに、Pythonと実行に必要なライブラリを同梱しています。
+BP版でShift_JIS系（WindowsのCP932）のCSVを直接開けるようにしました。UTF-8（BOM付き・なし）とCP932を自動判定します。WindowsとmacOS向けのZIPに、Pythonと実行に必要なライブラリを同梱しています。
 
 | OS | ZIP | 展開後に開くファイル |
 | --- | --- | --- |
-| Windows x64 | `DIY-AutoML-BP-0.1.0-windows-x64.zip` | `DIY-AutoML-BP.exe` |
-| MacのApple Silicon | `DIY-AutoML-BP-0.1.0-macos-arm64.zip` | `DIY-AutoML-BP.app` |
-| MacのIntel | `DIY-AutoML-BP-0.1.0-macos-x64.zip` | `DIY-AutoML-BP.app` |
+| Windows x64 | `DIY-AutoML-BP-0.1.1-windows-x64.zip` | `DIY-AutoML-BP.exe` |
+| MacのApple Silicon | `DIY-AutoML-BP-0.1.1-macos-arm64.zip` | `DIY-AutoML-BP.app` |
+| MacのIntel | `DIY-AutoML-BP-0.1.1-macos-x64.zip` | `DIY-AutoML-BP.app` |
 
 ZIPをすべて展開し、同梱のREADMEを参照してください。Windows版の実行ファイルは発行元の署名がなく、Mac版はアドホック署名で公証されていないため、OSが初回起動時に確認や制限を表示する場合があります。
 

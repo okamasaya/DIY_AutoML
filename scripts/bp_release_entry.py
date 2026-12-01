@@ -8,7 +8,7 @@ import platform
 import sys
 
 
-BP_VERSION = "0.1.0"
+BP_VERSION = "0.1.1"
 
 
 def smoke_test(output):
@@ -32,13 +32,13 @@ def smoke_test(output):
     dates = pd.date_range("2020-01-01", periods=len(t), freq="MS")
     values = np.rint(110 + t + 12 * np.sin(2 * np.pi * t / 12) + rng.normal(0, 2, len(t))).astype(int)
     monthly = output / "monthly.csv"
-    pd.DataFrame({"日付": dates.strftime("%Y-%m-%d"), "件数": values}).to_csv(monthly, index=False, encoding="utf-8-sig")
+    pd.DataFrame({"日付": dates.strftime("%Y-%m-%d"), "件数": values}).to_csv(monthly, index=False, encoding="cp932")
     learning = output / "classification.csv"
     labels = np.repeat([0, 1, 2], 30)
     samples = rng.normal(loc=3 * labels[:, None], size=(len(labels), 3))
-    frame = pd.DataFrame(samples, columns=["X", "Y", "Z"])
-    frame["target"] = labels
-    frame.to_csv(learning, index=False)
+    frame = pd.DataFrame(samples, columns=["高さ", "幅", "長さ"])
+    frame["種類"] = np.array(["花", "葉", "髙"])[labels]
+    frame.to_csv(learning, index=False, encoding="cp932")
 
     app = QApplication([])
     window = BpWindow(output / "runs", release_version=BP_VERSION)
@@ -68,7 +68,7 @@ def smoke_test(output):
         return load_workbook(destination)
 
     window.load_csv(str(learning))
-    window.target.setCurrentIndex(window.target.findData("target"))
+    window.target.setCurrentIndex(window.target.findData("種類"))
     window.depth.setCurrentIndex(window.depth.findData("shallow"))
     workbook = run(window.run_button, window, "learning")
     if not workbook["評価グラフ"]._charts:
@@ -97,6 +97,7 @@ def smoke_test(output):
     app.processEvents()
     window.close()
     return {"version": BP_VERSION, "platform": platform.platform(), "machine": platform.machine(), "qt": qVersion(),
+            "input_encoding": "cp932",
             "tabs": tabs, "models_scored": len(methods), "models_requested": len(MODEL_LABELS),
             "workbooks": ["learning.xlsx", "trend.xlsx", "lite.xlsx", "detail.xlsx"]}
 

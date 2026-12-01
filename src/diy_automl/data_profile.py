@@ -280,10 +280,10 @@ def scan_records(reader, db, header, profiles, positions):
     return scan, clock, bool(feature_positions)
 
 
-def scan_csv(csv_path, settings):
+def scan_csv(csv_path, settings, *, encoding="utf-8-sig"):
     with (TemporaryDirectory(prefix="diy-data-audit-") as tmp,
           closing(sqlite3.connect(Path(tmp) / "profile.sqlite")) as db,
-          Path(csv_path).open(encoding="utf-8-sig", newline="") as stream):
+          Path(csv_path).open(encoding=encoding, newline="") as stream):
         initialize(db)
         reader = csv.reader(stream, strict=True)
         header, leading_blanks, error = read_header(reader)

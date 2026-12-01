@@ -24,10 +24,10 @@ def model_trial_table(rows, *, by_window=False):
     return frame.where(frame.notna(), np.nan)
 
 
-def read_series_csv(path, time_column, value_column):
+def read_series_csv(path, time_column, value_column, *, encoding="utf-8-sig"):
     if not time_column or not value_column or time_column == value_column:
         raise ValueError("Choose distinct time and value columns")
-    with path.open(encoding="utf-8-sig", newline="") as stream:
+    with path.open(encoding=encoding, newline="") as stream:
         reader = csv_module.reader(stream, strict=True)
         header = next(reader, [])
         if len(header) != len(set(header)) or not {time_column, value_column}.issubset(header):

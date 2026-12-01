@@ -14,9 +14,9 @@ HORIZON = 30
 DISCOUNT = 0.95
 
 
-def read_environment(source):
+def read_environment(source, *, encoding="utf-8-sig"):
     transitions = {}
-    with source.open(encoding="utf-8-sig", newline="") as stream:
+    with source.open(encoding=encoding, newline="") as stream:
         reader = csv.reader(stream, strict=True)
         header, _, error = read_header(reader)
         if error or not set(COLUMNS).issubset(header):

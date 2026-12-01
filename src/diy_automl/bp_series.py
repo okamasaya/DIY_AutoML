@@ -10,6 +10,7 @@ from openpyxl import Workbook
 from openpyxl.chart import LineChart, Reference
 from openpyxl.chart.data_source import AxDataSource, StrRef
 
+from .bp_csv import CSV_ENCODING_ERROR, bp_csv_encoding
 from .bp_evaluation import BP_REPORT, append_rows
 from .reporting import file_sha256
 from .series_forecast_workflow import read_series_csv
@@ -124,10 +125,11 @@ def requested_models(options, values, season, fit_rows):
 def analyze_series(source, options):
     if options.time_column == options.value_column:
         raise ValueError("日時列と数値列は別々に選んでください。")
+    encoding = bp_csv_encoding(source)
     try:
-        labels, values = read_series_csv(source, options.time_column, options.value_column)
+        labels, values = read_series_csv(source, options.time_column, options.value_column, encoding=encoding)
     except UnicodeError as error:
-        raise ValueError("CSV を UTF-8 で保存し直してください。") from error
+        raise ValueError(CSV_ENCODING_ERROR) from error
     except ValueError as error:
         raise ValueError("日時の空欄・重複・並び順と、数値列に数値以外がないかを確認してください。\n"
                          f"{error}") from error

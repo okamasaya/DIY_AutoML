@@ -63,9 +63,9 @@ def named_columns(header):
     return [name for name in header if name.strip() and counts[name] == 1]
 
 
-def preview_columns(source):
+def preview_columns(source, *, encoding="utf-8-sig"):
     """Read the same first CSV record as the audit and offer unique, named columns."""
-    with source.open(encoding="utf-8-sig", newline="") as stream:
+    with source.open(encoding=encoding, newline="") as stream:
         header, _, error = read_header(csv.reader(stream, strict=True))
     return named_columns(header), error
 

@@ -18,6 +18,7 @@ from sklearn.model_selection import StratifiedKFold
 from sklearn.preprocessing import StandardScaler
 
 from . import __version__, bp_reinforcement, clustering, supervised, tuning
+from .bp_csv import bp_csv_encoding
 from .bp_evaluation import BP_REPORT, CLASS_HEADERS, MODEL_LABELS, append_rows, summarize_evaluation, training_blockers
 from .bp_preview import ISSUE_LABELS, preview_columns
 from .bp_report_charts import holdout_chart, method_chart
@@ -136,9 +137,9 @@ def evaluate_methods(result, options, scorer, progress):
                 result.methods[name].append(outcome)
 
 
-def classify(result, source, target, digest, profile, models, depth, progress):
+def classify(result, source, target, digest, profile, models, depth, progress, *, encoding):
     require_input(training_blockers(profile))
-    data = load_csv(source, target, target_as_text=True)
+    data = load_csv(source, target, target_as_text=True, encoding=encoding)
     check_snapshot(source, digest)
     train, test = split_indices(data.y, SEED)
     X, y = data.X[train], data.y[train]
@@ -187,11 +188,11 @@ def classify(result, source, target, digest, profile, models, depth, progress):
         result.note = f"選定モデルの保留評価に失敗しました。{type(error).__name__}: {error}"
 
 
-def cluster(result, source, target, digest, profile, depth, progress):
+def cluster(result, source, target, digest, profile, depth, progress, *, encoding):
     require_input([issue["code"] for issue in profile["issues"] if issue["code"] in FEATURE_BLOCKERS])
     if profile["scan"]["valid_rows"] > 5000:
         raise ValueError("教師なし比較の入力は5,000行までです。")
-    frame = pd.read_csv(source, encoding="utf-8-sig")
+    frame = pd.read_csv(source, encoding=encoding)
     if target is not None:
         frame = frame.drop(columns=target)
     X = frame.to_numpy(dtype=float)
@@ -224,8 +225,8 @@ def cluster(result, source, target, digest, profile, depth, progress):
     evaluate_methods(result, options, score, progress)
 
 
-def reinforce(result, source, digest, depth, progress):
-    environment = bp_reinforcement.read_environment(source)
+def reinforce(result, source, digest, depth, progress, *, encoding):
+    environment = bp_reinforcement.read_environment(source, encoding=encoding)
     check_snapshot(source, digest)
     options = [{"episodes": 250, "learning_rate": .2, "epsilon": .15, "seed": SEED}]
     if depth in ("normal", "deep"):
@@ -252,7 +253,8 @@ def compare_csv(source, output, mode, target=None, depth="normal", *, environmen
     requested = tuple(METRICS) if mode == ALL else (mode,)
     source, output = Path(source), Path(output)
     digest = file_sha256(source)
-    header, header_error = preview_columns(source)
+    encoding = bp_csv_encoding(source)
+    header, header_error = preview_columns(source, encoding=encoding)
     if header_error or not header:
         raise ValueError("CSV の見出しを読み取れませんでした。")
     has_environment = set(bp_reinforcement.COLUMNS).issubset(header)
@@ -278,18 +280,19 @@ def compare_csv(source, output, mode, target=None, depth="normal", *, environmen
                     if environment is None:
                         raise ValueError(bp_reinforcement.INPUT_HINT)
                     environment_digest = digest if environment == source else file_sha256(environment)
-                    reinforce(result, environment, environment_digest, depth, progress)
+                    environment_encoding = encoding if environment == source else bp_csv_encoding(environment)
+                    reinforce(result, environment, environment_digest, depth, progress, encoding=environment_encoding)
                 else:
                     if mode == ALL and has_environment:
                         raise ValueError("この CSV は強化学習の環境として使用しました。表データの CSV が必要です。")
                     if key == CLASSIFICATION and not target:
                         raise ValueError("教師あり比較には正解列の指定が必要です。")
                     if profile is None:
-                        profile = build_profile(source, audit_settings(source, target), digest)
+                        profile = build_profile(source, audit_settings(source, target), digest, encoding=encoding)
                     if key == CLASSIFICATION:
-                        classify(result, source, target, digest, profile, sl_models, depth, progress)
+                        classify(result, source, target, digest, profile, sl_models, depth, progress, encoding=encoding)
                     else:
-                        cluster(result, source, target, digest, profile, depth, progress)
+                        cluster(result, source, target, digest, profile, depth, progress, encoding=encoding)
             except (ValueError, OSError, csv.Error) as error:
                 result.note = str(error)
             results.append(result)

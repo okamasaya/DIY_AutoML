@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
     QPushButton, QScrollArea, QTabWidget, QVBoxLayout, QWidget,
 )
 
+from .bp_csv import CSV_ENCODING_ERROR, bp_csv_encoding
 from .bp_desktop_workflow import (
     ALL, CLASSIFICATION, CLUSTERING, DEPTH_LABELS, METRICS, MODE_LABELS, REINFORCEMENT,
     compare_csv, model_label,
@@ -29,9 +30,9 @@ def csv_source(path):
     source = Path(path).resolve(strict=True)
     if source.suffix.lower() != ".csv" or not source.is_file():
         raise ValueError("CSV ファイルを1つ選んでください。")
-    columns, error = preview_columns(source)
+    columns, error = preview_columns(source, encoding=bp_csv_encoding(source))
     if error and error["type"] == "UnicodeDecodeError":
-        raise ValueError("CSV を UTF-8 で保存し直してください。")
+        raise ValueError(CSV_ENCODING_ERROR)
     if error or not columns:
         raise ValueError("見出しに名前のある列が必要です。")
     return source, columns

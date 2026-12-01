@@ -11,11 +11,11 @@ from diy_automl.bp_evaluation import BP_REPORT
 from diy_automl.bp_series import SeriesOptions, analyze_series, run_series
 
 
-def monthly_csv(path):
+def monthly_csv(path, *, encoding="utf-8-sig"):
     months = pd.date_range("2020-01-01", periods=72, freq="MS")
     rows = np.arange(len(months))
     values = 100 + rows + 8 * np.sin(2 * np.pi * rows / 12) + np.random.default_rng(42).normal(size=len(rows))
-    pd.DataFrame({"日付": months.strftime("%Y-%m-%d"), "件数": values}).to_csv(path, index=False, encoding="utf-8-sig")
+    pd.DataFrame({"日付": months.strftime("%Y-%m-%d"), "件数": values}).to_csv(path, index=False, encoding=encoding)
     return path, months, values
 
 
@@ -77,7 +77,7 @@ def test_qt_tabs_reuse_inputs_and_save_separate_reports(tmp_path, monkeypatch):
 
     app = QApplication.instance() or QApplication([])
     window = bp_desktop.BpWindow(tmp_path / "runs")
-    source, _, _ = monthly_csv(tmp_path / "series.csv")
+    source, _, _ = monthly_csv(tmp_path / "series.csv", encoding="cp932")
     window.show()
 
     def wait_for_job():

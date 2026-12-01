@@ -74,8 +74,8 @@ def audit_issues(profile, settings):
     return issues
 
 
-def build_profile(csv_path, settings, input_hash):
-    profile = scan_csv(csv_path, settings)
+def build_profile(csv_path, settings, input_hash, *, encoding="utf-8-sig"):
+    profile = scan_csv(csv_path, settings, encoding=encoding)
     if settings.get("bp_summary"):
         profile["source_bytes"] = Path(csv_path).stat().st_size
     if file_sha256(csv_path) != input_hash:

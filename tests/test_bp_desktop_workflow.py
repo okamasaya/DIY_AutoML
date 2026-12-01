@@ -1,8 +1,10 @@
 from pathlib import Path
 
 from openpyxl import load_workbook
+import pandas as pd
 import pytest
 
+from diy_automl.bp_csv import bp_csv_encoding
 from diy_automl.bp_desktop_workflow import (
     ALL, CLASSIFICATION, CLUSTERING, REINFORCEMENT, Comparison, compare_csv, evaluate_methods,
 )
@@ -86,10 +88,21 @@ def test_reinforcement_input_error_is_reported_for_each_method(tmp_path):
 
 
 
-def test_all_accepts_a_separate_environment_csv(tmp_path):
+@pytest.mark.parametrize("encoding", ["utf-8", "cp932"])
+def test_all_accepts_a_separate_environment_csv(tmp_path, encoding):
     results = []
+    source, target = REFERENCE / "iris.csv", "target"
     environment = REFERENCE / "bp_transition_example.csv"
-    directory = compare_csv(REFERENCE / "iris.csv", tmp_path / "comparison", ALL, "target", "shallow",
+    if encoding == "cp932":
+        data = pd.read_csv(source)
+        data[target] = data[target].map({0: "花", 1: "葉", 2: "髙"})
+        data.columns = ["がく片の長さ", "がく片の幅", "花びらの長さ", "花びらの幅", "種類"]
+        source, target = tmp_path / "iris.csv", "種類"
+        data.to_csv(source, index=False, encoding=encoding)
+        transitions = environment.read_text(encoding="utf-8").replace("entry", "入口").replace("counter", "レジ").replace("done", "終了")
+        environment = tmp_path / "environment.csv"
+        environment.write_text(transitions, encoding=encoding)
+    directory = compare_csv(source, tmp_path / "comparison", ALL, target, "shallow",
                             environment_csv=environment, on_result=results.append)
 
     assert len(results) == 3 and all(result.winner for result in results)
@@ -114,3 +127,14 @@ def test_all_accepts_a_separate_environment_csv(tmp_path):
         assert all(row[1] == "完了" for row in list(workbook["まず読む"].values)[1:])
     finally:
         workbook.close()
+
+
+def test_csv_encoding_checks_past_an_ascii_prefix_and_respects_utf8_bom(tmp_path):
+    source = tmp_path / "series.csv"
+    body = b"value,label\n" + b"0,a\n" * 70_000 + "1,髙\n".encode("cp932")
+    source.write_bytes(body)
+    assert bp_csv_encoding(source) == "cp932"
+
+    source.write_bytes(b"\xef\xbb\xbf" + body)
+    with pytest.raises(ValueError, match="文字コードを読み取れません"):
+        bp_csv_encoding(source)
