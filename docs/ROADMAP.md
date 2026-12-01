@@ -67,6 +67,14 @@
 - [ ] C++とQt Widgetsで、CSVの選択から列の指定、評価結果とExcelの表示までの画面を試作する。
 - [ ] 既存のPython評価を `QProcess` で起動し、進捗・エラー・結果の保存先を画面に表示する。WindowsとMacBook Air M1・8 GBで、起動から評価Excel保存までの動作と所要時間を確認する。
 
+### BPアプリの時系列解析（To Do）
+
+- [ ] Qt画面の上部で「学習比較」と「時系列」を切り替える。時系列では日時列・数値列・評価期間を指定し、SARIMAでは季節周期も選べるようにする。
+- [ ] モデルは「AR」「MA」「ARMA」「ARIMA」「SARIMA」「状態空間（1次元カルマン）」「全部」から選べるようにする。既存のARと1次元カルマンを再利用し、MAからSARIMAまではstatsmodelsで共通化する。単純移動平均は窓幅を指定できる基準として加える。 [既存の時系列機能](SERIES_FORECAST.md) · [statsmodelsのARIMA](https://www.statsmodels.org/stable/generated/statsmodels.tsa.arima.model.ARIMA.html)
+- [ ] 評価期間より前のデータで設定とモデルを選定し、指定期間では全方式を共通の起点と1期先の誤差で評価する。データ不足、観測間隔や季節周期が合わない場合、推定が収束しない場合の表示を確認する。
+- [ ] 速報に最良モデル・次点・誤差の差を表示する。Excelに全方式の指標・設定・実行状態と、横軸を日時、縦軸を対象の値にした実測・予測のグラフを残す。
+- [ ] WindowsとmacOS向けの試作ビルドで、statsmodels同梱時の配布サイズとSARIMAの探索時間を測る。
+
 ### BP向けの詳細グラフ（To Do）
 
 - [ ] 保存済みの評価表をPyGWalker＋Streamlitで開き、棒グラフや折れ線の軸・系列を簡単に選べるようにする。作図には保存済みの数値を使う。 [PyGWalkerのStreamlit連携](https://docs.kanaries.net/pygwalker/api-reference/streamlit)
