@@ -2,6 +2,8 @@
 
 配布ZIPは [GitHub Releases](https://github.com/okamasaya/DIY_AutoML/releases) で管理します。Windows x64、MacのApple Silicon、MacのIntelに対応するZIPを選び、フォルダーごと展開してから、Windowsでは `DIY-AutoML-BP.exe`、Macでは `DIY-AutoML-BP.app` を開きます。
 
+[時系列の練習データと結果比較PDF](../data/samples/bp/)を使うと、手元の予測を同じ条件の基準手法と照合できます。
+
 ## 開発環境から起動する
 
 Python 3.12以降の仮想環境で、リポジトリのルートから起動します。`--csv` を指定すると初めに読み込むCSVを選べます。
