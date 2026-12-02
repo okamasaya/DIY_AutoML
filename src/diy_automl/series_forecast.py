@@ -83,8 +83,18 @@ def kalman_forecasts(values, scale, ratio, method):
                          process_noise=noise, initial_rate_sd=scale)["forecast"][:, 0]
 
 
+def fitting_boundary(test_start, measured=None):
+    fit_end = test_start // 2
+    if measured is None:
+        return fit_end
+    candidates = np.flatnonzero(measured[:fit_end])
+    if not len(candidates) or candidates[-1] < 3:
+        raise ValueError("Too few measured time slots for model fitting")
+    return int(candidates[-1]) + 1
+
+
 def prepare_forecasts(values, *, holdout_rows, models, season_length, ar_order, transform, min_rmse_gain,
-                      lag_max, lag_budget, lag_seed, moving_average_window=None):
+                      lag_max, lag_budget, lag_seed, moving_average_window=None, measured=None):
     """Fit and tune the shared candidates using the ordered pre-holdout sections."""
     observed = np.asarray(values, dtype=float)
     if observed.ndim != 1 or not np.isfinite(observed).all():
@@ -99,7 +109,16 @@ def prepare_forecasts(values, *, holdout_rows, models, season_length, ar_order, 
     threshold = float(min_rmse_gain)
     if not 0 <= threshold <= 1:
         raise ValueError("min_rmse_gain must be between 0 and 1")
-    fit_end, select_end = test_start // 2, 3 * test_start // 4
+    if measured is not None:
+        measured = np.asarray(measured, dtype=bool)
+        if measured.shape != observed.shape or not measured[-1]:
+            raise ValueError("Provide measured slots for the prepared series, including its last value")
+    fit_end, select_end = fitting_boundary(test_start, measured), 3 * test_start // 4
+    selection = np.arange(fit_end, select_end)
+    if measured is not None:
+        selection = selection[measured[selection] & measured[selection - 1]]
+        if len(selection) < 2:
+            raise ValueError("Too few measured time slots for model selection")
     if season_length is not None:
         season_length = integer(season_length, "season_length", minimum=2)
     default_models = ("kalman", "ar") if season_length is None else ("kalman", "ar", "seasonal")
@@ -131,7 +150,6 @@ def prepare_forecasts(values, *, holdout_rows, models, season_length, ar_order, 
 
     model_values = np.log(observed) if transform == "log" else observed
     inverse = np.exp if transform == "log" else np.asarray
-    selection = slice(fit_end, select_end)
     prefix = model_values[:fit_end]
     scale = max(float(np.std(np.diff(prefix), ddof=1)), np.sqrt(np.finfo(float).tiny),
                 np.finfo(float).eps * float(np.max(np.abs(prefix))))
@@ -146,7 +164,7 @@ def prepare_forecasts(values, *, holdout_rows, models, season_length, ar_order, 
         return errors(observed[selection], inverse(trace[selection]))["RMSE"]
 
     with np.errstate(over="raise", invalid="raise"):
-        baseline_rmse = errors(observed[selection], observed[fit_end-1:select_end-1])["RMSE"]
+        baseline_rmse = errors(observed[selection], observed[selection - 1])["RMSE"]
         for method in methods:
             if method == "last":
                 traces[method] = np.r_[np.nan, model_values]
@@ -175,7 +193,7 @@ def prepare_forecasts(values, *, holdout_rows, models, season_length, ar_order, 
             elif method in ADDITIONAL_METHODS:
                 setting, predictor, trace, trials = fit_additional(
                     method, model_values, fit_end, select_end, season_length, observed, inverse,
-                    moving_average_window=moving_average_window)
+                    moving_average_window=moving_average_window, selection_targets=selection)
                 model_trials.extend(trials)
                 if predictor is not None:
                     settings[method], predictors[method], traces[method] = setting, predictor, trace

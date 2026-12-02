@@ -30,6 +30,11 @@ if _TYPE_CHECKING:
     from .series_backtest import backtest_horizons as backtest_horizons
     from .series_backtest_workflow import backtest_series_csv as backtest_series_csv
     from .series_backtest_workflow import backtest_horizons_csv as backtest_horizons_csv
+    from .series_imputation import compare_series_imputation as compare_series_imputation
+    from .series_imputation import impute_series as impute_series
+    from .series_imputation_workflow import impute_series_csv as impute_series_csv
+    from .series_markov import forecast_markov as forecast_markov
+    from .series_markov_workflow import forecast_markov_csv as forecast_markov_csv
     from .extended_kalman import ExtendedKalmanFilter as ExtendedKalmanFilter
     from .extended_kalman import extended_kalman_filter as extended_kalman_filter
     from .unscented_kalman import unscented_kalman_filter as unscented_kalman_filter
@@ -56,6 +61,11 @@ _ON_DEMAND_EXPORTS = {
     "backtest_series_csv": ".series_backtest_workflow",
     "backtest_horizons": ".series_backtest",
     "backtest_horizons_csv": ".series_backtest_workflow",
+    "compare_series_imputation": ".series_imputation",
+    "impute_series": ".series_imputation",
+    "impute_series_csv": ".series_imputation_workflow",
+    "forecast_markov": ".series_markov",
+    "forecast_markov_csv": ".series_markov_workflow",
     "ExtendedKalmanFilter": ".extended_kalman",
     "extended_kalman_filter": ".extended_kalman",
     "unscented_kalman_filter": ".unscented_kalman",

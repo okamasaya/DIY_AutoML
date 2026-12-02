@@ -1,6 +1,6 @@
 # 1系列の予測とモデル比較
 
-`forecast-series` は、時間順に並んだ1系列で、**次の観測を1点先に予測**するモデルを比較します。日付や時刻は順序と結果の表示に使います。1ステップはCSVの1行に対応するため、日足では次の取引日、月次では次の観測月です。入力は欠測のない数値を使い、日時列は昇順の数値またはISO 8601にします。
+`forecast-series` は、時間順に並んだ1系列で、**次の観測を1点先に予測**するモデルを比較します。日付や時刻は順序と結果の表示に使います。1ステップはCSVの1行に対応するため、日足では次の取引日、月次では次の観測月です。入力は欠測のない数値を使い、日時列は昇順の数値またはISO 8601にします。欠測のある系列は、DS版の[欠損処理](#ds版で欠損を補完する)で点検できます。
 
 ```sh
 python -m uc_automail forecast-series --csv series.csv --time-column Date --value-column Close --holdout-rows 20 --transform log --models kalman trend ar --output runs/series-check
@@ -27,6 +27,76 @@ output = uc_al.forecast_series_csv(
 | `ar_anneal` / `ar_random`（ラグを選ぶ自己回帰） | 焼きなまし法またはランダム探索で、説明変数に使う過去の観測位置を選ぶ |
 
 モデルを省略すると直近値・1状態カルマン・自己回帰を比較します。周期を指定した場合は季節ナイーブも候補に入ります。自己回帰の既定の次数は3で、学習行が少ない場合は下げます。`--transform log` は正の値の系列に使えます。誤差の集計とExcelは元の値の単位で出力します。 [水準の状態空間モデル](https://www.statsmodels.org/stable/generated/statsmodels.tsa.statespace.structural.UnobservedComponents.html) · [時系列の評価と基準モデル](https://otexts.com/fpp3/toolbox.html)
+
+## DS版で欠損を補完する
+
+欠損処理はDS版で実装と評価を行い、用途が確認できた処理をBP版に取り込みます。`impute-series` では日時と数値のCSVを読み、実測に挟まれた短い欠損を指定した方式で補完します。
+
+```sh
+python -m uc_automail impute-series --csv series.csv --time-column Date --value-column Value --frequency D --method linear --max-gap 2 --evaluation-rows 30 --output runs/series-imputation
+```
+
+- `--method` は `linear`（線形）、`pchip`（形状を保つ三次補間）、`regression`（時点に対する線形トレンドと、指定時の季節成分）から選びます。`--season-length 7` は回帰補完の周期を7観測にします。
+- `--max-gap` は補完する最大連続観測数です。既定は2で、系列の先頭・末尾や上限を超える欠損は空欄で残ります。
+- `--as-available` はBP版と同じく、欠損の直後で最初の実測が得られた時点のデータを使って補完値を確定します。
+- `--frequency` は観測すべき日時が一定の規則で決まる場合に使います。たとえば `D` は毎日、`MS` は月初です。独自の予定表を使う系列は、欠けている観測日を空欄の行として含め、頻度を省略します。
+- 東証の日足は `--calendar XTKS` を使います。開発版を `python -m pip install -e ".[trading-calendar]"` で導入すると選べます。日時を日本時間の取引日にそろえ、入力の先頭と末尾の間で欠けた取引日だけを観測枠に追加します。
+
+`prepared_series.csv` は元と同じ列名で時点と補完後の値を保存します。`report.xlsx` の `Observations` には元の実測、追加した観測枠、補完後の値を記録します。`Gaps` には欠損の開始・終了、連続数、補完した件数、先頭・末尾や長さの上限など未補完の理由を保存します。Pythonでは `uc_automail.impute_series()` と `uc_automail.impute_series_csv()` を使えます。
+
+時点別の精度を比較する場合は元CSVを入力し、`--evaluation-rows` を指定します。直近の評価候補で過去の実測を意図的に隠し、各時点までの履歴で補完をやり直します。`--gap-length` は隠す連続観測数で、`--horizon` は予測先の期数です。未補完を含む4方式で同じ起点と状態空間モデルを使い、`Scores` に補完誤差、指定した期の予測誤差、件数を記録します。`Backtest` で評価起点と答え合わせに使った実測値を確認できます。Pythonでは `uc_automail.compare_series_imputation()` を使えます。
+
+### 補完した月次需要を予測する
+
+[欠損ありの月次需要CSV](../data/samples/bp/monthly-demand-missing.csv)で、補完結果から予測と評価を再現できます。
+
+```sh
+python -m uc_automail impute-series --csv monthly-demand-missing.csv --time-column Date --value-column Actual --frequency MS --method linear --as-available --output runs/demand-impute
+python -m uc_automail forecast-horizons --imputation-run runs/demand-impute --horizons 1 3 --models seasonal ses --season-length 12 --output runs/demand-forecast
+```
+
+1. 補完の `Gaps` で2021年6月と2024年2月を確認します。2024年2月は行を追加した欠損です。
+2. 予測の `Imputed_Observations` で、予測に使用した補完値を確認します。予測は元の実測から、各欠損の直後に実測が入った時点の情報を使って補完を再計算します。
+3. `Scores` と `Forecasts` で誤差と評価件数を確認します。モデル選定・予測区間の校正・最終評価は、起点と予測先の両方に実測がある経路を使います。
+
+## DS版で状態の移り変わりを予測する
+
+`forecast-markov` は、設備の「正常」「注意」「停止」など、CSVに記録された状態の1期ごとの移り変わりから、指定した期数先に各状態にいる確率を推定します。開発版の標準依存で使えます。
+
+たとえば `equipment.csv` を次のように作ります。1月5日は観測する予定の日ですが、CSVに行がありません。
+
+```csv
+Date,State
+2025-01-01,正常
+2025-01-02,注意
+2025-01-03,正常
+2025-01-04,正常
+2025-01-06,注意
+2025-01-07,停止
+2025-01-08,正常
+2025-01-09,注意
+2025-01-10,停止
+2025-01-11,正常
+2025-01-12,注意
+```
+
+```sh
+python -m uc_automail forecast-markov --csv equipment.csv --time-column Date --state-column State --frequency D --horizons 1 3 --output runs/equipment-markov
+```
+
+日時列は昇順で重複のないISO 8601形式にし、`--frequency` で毎日（`D`）や月初（`MS`）などの観測予定を指定します。東証の日足は、取引日用の追加依存を入れて `--calendar XTKS` を選びます。日時の代わりに整数の観測番号を使う場合は、番号が1進むごとに1期として扱います。状態列は100種類までのラベルを扱い、空欄と観測予定上抜けた行は欠測になります。1期の遷移に数えるのは、隣り合う2期に状態が観測された組です。
+
+既定では末尾の20%（切り上げ）を保留し、それ以前で推定した遷移確率を固定して評価します。保留の長さは `--holdout-rows` で指定できます。各期の起点で実測されている状態から、マルコフ連鎖と「現状維持」を予測します。両端に実測があれば途中に欠測があっても、指定期数先として評価します。起点が学習時に現れなかった状態なら両方式の比較から除き、予測先が学習時に現れなかった状態なら、その実測状態に両方式とも確率0を割り当てて採点します。最後に履歴全体で再推定し、最後の実測からの予測を出します。
+
+`report.xlsx` では次のシートを確認できます。
+
+- `Transitions` に学習区間と履歴全体の遷移件数・確率を別々に保存します。ある状態からの遷移が0件の場合は現状維持の確率を1とし、`Persistence fallback` で示します。
+- `Scores` と `Backtest` に予測先別の多クラスBrierスコア（0〜2で小さいほど良い）、起点と予測先の実測、実測に割り当てた確率、欠測や未出現状態による件数を記録します。 [Brierスコアの定義](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.brier_score_loss.html)
+- `Next_Forecast` では全期間で遷移確率を推定し直し、最終実測から指定した各期先の状態確率を保存します。`Observations` には観測予定に沿って並べた系列、行を挿入した箇所、学習と保留の区分が入ります。
+
+ある状態から始まる遷移の観測が0件の場合は、モデル上はその状態に留まると仮定し、`Transitions` の `Persistence fallback` に記録します。
+
+Pythonでは `uc_automail.forecast_markov_csv()` と、観測予定に沿って並べた状態列を受け取る `uc_automail.forecast_markov()` を使えます。Excelと保存配列は `diy_automl.validation.validate(output)` で再計算して照合できます。
 
 ## DS版で候補を追加する
 

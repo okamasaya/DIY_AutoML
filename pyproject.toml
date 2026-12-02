@@ -40,6 +40,7 @@ dev = ["pytest", "build"]
 notebook = ["ipykernel>=6", "nbclient>=0.10", "nbformat>=5"]
 storage = ["duckdb>=1.4,<2", "pyarrow>=18"]
 forecast = ["statsmodels>=0.14.6,<0.15"]
+trading-calendar = ["exchange-calendars>=4.13.4,<5"]
 bp-desktop = ["PySide6-Essentials>=6.8,<7", "statsmodels>=0.14.6,<0.15", "exchange-calendars>=4.13.4,<5"]
 
 [project.scripts]

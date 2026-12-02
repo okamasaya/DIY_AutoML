@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from .data_profile import MISSING
 from .reporting import fail, file_sha256, prepare, save, summary
 from .series_forecast import CONFIDENCE, forecast_series
 
@@ -24,7 +25,7 @@ def model_trial_table(rows, *, by_window=False):
     return frame.where(frame.notna(), np.nan)
 
 
-def read_series_csv(path, time_column, value_column, *, encoding="utf-8-sig"):
+def read_series_columns(path, time_column, value_column, *, encoding="utf-8-sig"):
     if not time_column or not value_column or time_column == value_column:
         raise ValueError("Choose distinct time and value columns")
     with path.open(encoding=encoding, newline="") as stream:
@@ -41,6 +42,13 @@ def read_series_csv(path, time_column, value_column, *, encoding="utf-8-sig"):
             values.append(row[value_index])
     labels = np.asarray(times, dtype=str)
     check_time_labels(labels)
+    return labels, values
+
+
+def read_series_csv(path, time_column, value_column, *, encoding="utf-8-sig", allow_missing=False):
+    labels, values = read_series_columns(path, time_column, value_column, encoding=encoding)
+    if allow_missing:
+        values = [np.nan if value.strip() in MISSING else value for value in values]
     return labels, np.asarray(pd.to_numeric(values, errors="raise"), dtype=float)
 
 
