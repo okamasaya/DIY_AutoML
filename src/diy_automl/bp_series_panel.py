@@ -2,15 +2,15 @@
 
 from PySide6.QtCore import Qt, Signal, Slot
 from PySide6.QtWidgets import (
-    QComboBox, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QProgressBar, QPushButton,
-    QSpinBox, QVBoxLayout, QWidget,
+    QAbstractItemView, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QLabel, QLineEdit,
+    QProgressBar, QPushButton, QSpinBox, QTableWidget, QTableWidgetItem, QTabWidget, QVBoxLayout, QWidget,
 )
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
 from matplotlib.figure import Figure
 from matplotlib.font_manager import get_font_names
 import numpy as np
 
-from .bp_series import CHART_COLORS, CHART_FIELDS, MODEL_LABELS, SeriesOptions
+from .bp_series import CHART_COLORS, CHART_FIELDS, GAP_HEADERS, IMPUTATION_LABELS, MODEL_LABELS, SeriesOptions
 
 
 JAPANESE_FONTS = ("Meiryo", "Yu Gothic", "Hiragino Sans", "Noto Sans CJK JP", "Noto Sans JP")
@@ -79,8 +79,10 @@ class SeriesPanel(QWidget):
         self.predict = QPushButton("比較して予測する" if detailed else "予測する")
         self.predict.setObjectName("runButton")
         self.predict.clicked.connect(lambda: self.run_requested.emit(True))
+        self.impute = QPushButton("欠損値処理…")
         buttons.addWidget(self.trend)
         buttons.addWidget(self.predict)
+        buttons.addWidget(self.impute)
         buttons.addStretch()
 
         self.status = label()
@@ -123,6 +125,7 @@ class SeriesPanel(QWidget):
         self.settings.setEnabled(idle and ready)
         self.trend.setEnabled(idle and ready)
         self.predict.setEnabled(idle and ready)
+        self.impute.setEnabled(idle and ready)
         self.progress.setVisible(active)
         self.save.setEnabled(self.directory is not None)
         self.open.setEnabled(self.directory is not None)
@@ -185,6 +188,77 @@ class SeriesPanel(QWidget):
         self.chart_layout.addWidget(self.chart)
 
 
+class ImputationDialog(QDialog):
+    def __init__(self, parent, plan):
+        super().__init__(parent)
+        self.setWindowTitle("欠損値処理の確認")
+        self.resize(730, 410)
+        cells = list(plan.cells())
+        gaps = list(plan.gap_rows())
+        missing = sum(row[2] for row in gaps)
+        ready = plan.can_predict
+        layout = QVBoxLayout(self)
+        overview = label("section")
+        overview.setText(f"欠損 {missing} 件・補完候補 {len(cells)} 件")
+        layout.addWidget(overview)
+        if plan.method is not None:
+            method = IMPUTATION_LABELS[plan.method]
+            score = next(row for row in plan.scores if row["method"] == plan.method)
+            unit = "取引日" if plan.options.trading_days else "期"
+            evidence = label()
+            evidence.setText(f"{method}を選定。{plan.options.horizon}{unit}先の予測RMSE {score['forecast_rmse']:,.4g}"
+                             f"（{score['origins']} 起点）  {' ～ '.join(plan.selection)}\n"
+                             "補完方式は共通の状態空間モデルで比較しました。")
+            layout.addWidget(evidence)
+        notes = [plan.message] if plan.message else []
+        if missing > len(cells):
+            notes.append(f"{missing - len(cells)} 件が未補完です。欠損区間の理由を確認してください。")
+        if notes:
+            note = label()
+            note.setText("\n".join(notes))
+            layout.addWidget(note)
+        if gaps:
+            pages = QTabWidget()
+            gap_view = self.make_table(GAP_HEADERS, gaps[:100])
+            gap_view.setObjectName("gapSummary")
+            pages.addTab(gap_view, "欠損区間")
+            if cells:
+                rows = [(day, f"{value:,.8g}", length, kind) for day, value, length, kind in cells[:100]]
+                values_view = self.make_table(("日時", "補完値", "連続欠損数", "種類"), rows)
+                values_view.setObjectName("imputedValues")
+                pages.addTab(values_view, "補完値")
+                if ready:
+                    pages.setCurrentWidget(values_view)
+            layout.addWidget(pages, stretch=1)
+        else:
+            layout.addStretch()
+        if max(len(gaps), len(cells)) > 100:
+            limit = label()
+            limit.setText("各一覧の先頭100行を表示しています。" + ("全件を評価Excelに記録します。" if ready else ""))
+            layout.addWidget(limit)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Cancel)
+        apply = buttons.addButton("補完して予測", QDialogButtonBox.ButtonRole.AcceptRole)
+        apply.setObjectName("imputeAndForecast")
+        apply.setEnabled(ready)
+        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText("キャンセル" if ready else "閉じる")
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        apply.setDefault(ready)
+        layout.addWidget(buttons)
+
+    @staticmethod
+    def make_table(headers, rows):
+        table = QTableWidget(len(rows), len(headers))
+        table.setHorizontalHeaderLabels(headers)
+        table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        for row, values in enumerate(rows):
+            for column, value in enumerate(values):
+                table.setItem(row, column, QTableWidgetItem(str(value)))
+        table.resizeColumnsToContents()
+        table.horizontalHeader().setStretchLastSection(True)
+        return table
+
+
 def series_canvas(result):
     frame = result.chart
     figure = Figure(figsize=(7, 2.1), layout="constrained", facecolor="#ffffff")
@@ -200,6 +274,10 @@ def series_canvas(result):
                       marker="o" if field == "予測" or len(rows) == 1 else None, markersize=3,
                       linestyle="--" if field == "予測" else "-",
                       alpha=.7 if field in ("前期", "前年同期") else 1)
+    if result.imputation is not None:
+        imputed = frame["補完値"].notna().to_numpy()
+        axes.scatter(rows[imputed], frame.loc[imputed, "補完値"], marker="D", s=26, facecolors="none",
+                     edgecolors=f"#{CHART_COLORS[-1]}", label="補完値", zorder=3)
     if result.forecast:
         axes.axvline(rows[-result.options.horizon] - .5, color="#85909a", linestyle=":", linewidth=1)
         if result.options.horizon == 1:

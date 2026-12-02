@@ -96,10 +96,12 @@ def validate(directory,schema=None,allow_failed=False):
         from .dl_repeat_validation import validate_dl_repeat
         return validate_dl_repeat(root,allow_failed=allow_failed)
     if m["status"]!="completed": raise ValueError("Run did not complete")
-    if version in (18, 19, 20, 21, 22, 23, 24, 25, 26) and set(m["artifacts"]) != {"report.xlsx", "arrays.npz"}:
+    if version in (18, 19, 20, 21, 22, 23, 24, 25, 26, 28) and set(m["artifacts"]) != {"report.xlsx", "arrays.npz"}:
         kind = {22: "graph", 23: "series forecast", 24: "series backtest",
-                25: "horizon forecast", 26: "horizon backtest"}.get(version, "tracking")
+                25: "horizon forecast", 26: "horizon backtest", 28: "Markov forecast"}.get(version, "tracking")
         raise ValueError(f"Unexpected {kind} artifacts")
+    if version == 27 and set(m["artifacts"]) != {"report.xlsx", "arrays.npz", "prepared_series.csv"}:
+        raise ValueError("Unexpected series imputation artifacts")
     for name,digest in m["artifacts"].items():
         if hashlib.sha256((root/name).read_bytes()).hexdigest()!=digest:
             raise ValueError(f"Artifact checksum mismatch: {name}")
@@ -107,6 +109,12 @@ def validate(directory,schema=None,allow_failed=False):
     read_options = {"dtype": graph_types, "keep_default_na": False} if version == 22 else {}
     if version in (23, 24, 25, 26):
         read_options = {"dtype": {name: str for name in ("Origin", "Time", "First test", "Last test", "Lags")}}
+    if version == 27:
+        read_options = {"dtype": {name: str for name in ("Time", "origin", "target", "gap_start", "First missing", "Last missing")}}
+    if version == 28:
+        from .series_markov_workflow import TEXT_COLUMNS, validate_markov_result
+
+        read_options = {"dtype": dict.fromkeys(TEXT_COLUMNS, str), "keep_default_na": False, "na_values": [""]}
     sheets=pd.read_excel(root/"report.xlsx",sheet_name=None,**read_options)
     if {k:len(v) for k,v in sheets.items()}!=m["sheets"]: raise ValueError("Sheet row counts differ")
     if version == 23:
@@ -128,6 +136,14 @@ def validate(directory,schema=None,allow_failed=False):
         from .series_backtest_workflow import validate_horizon_backtest_result
 
         validate_horizon_backtest_result(root, m, sheets)
+        return m
+    if version == 27:
+        from .series_imputation_workflow import validate_imputation_result
+
+        validate_imputation_result(root, m, sheets)
+        return m
+    if version == 28:
+        validate_markov_result(root, m, sheets)
         return m
     if version in (2, 3) and {"tree_max_depth", "tree_max_depths", "cpu_threads", "forest_jobs"} & m["settings"].keys():
         from .sl_compute import sl_compute_options, sl_compute_settings, sl_compute_summary

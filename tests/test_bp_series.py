@@ -8,7 +8,7 @@ import pandas as pd
 import pytest
 
 from diy_automl.bp_evaluation import BP_REPORT
-from diy_automl.bp_series import SeriesOptions, analyze_series, run_series
+from diy_automl.bp_series import MissingSchedule, SeriesOptions, analyze_series, prepare_series_imputation, run_series
 
 
 def monthly_csv(path, *, encoding="utf-8-sig"):
@@ -81,6 +81,76 @@ def test_jpx_daily_forecast_distinguishes_holidays_and_missing_sessions(tmp_path
     pd.concat([frame, closed_day]).sort_values("Date").to_csv(source, index=False)
     with pytest.raises(ValueError, match=r"取引のない日にデータがあります.*2026-09-22"):
         analyze_series(source, options)
+
+
+def test_imputation_restarts_forecast_and_keeps_measured_targets(tmp_path):
+    source, months, _ = monthly_csv(tmp_path / "missing.csv")
+    frame = pd.read_csv(source).drop(index=13)
+    frame.loc[[14, 63], "件数"] = np.nan
+    frame.to_csv(source, index=False)
+    original = source.read_bytes()
+    options = SeriesOptions("日付", "件数", predict=True, horizon=3)
+    with pytest.raises(MissingSchedule):
+        prepare_series_imputation(source, options)
+    plan = prepare_series_imputation(source, options, frequency="MS")
+    assert plan.labels[plan.inserted].tolist() == [months[13].strftime("%Y-%m-%d")]
+    output, result = run_series(source, tmp_path / "result", options, lambda _: None, imputation=plan)
+    assert source.read_bytes() == original
+    assert result.evaluation[0] > plan.selection[1]
+    assert result.chart.loc[[13, 14, 63], "実績"].isna().all()
+    assert result.chart.loc[[13, 14, 63], "補完値"].notna().all()
+    measured = np.isfinite(plan.observed)
+    for key in ("selection_origins", "calibration_origins", "evaluation_origins"):
+        origins = result.forecast[key]
+        assert measured[origins].all() and measured[origins[:, None] + np.arange(1, 4)].all()
+    book = load_workbook(output / BP_REPORT)
+    assert book["補完記録"].max_row == 4 and book["補完方式比較"].max_row == 5
+    assert [(row[2], row[3], row[4]) for row in list(book["欠損区間"].values)[1:]] == [(2, 1, 2), (1, 0, 1)]
+    frame.loc[71, "件数"] += 100
+    frame.to_csv(source, index=False)
+    updated = prepare_series_imputation(source, options, frequency="MS")
+    assert updated.method == plan.method
+    np.testing.assert_allclose(updated.filled[[13, 14, 63]], plan.filled[[13, 14, 63]])
+    with pytest.raises(ValueError, match="入力 CSV が変更"):
+        run_series(source, tmp_path / "stale", options, lambda _: None, imputation=plan)
+
+
+def test_jpx_imputation_uses_sessions_and_keeps_holidays_closed(tmp_path):
+    pytest.importorskip("exchange_calendars")
+    days = pd.bdate_range("2026-08-03", "2026-12-30").difference(pd.DatetimeIndex([
+        "2026-08-11", "2026-09-21", "2026-09-22", "2026-09-23", "2026-10-12", "2026-11-03", "2026-11-23",
+    ]))
+    source = tmp_path / "daily.csv"
+    frame = pd.DataFrame({"Date": days, "Close": np.arange(len(days)) + 100})
+    frame[frame["Date"] != "2026-09-24"].to_csv(source, index=False)
+    options = SeriesOptions("Date", "Close", predict=True, horizon=3, trading_days=True)
+    plan = prepare_series_imputation(source, options)
+    assert plan.labels[plan.inserted].tolist() == ["2026-09-24"]
+    assert not any(day in plan.labels for day in ("2026-09-21", "2026-09-22", "2026-09-23"))
+    result = analyze_series(source, options, imputation=plan)
+    assert result.chart["日時"].iloc[-3:].tolist() == ["2027-01-04", "2027-01-05", "2027-01-06"]
+
+
+def test_imputation_inspects_all_gaps_and_blocks_forecast_with_unresolved_slots(tmp_path):
+    source, months, _ = monthly_csv(tmp_path / "unresolved.csv")
+    options = SeriesOptions("日付", "件数", predict=True, horizon=3)
+    complete = prepare_series_imputation(source, options)
+    assert not complete.can_predict and not list(complete.gap_rows())
+
+    frame = pd.read_csv(source)
+    frame.loc[[0, 13, 28, 29, 30, 71], "件数"] = np.nan
+    frame.to_csv(source, index=False)
+    plan = prepare_series_imputation(source, options)
+    assert not plan.can_predict
+    assert [row[0] for row in plan.cells()] == [months[13].strftime("%Y-%m-%d")]
+    assert [(row[2], row[4], row[5]) for row in plan.gap_rows()] == [
+        (1, 0, "先頭の欠損"), (1, 1, "補完済み"), (3, 0, "連続2件を超えています"), (1, 0, "末尾の欠損"),
+    ]
+    too_far = prepare_series_imputation(source, SeriesOptions("日付", "件数", predict=True, horizon=365))
+    assert "予測の長さ" in too_far.message and not too_far.can_predict
+    assert list(too_far.gap_rows())[1][5] == "補完方式を選定できませんでした"
+    with pytest.raises(ValueError, match="未補完の欠損"):
+        analyze_series(source, options, imputation=plan)
 
 
 def test_unavailable_models_remain_visible_in_detail(tmp_path):
@@ -192,3 +262,96 @@ def test_qt_tabs_reuse_inputs_and_save_separate_reports(tmp_path, monkeypatch):
             window.job.wait()
             app.processEvents()
         window.close()
+
+
+def test_qt_imputation_button_previews_and_restarts_forecast(tmp_path, monkeypatch):
+    monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
+    pytest.importorskip("PySide6")
+    from PySide6.QtCore import QEventLoop, QTimer
+    from PySide6.QtWidgets import QApplication, QDialog, QInputDialog, QPushButton, QTableWidget
+
+    from diy_automl.bp_desktop import BpWindow, ImputationDialog
+
+    source, months, _ = monthly_csv(tmp_path / "one-gap.csv")
+    frame = pd.read_csv(source).drop(index=22)
+    frame.loc[10, "件数"] = np.nan
+    frame.to_csv(source, index=False)
+    shown = []
+
+    def confirm(dialog):
+        table = dialog.findChild(QTableWidget, "gapSummary")
+        assert dialog.findChild(QPushButton, "imputeAndForecast").isEnabled()
+        shown.extend(table.item(row, 0).text() for row in range(table.rowCount()))
+        return QDialog.DialogCode.Accepted
+
+    monkeypatch.setattr(ImputationDialog, "exec", confirm)
+    monkeypatch.setattr(QInputDialog, "getItem", lambda *args: ("月初", True))
+    app = QApplication.instance() or QApplication([])
+    window = BpWindow(tmp_path / "runs")
+    window.load_csv(str(source))
+    window.tabs.setCurrentIndex(2)
+    window.lite_series.horizon.setValue(2)
+    window.show()
+    loop = QEventLoop()
+    check = QTimer()
+    check.setInterval(20)
+    check.timeout.connect(lambda: loop.quit() if window.job is None else None)
+    try:
+        window.lite_series.impute.click()
+        assert window.job is not None
+        check.start()
+        QTimer.singleShot(30_000, loop.quit)
+        loop.exec()
+        check.stop()
+        assert window.job is None
+        assert shown == [months[10].strftime("%Y-%m-%d"), months[22].strftime("%Y-%m-%d")]
+        assert window.lite_series.directory is not None, window.lite_series.error.text()
+        assert "補完記録" in load_workbook(window.lite_series.directory / BP_REPORT).sheetnames
+    finally:
+        if window.job is not None:
+            window.job.wait()
+            app.processEvents()
+        window.close()
+
+
+def test_qt_incomplete_imputation_preview_disables_forecast(tmp_path, monkeypatch):
+    monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
+    pytest.importorskip("PySide6")
+    from PySide6.QtWidgets import QApplication, QPushButton, QTableWidget
+
+    from diy_automl.bp_series_panel import ImputationDialog
+
+    source, _, _ = monthly_csv(tmp_path / "needs-data.csv")
+    frame = pd.read_csv(source)
+    frame.loc[[25, 71], "件数"] = np.nan
+    frame.to_csv(source, index=False)
+    plan = prepare_series_imputation(source, SeriesOptions("日付", "件数", predict=True))
+    app = QApplication.instance() or QApplication([])
+    dialog = ImputationDialog(None, plan)
+    try:
+        table = dialog.findChild(QTableWidget, "gapSummary")
+        assert table.item(1, 5).text() == "末尾の欠損"
+        assert not dialog.findChild(QPushButton, "imputeAndForecast").isEnabled()
+    finally:
+        dialog.close()
+
+
+def test_qt_session_popup_is_black_and_white(monkeypatch):
+    monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
+    pytest.importorskip("PySide6")
+    from PySide6.QtGui import QPalette
+    from PySide6.QtWidgets import QApplication, QLabel
+
+    from diy_automl.bp_help import session_popup
+
+    app = QApplication.instance() or QApplication([])
+    dialog = session_popup(None, "確認メッセージ")
+    dialog.show()
+    try:
+        app.processEvents()
+        assert dialog.grab().toImage().pixelColor(1, 1).name() == "#000000"
+        label = dialog.findChild(QLabel, "sessionText")
+        assert label.text() == "確認メッセージ"
+        assert label.palette().color(QPalette.ColorRole.WindowText).name() == "#ffffff"
+    finally:
+        dialog.close()

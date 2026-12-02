@@ -176,10 +176,12 @@ def fit_candidate(method, prefix, setting):
     return partial(state_space_paths, fitted, offset, scale), max(0, warmup - 1)
 
 
-def fit_additional(method, values, fit_end, select_end, season, observed, inverse, *, moving_average_window=None):
+def fit_additional(method, values, fit_end, select_end, season, observed, inverse, *, moving_average_window=None,
+                   selection_targets=None):
     """Choose one configuration per family on one-step error in the selection period."""
     trials, successful = [], []
-    origins = np.arange(fit_end - 1, select_end - 1)
+    targets = np.arange(fit_end, select_end) if selection_targets is None else selection_targets
+    origins = targets - 1
     settings = configurations(method, fit_end, season)
     if method == "moving_average" and moving_average_window is not None:
         settings = [{"window": moving_average_window}] if moving_average_window <= fit_end else []
@@ -190,7 +192,7 @@ def fit_additional(method, values, fit_end, select_end, season, observed, invers
         try:
             predict, warmup = fit_candidate(method, values[:fit_end], setting)
             forecast = inverse(predict(values[:select_end], origins, np.array([1]))[:, 0])
-            rmse = float(np.sqrt(np.mean((observed[fit_end:select_end] - forecast)**2)))
+            rmse = float(np.sqrt(np.mean((observed[targets] - forecast)**2)))
             if not np.isfinite(rmse):
                 raise ValueError("Nonfinite selection forecast or RMSE")
         except (FloatingPointError, ValueError, np.linalg.LinAlgError) as error:

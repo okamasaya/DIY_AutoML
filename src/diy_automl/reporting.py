@@ -54,9 +54,16 @@ def tensorflow_packages():
         return (name, "keras")
     return ("tensorflow-cpu", "keras")
 
-def save(output,manifest,sheets,arrays,finalize=True,*,extra_artifacts=()):
+def save(output,manifest,sheets,arrays,finalize=True,*,extra_artifacts=(),literal_columns=()):
     with pd.ExcelWriter(output/"report.xlsx",engine="openpyxl") as writer:
-        for name,frame in sheets.items(): frame.to_excel(writer,sheet_name=name,index=False)
+        for name,frame in sheets.items():
+            frame.to_excel(writer,sheet_name=name,index=False)
+            for column, heading in enumerate(frame.columns, start=1):
+                if heading not in literal_columns:
+                    continue
+                for row, value in enumerate(frame[heading], start=2):
+                    if isinstance(value, str) and value.startswith(("=", "#")):
+                        writer.sheets[name].cell(row=row, column=column).data_type = "s"
     np.savez_compressed(output/"arrays.npz",**arrays)
     manifest["sheets"]={name:len(frame) for name,frame in sheets.items()}
     manifest["artifacts"]={name:file_sha256(output/name) for name in ("report.xlsx", "arrays.npz", *extra_artifacts)}

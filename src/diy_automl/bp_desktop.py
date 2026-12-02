@@ -10,7 +10,7 @@ import time
 from PySide6.QtCore import QIODevice, QKeyCombination, QSaveFile, QSignalBlocker, QStandardPaths, QThread, Qt, QUrl, Signal, Slot
 from PySide6.QtGui import QDesktopServices, QFontDatabase, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
-    QApplication, QComboBox, QDialog, QFileDialog, QFrame, QHBoxLayout, QLabel, QLineEdit, QProgressBar,
+    QApplication, QComboBox, QDialog, QFileDialog, QFrame, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QProgressBar,
     QMenuBar, QMessageBox, QPushButton, QScrollArea, QTabWidget, QVBoxLayout, QWidget,
 )
 
@@ -20,13 +20,13 @@ from .bp_desktop_workflow import (
     compare_csv, model_label,
 )
 from .bp_evaluation import BP_REPORT
-from .bp_help import HelpWindow
+from .bp_help import HelpWindow, session_popup
 from .bp_input import InputPanel, read_input, time_columns
 from .bp_preview import preview_columns, result_path
 from .bp_profile import desktop_profile
 from .bp_reinforcement import COLUMNS, INPUT_HINT
-from .bp_series import run_series
-from .bp_series_panel import JAPANESE_FONTS, SeriesPanel
+from .bp_series import MissingSchedule, prepare_series_imputation, run_series
+from .bp_series_panel import JAPANESE_FONTS, ImputationDialog, SeriesPanel
 from .bp_trading_days import is_jpx_daily_export
 
 
@@ -196,13 +196,15 @@ class SeriesJob(QThread):
     completed = Signal(object, object)
     failed = Signal(str)
 
-    def __init__(self, source, output, options, parent):
+    def __init__(self, source, output, options, parent, *, imputation=None):
         super().__init__(parent)
         self.source, self.output, self.options = source, output, options
+        self.imputation = imputation
 
     def run(self):
         try:
-            output, result = run_series(self.source, result_path(self.output), self.options, self.progress.emit)
+            output, result = run_series(self.source, result_path(self.output), self.options, self.progress.emit,
+                                        imputation=self.imputation)
         except (OSError, ValueError, ImportError) as error:
             self.failed.emit(str(error))
         except Exception as error:
@@ -210,6 +212,26 @@ class SeriesJob(QThread):
             self.failed.emit(f"時系列の処理を完了できませんでした。\n{error}")
         else:
             self.completed.emit(output, result)
+
+
+class ImputationJob(QThread):
+    def __init__(self, source, options, frequency, parent):
+        super().__init__(parent)
+        self.source, self.options, self.frequency = source, options, frequency
+        self.plan = None
+        self.error = ""
+        self.needs_frequency = False
+
+    def run(self):
+        try:
+            self.plan = prepare_series_imputation(self.source, self.options, frequency=self.frequency)
+        except MissingSchedule:
+            self.needs_frequency = True
+        except (OSError, ValueError, ImportError) as error:
+            self.error = str(error)
+        except Exception as error:
+            logging.exception("BP time-series imputation failed")
+            self.error = f"欠損値の処理を完了できませんでした。\n{error}"
 
 
 class BpWindow(QWidget):
@@ -380,6 +402,7 @@ class BpWindow(QWidget):
         self.series_panels = (self.detail_series, self.lite_series)
         for panel in self.series_panels:
             panel.run_requested.connect(lambda predict, page=panel: self.start_series(page, predict))
+            panel.impute.clicked.connect(lambda checked=False, page=panel: self.start_imputation(page))
             panel.settings_changed.connect(lambda page=panel: self.series_inputs_changed(page=page))
             panel.save.clicked.connect(lambda checked=False, page=panel: self.save_report_as(panel=page))
             panel.open.clicked.connect(lambda checked=False, page=panel: self.open_result(panel=page))
@@ -447,7 +470,9 @@ class BpWindow(QWidget):
             return
         self.standard_session = True
         self.setStyleSheet(STYLE + SESSION_STYLE)
-        QMessageBox.information(self.help_window, "DIY AutoML BP", message)
+        dialog = session_popup(self.help_window or self, message)
+        dialog.exec()
+        dialog.deleteLater()
 
     def update_controls(self):
         idle = self.job is None
@@ -668,14 +693,49 @@ class BpWindow(QWidget):
         self.input_page.notice.setText(f"{destination.name} を保存し、各タブの入力に切り替えました。\n"
                                        f"{self.input_page.notice.text()}")
 
-    def start_series(self, panel, predict):
+    def series_options(self, panel, predict):
+        return panel.options(self.time_column.currentData(), self.value_column.currentData(), self.unit.text().strip(),
+                             predict, standard_session=self.standard_session, trading_days=self.calendar.currentData())
+
+    def start_imputation(self, panel, *, frequency=None):
+        if self.job is not None or not panel.impute.isEnabled():
+            return
+        panel.error.hide()
+        panel.message("欠損を確認し、補完方式を比較しています…")
+        self.series_job_panel = panel
+        self.job = ImputationJob(self.source, self.series_options(panel, True), frequency, self)
+        self.job.finished.connect(self.finish_imputation)
+        self.update_controls()
+        self.job.start()
+
+    @Slot()
+    def finish_imputation(self):
+        job, panel = self.job, self.series_job_panel
+        self.job_finished()
+        panel.status.hide()
+        if job.needs_frequency:
+            choices = {"1分ごと": "min", "1時間ごと": "h", "毎日": "D", "平日（月〜金）": "B",
+                       "7日ごと": "7D", "月初": "MS", "月末": "ME"}
+            selected, accepted = QInputDialog.getItem(self, "観測間隔", "元のデータの観測間隔を指定してください。",
+                                                      list(choices), 2, False)
+            if accepted:
+                self.start_imputation(panel, frequency=choices[selected])
+        elif job.error:
+            panel.show_error(job.error)
+        else:
+            plan = job.plan
+            dialog = ImputationDialog(self, plan)
+            if dialog.exec() == QDialog.DialogCode.Accepted and plan.can_predict:
+                self.start_series(panel, True, imputation=plan)
+            dialog.deleteLater()
+
+    def start_series(self, panel, predict, *, imputation=None):
         if self.job is not None or not (panel.predict if predict else panel.trend).isEnabled():
             return
         panel.clear_result()
-        options = panel.options(self.time_column.currentData(), self.value_column.currentData(), self.unit.text().strip(),
-                                predict, standard_session=self.standard_session, trading_days=self.calendar.currentData())
+        options = self.series_options(panel, predict)
         self.series_job_panel = panel
-        self.job = SeriesJob(self.source, self.output, options, self)
+        self.job = SeriesJob(self.source, self.output, options, self, imputation=imputation)
         self.job.progress.connect(panel.message)
         self.job.completed.connect(panel.show_result)
         self.job.failed.connect(panel.show_error)

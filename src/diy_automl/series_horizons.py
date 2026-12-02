@@ -58,8 +58,8 @@ def section_origins(start, stop, longest, label, minimum):
 def forecast_horizons(values, *, horizons=(1, 3, 5), holdout_rows=None, models=None, season_length=None,
                       ar_order=None, transform="identity", min_rmse_gain=.05,
                       lag_max=None, lag_budget=16, lag_seed=42, interval_method="empirical",
-                      selection_tolerance=None, moving_average_window=None, evaluation_stop=None):
-    """Select models per step before holdout and issue forecasts from the last origin."""
+                      selection_tolerance=None, moving_average_window=None, evaluation_stop=None, measured=None):
+    """Select before holdout. For time-causal repairs, measured identifies real observations."""
     steps = [integer(h, "horizon", minimum=1) for h in horizons]
     if not steps or len(set(steps)) != len(steps):
         raise ValueError("Provide one or more distinct forecast steps")
@@ -73,7 +73,7 @@ def forecast_horizons(values, *, horizons=(1, 3, 5), holdout_rows=None, models=N
     prepared = prepare_forecasts(values, holdout_rows=holdout_rows, models=models, season_length=season_length,
                                  ar_order=ar_order, transform=transform, min_rmse_gain=min_rmse_gain,
                                  lag_max=lag_max, lag_budget=lag_budget, lag_seed=lag_seed,
-                                 moving_average_window=moving_average_window)
+                                 moving_average_window=moving_average_window, measured=measured)
     observed, transformed = prepared["observed"], prepared["model_values"]
     n = len(observed)
     fit_end, selection_end, test_start = (prepared[key] for key in ("fit_end", "selection_end", "test_start"))
@@ -81,12 +81,23 @@ def forecast_horizons(values, *, horizons=(1, 3, 5), holdout_rows=None, models=N
     select = section_origins(fit_end, selection_end, longest, "selection", 2)
     calibrate = section_origins(selection_end, test_start, longest, "calibration", 2)
     test = section_origins(test_start, n, longest, "holdout", 1)
+    steps = np.asarray(sorted(steps))
+    if measured is not None:
+        measured = np.asarray(measured, dtype=bool)
+        filtered = []
+        for section, origins, minimum in (("selection", select, 2), ("calibration", calibrate, 2), ("holdout", test, 1)):
+            origins = origins[measured[origins] & measured[origins[:, None] + steps].all(axis=1)]
+            if len(origins) < minimum:
+                raise ValueError(f"Too few measured forecast paths in the {section} section")
+            filtered.append(origins)
+        select, calibrate, test = filtered
     if evaluation_stop is None:
         evaluated = test
     else:
         evaluation_stop = integer(evaluation_stop, "evaluation_stop", minimum=test_start + longest, maximum=n)
-        evaluated = test[:evaluation_stop - test_start - longest + 1]
-    steps = np.asarray(sorted(steps))
+        evaluated = test[test + longest < evaluation_stop]
+        if not len(evaluated):
+            raise ValueError("Too few measured forecast paths in the chosen evaluation period")
     origins = np.r_[select, calibrate, test, n-1]
     select_slice = slice(0, len(select))
     calibrate_slice = slice(len(select), len(select) + len(calibrate))

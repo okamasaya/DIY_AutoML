@@ -4,7 +4,7 @@ from hashlib import sha256
 from unicodedata import normalize
 
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtWidgets import QDialog, QHBoxLayout, QLabel, QLineEdit, QListWidget, QTextBrowser, QVBoxLayout
+from PySide6.QtWidgets import QDialog, QDialogButtonBox, QHBoxLayout, QLabel, QLineEdit, QListWidget, QTextBrowser, QVBoxLayout
 
 from .bp_profile import desktop_profile
 
@@ -26,6 +26,7 @@ TOPICS = (
 - 「時系列（Lite）」は基本の操作、「時系列（詳細）」は方式や評価期間を指定する操作です。
 - 日時列と数値列を選びます。日時は重複のない昇順にしてください。予測には一定の観測間隔が必要です。
 - 東証の日足には、日付の扱いで「東証の取引日（日足）」を選べます。予測は土日・祝日や年末年始の休場日を飛ばします。取引日のデータが欠けている場合は該当日を表示します。
+- 欠損があるときは「欠損値処理…」を開きます。「欠損区間」で連続欠損数や未補完の理由、「補完値」で補完する日時と値を確認できます。すべての欠損が埋まったら「補完して予測」を選びます。
 - 「推移を見る」は実績と移動平均などを表示します。未来を予測するには何期先までかを選んで「予測する」を押します。
 - 1期はデータ上の1観測間隔です。毎週のデータで4期先を選ぶと、その間隔で4つの予測が出ます。
 - グラフの実績と予測の境目、予測開始日と終了日を確認してください。「過去の評価期間」は予測精度を測った過去の区間です。
@@ -44,6 +45,30 @@ def search_text(text):
 def is_session_code(text):
     digest = sha256(search_text(text).rstrip(".").encode("utf-8")).hexdigest()
     return digest in desktop_profile().get("codes", ())
+
+
+def session_popup(parent, message):
+    dialog = QDialog(parent, Qt.WindowType.Dialog | Qt.WindowType.FramelessWindowHint)
+    dialog.setObjectName("sessionPopup")
+    dialog.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+    dialog.setStyleSheet("""
+        QDialog#sessionPopup { background-color: #000000; }
+        QLabel#sessionText { color: #ffffff; font-size: 23px; font-weight: bold; }
+        QPushButton#sessionOk { color: #ffffff; background-color: #000000; border: 1px solid #ffffff; padding: 4px 18px; }
+    """)
+    text = QLabel(message)
+    text.setObjectName("sessionText")
+    text.setTextFormat(Qt.TextFormat.PlainText)
+    text.setAlignment(Qt.AlignmentFlag.AlignCenter)
+    buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok)
+    buttons.button(QDialogButtonBox.StandardButton.Ok).setObjectName("sessionOk")
+    buttons.accepted.connect(dialog.accept)
+    layout = QVBoxLayout(dialog)
+    layout.setContentsMargins(32, 26, 32, 22)
+    layout.setSpacing(16)
+    layout.addWidget(text)
+    layout.addWidget(buttons, alignment=Qt.AlignmentFlag.AlignCenter)
+    return dialog
 
 
 class HelpWindow(QDialog):

@@ -30,6 +30,8 @@ _ON_DEMAND_HANDLERS = {
     "forecast-horizons": (".series_horizons_workflow", "forecast_horizons_csv"),
     "backtest-series": (".series_backtest_workflow", "backtest_series_csv"),
     "backtest-horizons": (".series_backtest_workflow", "backtest_horizons_csv"),
+    "impute-series": (".series_imputation_workflow", "impute_series_csv"),
+    "forecast-markov": (".series_markov_workflow", "forecast_markov_csv"),
     "ekf-benchmark": (".ekf_benchmark", "run_ekf_benchmark"),
     "ukf-benchmark": (".ekf_benchmark", "run_ukf_benchmark"),
     "particle-benchmark": (".ekf_benchmark", "run_particle_benchmark"),
@@ -213,9 +215,14 @@ def main():
         ("backtest-horizons", "Compare forecast steps across nonoverlapping chronological holdouts"),
     ):
         p = sub.add_parser(name, help=help_text)
-        p.add_argument("--csv", required=True)
-        p.add_argument("--time-column", required=True)
-        p.add_argument("--value-column", required=True)
+        if name == "forecast-horizons":
+            source = p.add_mutually_exclusive_group(required=True)
+            source.add_argument("--csv")
+            source.add_argument("--imputation-run", help="Verified output directory from impute-series")
+        else:
+            p.add_argument("--csv", required=True)
+        p.add_argument("--time-column", required=name != "forecast-horizons")
+        p.add_argument("--value-column", required=name != "forecast-horizons")
         if name.startswith("backtest-"):
             p.add_argument("--window-rows", type=int, required=True, help="Held-out observations in each window")
             p.add_argument("--windows", type=int, default=3)
@@ -239,6 +246,31 @@ def main():
         p.add_argument("--lag-budget", type=int, default=16, help="Distinct lag subsets per search")
         p.add_argument("--lag-seed", type=int, default=42)
         p.add_argument("--output", default=None)
+    p = sub.add_parser("impute-series", help="Fill bounded gaps and compare imputation on historical observations")
+    p.add_argument("--csv", required=True)
+    p.add_argument("--time-column", required=True)
+    p.add_argument("--value-column", required=True)
+    p.add_argument("--method", default="linear", help="linear, pchip, or regression")
+    p.add_argument("--max-gap", type=int, default=2, help="Maximum number of consecutive interior gaps to fill")
+    schedule = p.add_mutually_exclusive_group()
+    schedule.add_argument("--frequency", help="Expected ISO timestamp frequency, e.g. D, h, or MS")
+    schedule.add_argument("--calendar", type=str.upper, choices=("XTKS",), help="Use Tokyo Stock Exchange daily sessions")
+    p.add_argument("--season-length", type=int, help="Optional period in observation slots for regression")
+    p.add_argument("--evaluation-rows", type=int, default=0, help="Compare imputation over this many recent target slots")
+    p.add_argument("--gap-length", type=int, default=1, help="Consecutive observations to mask per evaluation origin")
+    p.add_argument("--horizon", type=int, default=1, help="Forecast steps when comparing imputation methods")
+    p.add_argument("--as-available", action="store_true", help="Freeze each repair when its next real observation arrives")
+    p.add_argument("--output", default=None)
+    p = sub.add_parser("forecast-markov", help="Forecast the probabilities of observed categorical states")
+    p.add_argument("--csv", required=True)
+    p.add_argument("--time-column", required=True)
+    p.add_argument("--state-column", required=True)
+    schedule = p.add_mutually_exclusive_group()
+    schedule.add_argument("--frequency", help="Expected ISO timestamp frequency, e.g. D, h, or MS")
+    schedule.add_argument("--calendar", type=str.upper, choices=("XTKS",), help="Use Tokyo Stock Exchange daily sessions")
+    p.add_argument("--horizons", type=int, nargs="+", default=(1, 3, 5), help="Forecast steps (default: 1 3 5)")
+    p.add_argument("--holdout-rows", type=int, help="Final observation slots to assess (default: 20%% rounded up)")
+    p.add_argument("--output", default=None)
     for name, help_text in (
         ("ekf-benchmark", "Evaluate the extended Kalman filter on two simulated nonlinear models"),
         ("ukf-benchmark", "Compare EKF and UKF on the same simulated nonlinear trajectories"),
@@ -261,6 +293,12 @@ def main():
     p.add_argument("--epochs", type=int, default=120)
     p.add_argument("--output", default=None)
     args=vars(parser.parse_args()); command=args.pop("command")
+    if command == "forecast-horizons":
+        columns = (args["time_column"], args["value_column"])
+        if args["csv"] is not None and not all(columns):
+            sub.choices[command].error("--csv requires --time-column and --value-column")
+        if args["imputation_run"] is not None and any(column is not None for column in columns):
+            sub.choices[command].error("--imputation-run uses the time and value columns from its manifest")
     if command == "extract-data":
         recipe = args.pop("recipe")
         if recipe is not None:
