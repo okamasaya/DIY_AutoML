@@ -110,9 +110,9 @@ class SeriesPanel(QWidget):
         layout.addLayout(self.chart_layout, stretch=1)
         self.clear_result()
 
-    def options(self, time_column, value_column, unit, predict, *, standard_session=False):
+    def options(self, time_column, value_column, unit, predict, *, standard_session=False, trading_days=False):
         options = {"detailed": self.detailed, "predict": predict, "horizon": self.horizon.value(),
-                   "standard_session": standard_session}
+                   "standard_session": standard_session, "trading_days": trading_days}
         if self.detailed:
             options.update(model=self.method.currentData(), season=self.season.value(),
                            average_window=self.average_window.value(), evaluation_start=self.first.text().strip(),
@@ -162,8 +162,9 @@ class SeriesPanel(QWidget):
             final = result.chart.iloc[-1]
             unit = f" {result.options.unit}" if result.options.unit else ""
             first = result.chart["日時"].iat[-step]
+            step_unit = "取引日" if result.options.trading_days else "期"
             self.summary.setText(f"{final['日時']} の予測値  {final['予測']:,.4g}{unit}")
-            notes[:0] = [f"予測期間 {first} ～ {final['日時']}（{step}期先まで）",
+            notes[:0] = [f"予測期間 {first} ～ {final['日時']}（{step}{step_unit}先まで）",
                          f"最終期の予測区間 {final['予測下限']:,.4g} ～ {final['予測上限']:,.4g}{unit}"
                          f"   /   採用方式 {MODEL_LABELS[selected]}   /   評価条件 {result.interval_policy}",
                          f"過去の評価期間 {result.evaluation[0]} ～ {result.evaluation[1]}"

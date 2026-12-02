@@ -8,7 +8,7 @@ import platform
 import sys
 
 
-BP_VERSION = "0.1.2"
+BP_VERSION = "0.1.3"
 
 
 def smoke_test(output):
@@ -118,12 +118,26 @@ def smoke_test(output):
     chart = workbook["時系列"]._charts[0]
     if not chart.x_axis.title or not chart.y_axis.title or "候補設定" not in workbook.sheetnames:
         raise RuntimeError("Missing detailed chart titles or model trials")
+
+    trading = output / "285A-sample.csv"
+    sessions = pd.bdate_range("2026-10-26", "2026-12-30").difference(pd.DatetimeIndex(["2026-11-03", "2026-11-23"]))
+    closes = np.arange(len(sessions)) + 100
+    pd.DataFrame({"Date": sessions, "Open": closes - 1, "High": closes + 1,
+                  "Low": closes - 1, "Close": closes}).to_csv(trading, index=False)
+    window.load_csv(str(trading))
+    if not window.calendar.currentData() or window.value_column.currentData() != "Close":
+        raise RuntimeError("Did not recognize the Tokyo daily trading CSV")
+    window.tabs.setCurrentIndex(2)
+    workbook = run(window.lite_series.predict, window.lite_series, "trading-days")
+    meta = dict(workbook["まず読む"].values)
+    if (meta["日付の扱い"], meta["予測開始"], meta["予測終了"]) != ("東証の取引日（日足）", "2027-01-04", "2027-01-06"):
+        raise RuntimeError("The daily forecast did not skip the exchange holiday")
     app.processEvents()
     window.close()
     return {"version": BP_VERSION, "platform": platform.platform(), "machine": platform.machine(), "qt": qVersion(),
             "input_encoding": "cp932",
             "tabs": tabs, "models_scored": len(methods), "models_requested": len(MODEL_LABELS),
-            "workbooks": ["learning.xlsx", "trend.xlsx", "lite.xlsx", "detail.xlsx"]}
+            "workbooks": ["learning.xlsx", "trend.xlsx", "lite.xlsx", "detail.xlsx", "trading-days.xlsx"]}
 
 
 def main():

@@ -14,6 +14,7 @@ from openpyxl.chart.data_source import AxDataSource, StrRef
 from .bp_csv import CSV_ENCODING_ERROR, bp_csv_encoding
 from .bp_evaluation import BP_REPORT, append_rows
 from .bp_profile import desktop_profile
+from .bp_trading_days import jpx_daily_forecast_dates
 from .reporting import file_sha256
 from .series_forecast_workflow import read_series_csv
 from .series_horizons import forecast_horizons
@@ -43,6 +44,7 @@ class SeriesOptions:
     evaluation_start: str = ""
     evaluation_end: str = ""
     standard_session: bool = False
+    trading_days: bool = False
 
     @property
     def value_axis(self):
@@ -148,20 +150,29 @@ def analyze_series(source, options):
         raise ValueError("数値列に空欄または無限大があります。元の CSV を確認してください。")
 
     index, spacing, inferred_season = time_index(labels)
-    period = options.season or inferred_season
     notices = []
-    if spacing is None:
+    forecast_labels = None
+    if options.trading_days:
+        try:
+            forecast_labels = jpx_daily_forecast_dates(index, options.horizon if options.predict else 0)
+        except ValueError as error:
+            if options.predict:
+                raise
+            notices.append(str(error))
+    elif spacing is None:
         notices.append("一定の観測間隔を確認できません。日時の抜けや集計間隔を確認してください。")
+    period = options.season or (None if options.trading_days else inferred_season)
     chart = pd.DataFrame({
         "日時": labels, "実績": values,
         "移動平均": pd.Series(values).rolling(options.average_window).mean(),
-        "前期": pd.Series(values).shift(1) if spacing is not None else np.full(len(values), np.nan),
+        "前期": pd.Series(values).shift(1) if not notices else np.full(len(values), np.nan),
         "前年同期": compare_year(index, values, spacing),
     })
     if not options.predict:
         return SeriesResult(options, chart, notices, None, [], [], period, None)
-    if spacing is None:
-        raise ValueError(notices[0] + " 予測には同じ間隔で並んだ系列が必要です。")
+    if not options.trading_days and spacing is None:
+        hint = " 東証の日足なら、日付の扱いで「東証の取引日（日足）」を選んでください。" if isinstance(index, pd.DatetimeIndex) else ""
+        raise ValueError(notices[0] + " 予測には同じ間隔で並んだ系列が必要です。" + hint)
     if period == 1:
         raise ValueError("季節周期には「自動」または 2 以上の観測数を指定してください。")
 
@@ -198,7 +209,9 @@ def analyze_series(source, options):
     for step, model in forecast["selected"].items():
         for label, field in zip(future, ("forecast", "lower", "upper"), strict=True):
             future[label].append(float(forecast["forecasts"][model][field][-1, step - 1]))
-    next_rows = pd.DataFrame({"日時": forecast_dates(index, labels, spacing, horizon), **future})
+    if forecast_labels is None:
+        forecast_labels = forecast_dates(index, labels, spacing, horizon)
+    next_rows = pd.DataFrame({"日時": forecast_labels, **future})
     chart = pd.concat([chart, next_rows], ignore_index=True)
     return SeriesResult(options, chart, notices, forecast, scores, unavailable, period,
                         (str(labels[test_start]), str(labels[end - 1])), "保守" if conservative else "標準")
@@ -222,6 +235,7 @@ def write_series_report(path, source, digest, result):
     options, forecast = result.options, result.forecast
     meta = [["項目", "内容"], ["入力CSV", source.name], ["入力SHA-256", digest],
             ["日時列", options.time_column], ["対象", options.value_axis], ["移動平均の窓幅", options.average_window],
+            ["日付の扱い", "東証の取引日（日足）" if options.trading_days else "暦日・週次など"],
             ["季節周期（観測数）", result.season], ["実行", "詳細" if options.detailed else "Lite"]]
     if result.evaluation:
         meta += [["予測開始", result.chart["日時"].iat[-options.horizon]], ["予測終了", result.chart["日時"].iat[-1]],

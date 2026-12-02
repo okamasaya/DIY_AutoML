@@ -60,6 +60,29 @@ def test_gaps_allow_trend_and_block_a_calendar_forecast(tmp_path):
         analyze_series(source, SeriesOptions("日付", "件数", predict=True))
 
 
+def test_jpx_daily_forecast_distinguishes_holidays_and_missing_sessions(tmp_path):
+    pytest.importorskip("exchange_calendars")
+    days = pd.bdate_range("2026-08-03", "2026-12-30").difference(pd.DatetimeIndex([
+        "2026-08-11", "2026-09-21", "2026-09-22", "2026-09-23", "2026-10-12", "2026-11-03", "2026-11-23",
+    ]))
+    frame = pd.DataFrame({"Date": days, "Close": np.arange(len(days)) + 100})
+    source = tmp_path / "daily.csv"
+    frame.to_csv(source, index=False)
+    options = SeriesOptions("Date", "Close", predict=True, horizon=3, trading_days=True)
+    result = analyze_series(source, options)
+    assert result.chart["日時"].iloc[-3:].tolist() == ["2027-01-04", "2027-01-05", "2027-01-06"]
+    assert result.chart["前期"].iloc[1:len(days)].notna().all()
+
+    incomplete = frame[frame["Date"] != "2026-09-24"]
+    incomplete.to_csv(source, index=False)
+    with pytest.raises(ValueError, match=r"データがない東証の取引日.*2026-09-24"):
+        analyze_series(source, options)
+    closed_day = pd.DataFrame({"Date": [pd.Timestamp("2026-09-22")], "Close": [95]})
+    pd.concat([frame, closed_day]).sort_values("Date").to_csv(source, index=False)
+    with pytest.raises(ValueError, match=r"取引のない日にデータがあります.*2026-09-22"):
+        analyze_series(source, options)
+
+
 def test_unavailable_models_remain_visible_in_detail(tmp_path):
     source, _, _ = monthly_csv(tmp_path / "series.csv")
     output, result = run_series(source, tmp_path / "detail",

@@ -3,6 +3,10 @@ PySide6-Essentials==6.11.1
 shiboken6==6.11.1
 statsmodels==0.14.6
 patsy==1.0.3
+exchange-calendars==4.13.4
+korean-lunar-calendar==0.4.0
+pyluach==2.3.0
+toolz==1.2.0
 pyinstaller==6.22.3
 pyinstaller-hooks-contrib==2026.10
 altgraph==0.17.5
