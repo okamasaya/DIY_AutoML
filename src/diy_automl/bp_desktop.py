@@ -27,6 +27,7 @@ from .bp_profile import desktop_profile
 from .bp_reinforcement import COLUMNS, INPUT_HINT
 from .bp_series import run_series
 from .bp_series_panel import JAPANESE_FONTS, SeriesPanel
+from .bp_trading_days import is_jpx_daily_export
 
 
 def csv_source(path):
@@ -348,19 +349,31 @@ class BpWindow(QWidget):
 
         self.time_column = QComboBox()
         self.value_column = QComboBox()
+        self.calendar = QComboBox()
+        self.calendar.addItem("自動（暦日・週次など）", False)
+        self.calendar.addItem("東証の取引日（日足）", True)
         self.unit = QLineEdit()
         self.unit.setPlaceholderText("例  件")
         self.shared_series = QWidget()
-        shared = QHBoxLayout(self.shared_series)
+        shared = QVBoxLayout(self.shared_series)
         shared.setContentsMargins(0, 0, 0, 0)
+        columns_row = QHBoxLayout()
         for caption, widget in (("日時列", self.time_column), ("数値列", self.value_column), ("単位（任意）", self.unit)):
             field = text_label(caption)
             field.setBuddy(widget)
-            shared.addWidget(field)
-            shared.addWidget(widget, stretch=1)
+            columns_row.addWidget(field)
+            columns_row.addWidget(widget, stretch=1)
+        shared.addLayout(columns_row)
+        calendar_row = QHBoxLayout()
+        calendar_label = text_label("日付の扱い")
+        calendar_label.setBuddy(self.calendar)
+        calendar_row.addWidget(calendar_label)
+        calendar_row.addWidget(self.calendar, stretch=1)
+        shared.addLayout(calendar_row)
         self.time_column.currentIndexChanged.connect(self.series_inputs_changed)
         self.value_column.currentIndexChanged.connect(self.series_inputs_changed)
         self.unit.textChanged.connect(self.series_inputs_changed)
+        self.calendar.currentIndexChanged.connect(self.series_inputs_changed)
 
         self.detail_series = SeriesPanel(detailed=True)
         self.lite_series = SeriesPanel(detailed=False)
@@ -485,13 +498,17 @@ class BpWindow(QWidget):
     def series_inputs_changed(self, *, page=None):
         if self.job is None:
             for panel in (page,) if page is not None else self.series_panels:
+                panel.horizon.setSuffix(" 取引日先まで" if self.calendar.currentData() else " 期先まで")
                 panel.clear_result()
             self.update_controls()
 
     def set_series_columns(self, columns, time):
         value_names = {"value", "actual", "値", "実績", "売上", "件数"}
+        quoted_close = next((c for c in columns if c != time and c.strip().casefold() in {"close", "終値"}), None)
         value = next((c for c in columns if c != time and c.lower() in value_names),
                      next((c for c in columns if c != time), None))
+        if self.calendar.currentData() and quoted_close is not None:
+            value = quoted_close
         for field, selected in ((self.time_column, time), (self.value_column, value)):
             with QSignalBlocker(field):
                 field.clear()
@@ -594,7 +611,7 @@ class BpWindow(QWidget):
         return QMessageBox.question(self, "未保存の編集", "入力データの未保存の編集を破棄しますか？",
                                     buttons.Discard | buttons.Cancel, buttons.Cancel) == buttons.Discard
 
-    def activate_input(self, source, columns, rows, *, manual_time=None):
+    def activate_input(self, source, columns, rows, *, manual_time=None, trading_days=None):
         self.source = source
         self.active_columns = tuple(columns)
         self.detected_times = time_columns(columns, rows)
@@ -602,6 +619,10 @@ class BpWindow(QWidget):
         self.source_error.hide()
         self.clear_result()
         self.unit.clear()
+        if trading_days is None:
+            trading_days = is_jpx_daily_export(source, columns)
+        with QSignalBlocker(self.calendar):
+            self.calendar.setCurrentIndex(self.calendar.findData(trading_days))
         self.drop_area.caption.setText(source.name)
         self.drop_area.caption.setToolTip(str(source))
         with QSignalBlocker(self.target):
@@ -642,7 +663,8 @@ class BpWindow(QWidget):
             raise ValueError("元のファイルを残すため、別の名前の .csv ファイルを指定してください。")
         model = self.input_page.model
         model.save_copy(destination)
-        self.activate_input(destination, model.columns, model.rows, manual_time=self.input_page.date_column.currentData())
+        self.activate_input(destination, model.columns, model.rows, manual_time=self.input_page.date_column.currentData(),
+                            trading_days=self.calendar.currentData())
         self.input_page.notice.setText(f"{destination.name} を保存し、各タブの入力に切り替えました。\n"
                                        f"{self.input_page.notice.text()}")
 
@@ -651,7 +673,7 @@ class BpWindow(QWidget):
             return
         panel.clear_result()
         options = panel.options(self.time_column.currentData(), self.value_column.currentData(), self.unit.text().strip(),
-                                predict, standard_session=self.standard_session)
+                                predict, standard_session=self.standard_session, trading_days=self.calendar.currentData())
         self.series_job_panel = panel
         self.job = SeriesJob(self.source, self.output, options, self)
         self.job.progress.connect(panel.message)
