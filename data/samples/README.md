@@ -1,0 +1,26 @@
+# DIY AutoMLのデータ一覧
+
+BP版の練習や既存の検証を再現するときに使う入力データです。
+
+## 時系列予測
+
+- [月次需要CSV・欠損ありCSV・結果比較PDF](bp/)。同じ条件で手元の予測結果を直近値・季節ナイーブ・単純指数平滑と照合できます。
+
+## 分類と強化学習
+
+| サンプル | BP版で試せること |
+| --- | --- |
+| [Iris CSV](https://raw.githubusercontent.com/okamasaya/DIY_AutoML/main/data/reference/iris.csv) | アヤメの分類。正解列は `target`。 |
+| [Wine CSV](https://raw.githubusercontent.com/okamasaya/DIY_AutoML/main/data/reference/wine.csv) | ワインの分類。正解列は `target`。 |
+| [Breast Cancer Wisconsin CSV](https://raw.githubusercontent.com/okamasaya/DIY_AutoML/main/data/reference/breast_cancer.csv) | 診断データを題材にした分類。正解列は `target`。 |
+| [Seeds CSV](https://raw.githubusercontent.com/okamasaya/DIY_AutoML/main/data/reference/seeds.csv) | 小麦の品種分類。正解列は `target`。 |
+| [Raisin CSV](https://raw.githubusercontent.com/okamasaya/DIY_AutoML/main/data/reference/raisin.csv) | レーズンの品種分類。正解列は `target`。 |
+| [状態遷移の環境CSV](https://raw.githubusercontent.com/okamasaya/DIY_AutoML/main/data/reference/bp_transition_example.csv) | 状態・行動・次の状態・報酬を使う強化学習の例。 |
+
+[分類サンプルの出典と検証記録](../reference/README.md)に、SeedsとRaisinの取得元・変換・配布条件を載せています。
+
+## 外部データを使った検証
+
+- [株価の取得元と検証手順](../../experiments/stock_forecast/README.md)
+- [月次航空旅客数・センサーデータなどの検証と評価用CSV](../../docs/EXPERIMENT_FAILURES.md)
+- [AutoGluon・H2Oの公開サンプルの取得元と検証条件](../../docs/PUBLIC_AUTOML_SAMPLES.md)
