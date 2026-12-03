@@ -1,0 +1,77 @@
+\section{入力・出力と再実行の入口}
+\label{sec:repro}
+
+\subsection{利用する配布物とサンプル}
+
+\begin{table}[htbp]
+\centering\small
+\caption{本稿の操作例で使う配布物と入力。リンクから取得できる。}
+\label{tab:repro-inputs}
+\begin{tabularx}{\linewidth}{@{}p{43mm}Y@{}}
+\toprule
+目的 & 入手先と使い方 \\
+\midrule
+DS版を入手 & \href{https://pypi.org/project/uc-automail/0.4.1a3/}{PyPI 0.4.1a3}。Python 3.12以降。第\ref{sec:iris}節のコマンドで導入する。 \\
+BP版を入手 & \href{\repo/releases/tag/bp-v0.1.3}{BP 0.1.3のZIP}。欠損補完の開発版は\repolink{docs/BP_DESKTOP.md}{BP操作ガイド}の起動方法を使う。 \\
+分類 & \href{https://raw.githubusercontent.com/okamasaya/DIY_AutoML/main/data/reference/iris.csv}{iris.csv}。正解列は \texttt{target}。 \\
+数値時系列 & \href{https://raw.githubusercontent.com/okamasaya/DIY_AutoML/main/data/samples/bp/monthly-demand.csv}{完全な月次需要CSV}と\href{https://raw.githubusercontent.com/okamasaya/DIY_AutoML/main/data/samples/bp/monthly-demand-missing.csv}{欠損ありのCSV}。列は \texttt{Date}, \texttt{Actual}。 \\
+状態確率 & \repolink{docs/SERIES_FORECAST.md}{時系列ガイド}の設備状態データを \texttt{equipment.csv} として保存する。 \\
+拘束つき変位推定 & \repolink{docs/papers/DIY_AutoML_Physical_AI_20261129/reproduce_fit.py}{合成試験の再現スクリプト}。0.4.1a3を有効にして \texttt{python reproduce\_fit.py} で実行する。 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+設備状態の例は、\texttt{equipment.csv} と同じフォルダーで次をPythonから実行する。出力先には未使用のフォルダー名を指定する。
+
+\begin{small}
+\begin{verbatim}
+import uc_automail as uc_al
+
+run = uc_al.forecast_markov_csv(
+    "equipment.csv", "equipment-markov",
+    time_column="Date", state_column="State", frequency="D",
+    horizons=(1, 3),
+)
+print(run / "report.xlsx")
+\end{verbatim}
+\end{small}
+
+\subsection{出力から根拠をたどる}
+
+\begin{table}[htbp]
+\centering\small
+\caption{実行後に確認する出力の早見表。}
+\label{tab:repro-output}
+\begin{tabularx}{\linewidth}{@{}p{35mm}Y Y@{}}
+\toprule
+作業 & 最初に見る箇所 & 根拠を確かめる箇所 \\
+\midrule
+BP版の学習比較 & 速報、保存したExcelの結果とグラフ & 正解列、学習方法、探索の深さ、候補ごとの結果。 \\
+DS版の分類 & \texttt{SL\_CV\_Mean}, \texttt{SL\_Test} & \texttt{SL\_Test\_Intervals}、混同行列、\texttt{Progress}。 \\
+DS版の欠損補完 & \texttt{Gaps}, \texttt{Observations} & \texttt{prepared\_series.csv}。予測側の \texttt{Imputed\_Observations}。 \\
+DS版の数値予測 & \texttt{Selection}, \texttt{Scores} & \texttt{Forecasts}。複数期間の評価では期間別の件数・区間も確認する。 \\
+DS版のカテゴリ状態 & \texttt{Scores}, \texttt{Next\_Forecast} & \texttt{Transitions}, \texttt{Backtest}。 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+DS版の \texttt{manifest.json} には、実行条件、版、入力のハッシュなどがある。\texttt{arrays.npz} には、ワークフローごとに再計算に使う配列を保存する。共有する際は使用した入力、Excel、設定・配列を参照できる形にする。外部ライブラリとの照合は文献\cite{ag,h2o,progress,ag-series,three-series}の実験条件と再実行手順を参照する。ほかの操作ガイドと論文は\repopapers{}にある \cite{docs-index}。
+
+\section{旧稿の業務3例}
+
+表\ref{tab:business}は11月19日稿の行単位の保留評価である。比較した単純ルールは、ホテルでは予約から到着までの日数、カフェ券では利用習慣と状況、再購入では入力期間の購入回数を使う。ホテルのルールでは、取消111件のうち72件を検出し、決定木では34件を検出した。誤検知はそれぞれ123件、73件だった。目的に応じ、総合指標と実際の件数を併せて読む。表の区間は選定した固定モデルの指標に対して計算された \cite{old-paper,business}。
+
+\begin{table}[htbp]
+\centering\small
+\caption{旧稿の業務3例の保留成績。指標はmacro F1。}
+\label{tab:business}
+\begin{tabularx}{\linewidth}{@{}p{19mm}r Y r r l@{}}
+\toprule
+題材 & 保留 & 選定モデル & モデル & ルール & モデルの95\%区間 \\
+\midrule
+ホテル & 400 & 決定木 & 0.527 & 0.571 & \([0.477,\;0.576]\) \\
+カフェ券 & 400 & ロジスティック回帰 & 0.692 & 0.652 & \([0.647,\;0.739]\) \\
+再購入 & 349 & ランダムフォレスト & 0.624 & 0.613 & \([0.573,\;0.672]\) \\
+\bottomrule
+\end{tabularx}
+\end{table}

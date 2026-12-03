@@ -6,6 +6,8 @@ UC_AutoMaiLを使う手順、計算の根拠を確かめる資料、開発を再
 
 ## 使い方
 
+**サルでも使えるUC_AutoMaiL(Which Even Monkeys Can Use)** · [DS版](tutorials/ds.md) · [BP版](tutorials/bp.md)
+
 | やりたいこと | 参照先 |
 | --- | --- |
 | Windows・Macでアプリを使う | [BPデスクトップの導入・操作・Excel保存](BP_DESKTOP.md) · [練習用データと比較資料](https://github.com/okamasaya/DIY_AutoML/tree/main/data/samples) |
