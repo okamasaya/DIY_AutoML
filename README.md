@@ -4,36 +4,26 @@
 
 UC_AutoMaiL（旧DIY AutoML）は、機械学習モデルを比較し、評価値の不確かさを調べるPythonパッケージです。名前の `UC` は開発の出発点である不確かさ（Uncertainty）に由来します。配布名とCLIは `uc-automail` です。 [α版の試用手順](PyPI/TRIAL.md)
 
-旧クラウド環境の0.4.0a1ソースは未取得です。このリポジトリは元資料ZIPと引継ぎ仕様から新たに実装しました。初回再実装は **0.4.0a1.post1**、DL反復は **0.4.0a2**、UL部分抽出は **0.4.0a3**、SL設定探索は **0.4.0a4**、図付きExcelは **0.4.0a5**、評価値の誤差評価は **0.4.0a6**、DLバックエンド追加の準備は **0.4.0a7**、分類・状態推定・GCNを収めた配布試用版は **0.4.0a8** です。旧実装とのAPI・数値・manifest互換性は保証していません。schema番号2/3/4は引継ぎの用途区分を採用したもので、旧validatorとの互換を意味しません。過去の96 passedは今回の検証結果ではありません。
+## はじめに
 
-Python 3.12、数値特徴量・欠損なし・分類ラベル付きCSVが対象です。ULも外部診断のためtarget列が必要です。元資料は `originals/` に変更せず保存しています。
+- **Pythonで使う**。Python 3.12以降で、モデル比較、保存済み結果の評価、時系列予測を実行できます。 [PyPI版をIrisで試す](PyPI/TRIAL.md) · [開発版の時系列ガイド](docs/SERIES_FORECAST.md)
+- **アプリで使う**。BPデスクトップはWindows・Macで、CSVの点検、学習比較、時系列予測、Excelへの保存ができます。 [ダウンロードと操作手順](docs/BP_DESKTOP.md)
+- **計算の根拠や開発経緯を読む**。 [文書案内](docs/README.md) · [記事と投稿資料](docs/PUBLICATIONS.md) · [文書アーカイブ](docs/archive/README.md)
+- **α版の全体像を見る**。 [Letter・Full Paper・Tech. Note](docs/alpha/README.md) · [紹介ページのソースとプレビュー手順](site/README.md)
 
 Pythonパッケージの自作コードと配布用ファイルはMITライセンスです。同梱サンプルの出典・利用条件はデータごとの記録を参照してください。 [ライセンスと適用範囲](LICENSE) · [サンプルデータの出典と利用条件](data/reference/README.md)
 
-主目的は、MLの結果に誤差評価を含め、データ量・品質・学習の不安定さについて議論できる材料を残すことです。現状は固定モデルに条件付きのtest区間と一部の反復を実装しています。データ量に対する学習曲線、再学習・選定をやり直す変動、グループ/時間の評価は今後で、区間幅だけから量不足や品質不良を自動判定する機能ではありません。目的と優先順は `docs/UNCERTAINTY_DESIGN.md` に記録しています。
+## 開発の目的
 
-0.4.0a6の`uncertainty`は保存済みSL/DLの4指標とクラス別指標へbootstrap SE・percentile区間を付け、図付きExcelを別出力します。クラス件数固定/通常の2方式を選べます。元の学習結果は変更せず、学習・選定のやり直しや系統誤差まで評価した意味ではありません。使い方は[評価値の誤差評価](docs/METRIC_UNCERTAINTY_GUIDE.md)です。
-
-定量化した指標を用途に合うモデル選定へつなぎ、DS以外にも拾えた件数・見逃し・誤案内と限界を説明できる構成を目指します。費用・確率校正・閾値の最適化と、一般利用者への伝わり方の検証は未実施です。
+評価値とその不確かさを記録し、データの量・品質や学習の安定性を検討する材料を残します。分類では、数値特徴量とラベルを持つ欠損のないCSVを使い、教師なし学習の外部診断には `target` 列を指定します。保留評価では、通常の行分割に加えて、グループ単位や日付順の分割を選べます。 [評価設計](docs/UNCERTAINTY_DESIGN.md) · [データ点検と分割](docs/DATA_AUDIT.md)
 
 DS版で必要な機能を整え、BP版には日常の操作に必要な範囲を取り込みます。推定や誤差評価のような数学的な処理は既存ライブラリの実装と照合し、比較条件と結果を再現できる形で残します。 [実装範囲と数値検証の方針](docs/ROADMAP.md#実装範囲と数値検証の方針)
 
-学習前に `audit-data` で欠損・重複・クラス件数と評価条件を点検できます。`select` とBP画面では、顧客などのグループで分ける評価と、過去で学習して後の期間で評価する日付順の分割を選べます。 [点検と評価の手順](docs/DATA_AUDIT.md) · [ロードマップ](docs/ROADMAP.md)
-
-開発作業の再開・引継ぎは、[最新の状態と引継ぎ方針](docs/HANDOFF.md)を入口にしてください。
-
-## Full Paper
-
-2026年11月19日・技術論文の改訂稿。データ点検からDS・BP向け出力までの運用フロー、分類評価の実装と実験、再実行の手順をまとめました。 [PDF](docs/papers/DIY_AutoML_Full_Paper_20261119/DIY_AutoML_Full_Paper_20261119.pdf) · [TeXプロジェクト](docs/papers/DIY_AutoML_Full_Paper_20261119/README.md) · [復元用ZIP](docs/papers/DIY_AutoML_Full_Paper_20261119/DIY_AutoML_Full_Paper_20261119_TeX.zip)
-
-## 技術短報
-
-- 2026年11月9日・試読版。評価基盤の方法と、ホテル予約、カフェ券、再購入の3例を収録。 [試読版PDF](docs/letters/DIY_AutoML_Letter_20261109.pdf)
-- 2026年11月19日・改稿案。グループ分割、日付順評価、曜日・時間帯の多数決との比較を追加。 [改稿案PDF](docs/letters/DIY_AutoML_Letter_20261119_review.pdf)
+開発作業は[2026年12月3日の再開記録](docs/HANDOFF_20261203.md)からたどれます。再実装に使った原本は `originals/` に収録しています。 [初期の再実装と検証記録](docs/RESET_HANDOFF.md)
 
 ## セットアップ
 
-TestPyPIの公開版は **0.4.1a0** です。配布候補 **0.4.1a2** は、EKFの1ステップ処理と制御入力、複数ステップ先の時系列評価、予測区間の更新とモデル選定の許容差を収録しています。Pythonでは `import uc_automail as uc_al` で使えます。 [変更点と配布物](PyPI/candidates/0.4.1a2/RELEASE_NOTES.md) · [試用手順とノートブック](PyPI/TRIAL.md)
+PyPIに **0.4.1a2** を公開しています。EKFの1ステップ処理と制御入力、複数ステップ先の時系列評価、予測区間の更新とモデル選定の許容差を収録しています。Pythonでは `import uc_automail as uc_al` で使えます。 [変更点と配布物](PyPI/candidates/0.4.1a2/RELEASE_NOTES.md) · [試用手順とノートブック](PyPI/TRIAL.md)
 
 開発版ではニューラルネットワークの学習にTensorFlowまたはPyTorchを選べます。従来の既定はTensorFlowです。両方を同じ条件で実行する `compare-dl-backends` も用意しています。 [選び方と比較手順](docs/DL_BACKENDS.md)
 
@@ -239,3 +229,16 @@ Zenn用の紹介原稿は `articles/`、選定フロー図は `images/diy-automl
 初見で親しみやすい2テーマと、分析を深掘りする1テーマの検討内容は `docs/BUSINESS_SAMPLE_CANDIDATES.md` にあります。ホテル予約・飲食クーポン・再購入を扱います。
 
 その後、利用者の承認を受け、ホテル2,000行・カフェ券2,000行・再購入1,743顧客を既存SLでQuick & dirtyに実行しました。実測と一般的な見方の比較は `docs/BUSINESS_QUICK_RESULTS.md`、保存結果は `validation/business-quick-20261108/`、再実行は `experiments/business_quick_20261108/README.md` です。親記事に要約を追記し、ビジネス向けの実験解説下書きも追加しました。追加モデルや一般的なカテゴリ/欠損処理、画面アプリは追加していません。
+
+## 論文・開発ログ
+
+Zenn・DEV Community・Qiitaの原稿と、論文や再現資料をまとめています。 [記事と投稿資料](docs/PUBLICATIONS.md)
+
+### Full Paper
+
+2026年11月19日・技術論文の改訂稿。データ点検からDS・BP向け出力までの運用フロー、分類評価の実装と実験、再実行の手順をまとめました。 [PDF](docs/papers/DIY_AutoML_Full_Paper_20261119/DIY_AutoML_Full_Paper_20261119.pdf) · [TeXプロジェクト](docs/papers/DIY_AutoML_Full_Paper_20261119/README.md) · [復元用ZIP](docs/papers/DIY_AutoML_Full_Paper_20261119/DIY_AutoML_Full_Paper_20261119_TeX.zip)
+
+### 技術短報
+
+- 2026年11月9日・試読版。評価基盤の方法と、ホテル予約、カフェ券、再購入の3例を収録。 [試読版PDF](docs/letters/DIY_AutoML_Letter_20261109.pdf)
+- 2026年11月19日・改稿案。グループ分割、日付順評価、曜日・時間帯の多数決との比較を追加。 [改稿案PDF](docs/letters/DIY_AutoML_Letter_20261119_review.pdf)

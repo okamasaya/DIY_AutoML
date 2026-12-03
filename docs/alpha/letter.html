@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UC_AutoMaiL α版 Letter</title>
+  <link rel="stylesheet" href="print.css">
+</head>
+<body>
+<main>
+<article class="sheet">
+  <header class="eyebrow">UC_AutoMaiL ｜ Letter <span>α版最終記録 · 2026年12月3日</span></header>
+  <h1>モデルの成績から判断の根拠まで</h1>
+  <p class="lead">DIY_AutoMLとして始めた開発を、UC_AutoMaiLのα版として振り返ります。</p>
+
+  <h2>何を作ったか</h2>
+  <p>機械学習の比較では、最終スコアを見たあとに、どのデータを使い、どの条件で候補を選び、どんな間違いが残ったかを見返したくなります。UC_AutoMaiLでは、入力の点検からモデルの比較、保留データでの評価までをつなぎ、設定・途中の結果・最終結果を手元に残せるようにしました。</p>
+
+  <h2>数字の読み方が変わった事例</h2>
+  <p>AirPassengersの過去データで3か月先を予測した例では、選定したモデルのRMSEは16.88千人で、直近値を使う基準の80.17千人を下回りました。同じ評価で、公称95%の予測区間に入った実測は39件中9件でした。代表値の誤差と、値が入りそうな範囲の当たり方を両方見ると、実務で何を追加確認すべきかが分かります。</p>
+  <div class="note">
+    <p><strong>この例の読みどころ</strong>。範囲から外れた方向は時期によって違いました。どの期間で何件が上側・下側に外れたかを残すと、全期間の平均からは見えにくい傾向を調べ直せます。</p>
+  </div>
+
+  <h2>二つの使い方</h2>
+  <table>
+    <thead><tr><th>入口</th><th>できること</th></tr></thead>
+    <tbody>
+      <tr><td><strong>DS版</strong><br>Python・CLI</td><td>モデルや分割の条件を指定し、予測や実行条件を保存して再分析する。公開版はPyPIの <code>uc-automail</code> 0.4.1a2。</td></tr>
+      <tr><td><strong>BP版</strong><br>Windows・Mac</td><td>CSVを読み込み、画面で比較・予測し、グラフや評価結果をExcelで確認する。配布ZIPはBP 0.1.3。</td></tr>
+    </tbody>
+  </table>
+  <p>今回のソースの区切りには、DS・BPの欠損補完とDSのマルコフ連鎖も含めました。これらを試す場合は、2026年12月3日の開発版ソースを使います。</p>
+
+  <h2>もう少し詳しく読む</h2>
+  <p>使い方と結果の読み方はFull Paperに、計算条件や失敗事例の再現はTech. Noteにまとめています。</p>
+  <p class="sources"><a href="https://github.com/okamasaya/DIY_AutoML/tree/a32c0a6be0bf6a862dea51f5fc00b69f05bd30eb">基準ソース a32c0a6</a> · <a href="https://github.com/okamasaya/DIY_AutoML/blob/a32c0a6be0bf6a862dea51f5fc00b69f05bd30eb/docs/EXPERIMENT_FAILURES.md">AirPassengersの評価条件と元データ</a></p>
+
+  <footer class="foot"><span>UC_AutoMaiL · α版最終記録</span><span>Letter</span></footer>
+</article>
+</main>
+</body>
+</html>

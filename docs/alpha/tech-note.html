@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UC_AutoMaiL α版 Tech. Note</title>
+  <link rel="stylesheet" href="print.css">
+</head>
+<body>
+<main>
+<article class="sheet">
+  <header class="eyebrow">UC_AutoMaiL ｜ Tech. Note <span>α版最終記録 · 2026年12月3日</span></header>
+  <h1>評価設計・実装照合と<br>採用判断が変わった事例</h1>
+  <p class="lead">開発者・研究者向け技術ノート</p>
+  <p>分類の旧Full Paper、時系列と軌跡推定の論文、実験の失敗集を、α版の評価処理に沿って整理した。比較対象、予測時点で利用できた情報、評価対象の件数、指標や区間の意味を記録し、モデルを採用できる条件を確かめる。</p>
+
+  <h2>基準スナップショット</h2>
+  <table>
+    <thead><tr><th>対象</th><th>参照する版と結果</th></tr></thead>
+    <tbody>
+      <tr><td>統合ソース</td><td>Gitコミット <code>a32c0a6</code>。時系列の欠損処理をDS・BPに、観測カテゴリのマルコフ連鎖をDSに統合した。</td></tr>
+      <tr><td>配布物</td><td>Pythonパッケージ0.4.1a2と、Windows・Mac向けBP 0.1.3。以降の開発版の機能は、ソースを指定して検証する。</td></tr>
+      <tr><td>先行の研究実験</td><td>分類、予測、状態推定の各事例を、元のデータ・分割・実装・参照値で記述する。条件や単位が異なる結果は事例ごとに解釈する。</td></tr>
+    </tbody>
+  </table>
+
+  <h2>実装と評価の記録</h2>
+  <p>DS版の計算を共通処理とし、BPが用途に必要な操作を取り込む。推定や誤差評価を照合するときは、入力・前処理・指標・設定をそろえ、参照実装の版、比較値、差の説明を保存する。検証に使う追加ライブラリは開発環境で扱う。</p>
+  <p>レポートのExcelには人が確認する表を、NPZには評価に使った配列を、manifestには入力・設定・実行環境・成果物のハッシュを記録する。<code>validate</code>で再計算できるスキーマは、元の表と保存配列も照合する。</p>
+  <p class="sources"><a href="https://github.com/okamasaya/DIY_AutoML/pull/32">α版の統合記録</a> · <a href="https://github.com/okamasaya/DIY_AutoML/blob/a32c0a6be0bf6a862dea51f5fc00b69f05bd30eb/docs/ROADMAP.md#実装範囲と数値検証の方針">数値検証の方針</a></p>
+
+  <h3>本文の構成</h3>
+  <p>分類と数値の時系列評価（2頁）、欠損補完と状態の確率（3頁）、基準・区間の判断が変わった例（4頁）、参照と観測時刻に関する失敗・再現手順（5頁）。</p>
+  <footer class="foot"><span>UC_AutoMaiL ｜ Tech. Note</span><span>1 / 5</span></footer>
+</article>
+
+<article class="sheet">
+  <header class="eyebrow">評価方法 ｜ 分類と数値時系列 <span>Tech. Note</span></header>
+  <h2>何を固定して比較するか</h2>
+  <h3>分類の分割、指標、区間</h3>
+  <p>分類では候補間で学習側の分割を共通にし、スケーラーは各学習部分から推定する。選定後は保持した保留行で評価する。行単位の層化、対象単位のグループ、日付順の分割のうち、予測時の使い方に合う単位を選び、保留行の識別子を残す。</p>
+  <p>各クラス <var>c</var> について、真陽性を <var>TP</var><sub>c</sub>、偽陽性を <var>FP</var><sub>c</sub>、偽陰性を <var>FN</var><sub>c</sub> とすると、クラス数 <var>K</var> のmacro F1は次式で表す。</p>
+  <p class="equation">macro F1 = (1 / <var>K</var>) ∑<sub>c</sub> 2<var>TP</var><sub>c</sub> / (2<var>TP</var><sub>c</sub> + <var>FP</var><sub>c</sub> + <var>FN</var><sub>c</sub>)</p>
+  <p>分母が0の項は0とする。固定モデルの標本変動は、保留の正解と予測を対にして再標本化する。グループ評価で算出する区間は対象単位で抽出し、同じ行で方法間の差を調べるときは双方に同じ抽出を使う。この区間が表すのは保存されたモデルと評価条件における変動である。</p>
+  <p class="sources"><a href="https://github.com/okamasaya/DIY_AutoML/tree/a32c0a6be0bf6a862dea51f5fc00b69f05bd30eb/docs/papers/DIY_AutoML_Full_Paper_20261119">分類の定義と実験</a> · <a href="https://github.com/okamasaya/DIY_AutoML/blob/a32c0a6be0bf6a862dea51f5fc00b69f05bd30eb/docs/METRIC_UNCERTAINTY_GUIDE.md">固定モデルの指標区間</a></p>
+
+  <h3>数値時系列の予測先と区間</h3>
+  <p>学習、モデル選定、区間校正、保留評価を時間順に分け、同じ予測先では候補に同じ起点を使う。起点 <var>t</var> で予測した <var>h</var> 期先の値を ŷ<sub>t+h|t</sub>、実測を <var>y</var><sub>t+h</sub> とする。</p>
+  <p class="equation">誤差 <var>e</var><sub>t,h</sub> = <var>y</var><sub>t+h</sub> − ŷ<sub>t+h|t</sub><br>
+  RMSE<sub>h</sub> = √(∑<sub>t</sub> <var>e</var><sub>t,h</sub><sup>2</sup> / <var>n</var><sub>h</sub>)<br>
+  被覆<sub>h</sub> = 区間に入った観測数 / <var>n</var><sub>h</sub></p>
+  <p>経験的な区間は、校正時までに観測が確定した予測誤差を使う。保留では上下の区間外件数、幅、評価数も出力する。起点が重なる場合の被覆は、評価行における記述値として扱う。</p>
+  <p class="sources"><a href="https://github.com/okamasaya/DIY_AutoML/blob/a32c0a6be0bf6a862dea51f5fc00b69f05bd30eb/docs/SERIES_FORECAST.md">校正、起点、予測先の定義</a></p>
+  <footer class="foot"><span>UC_AutoMaiL ｜ Tech. Note</span><span>2 / 5</span></footer>
+</article>
+
+<article class="sheet">
+  <header class="eyebrow">評価方法 ｜ 欠損と状態 <span>Tech. Note</span></header>
+  <h2>観測予定に合わせてから計算する</h2>
+  <h3>欠損区間と補完の利用時刻</h3>
+  <p>固定頻度、取引日カレンダー、明示的な観測枠のいずれかで予定を定義する。予定にあって行がない枠と、行があって値が空欄の枠は別々に記録する。線形・PCHIP・回帰による補完を、実測を意図的に隠す起点で比較できる。</p>
+  <p>補完結果を予測に引き継ぐ場合、欠損直後の実測が入った時点で利用できる情報から補完を再計算する。モデル選定、予測区間の校正、保留評価では、必要な経路に実測があることを確認する。補完値の出所と採点対象の実測を表に残す。</p>
+  <p class="sources"><a href="https://github.com/okamasaya/DIY_AutoML/blob/a32c0a6be0bf6a862dea51f5fc00b69f05bd30eb/docs/SERIES_FORECAST.md#ds版で欠損を補完する">DS版の補完手順と再実行</a></p>
+
+  <h3>マルコフ連鎖の遷移と保留評価</h3>
+  <p>連続する観測枠の両方で状態が実測された組を数える。状態 <var>i</var> から <var>j</var> の遷移を <var>N</var><sub>ij</sub> とすると、行の合計で割って遷移確率 <var>P</var><sub>ij</sub> を求める。状態 <var>i</var> からの観測遷移が0件の行には、現状維持の確率1を置き、その扱いを出力に記録する。</p>
+  <p class="equation"><var>P</var><sub>ij</sub> = <var>N</var><sub>ij</sub> / ∑<sub>j</sub> <var>N</var><sub>ij</sub>　　<var>h</var> 期先の状態分布 = <var>e</var><sub>i</sub><var>P</var><sup>h</sup></p>
+  <p>保留区間では学習側の遷移確率を固定する。起点と対象に実測があり、起点の状態が学習側に現れた組で現状維持と比較する。対象の状態が学習側に現れていないときは実測状態の予測確率を0として、件数を記録する。最終予測は履歴全体で推定し直す。</p>
+  <p>多クラスBrierスコアは予測確率と実測の指示値の二乗差を全状態で合計する。0から2の範囲で小さい方が良く、保留の件数と一緒に読む。</p>
+  <p class="equation">BS = ∑<sub>k</sub> (<var>p</var><sub>k</sub> − 1{<var>y</var> = <var>k</var>})<sup>2</sup></p>
+  <div class="note"><p>現時点では独立した件数計算と合成CSVで照合済み。次は、欠測のない同一観測列でQuantEconの最尤推定と照合し、少数観測における確率の幅はPyMCで調べる。</p></div>
+  <p class="sources"><a href="https://github.com/okamasaya/DIY_AutoML/blob/a32c0a6be0bf6a862dea51f5fc00b69f05bd30eb/src/diy_automl/series_markov.py">遷移、評価、予測の実装</a> · <a href="https://quanteconpy.readthedocs.io/en/latest/markov/estimate.html">QuantEconの推定</a> · <a href="https://www.pymc.io/projects/docs/en/stable/api/distributions/generated/pymc.Dirichlet.html">PyMCのDirichlet分布</a></p>
+  <footer class="foot"><span>UC_AutoMaiL ｜ Tech. Note</span><span>3 / 5</span></footer>
+</article>
+
+<article class="sheet">
+  <header class="eyebrow">失敗事例 ｜ 採用・校正の判断 <span>Tech. Note</span></header>
+  <h2>基準に負けた条件と区間が外れた条件</h2>
+  <h3>分類で単純なルールを上回れなかった</h3>
+  <p>Bike Sharingの後続期間582行で、選定したランダムフォレストのmacro F1は0.638、学習期間の曜日・時間帯の多数決は0.656だった。通常の見逃しは29対37、誤検知は143対115だった。用途に影響する誤りの種類で採否が変わり得るため、単純な基準と混同行列を併記する。多数決は最初の評価後に追加した探索的な対照で、票は学習側だけで集計した。</p>
+  <p class="sources"><a href="https://github.com/okamasaya/DIY_AutoML/blob/a32c0a6be0bf6a862dea51f5fc00b69f05bd30eb/docs/papers/DIY_AutoML_Full_Paper_20261119/sections/experiments.tex">分割条件と混同行列の内訳</a></p>
+
+  <h3>点予測の誤差が下がっても、区間は実測を外した</h3>
+  <p>AirPassengersの3か月先、3保留期間で、選定モデルのRMSEは16.88千人、直近値の基準は80.17千人だった。固定校正の公称95%の区間に入ったのは9/39件。最初の期間は13件が上側、次の期間は12件が下側に外れた。</p>
+  <table>
+    <caption>AirPassengersの3か月先。各保留期間の分母は13起点。</caption>
+    <thead><tr><th>保留期間</th><th class="num">下側</th><th class="num">区間内</th><th class="num">上側</th><th class="num">校正起点</th></tr></thead>
+    <tbody>
+      <tr><td>1955～1956年</td><td class="num">0</td><td class="num">0</td><td class="num">13</td><td class="num">7</td></tr>
+      <tr><td>1957～1958年</td><td class="num">12</td><td class="num">1</td><td class="num">0</td><td class="num">13</td></tr>
+      <tr><td>1959～1960年</td><td class="num">1</td><td class="num">8</td><td class="num">4</td><td class="num">19</td></tr>
+    </tbody>
+  </table>
+  <p>同じ保留で絶対対数残差から区間を試算すると、被覆は34/39件、平均幅は36.12千人から72.62千人に変わった。この差は感度確認として保存し、方式を選ぶ場合は設定を固定した上で別期間を使う。</p>
+
+  <h3>区間の更新で、家電消費電力量の区間スコアが悪化した</h3>
+  <p>点予測とモデル選定を共通にした比較で、区間を更新すると95%区間スコアは477.51 Whから625.08 Whへ悪化した。平均幅は309.51 Whから373.84 Whに広がり、上側超過は230件から362件に増えた。採否には被覆と幅に加え、外れた方向と距離も使う。</p>
+  <p class="sources"><a href="https://github.com/okamasaya/DIY_AutoML/blob/a32c0a6be0bf6a862dea51f5fc00b69f05bd30eb/docs/EXPERIMENT_FAILURES.md">元の評価行・条件</a> · <a href="https://github.com/okamasaya/DIY_AutoML/blob/a32c0a6be0bf6a862dea51f5fc00b69f05bd30eb/experiments/horizon_wheel_regression/ARTICLE_DRAFT.md">区間スコアの比較</a></p>
+  <footer class="foot"><span>UC_AutoMaiL ｜ Tech. Note</span><span>4 / 5</span></footer>
+</article>
+
+<article class="sheet">
+  <header class="eyebrow">失敗事例 ｜ 観測時刻と再現条件 <span>Tech. Note</span></header>
+  <h2>参照や観測の条件で結論が変わる</h2>
+  <h3>遅れて届いた観測を現在値として使った</h3>
+  <p>Deep Discovererの公開航跡の上昇区間に5秒の遅延を加えた100時点を再生した。遅着を欠測として扱う条件と到着時の値として使う条件で、3次元位置RMSEは8.41 mから4.10 mへ低下した。深度RMSEは0.78 mから2.17 mに増え、位置の公称95%楕円体の被覆は73/100から10/100へ下がった。</p>
+  <p>遅れて得た観測を使う実装は、測定時刻と利用時刻を記録して比較する。3次元の集約値と、用途に関係する軸別誤差・区間被覆を評価した上で採否を判断する。</p>
+  <p class="sources"><a href="https://github.com/okamasaya/DIY_AutoML/tree/a32c0a6be0bf6a862dea51f5fc00b69f05bd30eb/experiments/deep_discoverer">観測時刻・軸別誤差と再生条件</a></p>
+
+  <h3>参照データの対応を確定できなかった</h3>
+  <p>初代はやぶさの降下記録では、論文にある終了時刻の中心距離と、公開SPK・LIDAR CDRから計算した距離が一致しなかった。時刻と製品の対応を確かめながら分析を前半36分に限定した。参照データの時計・座標・処理の由来と、比較に使った区間を記録する。</p>
+  <p class="sources"><a href="https://github.com/okamasaya/DIY_AutoML/tree/a32c0a6be0bf6a862dea51f5fc00b69f05bd30eb/experiments/hayabusa_itokawa">参照データと比較条件</a> · <a href="https://github.com/okamasaya/DIY_AutoML/tree/a32c0a6be0bf6a862dea51f5fc00b69f05bd30eb/docs/papers/DIY_AutoML_Evaluation_Synthesis_20261129">軌跡推定と時系列の旧論文</a></p>
+
+  <h2>再実行の入口</h2>
+  <table>
+    <thead><tr><th>照合する対象</th><th>使用する資料</th></tr></thead>
+    <tbody>
+      <tr><td>基準モデルの同条件での照合</td><td><a href="https://github.com/okamasaya/DIY_AutoML/tree/a32c0a6be0bf6a862dea51f5fc00b69f05bd30eb/experiments/series_horizons_crosscheck">AutoGluonとの比較</a>。直近値と季節ナイーブの同じ起点・予測先の点予測456件が一致した。</td></tr>
+      <tr><td>予測区間や遅着処理の失敗</td><td><a href="https://github.com/okamasaya/DIY_AutoML/blob/a32c0a6be0bf6a862dea51f5fc00b69f05bd30eb/docs/EXPERIMENT_FAILURES.md#再生成する">失敗集の手順</a>。入力、比較条件、評価行、ハッシュと再生ルールを確認する。</td></tr>
+      <tr><td>統合後の欠損・状態予測</td><td><a href="https://github.com/okamasaya/DIY_AutoML/blob/a32c0a6be0bf6a862dea51f5fc00b69f05bd30eb/docs/SERIES_FORECAST.md">共通のCSVと実行例</a>。Excelの件数・スコアを保存配列と照合する。</td></tr>
+    </tbody>
+  </table>
+  <figure class="analysis-figure wide-figure">
+    <img src="../../images/diy-automl/adaptive-interval-comparison.png" alt="区間の更新でAirPassengersの区間スコアは下がり、家電消費電力量の区間スコアは上がった">
+    <figcaption>4頁で扱った区間更新の比較。左は固定方式を100とした区間スコア（小さいほど良い）。右は保留データでの被覆。AirPassengersの図は複数の予測先を含む156評価行を使っている。</figcaption>
+  </figure>
+  <footer class="foot"><span>UC_AutoMaiL ｜ Tech. Note</span><span>5 / 5</span></footer>
+</article>
+</main>
+</body>
+</html>

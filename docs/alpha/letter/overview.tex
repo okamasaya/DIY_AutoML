@@ -1,0 +1,96 @@
+% !TeX program = xelatex
+\documentclass[aps,prl,reprint,a4paper]{revtex4-2}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\usepackage{amsmath}
+\usepackage{capt-of}
+\usepackage{hyperref}
+
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{}
+\IfFontExistsTF{Harano Aji Mincho}{%
+  \setCJKmainfont{Harano Aji Mincho}
+}{%
+  \IfFontExistsTF{Yu Mincho}{%
+    \setCJKmainfont[AutoFakeBold=2]{Yu Mincho}
+  }{%
+    \setCJKmainfont[AutoFakeBold=2]{Noto Serif CJK JP}
+  }%
+}
+\hypersetup{
+  hidelinks,
+  pdftitle={モデル比較と時系列予測における評価根拠の記録},
+  pdfauthor={DIY AutoML Project},
+  pdfsubject={UC AutoMaiL alpha release letter},
+}
+\renewcommand{\abstractname}{要旨}
+\renewcommand{\tablename}{表}
+
+\begin{document}
+
+\title{モデル比較と時系列予測における評価根拠の記録}
+\author{DIY\_AutoML プロジェクト}
+\noaffiliation
+\date{2026年12月3日}
+
+\begin{abstract}
+UC\_AutoMaiLの$\alpha$版では、入力データの点検、モデル選定、保留評価を通じて、設定と途中結果を保存する仕組みを整えた。
+月別航空旅客数の3か月先予測を同一の39起点で評価したところ、選定モデルのRMSEは16.88千人、直近値基準は80.17千人だった。
+選定モデルの公称95\%予測区間に入った実測は9件であり、区間を外れた方向は保留期間ごとに異なった。
+この事例を通じて、点予測の誤差と予測区間の被覆・幅を併記し、判断の根拠を再確認できる共通手順を示す。
+\end{abstract}
+
+\maketitle
+
+\textbf{目的.}\enspace
+機械学習の結果を使うには、候補を選んだ成績と、選定後のモデルを評価した成績を追跡できることが重要である。
+UC\_AutoMaiLでは、データ点検、候補比較、保留評価をつなぎ、入力条件、候補ごとの結果、採用後の予測を保存する \cite{source}。
+分類では評価件数と誤分類の内訳、時系列では予測先ごとの誤差と予測区間を記録する。
+
+\textbf{評価方法.}\enspace
+月別航空旅客数（AirPassengers）\cite{air} の1955年から1960年までを、連続する24か月ずつの3保留期間に分けた。
+各期間の13起点から3か月先を予測し、モデル選定と区間校正には保留より前の観測を用いた。
+対数変換を用い、採点時に予測と区間を元の単位へ戻した。
+起点を \(t\)、3か月先の実測を \(y_{t+3}\)、予測値を \(\hat{y}_{t+3\mid t}\) とする。
+点予測の誤差を同じ39起点で集計した。
+\begin{equation}
+  \mathrm{RMSE} =
+  \sqrt{\frac{1}{39}\sum_t
+    \left(y_{t+3}-\hat{y}_{t+3\mid t}\right)^2}.
+\end{equation}
+区間については、下限未満、区間内、上限超過を数えた \cite{evidence}。
+
+\textbf{結果.}\enspace
+選定モデルのRMSEは16.88千人、直近値基準は80.17千人だった。
+区間内の実測は9/39件だった。表\ref{tab:coverage}では、最初の期間はすべて上側、次の期間は13件中12件が下側に外れた。
+同じ点予測で、絶対対数残差を使って区間を作る感度試算では、被覆は34/39件、平均区間幅は36.12千人から72.62千人となった \cite{evidence}。
+校正方法を選ぶ際は、規則を固定したあとに別の保留期間でも被覆と幅を評価する。
+
+\medskip
+\noindent\begin{minipage}{\columnwidth}
+\captionof{table}{AirPassengersの3か月先。公称95\%予測区間の内外を各期間13起点で集計。}
+\label{tab:coverage}
+\begin{ruledtabular}
+\begin{tabular}{lrrr}
+保留期間 & 下側 & 区間内 & 上側 \\
+\hline
+1955--1956年 & 0 & 0 & 13 \\
+1957--1958年 & 12 & 1 & 0 \\
+1959--1960年 & 1 & 8 & 4 \\
+計 & 13 & 9 & 17 \\
+\end{tabular}
+\end{ruledtabular}
+\end{minipage}\par\medskip
+
+\textbf{利用と再現.}\enspace
+DS版はPython APIとCLIで条件を指定し、評価表・配列・実行条件を保存する。
+BP版ではWindowsまたはMacの画面からCSVを読み込み、学習比較と予測を実行し、結果をExcelで確認できる。
+\mbox{配布版}はDS版0.4.1a2とBP版0.1.3である \cite{ds,bp}。
+本稿の基準ソースには、DS・BPの欠損補完とDSのマルコフ連鎖による状態予測を含む \cite{source}。
+
+\textbf{結論.}\enspace
+点予測の誤差に加え、評価の分母、区間の幅、上下別の外れ方を残すことで、予測の利用条件と次に確認する項目を特定できる。
+事例の評価行、比較基準、出力の再生成手順を公開資料に記録した \cite{evidence}。
+
+\bibliography{references}
+
+\end{document}
