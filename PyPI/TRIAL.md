@@ -1,10 +1,17 @@
 # UC_AutoMaiL α版の試用手順
 
-PyPI公開に先立ち、現在の機能を同じパッケージから試す版です。分類、時系列の状態推定、グラフ分類をCPUで実行できます。ストレージとニューラルネットワークは既存の `storage`、`dl` 追加依存で導入します。
+本番PyPIに公開した `uc-automail` 0.4.1a2では、分類、時系列の状態推定・複数期先の評価、グラフ分類をCPUで試せます。Python 3.12以降の仮想環境で導入します。
+
+```sh
+python -m pip install "uc-automail==0.4.1a2"
+python -m uc_automail --version
+```
+
+Irisの点検から図付きExcelを確認するまでの流れは公開版のガイドにあります。 [Irisで試す](../docs/qiita/uc-automail-pypi-041a2-iris-excel.md) · [配布版の変更点](candidates/0.4.1a2/RELEASE_NOTES.md)
 
 ## TestPyPIから試す
 
-公開済みの `0.4.1a0` を試す手順です。Python 3.12以降の仮想環境を有効にし、空の作業フォルダーで実行します。UC_AutoMaiLのwheelはTestPyPIから取得し、インストール時の依存はPyPIから解決します。 [TestPyPIでの依存パッケージの扱い](https://packaging.python.org/en/latest/guides/using-testpypi/#using-testpypi-with-pip)
+TestPyPIの `0.4.1a0` を使った当時の試用手順です。Python 3.12以降の仮想環境を有効にし、空の作業フォルダーで実行します。UC_AutoMaiLのwheelはTestPyPIから取得し、インストール時の依存はPyPIから解決します。 [TestPyPIでの依存パッケージの扱い](https://packaging.python.org/en/latest/guides/using-testpypi/#using-testpypi-with-pip)
 
 ```sh
 python -m pip --isolated download --index-url https://test.pypi.org/simple/ --no-deps --only-binary=:all: uc-automail==0.4.1a0
@@ -17,7 +24,7 @@ python -c "import uc_automail as uc_al; print(uc_al.__version__)"
 
 ## Windowsで試す
 
-リポジトリのルートから、Python 3.12以降を使ってPowerShellで実行します。配布候補の `0.4.1a2` ではIrisの比較に加え、複数ステップ先の予測区間とモデル選定の許容差を試せます。 [変更点とwheel](candidates/0.4.1a2/RELEASE_NOTES.md)
+リポジトリに保存した `0.4.1a2` のwheelで試用結果を再現します。ルートから、Python 3.12以降を使ってPowerShellで実行します。Irisの比較に加え、複数ステップ先の予測区間とモデル選定の許容差を確認できます。 [変更点とwheel](candidates/0.4.1a2/RELEASE_NOTES.md)
 
 ```powershell
 $wheel = 'PyPI/candidates/0.4.1a2/uc_automail-0.4.1a2-py3-none-any.whl'

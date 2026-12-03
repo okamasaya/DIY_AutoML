@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="UC_AutoMaiLは、機械学習と時系列予測を比較し、評価の途中経過と結果を残すツールです。PythonのDS版とWindows・Mac向けのBP版を紹介します。">
+  <meta name="theme-color" content="#102630">
+  <title>UC_AutoMaiL | モデル比較と時系列予測</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="site.js" defer></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">本文へ移動</a>
+  <header class="site-header">
+    <nav class="wrap nav" aria-label="主要ナビゲーション">
+      <a class="wordmark" href="index.html" aria-label="UC AutoMaiL ホーム">UC<span>_</span>AutoMaiL</a>
+      <div class="nav-links">
+        <a href="#start">使い始める</a>
+        <a href="#samples">サンプル</a>
+        <a href="#papers">資料</a>
+        <a class="nav-source" href="https://github.com/okamasaya/DIY_AutoML">GitHub</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="overline">UC_AutoMaiL · α版</p>
+          <h1 id="hero-title">モデルを比較し、<br>評価の根拠を残す</h1>
+          <p>分類モデルや時系列予測を比べ、選定の途中経過と保留データでの結果を残すAutoMLツールです。Pythonで条件を指定するDS版と、CSVからExcelまで画面で操作するBP版があります。</p>
+          <div class="actions">
+            <a class="button button-bright" href="#start">DS版・BP版を試す</a>
+            <a class="button button-outline" href="#papers">α版の資料を読む</a>
+          </div>
+        </div>
+
+        <figure class="evidence">
+          <figcaption>
+            <p class="evidence-label">評価の実例</p>
+            <h2>AirPassengersの3か月先</h2>
+            <p>3つの保留期間で、同じ39起点を評価</p>
+          </figcaption>
+          <div class="chart" aria-label="点予測のRMSE。直近値80.17千人、選定モデル16.88千人">
+            <p class="chart-title">点予測のRMSE <span>千人</span></p>
+            <div class="bar-row">
+              <span>直近値</span><span class="bar-track" aria-hidden="true"><span class="bar baseline"></span></span><strong>80.17</strong>
+            </div>
+            <div class="bar-row">
+              <span>選定モデル</span><span class="bar-track" aria-hidden="true"><span class="bar chosen"></span></span><strong>16.88</strong>
+            </div>
+          </div>
+          <div class="coverage">
+            <div><p class="chart-title">公称95%の予測区間に入った実測</p><p>時期によって外れた方向も変わりました。</p></div>
+            <p class="coverage-value"><strong>9</strong><span> / 39 件</span></p>
+          </div>
+          <a class="evidence-source" href="https://github.com/okamasaya/DIY_AutoML/blob/a32c0a6be0bf6a862dea51f5fc00b69f05bd30eb/docs/EXPERIMENT_FAILURES.md">評価条件と結果を見る</a>
+        </figure>
+      </div>
+    </section>
+
+    <section id="start" class="section wrap" aria-labelledby="start-title">
+      <h2 id="start-title">使い始める</h2>
+      <div class="edition-grid">
+        <article class="edition">
+          <p class="edition-platform">Python 3.12以降</p>
+          <h3>DS版</h3>
+          <p>Python APIやCLIで、入力・分割・モデル候補・予測先を指定します。Excel、保存配列、実行条件を使って再分析できます。</p>
+          <div class="command"><code id="install-command">python -m pip install "uc-automail==0.4.1a2"</code><button type="button" id="copy-command" hidden>コピー</button></div>
+          <p class="copy-status" id="copy-status" aria-live="polite" hidden></p>
+          <div class="card-links"><a href="https://pypi.org/project/uc-automail/0.4.1a2/">PyPI 0.4.1a2</a><a href="https://github.com/okamasaya/DIY_AutoML/blob/a32c0a6be0bf6a862dea51f5fc00b69f05bd30eb/docs/qiita/uc-automail-pypi-041a2-iris-excel.md">Pythonの試用手順</a></div>
+        </article>
+        <article class="edition">
+          <p class="edition-platform">Windows x64 · Mac（Apple Silicon・Intel）</p>
+          <h3>BP版</h3>
+          <p>デスクトップでCSVを読み込み、学習比較と時系列予測を実行できます。グラフと評価結果はExcelに保存できます。</p>
+          <a class="button button-dark" href="https://github.com/okamasaya/DIY_AutoML/releases/tag/bp-v0.1.3">BP 0.1.3をダウンロード</a>
+          <div class="card-links"><a href="https://github.com/okamasaya/DIY_AutoML/blob/a32c0a6be0bf6a862dea51f5fc00b69f05bd30eb/docs/BP_DESKTOP.md">起動と操作ガイド</a></div>
+        </article>
+      </div>
+      <aside class="snapshot" aria-labelledby="snapshot-title">
+        <h3 id="snapshot-title">開発版で試せる機能</h3>
+        <p>DS・BPの欠損補完と、DSのマルコフ連鎖は、2026年12月3日のソースを対象にしています。<a href="https://github.com/okamasaya/DIY_AutoML/tree/a32c0a6be0bf6a862dea51f5fc00b69f05bd30eb">基準ソース a32c0a6</a></p>
+      </aside>
+    </section>
+
+    <section id="samples" class="samples" aria-labelledby="samples-title">
+      <div class="wrap section">
+        <h2 id="samples-title">サンプルで結果を読む</h2>
+        <div class="sample-grid">
+          <article class="sample">
+            <p class="sample-type">分類</p>
+            <h3>Iris</h3>
+            <p>3種類のアヤメを分類します。学習側で候補を比べた表と、選定後に保留した30件の結果を見比べられます。</p>
+            <div class="card-links"><a href="https://raw.githubusercontent.com/okamasaya/DIY_AutoML/a32c0a6be0bf6a862dea51f5fc00b69f05bd30eb/data/reference/iris.csv">CSVを開く</a><a href="https://github.com/okamasaya/DIY_AutoML/blob/a32c0a6be0bf6a862dea51f5fc00b69f05bd30eb/docs/qiita/uc-automail-pypi-041a2-iris-excel.md">Excelまでの手順</a></div>
+          </article>
+          <article class="sample">
+            <p class="sample-type">時系列予測</p>
+            <h3>月次需要</h3>
+            <p>月初の合成データを3期先まで予測します。欠損ありのCSVで、値の空欄と日時の行の欠落も確認できます。</p>
+            <div class="card-links"><a href="https://raw.githubusercontent.com/okamasaya/DIY_AutoML/a32c0a6be0bf6a862dea51f5fc00b69f05bd30eb/data/samples/bp/monthly-demand.csv">CSVを開く</a><a href="https://github.com/okamasaya/DIY_AutoML/tree/a32c0a6be0bf6a862dea51f5fc00b69f05bd30eb/data/samples/bp">データと比較ガイド</a></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="papers" class="section wrap" aria-labelledby="papers-title">
+      <h2 id="papers-title">α版をまとめた3本の資料</h2>
+      <ul class="paper-grid">
+        <li class="paper">
+          <p class="paper-audience">まず全体像を知る</p>
+          <h3>Letter</h3>
+          <p>開発の経緯、他のAutoMLとの比較、実行結果を2段組・5ページにまとめています。</p>
+          <div class="card-links">
+            <a href="papers/UC_AutoMaiL_Alpha_Letter.pdf">Letterを読む（PDF）</a>
+            <a href="papers/UC_AutoMaiL_Alpha_Abstract.pdf">1ページの概要（PDF）</a>
+          </div>
+        </li>
+        <li class="paper">
+          <p class="paper-audience">手元で使ってみる</p>
+          <h3>Full Paper</h3>
+          <p>評価の考え方と、DS版・BP版の使い方。分類や予測を実行して結果を読むまでを追えます。</p>
+          <a href="papers/UC_AutoMaiL_Alpha_Full_Paper.pdf">Full Paperを読む（PDF）</a>
+        </li>
+        <li class="paper">
+          <p class="paper-audience">開発・研究で検証する</p>
+          <h3>Tech. Note</h3>
+          <p>分割、指標、欠損処理の設計。基準に負けた例や区間が外れた例と、再現手順をまとめています。</p>
+          <a href="papers/UC_AutoMaiL_Alpha_Tech_Note.pdf">Tech. Noteを読む（PDF）</a>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span class="wordmark">UC<span>_</span>AutoMaiL</span>
+      <div class="footer-links">
+        <a href="https://github.com/okamasaya/DIY_AutoML">開発リポジトリ</a>
+        <a href="https://zenn.dev/okamasaya/articles/diy-automl-evaluation-framework">Zennの開発ログ</a>
+        <a href="https://github.com/okamasaya/DIY_AutoML/blob/a32c0a6be0bf6a862dea51f5fc00b69f05bd30eb/LICENSE">ライセンス</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

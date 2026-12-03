@@ -5,13 +5,17 @@
 UC_AutoMaiL, originally called DIY AutoML, helps you compare machine learning models and evaluate the uncertainty of their scores. It records which data you used, how you split it, how the candidates ranked, and how the selected model performed on held-out data. The saved predictions and evaluation intervals help you examine individual errors and judge how much the data supports a reported score.
 
 - **Data scientists** can use the Python API, CLI, or notebook to run and reproduce evaluations. [Guide for data scientists](docs/DATA_SCIENCE_GUIDE.en.md) · [Notebook](notebooks/Local_Comparison.ipynb)
-- **Business users** can use the Windows preview to inspect a CSV, select columns, compare models, and review results. The preview and its Excel summary sheets currently use Japanese. They show counts such as correct classifications, missed cases, and false alarms. [Guide for business users](docs/BUSINESS_USER_GUIDE.en.md)
+- **Business users** can use the Windows or macOS desktop app to inspect a CSV, compare models, forecast time series, and save results to Excel. The interface uses Japanese. [Desktop installation and user guide (Japanese)](docs/BP_DESKTOP.md)
 
 The five development notes cover the workflow, library cross-checks, storage benchmarks, feature selection, and the Windows preview. [English development notes](docs/development-notes/README.md)
 
 We develop the functions needed for data science workflows and bring the ones needed for everyday use into the business app. We cross-check mathematical routines such as estimation and uncertainty calculations against established libraries, and record the conditions and results so others can repeat the comparison. [Implementation and validation policy (Japanese)](docs/ROADMAP.md#実装範囲と数値検証の方針)
 
-The `0.4.1a0` alpha is available on TestPyPI. The `0.4.1a2` release candidate includes stateful EKF updates, control inputs, multistep time-series backtesting, adaptive prediction intervals, and model-selection tolerances. Use `import uc_automail as uc_al` to access the Python API. [Release notes and artifacts](PyPI/candidates/0.4.1a2/RELEASE_NOTES.md) · [Trial instructions (Japanese)](PyPI/TRIAL.md) · [Colab and Jupyter notebook](PyPI/Alpha_Trial.ipynb)
+Version `0.4.1a2` is available on PyPI. It includes stateful EKF updates, control inputs, multistep time-series backtesting, adaptive prediction intervals, and model-selection tolerances. Use `import uc_automail as uc_al` to access the Python API. [Release notes and artifacts](PyPI/candidates/0.4.1a2/RELEASE_NOTES.md) · [Trial instructions (Japanese)](PyPI/TRIAL.md) · [Colab and Jupyter notebook](PyPI/Alpha_Trial.ipynb)
+
+Start with the documentation index for current guides, or browse articles and older project records. [Documentation index](docs/README.md) · [Articles and manuscripts](docs/PUBLICATIONS.md) · [Archive](docs/archive/README.md)
+
+The final alpha documentation includes a five-page Letter with a separate one-page summary, a user-facing Full Paper, and a Tech. Note with reproducible failure cases. [Final alpha documents (Japanese)](docs/alpha/README.md) · [Introduction page source](site/README.md)
 
 ## What you can do
 
@@ -20,7 +24,7 @@ The `0.4.1a0` alpha is available on TestPyPI. The `0.4.1a2` release candidate in
 | Inspect a dataset | Check a CSV for missing values, duplicate rows, and class counts. Optionally make a reusable Parquet or DuckDB working copy, then extract a training CSV. [Data preparation (Japanese)](docs/DATA_AUDIT.md) |
 | Compare classifiers | Use the same training folds for five scikit-learn classifiers, rank them by mean macro F1 by default, and evaluate the selected model on held-out data. The `select` workflow supports stratified row splits, group splits, and date-ordered splits. |
 | Examine uncertainty | Inspect bootstrap intervals for a fixed fitted model on row-based or grouped holdouts. The `rank-sl` and `audit-uncertainty` workflows also check floating-point effects and sensitivity to hypothetical feature offsets. [Uncertainty checks (Japanese)](docs/SL_UNCERTAINTY_AUDIT.md) |
-| Forecast time series | Inspect and fill short gaps in numeric series, or estimate future state probabilities from recorded categories such as normal, warning, and stopped. [Imputation and Markov forecasts (Japanese)](docs/SERIES_FORECAST.md) |
+| Forecast time series | The development source includes tools for inspecting and filling short gaps in numeric series and estimating future probabilities for recorded categories such as normal, warning, and stopped. [Imputation and Markov forecasts (Japanese)](docs/SERIES_FORECAST.md) |
 | Explore feature subsets | Run an optional CPU check that compares simulated annealing and random search with the same number of evaluated subsets. [Annealing check (Japanese)](docs/ANNEALING_CHECK.md) |
 | Review and reproduce results | Open evaluation workbooks or inspect saved arrays and run manifests. The Windows preview also shows a model comparison chart and, for date-ordered evaluations, monthly scores alongside simple baselines. [Output guide (Japanese)](docs/EXCEL_REPORT_GUIDE.md) |
 

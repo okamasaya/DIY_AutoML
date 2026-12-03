@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UC_AutoMaiL α版 Full Paper</title>
+  <link rel="stylesheet" href="print.css">
+</head>
+<body>
+<main>
+<article class="sheet">
+  <header class="eyebrow">UC_AutoMaiL ｜ Full Paper <span>α版最終記録 · 2026年12月3日</span></header>
+  <h1>モデル比較と時系列予測<br>結果を確かめるまで</h1>
+  <p class="lead">利用者向けの実践ガイド</p>
+  <p>UC_AutoMaiLは、分類モデルや時系列予測を比較し、どの条件で得た結果かを確かめるためのツールです。本稿は、評価結果の読み方を説明したあと、BPデスクトップとDS版の入口を、合成データや公開データの例で示します。</p>
+
+  <p class="part">第1部　評価の考え方と基礎</p>
+  <h2>比較する前に、使う条件を決める</h2>
+  <ol>
+    <li><strong>入力を点検する。</strong> 1行が何を表すか、ラベルの定義、欠損と重複を確認します。時系列では観測すべき間隔と日時列も確認します。</li>
+    <li><strong>候補と比較基準をそろえる。</strong> 分類では多数派や既存の業務ルール、時系列では直近値や前年同期などを候補と同じ条件で採点します。</li>
+    <li><strong>候補を選んだあと、別のデータで評価する。</strong> 選定に使った値と、保留データで得た値を分けて読みます。</li>
+    <li><strong>結果と途中経過を保存する。</strong> 評価件数、間違いの内訳、候補の設定を一緒に残すと、判断が変わった理由をたどれます。</li>
+  </ol>
+
+  <h3>評価データの分け方</h3>
+  <table>
+    <thead><tr><th>データの形</th><th>保留の設け方</th></tr></thead>
+    <tbody>
+      <tr><td>行どうしを独立に扱える分類</td><td>ラベルの割合を考慮して行を分ける。</td></tr>
+      <tr><td>同じ顧客・設備の行が繰り返される</td><td>顧客や設備単位で分け、同じ対象の記録が学習側と保留側にまたがるのを防ぐ。</td></tr>
+      <tr><td>過去から未来へ使う分類・予測</td><td>後続の期間を保留し、予測時点までに利用できた入力やラベルを確認する。</td></tr>
+    </tbody>
+  </table>
+  <p>分割方法を替えると、採点する行や正解の構成も変わることがあります。複数モデルの優劣は、同じ保留行で比較します。</p>
+  <p class="sources"><a href="https://github.com/okamasaya/DIY_AutoML/blob/a32c0a6be0bf6a862dea51f5fc00b69f05bd30eb/docs/DATA_AUDIT.md">元CSVの点検と分割</a> · <a href="https://github.com/okamasaya/DIY_AutoML/tree/a32c0a6be0bf6a862dea51f5fc00b69f05bd30eb/docs/papers/DIY_AutoML_Full_Paper_20261119">分類評価の旧Full Paperと実験の詳細</a></p>
+  <footer class="foot"><span>UC_AutoMaiL ｜ Full Paper</span><span>1 / 5</span></footer>
+</article>
+
+<article class="sheet">
+  <header class="eyebrow">第1部 ｜ 評価の考え方と基礎 <span>Full Paper</span></header>
+  <h2>スコアと区間を読む</h2>
+  <h3>分類の候補を比べる</h3>
+  <p>正解率は、合っていた行の割合です。一方、macro F1はクラスごとに、見逃しと誤検知を考慮したF1を計算して平均します。対象が少ないクラスも同じ重みになるので、正解率と合わせてクラス別の件数や混同行列を確認します。固定した分類モデルのスコアに付く区間は、評価データを再標本化した場合の変動を表します。</p>
+
+  <h3>時系列の点予測と予測区間を読む</h3>
+  <p>RMSEは、実測と予測のずれを二乗して平均し、平方根を取った値です。大きく外れた点の影響が強く、単位は元系列と同じです。MAEはずれの絶対値の平均です。どちらも、同じ観測間隔、同じ予測先、同じ起点で比べます。</p>
+  <p>予測区間では、実測が区間に入った件数（被覆）、区間の平均幅、下側と上側のどちらに外れたかを確認します。たとえば公称95%と示された区間でも、保留期間で実際に何件入ったかを数えてから用途に合うかを判断します。</p>
+
+  <div class="note">
+    <p><strong>AirPassengersの3か月先</strong>。同じ39起点で、選定モデルの点予測はRMSE 16.88千人、直近値の基準は80.17千人でした。選定モデルの公称95%区間に入った実測は9件です。1955～1956年は13件すべてが上側に外れ、1957～1958年は13件中12件が下側に外れました。</p>
+  </div>
+
+  <h3>比較の前提をExcelに残す</h3>
+  <table>
+    <thead><tr><th>見る項目</th><th>確認すること</th></tr></thead>
+    <tbody>
+      <tr><td>選定と保留</td><td>モデルの採用に使った期間と、最後に比較した期間。</td></tr>
+      <tr><td>評価の分母</td><td>何行、何グループ、何起点を採点したか。欠測で候補にならなかった区間も確認する。</td></tr>
+      <tr><td>誤差の内訳</td><td>用途で影響の大きい誤り。分類では見逃しと誤検知、予測では上下別の区間外。</td></tr>
+    </tbody>
+  </table>
+  <p class="sources"><a href="https://github.com/okamasaya/DIY_AutoML/blob/a32c0a6be0bf6a862dea51f5fc00b69f05bd30eb/docs/METRIC_UNCERTAINTY_GUIDE.md">分類スコアの区間</a> · <a href="https://github.com/okamasaya/DIY_AutoML/blob/a32c0a6be0bf6a862dea51f5fc00b69f05bd30eb/docs/EXPERIMENT_FAILURES.md">時系列の評価行と区間の内訳</a></p>
+  <footer class="foot"><span>UC_AutoMaiL ｜ Full Paper</span><span>2 / 5</span></footer>
+</article>
+
+<article class="sheet">
+  <header class="eyebrow">第2部 ｜ DS版とBP版の使い方 <span>Full Paper</span></header>
+  <h2>BP版でExcelまで確認する</h2>
+  <p>BP 0.1.3はWindows x64とMac（Apple Silicon・Intel）向けの配布ZIPから起動できます。展開したフォルダーからアプリを開き、上部の入力欄でCSVを選びます。UTF-8とWindowsのCP932に対応しています。</p>
+  <table>
+    <thead><tr><th>画面</th><th>主な操作</th></tr></thead>
+    <tbody>
+      <tr><td>入力データ</td><td>列名と観測値、読み込んだファイルを確認する。表を編集して別名で保存できる。</td></tr>
+      <tr><td>学習比較</td><td>学習方法と探索の深さを選ぶ。分類では正解列を指定し、速報とExcelを確認する。</td></tr>
+      <tr><td>時系列（Lite）</td><td>実績の推移を調べ、直近値・季節ナイーブ・単純指数平滑を比較する。</td></tr>
+      <tr><td>時系列（詳細）</td><td>候補方式、評価期間、季節周期や予測の長さを指定する。</td></tr>
+    </tbody>
+  </table>
+
+  <figure class="analysis-figure">
+    <img src="../../images/diy-automl/bp-monthly-evaluation.png" alt="2012年8月から12月にかけて、自転車貸出の分類モデルと曜日・時間帯の多数決のmacro F1の順位が変わる">
+    <figcaption>Bike Sharingの分類を、月別の保留データで比較した例。8・9月はランダムフォレスト、10～12月は曜日・時間帯の多数決のmacro F1が高かった。 <a href="https://github.com/okamasaya/DIY_AutoML/tree/a32c0a6be0bf6a862dea51f5fc00b69f05bd30eb/docs/papers/DIY_AutoML_Full_Paper_20261119">評価の分割条件</a></figcaption>
+  </figure>
+
+  <h3>月次需要を3期先まで予測する</h3>
+  <ol>
+    <li><a href="https://raw.githubusercontent.com/okamasaya/DIY_AutoML/a32c0a6be0bf6a862dea51f5fc00b69f05bd30eb/data/samples/bp/monthly-demand.csv">月次需要の合成データ</a>を開き、「時系列（Lite）」で日時列に <code>Date</code>、値に <code>Actual</code> を選びます。</li>
+    <li>3期先までに設定して予測します。グラフで実績と予測の境目と対象月を確認します。</li>
+    <li>「名前を付けて保存」でExcelに残します。方式別の出力や評価件数は、<a href="https://github.com/okamasaya/DIY_AutoML/tree/a32c0a6be0bf6a862dea51f5fc00b69f05bd30eb/data/samples/bp">同じCSV・同じ条件の比較ガイド</a>と見比べられます。</li>
+  </ol>
+  <div class="note"><p>東証の日足では「東証の取引日（日足）」を選び、1取引日を1期とします。休場日は予測日から外れます。取引日なのにCSVに行がない場合は、該当日を確認します。</p></div>
+  <p class="sources"><a href="https://github.com/okamasaya/DIY_AutoML/releases/tag/bp-v0.1.3">BP 0.1.3を取得する</a> · <a href="https://github.com/okamasaya/DIY_AutoML/blob/a32c0a6be0bf6a862dea51f5fc00b69f05bd30eb/docs/BP_DESKTOP.md">操作、データの用意、Excelの保存</a></p>
+  <footer class="foot"><span>UC_AutoMaiL ｜ Full Paper</span><span>3 / 5</span></footer>
+</article>
+
+<article class="sheet">
+  <header class="eyebrow">第2部 ｜ DS版とBP版の使い方 <span>Full Paper</span></header>
+  <h2>DS版で条件を指定して再実行する</h2>
+  <p>PyPIで公開した <code>uc-automail</code> 0.4.1a2は、Python 3.12以降の仮想環境で使えます。CLIでは、入力、分割、予測先や候補を引数で指定します。Pythonで組み込むときは <code>import uc_automail as uc_al</code> を使います。</p>
+  <h3>公開版でIrisを比較する</h3>
+  <p><a href="https://raw.githubusercontent.com/okamasaya/DIY_AutoML/a32c0a6be0bf6a862dea51f5fc00b69f05bd30eb/data/reference/iris.csv">IrisのCSV</a>を <code>iris.csv</code> として保存したフォルダーで実行します。</p>
+  <pre><code>python -m pip install "uc-automail==0.4.1a2"
+python -m uc_automail select --csv iris.csv --target target --output runs/iris-select
+python -m uc_automail report --run runs/iris-select --output runs/iris-excel</code></pre>
+  <p>公開版の試用例では、学習側の5分割でSVMが選ばれ、保留した30件のうち29件が正解でした。最初に候補比較表と保留評価を見分け、次に図付きExcelで誤分類された行やクラス別の内訳を確認します。同じコマンドを再度実行する場合は、新しい出力ディレクトリ名を指定します。</p>
+  <p class="sources"><a href="https://github.com/okamasaya/DIY_AutoML/blob/a32c0a6be0bf6a862dea51f5fc00b69f05bd30eb/docs/qiita/uc-automail-pypi-041a2-iris-excel.md">公開版のIrisと図付きExcelの手順</a> · <a href="https://pypi.org/project/uc-automail/0.4.1a2/">PyPI 0.4.1a2</a></p>
+
+  <h3>時系列で使う入口を選ぶ</h3>
+  <table>
+    <thead><tr><th>目的</th><th>主なCLI</th><th>出力の読みどころ</th></tr></thead>
+    <tbody>
+      <tr><td>次の1観測を予測する</td><td><code>forecast-series</code></td><td>候補の比較と、最後の実測を起点にした予測。</td></tr>
+      <tr><td>1・3・5期先などを比べる</td><td><code>forecast-horizons</code></td><td>同じ起点で比較した予測先別の誤差、被覆、幅。</td></tr>
+      <tr><td>複数の保留期間で確かめ直す</td><td><code>backtest-horizons</code></td><td>期間別の選定と、予測先別の点誤差・区間の外れ方。</td></tr>
+    </tbody>
+  </table>
+  <p>再分析ではExcelに加えて保存配列とmanifestを確認できます。設定、入力のハッシュ、依存の版などを見て、条件が同じ実行を照合します。</p>
+  <p class="sources"><a href="https://github.com/okamasaya/DIY_AutoML/blob/a32c0a6be0bf6a862dea51f5fc00b69f05bd30eb/docs/SERIES_FORECAST.md">時系列の操作と比較条件</a></p>
+  <footer class="foot"><span>UC_AutoMaiL ｜ Full Paper</span><span>4 / 5</span></footer>
+</article>
+
+<article class="sheet">
+  <header class="eyebrow">第2部 ｜ DS版とBP版の使い方 <span>Full Paper</span></header>
+  <h2>開発版で欠損と状態の変化を扱う</h2>
+  <p>このページは2026年12月3日のソース <code>a32c0a6</code> を対象にします。DS・BPの欠損補完とDSの状態予測は、ここで指定したソースから試せます。</p>
+
+  <h3>観測予定と照らして欠損を確認する</h3>
+  <p>月次の合成CSVには、2021年6月の空欄と2024年2月の行の欠落があります。DS版の <code>impute-series</code> では観測予定を月初（<code>MS</code>）と指定すると、2か月の違いをExcelで確認できます。BP版の「欠損値処理…」でも観測間隔を月初にし、補完値を確認してから再予測します。</p>
+  <p>この月次例をBPで再実行すると、補完にはPCHIP、3期先の予測には季節ナイーブが選ばれました。過去の15起点における3期先のRMSEは10.367件です。最終観測の次の1期から3期に当たる予測対象月は2026年1～3月です。Excelで補完の記録と採用結果を一緒に確認できます。</p>
+  <p class="sources"><a href="https://github.com/okamasaya/DIY_AutoML/blob/a32c0a6be0bf6a862dea51f5fc00b69f05bd30eb/docs/BP_DESKTOP.md#月次需要サンプルで試す">BP版の欠損補完を試す</a> · <a href="https://github.com/okamasaya/DIY_AutoML/blob/a32c0a6be0bf6a862dea51f5fc00b69f05bd30eb/docs/SERIES_FORECAST.md#ds版で欠損を補完する">DS版で補完を予測に引き継ぐ</a></p>
+
+  <h3>「正常・注意・停止」のような状態を予測する</h3>
+  <p>DS版の <code>forecast-markov</code> では日時列と状態列を指定し、隣り合う観測の遷移から、指定した期数先に各状態にいる確率を推定します。Excelの <code>Transitions</code> には遷移の件数と確率、<code>Scores</code> には「現状維持」と比較した保留評価が入ります。</p>
+  <p>設備の合成例では、同じ3日分の保留対象で、1日先のBrierスコアはマルコフ連鎖0.241、現状維持2.000でした。3日先はそれぞれ0.482と0.000でした。予測先ごとに比較結果が変わった理由は、<code>Backtest</code> で起点と対象の状態を見比べて確認できます。</p>
+  <p class="sources"><a href="https://github.com/okamasaya/DIY_AutoML/blob/a32c0a6be0bf6a862dea51f5fc00b69f05bd30eb/docs/SERIES_FORECAST.md#ds版で状態の移り変わりを予測する">合成CSVと実行例</a> · <a href="https://github.com/okamasaya/DIY_AutoML/tree/a32c0a6be0bf6a862dea51f5fc00b69f05bd30eb">α版最終ソース</a></p>
+
+  <div class="note"><p><strong>手元の結果を次に使う前に</strong>。比較した基準、評価の分母、どの期間でどちら向きに外れたかを確認します。計算の定義、実装の照合、失敗事例の再実行はTech. Noteを参照できます。</p></div>
+  <footer class="foot"><span>UC_AutoMaiL ｜ Full Paper</span><span>5 / 5</span></footer>
+</article>
+</main>
+</body>
+</html>
