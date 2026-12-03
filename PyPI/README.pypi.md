@@ -4,10 +4,10 @@ UC_AutoMaiL is a Python package for comparing machine learning models and evalua
 
 ## Try the alpha
 
-Use Python 3.12 or later and activate a fresh virtual environment. Place the `0.4.1a2` wheel in your working directory and install it with dependencies from PyPI. [Wheel, release notes, and TestPyPI instructions](https://github.com/okamasaya/DIY_AutoML/blob/main/PyPI/README.md)
+Use Python 3.12 or later and activate a fresh virtual environment. Install the alpha and its dependencies from PyPI. [Release notes and distribution files](https://github.com/okamasaya/DIY_AutoML/blob/main/PyPI/README.md)
 
 ```sh
-python -m pip --isolated install --index-url https://pypi.org/simple/ ./uc_automail-0.4.1a2-py3-none-any.whl
+python -m pip install "uc-automail==0.4.1a3"
 python -m pip check
 uc-automail --version
 uc-automail --help
@@ -57,6 +57,8 @@ print(output / "report.xlsx")
 ```
 
 `Aggregate` reports RMSE, empirical coverage, and mean interval width by forecast step. With `interval_method="adaptive"`, `Interval_Evidence` records the completed forecast paths used for calibration. `selection_tolerance=0.02` adds the `Selection_Band` sheet with a 2% relative RMSE tolerance, the retained candidates, and the selected model. Coverage changed in both directions in the release benchmarks. [Time-series reference and evaluation results](https://github.com/okamasaya/DIY_AutoML/blob/main/docs/SERIES_FORECAST.md)
+
+Use `impute-series` to fill short gaps between observations with linear, shape-preserving cubic, or regression interpolation. The output includes the prepared CSV and an Excel report that records observed, filled, and unresolved values. To estimate future probabilities for observed categorical states, use `forecast-markov`. It counts transitions between consecutive observed states and compares forecasts with a persistence baseline on a chronological holdout. Install `uc-automail[trading-calendar]` to use the Tokyo Stock Exchange schedule with `--calendar XTKS`. [Gap handling and Markov forecasts](https://github.com/okamasaya/DIY_AutoML/blob/main/docs/SERIES_FORECAST.md)
 
 ## State estimation and coordinates
 

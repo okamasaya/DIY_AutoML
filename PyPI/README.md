@@ -1,8 +1,8 @@
 # UC_AutoMaiLをPyPIへ公開する手順
 
-表示名は **UC_AutoMaiL**、配布名とCLIは `uc-automail`。本番PyPIの公開版 `0.4.1a2` はPython 3.12以降で動作し、時系列の複数ステップ先の評価、区間更新と選定許容差を収録する。公開元はDIY_AutoML。Pythonでは `import uc_automail as uc_al` を使う。 [変更点・配布物・検証結果](candidates/0.4.1a2/RELEASE_NOTES.md) · [公開元リポジトリ](https://github.com/okamasaya/DIY_AutoML)
+表示名は **UC_AutoMaiL**、配布名とCLIは `uc-automail`。本番PyPIの公開版 `0.4.1a3` はPython 3.12以降で動作し、時系列の欠損補完、補完の履歴を残す多段予測評価、カテゴリ状態のマルコフ連鎖予測を収録する。公開元はDIY_AutoML。Pythonでは `import uc_automail as uc_al` を使う。 [変更点・配布物・検証結果](candidates/0.4.1a3/RELEASE_NOTES.md) · [公開元リポジトリ](https://github.com/okamasaya/DIY_AutoML)
 
-- [本番PyPIの公開版 `0.4.1a2`](https://pypi.org/project/uc-automail/0.4.1a2/) · [配布物とSHA-256](candidates/0.4.1a2/) · [TestPyPIの公開版 `0.4.1a0`](https://test.pypi.org/project/uc-automail/0.4.1a0/) · [0.4.1a0の検証記録](candidates/0.4.1a0/release.json) · [0.4.0a9の検証記録](candidates/0.4.0a9/release.json) · [0.4.0a8の検証記録](candidates/0.4.0a8/release.json)
+- [本番PyPIの公開版 `0.4.1a3`](https://pypi.org/project/uc-automail/0.4.1a3/) · [配布物とSHA-256](candidates/0.4.1a3/) · [前回の公開版 `0.4.1a2`](https://pypi.org/project/uc-automail/0.4.1a2/) · [TestPyPIの公開版 `0.4.1a0`](https://test.pypi.org/project/uc-automail/0.4.1a0/) · [0.4.1a0の検証記録](candidates/0.4.1a0/release.json) · [0.4.0a9の検証記録](candidates/0.4.0a9/release.json) · [0.4.0a8の検証記録](candidates/0.4.0a8/release.json)
 - [PyPIに掲載する英語説明](README.pypi.md) · [Windows・Colabでの試用手順](TRIAL.md) · [試用ノート](Alpha_Trial.ipynb)
 - [ビルド設定](../pyproject.toml) · [ソース配布物の収録設定](../MANIFEST.in) · [ライセンス](../LICENSE)
 
@@ -31,7 +31,7 @@ TestPyPIに公開した `0.4.0a9` のwheelとソース配布物を再取得し�
 
 ```powershell
 $name = 'uc-automail'
-$version = '0.4.1a2'
+$version = '0.4.1a3'
 $dist = "PyPI/dist/$version-$(Get-Date -Format 'yyyyMMdd-HHmmss-fff')"
 python -m build --outdir $dist
 if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
@@ -44,9 +44,9 @@ Get-FileHash -Algorithm SHA256 -LiteralPath $wheel,$sdist
 
 新しくビルドした配布物の出力先は `PyPI/dist/`。PyPIの英語説明は `PyPI/README.pypi.md` を使う。配布の対象はパッケージのソースとメタデータで、論文、元の引継ぎZIP、データ、実験出力、リポジトリ向けのテストはGit側から参照する。公開用の配布物には、採用したライセンスの本文とメタデータを反映する。 [パッケージの作成手順](https://packaging.python.org/en/latest/tutorials/packaging-projects/) · [ライセンスのメタデータ](https://packaging.python.org/en/latest/specifications/license-expression/)
 
-### 検証済みの配布候補から再開する
+### 記録済みの配布物を照合する
 
-`0.4.1a2` の2つの配布物を使う場合は、下の手順で `PyPI/candidates/0.4.1a2/` のSHA-256を照合する。以前の配布物の照合には、`$releaseRoot` にそのバージョンのフォルダーを指定する。
+下の手順で `PyPI/candidates/0.4.1a3/` にある2つの配布物のSHA-256を照合する。以前の配布物の照合には、`$releaseRoot` にそのバージョンのフォルダーを指定する。
 
 初回配布版 `uc-automail==0.4.0a8` は、Gitの `4ff386a` からビルドした。検証時のソースと試用ノートは `7692334` で確認できる。配布物のSHA-256とコミットは `release.json` に記録している。 [初回配布物と検証記録](candidates/0.4.0a8/)
 
@@ -55,7 +55,7 @@ Get-FileHash -Algorithm SHA256 -LiteralPath $wheel,$sdist
 リポジトリのルートで次を実行する。初回配布物の詳細ログは元の開発フォルダーの `runs/pypi-uc-automail-0.4.0a8-ready/` にある。
 
 ```powershell
-$releaseRoot = 'PyPI/candidates/0.4.1a2'
+$releaseRoot = 'PyPI/candidates/0.4.1a3'
 $release = Get-Content -Raw -LiteralPath "$releaseRoot/release.json" | ConvertFrom-Json
 $name = $release.name
 $version = $release.version

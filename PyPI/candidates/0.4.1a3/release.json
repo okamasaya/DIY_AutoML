@@ -1,0 +1,89 @@
+{
+  "display_name": "UC_AutoMaiL",
+  "name": "uc-automail",
+  "version": "0.4.1a3",
+  "license": "MIT",
+  "repository": "https://github.com/okamasaya/DIY_AutoML",
+  "import_name": "uc_automail",
+  "compatible_import_name": "diy_automl",
+  "stage": "published",
+  "recorded_utc": "2026-12-03T06:16:07+00:00",
+  "source_base": "03b96e1f378080e4ea1ec5c01cde3d5598f3cd27",
+  "source_kind": "git_archive_with_release_updates",
+  "release_input_overrides_sha256": {
+    "pyproject.toml": "c7a4e3117529c5602d85c30b865066e105b6a5bb8a483d7a8b536032fcefdd19",
+    "src/diy_automl/__init__.py": "32167d14893381a69f4cdb2202473ce8653c0f56a5a1fdfe4ba8aedba8151409",
+    "PyPI/README.pypi.md": "4fbbaef33b845166eb91309ce788b880c8ad30dc4a1ecf364850aed4ed84b4d0"
+  },
+  "files": [
+    {
+      "filename": "uc_automail-0.4.1a3-py3-none-any.whl",
+      "kind": "bdist_wheel",
+      "size_bytes": 281162,
+      "sha256": "33ad54918628e59b5b2bec7825390abcdaba387264302903c724404c36eb4664"
+    },
+    {
+      "filename": "uc_automail-0.4.1a3.tar.gz",
+      "kind": "sdist",
+      "size_bytes": 239764,
+      "sha256": "c22bad8284f79f57958ddc02af9fa03d81ffae83a6493c14b4fb0f1152d384e4"
+    }
+  ],
+  "registry": {
+    "pypi_release": {
+      "url": "https://pypi.org/project/uc-automail/0.4.1a3/",
+      "verified_utc": "2026-12-03T12:36:00+00:00",
+      "download_sha256_match": true
+    }
+  },
+  "verification": {
+    "twine_check_strict": "passed",
+    "package_modules_matched": 103,
+    "license_and_description_matched": true,
+    "source_regression": {
+      "python": "3.13.17",
+      "passed": 393,
+      "skipped": 11,
+      "unavailable_extras": [
+        "exchange-calendars",
+        "PySide6",
+        "statsmodels"
+      ],
+      "warnings": 1,
+      "warning_detail": "Joblib used the logical core count because Windows did not report the physical core count."
+    },
+    "installations": [
+      {
+        "distribution": "bdist_wheel",
+        "python": "3.13.17",
+        "platform": "Windows",
+        "extras": [],
+        "pip_check": "passed",
+        "installed_smoke": "passed",
+        "imputation_to_forecast_cli": "passed",
+        "focused_pytest": {
+          "passed": 59,
+          "skipped": 5,
+          "warnings": 0
+        }
+      },
+      {
+        "distribution": "sdist",
+        "python": "3.13.17",
+        "platform": "Windows",
+        "extras": [
+          "forecast",
+          "trading-calendar"
+        ],
+        "pip_check": "passed",
+        "installed_smoke": "passed",
+        "focused_pytest": {
+          "passed": 64,
+          "skipped": 0,
+          "warnings": 160
+        },
+        "warning_detail": "statsmodels emitted pandas deprecation warnings."
+      }
+    ]
+  }
+}
