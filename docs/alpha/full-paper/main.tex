@@ -1,0 +1,76 @@
+% !TeX program = xelatex
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{}
+\IfFontExistsTF{Lucida Console}{\setmonofont[Scale=0.92]{Lucida Console}}{%
+  \IfFontExistsTF{Courier New}{\setmonofont[Scale=0.92]{Courier New}}{}}
+\IfFontExistsTF{Harano Aji Mincho}{\setCJKmainfont{Harano Aji Mincho}}{%
+  \IfFontExistsTF{Yu Mincho}{%
+    \IfFontExistsTF{Yu Mincho Demibold}{%
+      \setCJKmainfont[BoldFont={Yu Mincho Demibold},ItalicFont={Yu Mincho}]{Yu Mincho}%
+    }{\setCJKmainfont[AutoFakeBold=2,ItalicFont={Yu Mincho}]{Yu Mincho}}%
+  }{\setCJKmainfont[AutoFakeBold=2]{Noto Serif CJK JP}}}
+\IfFontExistsTF{Harano Aji Gothic}{\setCJKsansfont{Harano Aji Gothic}}{%
+  \IfFontExistsTF{Yu Gothic}{\setCJKsansfont{Yu Gothic}}{%
+    \setCJKsansfont{Noto Sans CJK JP}}}
+\usepackage[top=22mm,bottom=24mm,left=24mm,right=24mm]{geometry}
+\usepackage{amsmath,amssymb,array,booktabs,graphicx,tabularx}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\definecolor{Accent}{HTML}{1C455B}
+\hypersetup{colorlinks=true,linkcolor=Accent,citecolor=Accent,urlcolor=Accent,
+  pdftitle={UC AutoMaiL：誤差評価からモデル比較・時系列予測・状態推定へ},
+  pdfauthor={DIY AutoML Project},
+  pdfsubject={UC AutoMaiL alpha Full Paper}}
+\renewcommand{\figurename}{図}
+\renewcommand{\tablename}{表}
+\renewcommand{\contentsname}{目次}
+\renewcommand{\refname}{参考文献}
+\setcounter{tocdepth}{1}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{0.25em}
+\setlength{\emergencystretch}{1.2em}
+\clubpenalty=10000
+\widowpenalty=10000
+\linespread{1.15}
+\raggedbottom
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\ucal}{UC\_AutoMaiL}
+\newcommand{\macroF}{\ensuremath{F_{1,\mathrm{macro}}}}
+\newcommand{\repo}{https://github.com/okamasaya/DIY\string_AutoML}
+\newcommand{\repolink}[2]{\href{\repo/blob/main/#1}{#2}}
+\newcommand{\repopapers}{\href{\repo/tree/main/docs}{GitHubの文書一覧}}
+\newcommand{\technote}{\repolink{output/pdf/UC_AutoMaiL_Alpha_Tech_Note.pdf}{Tech.~Note}}
+\newcommand{\kinfit}{kinematical fit（運動学的フィット）}
+
+\begin{document}
+\begin{center}
+{\LARGE\bfseries \ucal\par}
+\vspace{0.35em}
+{\Large\bfseries 誤差評価からモデル比較・時系列予測・状態推定へ\par}
+\vspace{0.6em}
+{\large Evaluation, Forecasting, and State Estimation with UC AutoMaiL\par}
+\vspace{0.8em}
+{\normalsize DIY\_AutoML プロジェクト\par}
+{\small 2026年12月3日\quad α版 Full Paper・改訂稿\par}
+\end{center}
+
+\section*{要旨}
+機械学習の結果を受け取ったあと、どの観測で誤りが生じ、何を変えて次に確かめるかを判断したい。このために\ucal{}は、データ点検から予測・保留評価・誤差の保存までをつないだ。まず、共通の保留データでAutoGluonとH2O AutoMLとの分類結果を照合した。IrisとWineでは各F1差の95\%区間が0を含み、SeedsではAutoGluonとの予測が保留42件すべてで一致した。時系列でも指定した基準モデルの点予測が一致した。次に、BP版とDS版の操作を示し、特徴量を減らす焼きなまし法、連続状態を追うカルマンフィルタ、カテゴリ状態を予測するマルコフ連鎖、関係データを使うグラフニューラルネットワークを目的別に紹介する。フィジカルAIへの展開では、\kinfit{}で観測の共分散を変位に伝え、拘束の与え方による区間の被覆の変化を示す。操作ガイド、論文、技術資料は\repopapers{}から参照できる。
+
+\noindent\textbf{キーワード}\quad AutoML、誤差評価、データ品質、時系列予測、運動学的フィット、フィジカルAI
+
+\section*{Abstract}
+UC AutoMaiL helps users decide what to investigate after receiving a model score. We first cross-check classification results against AutoGluon and H2O AutoML on shared holdouts. UC AutoMaiL and AutoGluon agreed on all 42 held-out predictions for Seeds. On Wine, the same macro F1 came from errors on different rows. Selected time-series baselines also agreed at shared forecast origins. We then show how to use simulated annealing for feature subset search, Kalman filtering for continuous states, Markov chains for categorical states, and graph neural networks to assess the value of known relationships. A kinematical fit illustrates how observation and constraint uncertainty affect displacement estimates and empirical interval coverage. User guides, manuscripts, and technical notes are available in the \href{\repo/tree/main/docs}{GitHub documentation directory}.
+
+\clearpage
+\tableofcontents
+\input{evaluation}
+\input{usage}
+\input{evidence}
+\appendix
+\input{reproduction}
+\input{references}
+\end{document}

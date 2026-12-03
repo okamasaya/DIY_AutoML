@@ -1,0 +1,156 @@
+\part{BP版とDS版の使い方}
+
+\section{Irisで分類し、Excelの結果を読む}
+\label{sec:iris}
+
+Irisは、4つの寸法と3種類の正解ラベルを持つ150件のデータである。本稿では同じCSVをBP版とDS版の両方の入口に使う。入力列と対象は共通で、各手順の候補設定と出力はそれぞれの帳票で確認する。CSVの取得先を付録\ref{sec:repro}に示す \cite{iris,iris-guide,bp}。
+
+\subsection{BP版で速報とExcelを確認する}
+
+GitHub ReleasesからOSに合うZIPを取得し、フォルダーごと展開してアプリを起動する。入力欄で \texttt{iris.csv} を選び、「入力データ」で150行と列名を確認する。「学習比較」で教師ありを選び、\texttt{target} を正解列にして、探索の深さを指定する。実行後、速報の手法と指標を確認し、「名前を付けて保存」でExcelを出力する。詳細な比較は候補ごとの結果、評価件数、図を読む。入力を編集する場合は、別名で保存したCSVがアクティブになっていることを確かめる \cite{bp}。
+
+\subsection{DS版で点検から図付きExcelまで実行する}
+
+Python 3.12以降の仮想環境を有効にし、\texttt{iris.csv} を置いたフォルダーで実行する。繰り返すときは出力先を変更する。
+
+\begin{small}
+\begin{verbatim}
+python -m pip install "uc-automail==0.4.1a3"
+python -m uc_automail audit-data --csv iris.csv --target target --output iris-audit
+python -m uc_automail select --csv iris.csv --target target --output iris-select
+python -m uc_automail report --run iris-select --charts detail --output iris-report
+\end{verbatim}
+\end{small}
+
+学習側の交差検証で候補を比べ、選定したモデルの結果を保留データ上で確認する。公開版0.4.1a3を用いた確認ではSVMを選び、30件中29件が正解だった。保留 \macroF{} は約0.967である。出力先の \texttt{report\_with\_figures.xlsx} を開き、表\ref{tab:iris-sheets}の順に確認する。CLIで \texttt{--progress both} を加えると、進捗を表示し、学習結果にも記録できる \cite{iris-guide,excel}。
+
+\begin{table}[htbp]
+\centering\small
+\caption{分類の図付きExcelで最初に見る記録。}
+\label{tab:iris-sheets}
+\begin{tabularx}{\linewidth}{@{}p{51mm}Y@{}}
+\toprule
+見る箇所 & 確認すること \\
+\midrule
+\texttt{SL\_CV\_Mean} & 学習側の候補スコアと選定の根拠。必要に応じて各分割のスコアを確認する。 \\
+\texttt{SL\_Test} & 選定モデルの保留スコアと評価対象。混同行列で誤分類の方向と件数を読む。 \\
+\texttt{SL\_Test\_Intervals} & 選定モデルを固定した保留スコアの区間。集計の対象と分母を添えて読む。 \\
+\texttt{Progress} & 進捗記録を有効にした実行で、候補や分割ごとの学習・選定の経過を確認する。 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{月次需要を予測し、欠損を補完して再評価する}
+\label{sec:demand}
+
+需要件数の合成CSVは2019年1月から2025年12月までの84か月を対象とする。\texttt{Date} は月初、\texttt{Actual} は需要件数である。完全なCSVで操作を確かめてから、2021年6月の値が空欄で、2024年2月の行が欠落した別のCSVを使う。2026年1月から3月にかけての表示は、このサンプルの最終観測から延ばした予測である \cite{bp-samples,series}。
+
+\subsection{BP版で推移・予測・補完を確認する}
+
+配布版BP 0.1.3では、完全なCSVを読み、「時系列（Lite）」で日時列と数値列を指定する。「推移を見る」で実績や移動平均を確認し、3期先を指定して「予測する」を実行する。直近値、季節ナイーブ、単純指数平滑の比較と、実績から予測へ移る境目を確認する。「時系列（詳細）」では評価期間、季節周期、候補方式を設定できる。Excelは「名前を付けて保存」から出力する \cite{bp,bp-samples}。
+
+欠損ありのCSVには、「欠損値処理…」を備えた開発版を使う。観測間隔に月初を指定し、「欠損区間」で2か月の欠け方を確認する。「補完値」で値を確かめ、「補完して予測」を実行する。サンプルの開発版の記録では、補完方式にPCHIP、3期先に季節ナイーブが選ばれ、15起点の保留RMSEは10.367件だった。Excelの「補完記録」「補完方式比較」「採用結果」を順に読む。東証の日足を扱う場合は、取引日を観測予定とし、休場日と取引日の記録欠落を区別する \cite{bp,bp-samples}。
+
+\subsection{DS版で補完の記録を予測に引き継ぐ}
+
+次をPythonに保存し、欠損ありのCSVを置いたフォルダーで実行する。補完方式と観測予定を明示し、補完の出力を多段予測に渡す。CLIでも \texttt{impute-series} と \texttt{forecast-horizons} で同じ設定を指定できる \cite{series,pypi}。
+
+\begin{small}
+\begin{verbatim}
+import uc_automail as uc_al
+
+imputed = uc_al.impute_series_csv(
+    "monthly-demand-missing.csv", "demand-impute",
+    time_column="Date", value_column="Actual", frequency="MS",
+    method="linear", as_available=True,
+)
+forecast = uc_al.forecast_horizons_csv(
+    None, "demand-forecast", imputation_run=imputed,
+    horizons=(1, 3), models=("seasonal", "ses"), season_length=12,
+)
+print(forecast / "report.xlsx")
+\end{verbatim}
+\end{small}
+
+まず補完側の \texttt{Gaps} と \texttt{Observations} で、補完した期間と観測値を確認する。予測側では \texttt{Imputed\_Observations}、\texttt{Scores}、\texttt{Forecasts} を開く。予測評価では各起点で利用できた観測を使い、補完の基準となる直後の観測が得られてから補完値を使う。起点と予測対象の両方に実測がある経路を採点する。このDS版の設定では、季節ナイーブの3期先のRMSEは9.525件、区間内は15起点中13件だった。BPの例はPCHIPを選んだときの結果、DSの例は線形補完を指定したときの結果である。比較には設定と保留対象を付ける \cite{series}。
+
+\newpage
+\section{DS版で特徴量・状態・つながりを分析する}
+\label{sec:methods-menu}
+
+分析を進めると、精度に加えて、測る項目を減らせるか、観測が途切れた時の状態を追えるか、対象間の関係が役立つかといった問いが出てくる。表\ref{tab:methods-menu}から、手元の入力と目的に合う節に進める。以下は公開版0.4.1a3のDS版で使える入口である \cite{pypi}。
+
+\begin{table}[htbp]
+\centering\small
+\caption{目的に応じて選べるDS版の分析。}
+\label{tab:methods-menu}
+\begin{tabularx}{\linewidth}{@{}Y >{\raggedright\arraybackslash}p{48mm} Y@{}}
+\toprule
+利用者の問い & 手法と入口 & 結果で見る箇所 \\
+\midrule
+どの測定項目を減らせるか & \hyperref[sec:anneal-use]{焼きなまし法}、\texttt{annealing-check} & 選んだ列、同じ予算での比較、保留成績の差。 \\
+ばらつきのある観測から現在の状態を追えるか & \hyperref[sec:kalman-use]{カルマンフィルタ}、\texttt{kalman-track} & 時点別の推定、基準との誤差、区間の当たり方。 \\
+数期先にどの状態にいそうか & \hyperref[sec:markov-use]{マルコフ連鎖}、\texttt{forecast-markov} & 遷移件数、予測確率、現状維持との差。 \\
+つながりを使うと分類が変わるか & \hyperref[sec:gnn-use]{グラフニューラルネットワーク}、\texttt{gnn-compare} & 特徴量だけを使う基準と、同じノードでの比較。 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{シミュレーテッド・アニーリングで測定項目を選ぶ}
+\label{sec:anneal-use}
+
+測定や入力に手間のかかる列を減らしたい場合、固定した分類器の下で、列を加える、外す、入れ替える操作によって候補を探す。\texttt{annealing-check} は、シミュレーテッド・アニーリング（焼きなまし法）と同じ候補数のランダム探索を、全列を使う方法と同じ保留行で比べる。候補が少ないときは全探索も比較に加えられる \cite{anneal}。
+
+\begin{small}
+\begin{verbatim}
+import uc_automail as uc_al
+uc_al.annealing_check_csv(
+    "iris.csv", "target", "iris-anneal",
+    budget=8, search_seed=44, exhaustive=True,
+)
+\end{verbatim}
+\end{small}
+
+公開版でこのIrisの例を再実行すると、焼きなまし法が選んだ花弁幅1列の保留F1は0.9333で、全4列の0.9666より低かった。別の既存のWine試験では、同じ分割で選んだ5列が全13列と保留予測で一致した探索seedが10回中1回あった。利用者は \texttt{Selected\_Features} と \texttt{Test\_Differences} で、減らせた項目と保留成績の差を照らし合わせ、測定の負担を減らす価値を検討できる \cite{anneal}。
+
+\subsection{カルマンフィルタで観測から連続状態を追う}
+\label{sec:kalman-use}
+
+移動体の角度や装置の水準のような連続量では、\texttt{kalman-track} に時刻、観測値、観測の標準偏差、状態変化の不確かさを渡すと、水準と変化率を推定できる。観測欄が空の時刻は予測を進め、次に観測が得られた時刻で更新する。1軸の模擬角度10系列の開発時の検証では、真値に対する1ステップ先RMSEは、直近観測の0.181度に対し、カルマンフィルタでは0.050度だった。観測の条件が変わった場合も、\texttt{Metrics} と \texttt{Track} で直近値との比較や区間の被覆を確認できる \cite{design}。
+
+非線形の観測を扱う場合は、DS版のEKF・UKFに、初期状態、時間に沿った状態の変化、観測のモデル、観測・過程の共分散を与える。ストリーミングのEKFには観測を1件ずつ渡せる。観測と予測の差を使うNISや、真値がある場合のNEESから、設定した共分散と誤差の整合性を調べられる。第\ref{sec:physical}節で軌道推定とのつながりを示す \cite{kalman-api,design}。
+
+\subsection{マルコフ連鎖で設備の状態確率を求める}
+\label{sec:markov-use}
+
+日付ごとに「正常・注意・停止」を記録した合成CSVを使い、\texttt{forecast-markov} で1日先と3日先の各状態の確率を求める。観測予定を日次にすると、行がない日も欠測と分かる。1期の遷移は、予定上隣り合い、両方の状態が観測された組から数える。学習区間から推定した遷移確率を固定し、同じ保留時点で「現在の状態が続く」という基準と比べる \cite{series,pypi}。
+
+\begin{table}[htbp]
+\centering\small
+\caption{設備状態の合成例。公開版0.4.1a3で1日先・3日先を再実行した。Brierスコアは小さいほど良い。}
+\label{tab:markov}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+予測先 & 評価件数 & マルコフ連鎖 & 現状維持 \\
+\midrule
+1日先 & 3 & 0.241 & 2.000 \\
+3日先 & 3 & 0.482 & 0.000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\texttt{Transitions} で確率の根拠となる件数を見て、\texttt{Backtest} で予測対象と実際の状態を照合する。この合成例では予測先により基準との差の向きが変わる（表\ref{tab:markov}）。\texttt{Next\_Forecast} には履歴全体で再推定した将来の状態確率が入る。設備の交換などで遷移の条件が変わった場合は、時期を明示して同じ評価を確かめる。
+
+\subsection{グラフニューラルネットワークで関係データを使う}
+\label{sec:gnn-use}
+
+対象どうしの関係が分かる場合は、各対象をノード、関係を辺とする。\texttt{gnn-compare} は、ノードの特徴量だけを使うロジスティック回帰と、特徴量に加えて辺を使うグラフ畳み込みネットワーク（GCN）を同じ分割で比較する。入力するのは、例えば論文の特徴量と分類ラベルの表、どの論文どうしに引用関係があるかを記した表である。全ノードの特徴量と辺が見えている既知グラフで、一部のノードのラベルを保留して評価する \cite{gnn}。
+
+\begin{small}
+\begin{verbatim}
+import uc_automail as uc_al
+uc_al.classify_graph_nodes("cora.content", "cora.cites", "cora-check", seed=42)
+\end{verbatim}
+\end{small}
+
+論文の引用グラフCoraでは、分割seed 42の保留2,054ノードで、特徴量だけのロジスティック回帰のmacro F1は0.5555、GCNは0.7527だった。既存検証では、同じGCN設定でノード間の引用関係を外した場合のmacro F1は0.5102だった。\texttt{Comparison} と \texttt{Test\_Predictions} から、関係を使ったときのスコアと、判断が変わったノードを追える。入力ファイルの形式はグラフ分類ガイド、評価手順の扱いは\technote{}を参照できる \cite{gnn,tech-note}。
