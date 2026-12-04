@@ -1,6 +1,8 @@
 \begin{thebibliography}{99}
 \addcontentsline{toc}{section}{参考文献}
-\small
+\linespread{1.07}\small
+\setlength{\itemsep}{0.35em}
+\setlength{\parsep}{0pt}
 
 \bibitem{old-paper}
 DIY AutoMLプロジェクト，『DIY AutoML：分類モデルの選定・不確かさ・データ品質をつなぐ評価基盤』，2026年11月19日改訂稿，参照実装 \texttt{80b25cc}。
@@ -119,9 +121,33 @@ DIY AutoMLプロジェクト，『CPU版Annealing check』。
 DIY AutoMLプロジェクト，『GCNで既知グラフのノードを分類する』。
 \repolink{docs/GRAPH_CLASSIFICATION.md}{入力仕様・Coraの結果・再実行手順}。
 
+\bibitem{anneal-original}
+S. Kirkpatrick, C. D. Gelatt Jr., M. P. Vecchi, ``Optimization by Simulated Annealing,'' \emph{Science}, 220, 671--680 (1983).
+\href{https://doi.org/10.1126/science.220.4598.671}{doi:10.1126/science.220.4598.671}.
+
+\bibitem{kalman-original}
+R. E. Kalman, ``A New Approach to Linear Filtering and Prediction Problems,'' \emph{Journal of Basic Engineering}, 82, 35--45 (1960).
+\href{https://doi.org/10.1115/1.3662552}{doi:10.1115/1.3662552}.
+
+\bibitem{ukf-original}
+S. J. Julier, J. K. Uhlmann, ``Unscented Filtering and Nonlinear Estimation,'' \emph{Proceedings of the IEEE}, 92, 401--422 (2004).
+\href{https://doi.org/10.1109/JPROC.2003.823141}{doi:10.1109/JPROC.2003.823141}.
+
+\bibitem{particle-original}
+N. J. Gordon, D. J. Salmond, A. F. M. Smith, ``Novel approach to nonlinear/non-Gaussian Bayesian state estimation,'' \emph{IEE Proceedings F}, 140, 107--113 (1993).
+\href{https://doi.org/10.1049/ip-f-2.1993.0015}{doi:10.1049/ip-f-2.1993.0015}.
+
+\bibitem{gcn-original}
+T. N. Kipf, M. Welling, ``Semi-Supervised Classification with Graph Convolutional Networks,'' ICLR (2017).
+\href{https://arxiv.org/abs/1609.02907}{arXiv:1609.02907}.
+
+\bibitem{kalman-sensitivity}
+DIY AutoMLプロジェクト，『カルマンフィルタの感度と区間の校正』。
+\evidencelink{experiments/kalman_sensitivity/README.md}{観測共分散の感度と評価ログ}。
+
 \bibitem{tech-note}
-DIY AutoMLプロジェクト，『評価設計・実装照合と採用判断が変わった事例』，α版Tech.~Note。
-\repolink{output/pdf/UC_AutoMaiL_Alpha_Tech_Note.pdf}{技術資料PDF}。
+DIY AutoMLプロジェクト，『失敗事例・改善の検証・再現手順』，α版Tech.~Note，34頁。
+\technote{}・\href{https://github.com/okamasaya/UC\string_AutoMaiL/blob/66c503a23ec0e2a2fd1134b846e5eda2812d4dde/papers/tech-note.pdf}{Gitの保存版}。
 
 \bibitem{docs-index}
 DIY AutoMLプロジェクト，『DIY AutoMLの文書案内』。

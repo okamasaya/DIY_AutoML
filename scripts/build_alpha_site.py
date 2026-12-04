@@ -1,4 +1,4 @@
-"""Assemble the static UC_AutoMaiL introduction for GitHub Pages."""
+"""Assemble the local preview of the UC_AutoMaiL introduction."""
 
 from pathlib import Path
 from shutil import copy2
@@ -9,7 +9,7 @@ PAGE_FILES = ("index.html", "styles.css", "site.js", "favicon.png")
 PDF_FILES = (
     "UC_AutoMaiL_Alpha_Letter.pdf",
     "UC_AutoMaiL_Alpha_Abstract.pdf",
-    "UC_AutoMaiL_Alpha_Full_Paper.pdf",
+    "UC_AutoMaiL_Alpha_Full_Paper_Draft.pdf",
     "UC_AutoMaiL_Alpha_Tech_Note.pdf",
 )
 

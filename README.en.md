@@ -11,11 +11,11 @@ The five development notes cover the workflow, library cross-checks, storage ben
 
 We develop the functions needed for data science workflows and bring the ones needed for everyday use into the business app. We cross-check mathematical routines such as estimation and uncertainty calculations against established libraries, and record the conditions and results so others can repeat the comparison. [Implementation and validation policy (Japanese)](docs/ROADMAP.md#実装範囲と数値検証の方針)
 
-Version `0.4.1a2` is available on PyPI. It includes stateful EKF updates, control inputs, multistep time-series backtesting, adaptive prediction intervals, and model-selection tolerances. Use `import uc_automail as uc_al` to access the Python API. [Release notes and artifacts](PyPI/candidates/0.4.1a2/RELEASE_NOTES.md) · [Trial instructions (Japanese)](PyPI/TRIAL.md) · [Colab and Jupyter notebook](PyPI/Alpha_Trial.ipynb)
+Version `0.4.1a3` is available on PyPI. It supports stateful EKF updates with control inputs, multistep forecasts, short-gap imputation, and Markov forecasts for recorded categories. Use `import uc_automail as uc_al` to access the Python API. [Release notes and artifacts](PyPI/candidates/0.4.1a3/RELEASE_NOTES.md) · [Trial instructions (Japanese)](PyPI/TRIAL.md) · [Colab and Jupyter notebook](PyPI/Alpha_Trial.ipynb)
 
 Start with the documentation index for current guides, or browse articles and older project records. [Documentation index](docs/README.md) · [Articles and manuscripts](docs/PUBLICATIONS.md) · [Archive](docs/archive/README.md)
 
-The final alpha documentation includes a five-page Letter with a separate one-page summary, a user-facing Full Paper, and a Tech. Note with reproducible failure cases. [Final alpha documents (Japanese)](docs/alpha/README.md) · [Introduction page source](site/README.md)
+The final alpha documentation includes a five-page Letter with a separate one-page summary, a user-facing Full Paper, and a Tech. Note with reproducible failure cases. [Final alpha documents (Japanese)](docs/alpha/README.md) · [Official website (Japanese)](https://ucautomail-creator.github.io/UC_AutoMaiL/)
 
 ## What you can do
 
@@ -24,7 +24,7 @@ The final alpha documentation includes a five-page Letter with a separate one-pa
 | Inspect a dataset | Check a CSV for missing values, duplicate rows, and class counts. Optionally make a reusable Parquet or DuckDB working copy, then extract a training CSV. [Data preparation (Japanese)](docs/DATA_AUDIT.md) |
 | Compare classifiers | Use the same training folds for five scikit-learn classifiers, rank them by mean macro F1 by default, and evaluate the selected model on held-out data. The `select` workflow supports stratified row splits, group splits, and date-ordered splits. |
 | Examine uncertainty | Inspect bootstrap intervals for a fixed fitted model on row-based or grouped holdouts. The `rank-sl` and `audit-uncertainty` workflows also check floating-point effects and sensitivity to hypothetical feature offsets. [Uncertainty checks (Japanese)](docs/SL_UNCERTAINTY_AUDIT.md) |
-| Forecast time series | The development source includes tools for inspecting and filling short gaps in numeric series and estimating future probabilities for recorded categories such as normal, warning, and stopped. [Imputation and Markov forecasts (Japanese)](docs/SERIES_FORECAST.md) |
+| Forecast time series | Inspect and fill short gaps in numeric series, or estimate future probabilities for recorded categories such as normal, warning, and stopped. [Imputation and Markov forecasts (Japanese)](docs/SERIES_FORECAST.md) |
 | Explore feature subsets | Run an optional CPU check that compares simulated annealing and random search with the same number of evaluated subsets. [Annealing check (Japanese)](docs/ANNEALING_CHECK.md) |
 | Review and reproduce results | Open evaluation workbooks or inspect saved arrays and run manifests. The Windows preview also shows a model comparison chart and, for date-ordered evaluations, monthly scores alongside simple baselines. [Output guide (Japanese)](docs/EXCEL_REPORT_GUIDE.md) |
 

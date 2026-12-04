@@ -28,7 +28,7 @@
 \renewcommand{\tablename}{表}
 \renewcommand{\contentsname}{目次}
 \renewcommand{\refname}{参考文献}
-\setcounter{tocdepth}{1}
+\setcounter{tocdepth}{2}
 \setlength{\parindent}{1em}
 \setlength{\parskip}{0.25em}
 \setlength{\emergencystretch}{1.2em}
@@ -41,8 +41,12 @@
 \newcommand{\macroF}{\ensuremath{F_{1,\mathrm{macro}}}}
 \newcommand{\repo}{https://github.com/okamasaya/DIY\string_AutoML}
 \newcommand{\repolink}[2]{\href{\repo/blob/main/#1}{#2}}
+\newcommand{\evidencecommit}{f8441ec2766ddc1543771bdb76576ce200f92451}
+\newcommand{\evidencelink}[2]{\href{\repo/blob/\evidencecommit/#1}{#2}}
 \newcommand{\repopapers}{\href{\repo/tree/main/docs}{GitHubの文書一覧}}
-\newcommand{\technote}{\repolink{output/pdf/UC_AutoMaiL_Alpha_Tech_Note.pdf}{Tech.~Note}}
+\newcommand{\technotepdf}{https://ucautomail-creator.github.io/UC\string_AutoMaiL/papers/tech-note.pdf}
+\newcommand{\technote}{\href{\technotepdf}{Tech.~Note}}
+\newcommand{\technoteat}[2]{\href{\technotepdf\#page=#1}{Tech.~Note #2}}
 \newcommand{\kinfit}{kinematical fit（運動学的フィット）}
 
 \begin{document}
@@ -54,23 +58,34 @@
 {\large Evaluation, Forecasting, and State Estimation with UC AutoMaiL\par}
 \vspace{0.8em}
 {\normalsize DIY\_AutoML プロジェクト\par}
-{\small 2026年12月3日\quad α版 Full Paper・改訂稿\par}
+{\small 2026年12月4日\quad α版 Full Paper・改訂稿\par}
 \end{center}
 
 \section*{要旨}
-機械学習の結果を受け取ったあと、どの観測で誤りが生じ、何を変えて次に確かめるかを判断したい。このために\ucal{}は、データ点検から予測・保留評価・誤差の保存までをつないだ。まず、共通の保留データでAutoGluonとH2O AutoMLとの分類結果を照合した。IrisとWineでは各F1差の95\%区間が0を含み、SeedsではAutoGluonとの予測が保留42件すべてで一致した。時系列でも指定した基準モデルの点予測が一致した。次に、BP版とDS版の操作を示し、特徴量を減らす焼きなまし法、連続状態を追うカルマンフィルタ、カテゴリ状態を予測するマルコフ連鎖、関係データを使うグラフニューラルネットワークを目的別に紹介する。フィジカルAIへの展開では、\kinfit{}で観測の共分散を変位に伝え、拘束の与え方による区間の被覆の変化を示す。操作ガイド、論文、技術資料は\repopapers{}から参照できる。
+機械学習の結果を受け取ったあと、どの観測で誤りが生じ、何を変えて次に確かめるかを判断したい。このために\ucal{}は、データ点検から予測・保留評価・誤差の保存までをつないだ。本稿は、焼きなまし法、カルマンフィルタとその非線形拡張、粒子フィルタ、マルコフ連鎖、グラフニューラルネットワーク、\kinfit{}を、小さな計算例と適用条件から説明する。DS版とBP版では、共通のサンプルを使って操作と出力を比較する。AutoGluon・H2O AutoMLとの照合では、IrisとWineのF1差の条件付き95\%区間が0を含み、SeedsではAutoGluonとの予測が保留42件すべてで一致した。状態推定と変位推定では、誤差と区間被覆を併記して、観測や拘束の仮定が結果に与える影響を見る。評価条件と再実行の記録は\repopapers{}へ、改善後も残った誤差や失敗の経緯は\technote{}へ案内する。
 
 \noindent\textbf{キーワード}\quad AutoML、誤差評価、データ品質、時系列予測、運動学的フィット、フィジカルAI
 
 \section*{Abstract}
-UC AutoMaiL helps users decide what to investigate after receiving a model score. We first cross-check classification results against AutoGluon and H2O AutoML on shared holdouts. UC AutoMaiL and AutoGluon agreed on all 42 held-out predictions for Seeds. On Wine, the same macro F1 came from errors on different rows. Selected time-series baselines also agreed at shared forecast origins. We then show how to use simulated annealing for feature subset search, Kalman filtering for continuous states, Markov chains for categorical states, and graph neural networks to assess the value of known relationships. A kinematical fit illustrates how observation and constraint uncertainty affect displacement estimates and empirical interval coverage. User guides, manuscripts, and technical notes are available in the \href{\repo/tree/main/docs}{GitHub documentation directory}.
+UC AutoMaiL preserves the data, predictions, and evaluation conditions needed to investigate an error after receiving a model score. Worked examples introduce simulated annealing, linear and nonlinear Kalman filtering, particle filtering, Markov chains, graph neural networks, and kinematical fitting. Shared examples illustrate the DS and BP workflows. Comparisons with AutoGluon and H2O AutoML use common holdouts. UC AutoMaiL and AutoGluon agreed on all 42 held-out predictions for Seeds, while equal macro F1 on Wine came from errors on different rows. State estimation and displacement fitting illustrate the effects of observation assumptions and physical constraints on errors and empirical coverage. The \href{\repo/tree/main/docs}{GitHub documentation} gives experimental conditions and reproduction steps, and the \technote{} records failures and corrective tests.
 
 \clearpage
-\tableofcontents
+{\setlength{\parskip}{0pt}\linespread{1.0}\small\tableofcontents}
+\clearpage
 \input{evaluation}
-\input{usage}
-\input{evidence}
+\clearpage
+\input{theory-foundations}
+\input{theory-state}
+\input{theory-structured}
+\clearpage
+{\linespread{1.08}\selectfont
+ \input{usage}
+ \clearpage
+ \input{evidence}
+ \clearpage}
+\input{conclusion}
 \appendix
+\clearpage
 \input{reproduction}
 \input{references}
 \end{document}

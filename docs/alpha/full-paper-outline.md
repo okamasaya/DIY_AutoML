@@ -1,72 +1,57 @@
 # UC_AutoMaiL Full Paperの目次と採録元
 
-読者は、手元のデータを分析し、出力された結果から次に何を確かめるか決めたい利用者を想定する。旧稿の評価設計と実験を土台に、BP版・DS版の操作例、他のAutoMLとの照合、フィジカルAIでの誤差の使い方を加える。構成は和文の学術論文とし、冒頭に要旨・Abstract・キーワードを置く。 [11月19日のFull PaperとLaTeX原稿](../papers/DIY_AutoML_Full_Paper_20261119/README.md) · [α版の操作説明の草稿](full-paper.html)
+対象は、手元のデータを分析し、出てきた結果を次の判断に使いたい読者。11月19日稿の評価設計と図表を基に、初めて触れる手法も小さな計算例から読める構成にした。冒頭に和文要旨・英文Abstract・キーワードを置く。 [Full Paperの改訂PDF](../../output/pdf/UC_AutoMaiL_Alpha_Full_Paper_Draft.pdf) · [LaTeX原稿](full-paper/main.tex) · [11月19日稿](../papers/DIY_AutoML_Full_Paper_20261119/README.md)
 
-## 第I部　開発の動機、比較検証、評価設計
+## 第I部　導入と評価の設計
 
-### 1. なぜ誤差評価を含むAutoMLを作ったか
+1. なぜ誤差評価を含むAutoMLを作ったか
+2. 入力データの点検と評価条件の決め方
+3. 予測誤差と評価値の不確かさ
 
-- 「平均を取っているんだから標準偏差も書くべきだ」と学生時代に指導された経験から始める。機械学習の結果を使うとき、評価値のばらつきと誤りの内訳を知るための情報が不十分だったことを開発の動機として述べる。
-- 共通の保留データで既存のAutoMLと結果を照合し、成績表を受け取ったあとの問いを調べる意味を述べる。追加観測、ラベル・測定条件の点検、評価分割を見直す理由を記録し、測定の不確かさを解析に使う例として第9章のkinematical fit（運動学的フィット）につなぐ。
-- 旧稿の運用フロー図を使い、入力点検、選定、保留評価、結果保存までを示す。BP版とDS版の入口を添える。 [誤差評価の設計](../UNCERTAINTY_DESIGN.md#目的) · [旧稿の運用フロー図](../papers/DIY_AutoML_Full_Paper_20261119/images/workflow.tex)
+標準偏差を併記するよう指導された経験から、評価値のばらつき、誤りの内訳、測定の不確かさを残す動機を述べる。予測時点で使える列、保留する単位、固定モデルの評価区間と将来値の予測区間を説明する。 [本文](full-paper/evaluation.tex) · [誤差評価の設計](../UNCERTAINTY_DESIGN.md) · [データ点検](../DATA_AUDIT.md) · [評価値の区間](../METRIC_UNCERTAINTY_GUIDE.md)
 
-### 2. AutoGluon・H2O AutoMLとの比較検証
+## 第II部　原理と基礎理論
 
-- Iris・Wineは保留行を共通にして選定モデルを比較する。候補や学習側の選定手順、正解件数、macro F1、同じ保留行で求める差の区間を添える。WineではUC_AutoMaiLとAutoGluonでF1が同じになったときの誤分類行を拾う。 [比較記事](../development-notes/02-cross-checks.en.md) · [AutoGluon分類の実験](../../experiments/autogluon_sl_crosscheck/README.md) · [H2O分類の実験](../../experiments/h2o_sl_crosscheck/README.md)
-- SeedsではUC_AutoMaiLとAutoGluonの保留予測が42行すべてで一致した例を使う。H2Oを含む各方式の学習ログから、候補、選定、保留評価までをたどる。 [Seedsの比較とログ](../../experiments/automl_progress_comparison/README.md#4-seedsの結果)
-- 時系列では、AutoGluon TimeSeriesとの基準モデルの点予測の照合を紹介する。AirPassengers・NYC Taxiの三者比較では、候補、予測先、保留期間とともに系列ごとの性能差を示す。 [基準予測の照合](../../experiments/series_horizons_crosscheck/README.md) · [公開時系列の三者比較](../../experiments/seasonal_forecast_crosscheck/README.md)
+| 節 | 紙と鉛筆で追う例 | プロジェクトの資料 |
+| --- | --- | --- |
+| 4. 状態、観測、誤差 | 2回の位置測定に共通する誤差と共分散 | [誤差評価の設計](../UNCERTAINTY_DESIGN.md) |
+| 5. シミュレーテッド・アニーリング | 特徴量の組を変え、温度の違いで採否の確率がどう変わるかを見る | [アニーリングの操作と比較](../ANNEALING_CHECK.md) |
+| 6. 線形カルマンフィルタ | 予測位置と1回の観測から、位置と分散を更新する | [フィルタの使用例](../UNCERTAINTY_DESIGN.md) · [感度の検証](../../experiments/kalman_sensitivity/README.md) |
+| 7. EKFとUKF | 同じ二乗観測に対する一次近似とシグマ点の違いを見る | [非線形状態推定の検証](../UNCERTAINTY_DESIGN.md) |
+| 8. 粒子フィルタ | 四つの状態候補を観測で重み付けし、有効粒子数を求める | [粒子フィルタの検証](../UNCERTAINTY_DESIGN.md) |
+| 9. マルコフ連鎖 | 遷移件数を確率に直し、二日先の分布とBrierスコアを求める | [数値予測・欠損補完・状態遷移](../SERIES_FORECAST.md) |
+| 10. グラフニューラルネットワーク | 三つのノードの自己ループと隣接関係から一層だけ計算する | [GCNの仕様と操作](../GRAPH_CLASSIFICATION.md) |
+| 11. kinematical fit（運動学的フィット） | 位置の標準不確かさを使い、厳密な拘束とずれを許す拘束を比べる | [拘束と誤差伝播の再現資料](../papers/DIY_AutoML_Physical_AI_20261129/README.md) |
 
-### 3. 入力データの点検と評価条件の決め方
+例で使う数値、指標の意味、適用条件を説明し、測定・観測・近傍関係に関する仮定をどこで点検するか示す。 [誤差と探索](full-paper/theory-foundations.tex) · [状態推定](full-paper/theory-state.tex) · [状態遷移・グラフ・物理拘束](full-paper/theory-structured.tex)
 
-1行の意味、列名、欠損・重複、クラス別件数、予測時点に手に入る項目を点検する。行・グループ・日付での分割、候補の選定、単純ルールとの保留比較、保存する記録を説明する。 [データ点検と分割](../DATA_AUDIT.md) · [旧稿の評価設計](../papers/DIY_AutoML_Full_Paper_20261119/sections/methods.tex)
+## 第III部　DS版とBP版の違いと使い方
 
-### 4. 予測誤差と評価値の不確かさ
+12. 操作の入口と保存できる情報
+13. Irisで分類し、Excelの結果を読む
+14. 月次需要を予測し、欠損を補完して再評価する
+15. DS版で特徴量・状態・つながりを分析する
 
-観測値のばらつきを示す標準偏差、評価値の推定のばらつきを示す標準誤差、将来の値に対する予測区間を具体例で説明する。分類では見逃し・誤検知、macro F1、固定モデルの保留評価に対する区間を扱う。時系列ではRMSE・MAE、予測区間の被覆・幅・上下別の外れを扱う。学習条件に伴う変動、計算上の丸め、測定・ラベルの系統的な偏りは、それぞれ何を変えて確認したかに沿って説明する。 [誤差評価の設計](../UNCERTAINTY_DESIGN.md#統計計算系統的な偏りを区別する) · [固定モデルの区間とExcel](../METRIC_UNCERTAINTY_GUIDE.md) · [予測区間の診断](../SERIES_FORECAST.md#点予測と予測区間の判断を検証する)
+操作例の基準はDS版 `0.4.1a3` とBP版 `0.1.3`。Irisと月次需要で共通の作業を追い、各版でどこを操作し、何を出力から読めるか示す。目的別のDS版の例は、第II部の原理と対応する。 [本文](full-paper/usage.tex) · [BP版ガイド](../BP_DESKTOP.md) · [DS版の配布](https://pypi.org/project/uc-automail/0.4.1a3/) · [図付きExcel](../EXCEL_REPORT_GUIDE.md)
 
-## 第II部　BP版とDS版の使い方
+## 第IV部　検証と結果
 
-### 5. Irisで分類し、Excelの結果を読む
+| 節 | 読みどころと採録元 |
+| --- | --- |
+| 16. AutoGluon・H2O AutoMLとの比較検証 | 共通保留データでIris・Wine・Seedsの予測と誤りを照合し、時系列では予測起点と予測先をそろえる。 [AutoGluon分類](../../experiments/autogluon_sl_crosscheck/README.md) · [H2O分類](../../experiments/h2o_sl_crosscheck/README.md) · [Seeds](../../experiments/automl_progress_comparison/README.md) · [時系列の基準予測](../../experiments/series_horizons_crosscheck/README.md) · [公開時系列の三者比較](../../experiments/seasonal_forecast_crosscheck/README.md) |
+| 17. 特徴量選択と状態推定の検証 | 同一探索予算でのアニーリング、線形観測、二乗観測、Bike Sharingの予測と区間を扱う。 [特徴量選択](../ANNEALING_CHECK.md) · [状態推定](../UNCERTAINTY_DESIGN.md) · [探索が対照に届かなかった条件](https://ucautomail-creator.github.io/UC_AutoMaiL/papers/tech-note.pdf#page=8) · [平均NISと被覆のずれ](https://ucautomail-creator.github.io/UC_AutoMaiL/papers/tech-note.pdf#page=24) |
+| 18. カテゴリ状態とグラフの検証 | 設備状態の確率予測を現状維持と比べ、Coraで特徴量のみと引用辺を使った場合を比べる。 [設備状態の手順](../SERIES_FORECAST.md) · [Coraの結果](../GRAPH_CLASSIFICATION.md) · [保留で再現しなかったエポック選定](https://ucautomail-creator.github.io/UC_AutoMaiL/papers/tech-note.pdf#page=10) |
+| 19. 実データの検証から分かった適用範囲 | 通信解約で重複を、自転車貸出で月とクラスごとの成績を、AirPassengersで点誤差と区間の外れを読む。 [通信解約と自転車貸出](../papers/DIY_AutoML_Full_Paper_20261119/README.md) · [AirPassengersの評価行](../EXPERIMENT_FAILURES.md) · [期間別の区間診断](https://ucautomail-creator.github.io/UC_AutoMaiL/papers/tech-note.pdf#page=11) |
+| 20. フィジカルAIの検証 | Voyager 1とDeep Discovererの軌道を比較し、はやぶさでは参照の対応を確認する。運動学的フィットでは拘束の強さと被覆を比べる。 [Voyager 1](../../experiments/voyager_crosscheck/README.md) · [Deep Discoverer](../../experiments/deep_discoverer/README.md) · [はやぶさ](../../experiments/hayabusa_itokawa/README.md) · [フィットの合成試験](../papers/DIY_AutoML_Physical_AI_20261129/README.md) · [遅着観測の失敗事例](https://ucautomail-creator.github.io/UC_AutoMaiL/papers/tech-note.pdf#page=18) · [拘束と被覆の診断](https://ucautomail-creator.github.io/UC_AutoMaiL/papers/tech-note.pdf#page=23) |
 
-共通のIris CSVを使う。BP版は入力確認・学習比較・速報・Excel保存、DS版は点検・候補選定・図付きExcelまでをたどる。読者が最初に見る表と図を示す。 [BP版の操作](../BP_DESKTOP.md#csvを読み込む) · [DS版のIris手順](../qiita/uc-automail-pypi-041a2-iris-excel.md) · [Excelの図](../EXCEL_REPORT_GUIDE.md)
+## 第V部　考察・結論・今後の展望
 
-### 6. 月次需要を予測し、欠損を補完して再評価する
+21. 予測が外れたときに何を確かめるか
+22. フィジカルAIとモーション校正への展望
+23. 結論
 
-共通の月次需要CSVを使い、BP版のLite・詳細と、DS版の複数期先予測・バックテストを説明する。空欄、行の欠落、休場のような観測予定外の日を取り上げる。入力に補完を加えたあと、どの実測が予測の評価に使われたかを帳票で確認する。 [BP版の月次需要サンプル](../BP_DESKTOP.md#月次需要サンプルで試す) · [DS版の欠損補完と予測](../SERIES_FORECAST.md#ds版で欠損を補完する)
+モデル、データ、予測時点、観測・拘束の仮定を調べる手掛かりをまとめる。モーション校正への展望として、関節角や外部計測を使う場合の不確かさと、校正に使っていない姿勢・軌跡での検証を述べる。 [本文](full-paper/conclusion.tex) · [車両での校正の検証](../VEHICLE_EVALUATION.md) · [Van Wykらによるロボット校正の研究](https://www.nist.gov/publications/efficiently-improving-and-quantifying-robot-accuracy-situ)
 
-### 7. DS版で特徴量・状態・つながりを分析する
+## 付録と参考文献
 
-- シミュレーテッド・アニーリングで列を減らせるか、同じ保留行で全列モデルやランダム探索と比べる。 [焼きなまし法の操作例](../ANNEALING_CHECK.md)
-- カルマンフィルタで、観測から連続量を推定する。線形の時系列トラッキングで基準との誤差を読み、EKF・UKFの入口も示す。 [カルマンフィルタの模擬例](../UNCERTAINTY_DESIGN.md#カルマンフィルタで数値の時系列を点検する) · [EKF・UKFのAPI例](../qiita/uc-automail-python-api-reference.md)
-- 設備の「正常・注意・停止」を例に、マルコフ連鎖の遷移件数、将来の状態確率、現状維持との保留比較を読む。 [マルコフ連鎖の操作例](../SERIES_FORECAST.md#ds版で状態の移り変わりを予測する)
-- Coraで、特徴量だけの分類と、引用関係も使うグラフニューラルネットワークを共通の保留ノードで比較する。 [GCNの操作例](../GRAPH_CLASSIFICATION.md)
-
-## 第III部　実データでの検証とフィジカルAIへの展開
-
-### 8. 実データの検証から分かった適用範囲
-
-通信解約は同一入力が学習と保留にまたがる件数、自転車貸出は混雑分類の月別・クラス別成績を読む。AirPassengersの3か月先では点予測のRMSEと被覆を併記する。旧稿の図表を転用する場合は実験時の分割、分母、参照バージョンを添える。 [旧稿の主要実験](../papers/DIY_AutoML_Full_Paper_20261119/sections/experiments.tex) · [AirPassengersの区間記録](../EXPERIMENT_FAILURES.md#airpassengersの予測区間が期間によって片側へ外れた)
-
-### 9. フィジカルAIとの相互展開
-
-#### 9.1 軌道推定で誤差と記録を使う
-
-Voyagerの比較から時点別の誤差と予測楕円の読み方を紹介する。Deep Discovererの遅延観測の例から、観測時刻と到着時刻、軸別誤差、被覆を記録する理由を示す。軌道や車両で見つかった観測のずれを、汎用の時系列でも点検する項目につなげる。 [Voyagerの比較](../qiita/uc-automail-iris-voyager-comparison.md) · [フィジカルAIの実験記録](../papers/DIY_AutoML_Physical_AI_20261129/README.md#実験記録と再現)
-
-#### 9.2 kinematical fit（運動学的フィット）で観測誤差を使う
-
-2時点の位置と速度から変位を求める例を使う。センサーの分解能と測定値の相関を共分散に反映し、線形拘束で観測値を調整して、変位に不確かさを伝播させる。等速からのずれがある合成4,000例を公開版 `0.4.1a3` で再実行した。公称95%の変位区間に真値が入ったのは、拘束なし3,815件、厳密な等速拘束3,597件、ずれを標準偏差4 cmとした近似拘束3,810件だった。残差、変位の標準不確かさ、被覆を併記する。 [使用例と検証条件](../UNCERTAINTY_DESIGN.md#物理拘束つきのフィットと観測分解能) · [合成実験の再現コード](../papers/DIY_AutoML_Physical_AI_20261129/reproduce_fit.py)
-
-#### 9.3 ロボットのモーション校正への展望
-
-運動学的フィットで扱った分解能・共分散・残差の考え方を、関節ゼロ点などの運動学パラメーターの推定に応用する展望を述べる。候補例では、関節角から計算した手先の位置・姿勢を外部計測と照合する。校正前後の誤差は、校正に使っていない姿勢や軌跡で確認する。既存の線形拘束の合成実験を実績として示し、ロボットの機構モデルを用いるパラメーター推定は今後の検証として記述する。 [車両の校正範囲と保留データの検証](../VEHICLE_EVALUATION.md#車両の位置方位を推定する)
-
-校正の先行例として、関節ゼロ点とその不確かさを外部計測から推定したVan Wykらの研究と、測定誤差が校正後の位置決めに与える影響から校正条件を選んだ井本らの研究を参照する。 [Van Wyk・Falco・Cheok、2019年](https://www.nist.gov/publications/efficiently-improving-and-quantifying-robot-accuracy-situ) · [井本・武田・斎藤・一柳、2008年](https://www.jstage.jst.go.jp/article/kikaic1979/74/748/74_748_3069/_article/-char/ja/)
-
-### 10. 結論
-
-比較基準、評価単位、誤りの内訳を残すことで、どの条件で結果を使えるか検討できることをまとめる。運動学的フィットを例に、記録した不確かさが次の推定にも使われることを示す。
-
-## 付録・参考文献
-
-サンプルの入手先、コマンド、Excelのシート早見表、旧稿の業務3例を収録する。操作例はDSの公開版 `0.4.1a3` を基準とし、BPは配布ZIPと開発版で使える範囲を手順ごとに確認する。比較実験には実際に用いた版と再実行手順を添える。要旨と参考文献からGitHubの文書一覧に進み、詳しい検証はTech. Noteを参照できる。 [DS公開版](https://pypi.org/project/uc-automail/0.4.1a3/) · [BPの配布と操作](../BP_DESKTOP.md) · [旧稿の付録](../papers/DIY_AutoML_Full_Paper_20261119/sections/reproduction.tex) · [GitHubの文書一覧](https://github.com/okamasaya/DIY_AutoML/tree/main/docs) · [Tech. Note](../../output/pdf/UC_AutoMaiL_Alpha_Tech_Note.pdf)
+サンプル、再実行コマンド、Excelのシート早見表、旧稿の業務3例を収録する。要旨と参考文献からGitHubの文書一覧と公開版Tech. Noteを参照できる。 [付録](full-paper/reproduction.tex) · [参考文献](full-paper/references.tex) · [GitHubの文書一覧](https://github.com/okamasaya/DIY_AutoML/tree/main/docs) · [Tech. Note](https://ucautomail-creator.github.io/UC_AutoMaiL/papers/tech-note.pdf)

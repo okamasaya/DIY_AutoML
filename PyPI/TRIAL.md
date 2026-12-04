@@ -1,13 +1,13 @@
 # UC_AutoMaiL α版の試用手順
 
-本番PyPIに公開した `uc-automail` 0.4.1a2では、分類、時系列の状態推定・複数期先の評価、グラフ分類をCPUで試せます。Python 3.12以降の仮想環境で導入します。
+α期の参照版は、本番PyPIに公開した `uc-automail` 0.4.1a3です。分類、時系列の欠損補完・状態推定・複数期先の評価、カテゴリ状態の予測、グラフ分類をCPUで試せます。Python 3.12以降の仮想環境で導入します。
 
 ```sh
-python -m pip install "uc-automail==0.4.1a2"
+python -m pip install "uc-automail==0.4.1a3"
 python -m uc_automail --version
 ```
 
-Irisの点検から図付きExcelを確認するまでの流れは公開版のガイドにあります。 [Irisで試す](../docs/qiita/uc-automail-pypi-041a2-iris-excel.md) · [配布版の変更点](candidates/0.4.1a2/RELEASE_NOTES.md)
+Irisの分類と図付きExcelの操作は、公開版のチュートリアルから試せます。 [DS版チュートリアル](../docs/tutorials/ds.md) · [配布版の変更点](candidates/0.4.1a3/RELEASE_NOTES.md)
 
 ## TestPyPIから試す
 

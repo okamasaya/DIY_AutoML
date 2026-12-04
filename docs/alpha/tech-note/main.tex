@@ -1,0 +1,91 @@
+% !TeX program = xelatex
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{}
+\IfFontExistsTF{Lucida Console}{\setmonofont[Scale=0.88]{Lucida Console}}{}
+\IfFontExistsTF{Harano Aji Mincho}{\setCJKmainfont{Harano Aji Mincho}}{%
+  \IfFontExistsTF{Yu Mincho}{%
+    \IfFontExistsTF{Yu Mincho Demibold}{%
+      \setCJKmainfont[BoldFont={Yu Mincho Demibold},ItalicFont={Yu Mincho}]{Yu Mincho}%
+    }{\setCJKmainfont[AutoFakeBold=2,ItalicFont={Yu Mincho}]{Yu Mincho}}%
+  }{\setCJKmainfont[AutoFakeBold=2]{Noto Serif CJK JP}}}
+\IfFontExistsTF{Harano Aji Gothic}{\setCJKsansfont{Harano Aji Gothic}}{%
+  \IfFontExistsTF{Yu Gothic}{\setCJKsansfont{Yu Gothic}}{%
+    \setCJKsansfont{Noto Sans CJK JP}}}
+\usepackage[top=21mm,bottom=24mm,left=24mm,right=24mm]{geometry}
+\usepackage{amsmath,amssymb,array,booktabs,graphicx,tabularx}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\definecolor{Accent}{HTML}{1C455B}
+\hypersetup{colorlinks=true,linkcolor=Accent,urlcolor=Accent,
+  pdftitle={UC AutoMaiL Alpha Tech. Note: Failure Cases, Corrective Tests, and Reproduction},
+  pdfauthor={DIY AutoML Project},bookmarksnumbered=true}
+\renewcommand{\figurename}{図}
+\renewcommand{\tablename}{表}
+\renewcommand{\contentsname}{目次}
+\setcounter{tocdepth}{2}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{0.35em}
+\setlength{\emergencystretch}{1.4em}
+\clubpenalty=10000
+\widowpenalty=10000
+\linespread{1.17}
+\raggedbottom
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\ucal}{UC\_AutoMaiL}
+\newcommand{\reporef}{https://github.com/okamasaya/DIY\string_AutoML}
+\newcommand{\snapshot}{f8441ec2766ddc1543771bdb76576ce200f92451}
+\newcommand{\source}[2]{\href{\reporef/blob/\snapshot/#1}{#2}}
+\newcommand{\sourcefolder}[2]{\href{\reporef/tree/\snapshot/#1}{#2}}
+\newcommand{\record}[1]{\par\smallskip\noindent{\small #1}\par}
+\newcommand{\design}[1]{\par\smallskip\noindent\textbf{次の検証}\quad #1\par}
+\newcommand{\casefigure}[3]{%
+  \begin{center}%
+    \includegraphics[width=#1,height=0.36\textheight,keepaspectratio]{../../../#2}%
+    \captionof{figure}{#3}%
+  \end{center}}
+\pdfstringdefDisableCommands{\def\ucal{UC AutoMaiL}}
+
+\begin{document}
+\begin{center}
+{\large\sffamily \ucal{} \(\alpha\)版 Tech.~Note\par}
+\vspace{0.6em}
+{\LARGE\bfseries 失敗事例・改善の検証・再現手順\par}
+\vspace{0.5em}
+{\large Failure Cases, Corrective Tests, and Reproduction\par}
+\vspace{0.7em}
+{DIY\_AutoML プロジェクト\par}
+{\small 2026年12月3日\quad 開発者・研究者向け\par}
+\end{center}
+
+\section*{要旨}
+\ucal{}のα版で行った評価を、失敗が起きた条件と、その後の判断に沿って整理する。分類では学習期間の曜日・時間帯の多数決が選定モデルを上回った。時系列では点予測の精度が上がっても予測区間の被覆が崩れ、区間を広げる対策にも副作用があった。状態推定では遅着値を到着時に使うと三次元位置の集約誤差は下がったが、深度と位置楕円体の被覆は悪化した。運動学的フィットでは、等速からのずれを許す拘束により、合成実験の区間被覆が厳密拘束より回復した。各章に比較対象、分母、実装と評価行への参照、対策の検証範囲を添える。資料の不足で判定を保留した試行と、変更による差が出なかった試行も収録した。
+
+各手法の考え方、数式、手計算の例は、\href{https://ucautomail-creator.github.io/UC_AutoMaiL/papers/full-paper.pdf\#page=7}{Full Paper第II部「原理と基礎理論」}を参照できる。
+
+\section*{検証へのご意見}
+どの条件で何を確認したかを、元の設定、評価行、再計算手順とともに示す。計算、比較条件、結果の解釈に誤りや見落としがあれば、該当箇所をぜひご指摘いただきたい。別の条件で得た結果や、別実装での照合も歓迎する。再現できた訂正と再検証の結果は、根拠とともに改訂履歴に残す。
+
+\section*{Abstract}
+This technical note records which conclusions changed during the alpha evaluation of UC AutoMaiL. It follows a classification baseline that outperformed a selected model, undercoverage in time-series forecasts, depth errors caused by stale observations, and an overconfident kinematical fit under an exact constraint. Each case gives the evaluation population, comparison, observed failure, available corrective test, and a route to the underlying records. It includes inconclusive results, null comparisons, and proposed experiments whose results are still pending. Corrections and independent reproductions are welcome.
+
+\clearpage
+\tableofcontents
+\clearpage
+\input{evaluation}
+\clearpage
+\input{selection}
+\clearpage
+\input{intervals}
+\clearpage
+\input{observations}
+\clearpage
+\input{physics}
+\clearpage
+\input{decisions}
+\clearpage
+\appendix
+\input{reproduction}
+\end{document}

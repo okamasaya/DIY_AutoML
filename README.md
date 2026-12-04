@@ -9,7 +9,7 @@ UC_AutoMaiL（旧DIY AutoML）は、機械学習モデルを比較し、評価�
 - **Pythonで使う**。Python 3.12以降で、モデル比較、保存済み結果の評価、時系列予測を実行できます。 [PyPI版をIrisで試す](PyPI/TRIAL.md) · [開発版の時系列ガイド](docs/SERIES_FORECAST.md)
 - **アプリで使う**。BPデスクトップはWindows・Macで、CSVの点検、学習比較、時系列予測、Excelへの保存ができます。 [ダウンロードと操作手順](docs/BP_DESKTOP.md)
 - **計算の根拠や開発経緯を読む**。 [文書案内](docs/README.md) · [記事と投稿資料](docs/PUBLICATIONS.md) · [文書アーカイブ](docs/archive/README.md)
-- **α版の全体像を見る**。 [Letter・Full Paper・Tech. Note](docs/alpha/README.md) · [紹介ページのソースとプレビュー手順](site/README.md)
+- **α版の全体像を見る**。 [Letter・Full Paper・Tech. Note](docs/alpha/README.md) · [UC_AutoMaiL公式サイト](https://ucautomail-creator.github.io/UC_AutoMaiL/)
 
 Pythonパッケージの自作コードと配布用ファイルはMITライセンスです。同梱サンプルの出典・利用条件はデータごとの記録を参照してください。 [ライセンスと適用範囲](LICENSE) · [サンプルデータの出典と利用条件](data/reference/README.md)
 
