@@ -27,8 +27,12 @@ Irisの差は保留1件の分類に対応し、表\ref{tab:crosscheck}の差の�
 
 Seedsでは、UCとAutoGluonがロジスティック回帰を選び、保留42行の予測がすべて一致した。正解は両者37件、H2Oは39件だった。H2OとUCの \macroF{} 差 \(+0.0547\) の条件付き95\%区間は \([0.0000,0.1359]\) だった。この例ではUCの候補・分割ごとの進捗、AutoGluonの内部検証成績と時間、H2Oのイベントを保存した。途中記録から、比較表に現れた結果がどの候補から得られたかまで確認できる \cite{progress}。
 
+\noindent\textbf{検証記録}\quad \evidencelink{experiments/autogluon_sl_crosscheck/README.md}{AutoGluonとの分類照合}・\evidencelink{experiments/h2o_sl_crosscheck/README.md}{H2Oとの分類照合}・\evidencelink{experiments/automl_progress_comparison/README.md}{Seedsの保留と途中経過}。評価の違いと対照の置き方は\technoteat{6}{3節}。
+
 \subsection{同一の基準予測と、候補を変えた予測を照合する}
 
 AutoGluon TimeSeries 1.6.3との照合では、保存済みの起点と予測先を使った。AirPassengersの1・3・6・12か月先で直近値と季節ナイーブをそれぞれ156点比較し、点予測の最大絶対差は両方式とも0だった。直近値は東証日足の144点でも一致した。この確認の対象は、指定した基準モデルの計算と起点の扱いである \cite{ag-series}。
 
 AirPassengersの1か月先とNYC Taxiの30分先では、AutoGluon TabularとH2Oに同じラグ・暦特徴量を渡し、系列内で共通の保留期間を使って候補の違いを調べた。AirPassengersの保留RMSEは、UCの季節候補を含む試験27.89千人、AutoGluon 27.49千人、H2O 42.34千人だった。NYC Taxiでは、UCが採用した直近値1,708.36人、AutoGluon 1,115.22人、H2O 1,171.83人だった。NYC Taxiの保留6,288時点を個別に見ると、直近値の絶対誤差が小さい時点も2,056件あった。どの期間や起点で差が出たかを確認できるよう、RMSEと時点別の誤差を保存した \cite{three-series}。
+
+\noindent\textbf{検証記録}\quad \evidencelink{experiments/series_horizons_crosscheck/README.md}{基準モデルの点予測を照合した条件}・\evidencelink{experiments/seasonal_forecast_crosscheck/README.md}{三者比較の入出力と時点別結果}。

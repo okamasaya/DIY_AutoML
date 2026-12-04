@@ -1,0 +1,67 @@
+\section{特徴量選択と状態推定の検証}
+
+\subsection{焼きなまし法で測定項目を減らしたときの成績}
+\label{sec:exam-anneal}
+
+公開版のIris例では、探索seed 44で焼きなまし法が選んだ花弁幅1列の保留F1は0.9333、全4列は0.9666だった。別の既存のWine試験では、全13列と同じ保留予測に届いた5列の組を見つけた探索seedが10回中1回あった。列数を減らせた候補でも、予測が変わった場合は保留行で差の内訳を確認する。同じ分割における探索の反復なので、別のデータでも同じ割合で良い候補が見つかるという意味には広げない \cite{anneal}。
+
+\noindent\textbf{検証記録}\quad \evidencelink{docs/ANNEALING_CHECK.md}{候補数・探索seed・保留結果と再実行}。時系列のラグ探索で同じ予算のランダム探索に届かなかった条件は\technoteat{8}{3.3節}。
+
+\subsection{線形、非線形、粒子の比較}
+\label{sec:exam-filters}
+
+1軸の模擬角度10系列では、6,000予測点をまとめた1ステップ先RMSEが、直近観測の0.181度に対し、線形カルマンでは0.050度だった。状態変化の仮定に近い模擬データの結果である。実測に適用するときは、時刻や単位、モデルに与えた過程・観測の共分散を記録して比較する \cite{design}。
+
+非線形のベンチマークでは条件を二つ用意した。一方は観測が状態に対して単調で、もう一方はGordonらの二乗観測 \(h(x)=x^2/20\) を使う。後者では同じ観測に正負の状態が対応する。各方式は同じ模擬観測を使い、真値は採点に使った。単調な観測（seed 42）ではEKFとUKFの観測更新後のRMSEは0.137と0.136だった。二乗観測では差が大きくなった（表\ref{tab:gordon}） \cite{design,particle-original}。
+
+\begin{table}[htbp]
+\centering\small
+\caption{Gordonの二乗観測。seed 42の32系列、各50ステップで観測更新後の推定を比較。被覆は公称95\%区間、幅は状態 \(x\) と同じ単位。}
+\label{tab:gordon}
+\begin{tabularx}{\linewidth}{@{}Yrrr@{}}
+\toprule
+方式 & RMSE & 被覆率 & 平均区間幅 \\
+\midrule
+拡張カルマン（EKF） & 18.199 & 50.8\% & 6.87 \\
+アンセンテッドカルマン（UKF） & 8.021 & 97.6\% & 50.82 \\
+粒子フィルタ・128粒子 & 5.306 & 90.2\% & 10.72 \\
+粒子フィルタ・512粒子 & 4.833 & 93.6\% & 11.31 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+UKFではEKFより被覆が高く、平均幅も広がった。512粒子の条件は、このデータではUKFより点推定の誤差と区間幅が小さかった。第1系列の21ステップ目には負側に約51\%、正側に約49\%の重みが残っていた。別の公開データであるBike Sharingの日次貸出台数の1日先比較では、前日値のRMSE 884.5台に対し、線形カルマン705.6台、256粒子703.0台だった。公称95\%区間の被覆は線形カルマン76.7\%、粒子73.3\%で、点予測の順位と被覆はそれぞれ確かめる必要がある \cite{design}。
+
+\noindent\textbf{検証記録}\quad \evidencelink{docs/UNCERTAINTY_DESIGN.md}{模擬角度・非線形ベンチマーク・Bike Sharingの入力とコマンド}。観測バイアスに対して平均NISがほぼ同じでも真値の被覆が悪化した事例は\technoteat{24}{6.2節}。
+
+\section{カテゴリ状態とグラフの検証}
+
+\subsection{マルコフ連鎖で現状維持の基準と比べる}
+\label{sec:exam-markov}
+
+設備状態の合成履歴から遷移確率を推定し、同じ保留の起点で現状維持と比べた。採点時は学習側で固定した遷移確率を使う。出力した将来の状態分布は全履歴で推定し直すので、保留スコアをそのまま将来分布の採点と読み替えない。
+
+\begin{table}[htbp]
+\centering\small
+\caption{設備状態の合成例。公開版0.4.1a3で1日先・3日先を再実行。Brierスコアは小さいほど良い。}
+\label{tab:markov}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+予測先 & 評価件数 & マルコフ連鎖 & 現状維持 \\
+\midrule
+1日先 & 3 & 0.241 & 2.000 \\
+3日先 & 3 & 0.482 & 0.000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+この少数例では予測先によって順位が変わった。遷移確率の根拠には遷移件数を添え、別の期間に適用するときは同じ基準と予測先で評価する。
+
+\noindent\textbf{検証記録}\quad \evidencelink{docs/SERIES_FORECAST.md}{設備状態CSVと評価手順}。外部照合の進め方は\technoteat{27}{7.2節}。
+
+\subsection{Coraで辺を使う効果を見る}
+\label{sec:exam-gnn}
+
+Coraの分割seed 42で、学習140、選定514、保留2,054ノードを使った。特徴量だけのロジスティック回帰の保留macro F1は0.5555、引用辺と特徴量を使うGCNは0.7527だった。同じGCNの条件で引用辺を外し、自己ループだけにすると0.5102だった。ラベルの分割と入力の関係を記録すると、引用辺を使った結果と、ネットワーク構成や選定の影響を調べる対照を置ける。
+
+\noindent\textbf{検証記録}\quad \evidencelink{docs/GRAPH_CLASSIFICATION.md}{データ、全分割、辺を外した試験の手順}・\evidencelink{experiments/graph_checkpoint_selection/README.md}{選定と固定エポックを比べた追試}。選定時の改善が保留で再現しなかった条件は\technoteat{10}{3.6節}。

@@ -6,7 +6,7 @@ const { chromium } = require("playwright");
 const root = path.resolve(__dirname, "..");
 const documents = {
   "full-paper": "UC_AutoMaiL_Alpha_Full_Paper.pdf",
-  "tech-note": "UC_AutoMaiL_Alpha_Tech_Note.pdf",
+  "tech-note": "UC_AutoMaiL_Alpha_Tech_Note_Overview.pdf",
 };
 
 async function main() {
