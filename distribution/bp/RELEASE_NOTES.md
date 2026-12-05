@@ -1,12 +1,14 @@
-# DIY AutoML BP 0.1.3
+# DIY AutoML BP 0.1.4
 
-東証の日足を、取引日単位で予測できるようにしました。「日付の扱い」で「東証の取引日（日足）」を選ぶと、土日・祝日・年末年始の休場日を飛ばして予測します。期間内の取引日にデータの欠けがあれば、該当日を表示します。WindowsとmacOS向けのZIPに、Pythonと実行に必要なライブラリを同梱しています。
+時系列（詳細・Lite）のグラフを、範囲をドラッグして拡大し、表示位置を移動できるようにしました。「全体表示」で実績と予測の全範囲に戻れます。処理中に調整した表示範囲は結果表示に引き継ぎ、予測前後で設定欄の位置が動かないようにしました。
+
+WindowsとmacOS向けのZIPに、Pythonと実行に必要なライブラリを同梱しています。
 
 | OS | ZIP | 展開後に開くファイル |
 | --- | --- | --- |
-| Windows x64 | `DIY-AutoML-BP-0.1.3-windows-x64.zip` | `DIY-AutoML-BP.exe` |
-| MacのApple Silicon | `DIY-AutoML-BP-0.1.3-macos-arm64.zip` | `DIY-AutoML-BP.app` |
-| MacのIntel | `DIY-AutoML-BP-0.1.3-macos-x64.zip` | `DIY-AutoML-BP.app` |
+| Windows x64 | `DIY-AutoML-BP-0.1.4-windows-x64.zip` | `DIY-AutoML-BP.exe` |
+| MacのApple Silicon | `DIY-AutoML-BP-0.1.4-macos-arm64.zip` | `DIY-AutoML-BP.app` |
+| MacのIntel | `DIY-AutoML-BP-0.1.4-macos-x64.zip` | `DIY-AutoML-BP.app` |
 
 ZIPをすべて展開し、同梱のREADMEを参照してください。Windows版の実行ファイルは発行元の署名がなく、Mac版はアドホック署名で公証されていないため、OSが初回起動時に確認や制限を表示する場合があります。
 

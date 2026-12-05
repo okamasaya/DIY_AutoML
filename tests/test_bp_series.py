@@ -167,7 +167,8 @@ def test_unavailable_models_remain_visible_in_detail(tmp_path):
 def test_qt_tabs_reuse_inputs_and_save_separate_reports(tmp_path, monkeypatch):
     monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
     pytest.importorskip("PySide6")
-    from PySide6.QtCore import QEventLoop, QTimer
+    from matplotlib.backend_bases import MouseEvent
+    from PySide6.QtCore import QEventLoop, QPoint, QTimer
     from PySide6.QtWidgets import QApplication, QDialog, QFileDialog
 
     from diy_automl import bp_desktop
@@ -190,6 +191,19 @@ def test_qt_tabs_reuse_inputs_and_save_separate_reports(tmp_path, monkeypatch):
         timer.stop()
         assert window.job is None
 
+    def drag(chart, start, end):
+        chart.canvas.draw()
+        bounds = chart.axes.bbox
+        for event_name, (x, y) in (("button_press_event", start), ("motion_notify_event", end),
+                                   ("button_release_event", end)):
+            event = MouseEvent(event_name, chart.canvas, bounds.x0 + x * bounds.width,
+                               bounds.y0 + y * bounds.height, button=1)
+            chart.canvas.callbacks.process(event_name, event)
+
+    def positions(*fields):
+        app.processEvents()
+        return [field.mapTo(window, QPoint()) for field in fields]
+
     try:
         assert [window.tabs.tabText(i) for i in range(window.tabs.count())] == [
             "学習比較", "時系列（詳細）", "時系列（Lite）", "入力データ",
@@ -199,23 +213,54 @@ def test_qt_tabs_reuse_inputs_and_save_separate_reports(tmp_path, monkeypatch):
         window.tabs.setCurrentIndex(2)
         assert (window.time_column.currentData(), window.value_column.currentData()) == ("日付", "件数")
         window.unit.setText("人")
-        window.lite_series.trend.click()
+        lite = window.lite_series
+        fields = (window.time_column, window.value_column, window.calendar, lite.horizon)
+        before = positions(*fields)
+        lite.trend.click()
         wait_for_job()
-        assert window.lite_series.directory is not None, window.lite_series.error.text()
-        assert (window.lite_series.directory / BP_REPORT).is_file()
-        window.lite_series.predict.click()
+        assert lite.directory is not None, lite.error.text()
+        assert (lite.directory / BP_REPORT).is_file()
+        assert positions(*fields) == before
+
+        trend = lite.chart
+        home, zoom, pan = trend.toolbar.actions()
+        assert [action.text() for action in (home, zoom, pan)] == ["全体表示", "拡大", "移動"]
+        zoom.trigger()
+        drag(trend, (.2, .2), (.7, .7))
+        assert trend.adjusted_view() is not None
+        lite.predict.click()
+        assert lite.chart is trend and trend.view_limits() == trend.full_view
+        # The Qt result signal is queued until the main event loop runs again.
+        drag(trend, (.25, .25), (.65, .65))
+        zoomed = trend.view_limits()
+        assert zoomed[0][1] - zoomed[0][0] < trend.full_view[0][1] - trend.full_view[0][0]
+        assert zoomed[1][1] - zoomed[1][0] < trend.full_view[1][1] - trend.full_view[1][0]
+        pan.trigger()
+        drag(trend, (.45, .45), (.55, .55))
+        adjusted = trend.adjusted_view()
+        assert adjusted is not None and adjusted != zoomed
         wait_for_job()
-        assert window.lite_series.directory is not None, window.lite_series.error.text()
-        lite_report = window.lite_series.directory / BP_REPORT
-        assert "採用結果" in load_workbook(lite_report).sheetnames, window.lite_series.error.text()
+        assert lite.directory is not None, lite.error.text()
+        assert lite.chart.view_limits() == adjusted
+        assert positions(*fields) == before
+        lite.chart.toolbar.actions()[0].trigger()
+        assert lite.chart.view_limits() == lite.chart.full_view
+        assert lite.chart.full_view[0][1] > trend.full_view[0][1]
+        lite_report = lite.directory / BP_REPORT
+        assert "採用結果" in load_workbook(lite_report).sheetnames, lite.error.text()
 
         window.tabs.setCurrentIndex(1)
         assert (window.value_column.currentData(), window.unit.text()) == ("件数", "人")
-        window.detail_series.method.setCurrentIndex(window.detail_series.method.findData("moving_average"))
-        window.detail_series.predict.click()
+        detail = window.detail_series
+        fields = (window.time_column, detail.method, detail.horizon, detail.season, detail.first, detail.last)
+        before = positions(*fields)
+        detail.method.setCurrentIndex(detail.method.findData("moving_average"))
+        detail.predict.click()
         wait_for_job()
-        assert window.detail_series.directory is not None, window.detail_series.error.text()
-        details = window.detail_series.directory / BP_REPORT
+        assert detail.directory is not None, detail.error.text()
+        assert detail.chart.view_limits() == detail.chart.full_view
+        assert positions(*fields) == before
+        details = detail.directory / BP_REPORT
         assert details != lite_report and "方式別結果" in load_workbook(details).sheetnames
 
         class SaveDialog:
