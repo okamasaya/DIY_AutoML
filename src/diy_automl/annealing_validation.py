@@ -108,6 +108,7 @@ def validate_annealing_check(directory):
     require(manifest["sheets"] == {name: len(frame) for name, frame in expected_tables.items()},
             "Annealing sheet row counts differ")
     for name, expected in expected_tables.items():
-        same_table(actual_tables[name], expected.fillna(""), f"Annealing table differs: {name}")
+        expected_cells = expected.astype(object).where(expected.notna(), "")
+        same_table(actual_tables[name], expected_cells, f"Annealing table differs: {name}")
     validate_metric_roundoff(actual_tables["Numerical_Metric"], expected_tables["Numerical_Metric"])
     return manifest

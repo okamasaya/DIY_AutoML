@@ -55,8 +55,16 @@ def main():
     parser=argparse.ArgumentParser(description="UC_AutoMaiL model comparison and uncertainty evaluation")
     parser.add_argument("--version", action="version", version=f"UC_AutoMaiL {__version__}")
     sub=parser.add_subparsers(dest="command",required=True)
-    for command in ("run","select","repeat-ul","repeat-dl","subsample-ul","tune"):
-        p=sub.add_parser(command)
+    workflows = (
+        ("run", "Evaluate the selected supervised, clustering, or neural-network methods"),
+        ("select", "Rank classifiers by cross-validation and evaluate the selected model on a holdout"),
+        ("repeat-ul", "Measure clustering stability across random seeds"),
+        ("repeat-dl", "Repeat neural-network training with different training seeds"),
+        ("subsample-ul", "Measure clustering stability across subsamples"),
+        ("tune", "Tune classifier hyperparameters and report held-out performance"),
+    )
+    for command, summary in workflows:
+        p = sub.add_parser(command, help=summary, description=summary)
         p.add_argument("--csv",required=True); p.add_argument("--target",required=True)
         p.add_argument("--output",default=None)
         if command in ("run","select","tune"):
@@ -154,17 +162,17 @@ def main():
                    help="Export to a binary format after auditing, repeatable")
     p.add_argument("--conversion-types",choices=TYPE_MODES,default="preserve",
                    help="Preserve CSV text or convert eligible numeric feature columns exactly")
-    p=sub.add_parser("prepare-bp",help="点検結果を日本語で確認し、必要に応じて作業用ファイルを圧縮します")
-    p.add_argument("--csv",required=True,help="元のCSVファイル")
-    p.add_argument("--target",help="正解ラベルの列")
-    p.add_argument("--compress",action="store_true",help="作業用の圧縮Parquetを追加で保存")
-    p.add_argument("--output",default=None,help="結果を保存する新しいフォルダ")
-    p=sub.add_parser("bp-preview",help="CSVを選び、学習前のデータ点検を画面で確認します")
-    p.add_argument("--csv",help="起動時に選ぶCSVファイル")
-    p.add_argument("--output-dir",default="runs/bp-preview",help="点検結果を保存する親フォルダ")
-    p = sub.add_parser("bp-desktop", help="BP 向けの学習比較と時系列分析を Qt 画面で開きます")
-    p.add_argument("--csv", help="起動時に読み込む CSV")
-    p.add_argument("--output-dir", help="評価結果を保存する親フォルダ")
+    p=sub.add_parser("prepare-bp",help="Create a Japanese data audit and optionally save a compressed working copy")
+    p.add_argument("--csv",required=True,help="Input CSV file")
+    p.add_argument("--target",help="Column containing the reference labels")
+    p.add_argument("--compress",action="store_true",help="Also save a compressed Parquet working copy")
+    p.add_argument("--output",default=None,help="New directory for the audit results")
+    p=sub.add_parser("bp-preview",help="Open the Japanese desktop preview for CSV selection and data auditing")
+    p.add_argument("--csv",help="CSV file to select at startup")
+    p.add_argument("--output-dir",default="runs/bp-preview",help="Parent directory for audit results")
+    p = sub.add_parser("bp-desktop", help="Open the Japanese Qt app for model comparison and time-series analysis")
+    p.add_argument("--csv", help="CSV file to load at startup")
+    p.add_argument("--output-dir", help="Parent directory for evaluation results")
     p=sub.add_parser("extract-data",help="Select columns from a CSV, Parquet or DuckDB file")
     p.add_argument("--source",required=True,help="Path to a .csv, .parquet or .duckdb file")
     columns = p.add_mutually_exclusive_group(required=True)
@@ -174,7 +182,8 @@ def main():
                    help="Filter Parquet or DuckDB using eq, ne, lt, le, gt or ge. Repeat to apply all conditions.")
     p.add_argument("--limit",type=int,help="Maximum output rows in source order")
     p.add_argument("--output",default=None)
-    p=sub.add_parser("report")
+    report_summary = "Build an Excel report from a saved evaluation"
+    p = sub.add_parser("report", help=report_summary, description=report_summary)
     p.add_argument("--run",dest="source",required=True)
     p.add_argument("--output",default=None)
     p.add_argument("--csv",default=None)

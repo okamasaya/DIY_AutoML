@@ -3,6 +3,12 @@
 import numpy as np
 
 
+FILTER_RESULT_FIELDS = (
+    "forecast", "forecast_covariance", "filtered", "filtered_covariance",
+    "predicted_observation", "predicted_observation_covariance",
+)
+
+
 def finite_array(value, shape, name):
     array = np.asarray(value, dtype=float)
     if array.shape != shape or not np.isfinite(array).all():
@@ -56,6 +62,38 @@ def check_initial_mean(value):
     if mean.ndim != 1 or not mean.size or not np.isfinite(mean).all():
         raise ValueError("Initial mean must be a nonempty finite state vector")
     return mean
+
+
+def gaussian_filter_initial(initial_mean, initial_covariance, process_covariance, observation_covariance):
+    mean = check_initial_mean(initial_mean)
+    noise = np.asarray(observation_covariance, dtype=float)
+    if noise.ndim != 2 or not noise.size:
+        raise ValueError("Observation covariance must be a nonempty matrix")
+    covariance = check_covariance(initial_covariance, mean.size, "Initial covariance")
+    process = check_covariance(process_covariance, mean.size, "Process covariance")
+    noise = check_covariance(noise, noise.shape[0], "Observation covariance", positive=True)
+    return mean.copy(), covariance, process, noise
+
+
+def filter_step_inputs(observation, shape, control):
+    observed = np.asarray(observation, dtype=float)
+    if observed.shape != shape or np.isinf(observed).any():
+        raise ValueError(f"Observation must have shape {shape} and contain finite values or NaN")
+    if control is not None:
+        control = np.asarray(control, dtype=float)
+        if control.ndim > 1 or not control.size or not np.isfinite(control).all():
+            raise ValueError("Control must be a finite scalar or nonempty vector")
+        control = control[()]
+    return observed, control
+
+
+def filter_controls(controls, steps):
+    if controls is not None:
+        controls = np.asarray(controls, dtype=float)
+        if (controls.ndim not in (1, 2) or len(controls) != steps
+                or not controls.size or not np.isfinite(controls).all()):
+            raise ValueError("Controls must contain one finite scalar or nonempty vector per observation row")
+    return controls
 
 
 def gaussian_filter_inputs(observations, initial_mean, initial_covariance, process_covariance, observation_covariance):
