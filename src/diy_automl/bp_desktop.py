@@ -11,7 +11,7 @@ from PySide6.QtCore import QIODevice, QKeyCombination, QSaveFile, QSignalBlocker
 from PySide6.QtGui import QDesktopServices, QFontDatabase, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QApplication, QComboBox, QDialog, QFileDialog, QFrame, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QProgressBar,
-    QMenuBar, QMessageBox, QPushButton, QScrollArea, QTabWidget, QVBoxLayout, QWidget,
+    QMenuBar, QMessageBox, QPushButton, QScrollArea, QSizePolicy, QTabWidget, QVBoxLayout, QWidget,
 )
 
 from .bp_csv import CSV_ENCODING_ERROR, bp_csv_encoding
@@ -377,6 +377,7 @@ class BpWindow(QWidget):
         self.unit = QLineEdit()
         self.unit.setPlaceholderText("例  件")
         self.shared_series = QWidget()
+        self.shared_series.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
         shared = QVBoxLayout(self.shared_series)
         shared.setContentsMargins(0, 0, 0, 0)
         columns_row = QHBoxLayout()
@@ -408,12 +409,13 @@ class BpWindow(QWidget):
             panel.open.clicked.connect(lambda checked=False, page=panel: self.open_result(panel=page))
 
         self.tabs = QTabWidget()
-        for title, page in zip(("学習比較", "時系列（詳細）", "時系列（Lite）"), (learning, *self.series_panels), strict=True):
-            scroll = QScrollArea()
-            scroll.setFrameShape(QFrame.Shape.NoFrame)
-            scroll.setWidgetResizable(True)
-            scroll.setWidget(page)
-            self.tabs.addTab(scroll, title)
+        scroll = QScrollArea()
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setWidgetResizable(True)
+        scroll.setWidget(learning)
+        self.tabs.addTab(scroll, "学習比較")
+        for title, page in zip(("時系列（詳細）", "時系列（Lite）"), self.series_panels, strict=True):
+            self.tabs.addTab(page, title)
         self.input_page = InputPanel()
         self.input_tab = self.tabs.addTab(self.input_page, "入力データ")
         self.input_page.save_requested.connect(self.save_input_as)
@@ -524,7 +526,9 @@ class BpWindow(QWidget):
         if self.job is None:
             for panel in (page,) if page is not None else self.series_panels:
                 panel.horizon.setSuffix(" 取引日先まで" if self.calendar.currentData() else " 期先まで")
-                panel.clear_result()
+                panel.clear_result(keep_chart=page is not None)
+                if panel.chart is not None:
+                    panel.message("設定が変わりました。グラフは前回の結果です。")
             self.update_controls()
 
     def set_series_columns(self, columns, time):
@@ -732,7 +736,7 @@ class BpWindow(QWidget):
     def start_series(self, panel, predict, *, imputation=None):
         if self.job is not None or not (panel.predict if predict else panel.trend).isEnabled():
             return
-        panel.clear_result()
+        panel.begin_run()
         options = self.series_options(panel, predict)
         self.series_job_panel = panel
         self.job = SeriesJob(self.source, self.output, options, self, imputation=imputation)

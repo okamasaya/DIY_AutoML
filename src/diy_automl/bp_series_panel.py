@@ -2,12 +2,14 @@
 
 from PySide6.QtCore import Qt, Signal, Slot
 from PySide6.QtWidgets import (
-    QAbstractItemView, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QLabel, QLineEdit,
-    QProgressBar, QPushButton, QSpinBox, QTableWidget, QTableWidgetItem, QTabWidget, QVBoxLayout, QWidget,
+    QAbstractItemView, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QFrame, QHBoxLayout, QLabel, QLineEdit,
+    QProgressBar, QPushButton, QScrollArea, QSizePolicy, QSpinBox, QTableWidget, QTableWidgetItem, QTabWidget,
+    QVBoxLayout, QWidget,
 )
-from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
+from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg, NavigationToolbar2QT
 from matplotlib.figure import Figure
 from matplotlib.font_manager import get_font_names
+from matplotlib.ticker import FuncFormatter, MaxNLocator
 import numpy as np
 
 from .bp_series import CHART_COLORS, CHART_FIELDS, GAP_HEADERS, IMPUTATION_LABELS, MODEL_LABELS, SeriesOptions
@@ -43,6 +45,7 @@ class SeriesPanel(QWidget):
         controls.addLayout(primary, stretch=1)
         self.settings = QWidget()
         self.settings.setLayout(controls)
+        self.settings.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
         numbers = [self.horizon]
         if detailed:
             self.method = QComboBox()
@@ -103,13 +106,24 @@ class SeriesPanel(QWidget):
         actions.addWidget(self.open)
         actions.addStretch()
 
+        results = QWidget()
+        result_layout = QVBoxLayout(results)
+        result_layout.setContentsMargins(0, 0, 0, 0)
+        for widget in (self.status, self.progress, self.error):
+            result_layout.addWidget(widget)
+        result_layout.addLayout(self.chart_layout, stretch=1)
+        result_layout.addWidget(self.summary)
+        result_layout.addWidget(self.details)
+        scroll = QScrollArea()
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setWidgetResizable(True)
+        scroll.setWidget(results)
+
         layout = QVBoxLayout(self)
         layout.addWidget(self.settings)
         layout.addLayout(buttons)
-        for widget in (self.status, self.progress, self.error, self.summary, self.details):
-            layout.addWidget(widget)
         layout.addLayout(actions)
-        layout.addLayout(self.chart_layout, stretch=1)
+        layout.addWidget(scroll, stretch=1)
         self.clear_result()
 
     def options(self, time_column, value_column, unit, predict, *, standard_session=False, trading_days=False):
@@ -130,13 +144,23 @@ class SeriesPanel(QWidget):
         self.save.setEnabled(self.directory is not None)
         self.open.setEnabled(self.directory is not None)
 
-    def clear_result(self):
+    def clear_result(self, *, keep_chart=False):
         self.directory = self.saved_report = None
         for widget in (self.error, self.summary, self.details, self.status):
             widget.clear()
             widget.hide()
+        if not keep_chart:
+            self.remove_chart()
+
+    def begin_run(self):
+        self.clear_result(keep_chart=True)
+        if self.chart is not None:
+            self.chart.toolbar.home()
+
+    def remove_chart(self):
         if self.chart is not None:
             self.chart_layout.removeWidget(self.chart)
+            self.chart.hide()
             self.chart.deleteLater()
             self.chart = None
 
@@ -184,7 +208,9 @@ class SeriesPanel(QWidget):
         self.summary.show()
         self.details.setText("\n".join(notes))
         self.details.setVisible(bool(notes))
-        self.chart = series_canvas(result)
+        view = self.chart.adjusted_view() if self.chart is not None else None
+        self.remove_chart()
+        self.chart = SeriesChart(result, view)
         self.chart_layout.addWidget(self.chart)
 
 
@@ -259,12 +285,48 @@ class ImputationDialog(QDialog):
         return table
 
 
-def series_canvas(result):
+class SeriesToolbar(NavigationToolbar2QT):
+    toolitems = (
+        ("全体表示", "グラフ全体を表示", "home", "home"),
+        ("拡大", "グラフで範囲をドラッグして拡大", "zoom_to_rect", "zoom"),
+        ("移動", "グラフをドラッグして表示位置を移動", "move", "pan"),
+    )
+
+
+class SeriesChart(QWidget):
+    def __init__(self, result, view=None):
+        super().__init__()
+        figure = Figure(figsize=(7, 2.1), layout="constrained", facecolor="#ffffff")
+        self.axes = figure.add_subplot()
+        self.canvas = FigureCanvasQTAgg(figure)
+        self.canvas.setMinimumHeight(185)
+        plot_series(self.axes, result)
+
+        self.toolbar = SeriesToolbar(self.canvas, self, coordinates=False)
+        self.toolbar.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+        self.full_view = self.view_limits()
+        self.toolbar.push_current()
+        if view is not None:
+            xlim, ylim = view
+            self.axes.set_xlim(xlim)
+            self.axes.set_ylim(ylim)
+            self.toolbar.push_current()
+
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.addWidget(self.toolbar)
+        layout.addWidget(self.canvas, stretch=1)
+
+    def view_limits(self):
+        return self.axes.get_xlim(), self.axes.get_ylim()
+
+    def adjusted_view(self):
+        view = self.view_limits()
+        return view if view != self.full_view else None
+
+
+def plot_series(axes, result):
     frame = result.chart
-    figure = Figure(figsize=(7, 2.1), layout="constrained", facecolor="#ffffff")
-    axes = figure.add_subplot()
-    canvas = FigureCanvasQTAgg(figure)
-    canvas.setMinimumHeight(205)
     fonts = set(get_font_names())
     family = next((name for name in JAPANESE_FONTS if name in fonts), "sans-serif")
     rows = np.arange(len(frame))
@@ -285,11 +347,20 @@ def series_canvas(result):
                         color="#dbab90", linewidth=3, label="予測区間")
         else:
             axes.fill_between(rows, frame["予測下限"], frame["予測上限"], color="#efc4a9", alpha=.55, label="予測区間")
-    ticks = np.unique(np.linspace(0, len(rows) - 1, min(6, len(rows)), dtype=int))
-    tick_labels = frame["日時"].iloc[ticks]
-    axes.set_xticks(ticks, tick_labels, rotation=18, ha="right", fontfamily=family, fontsize=8)
+    dates = frame["日時"].tolist()
+
+    def date_label(position, _):
+        index = round(position)
+        if 0 <= index < len(dates) and np.isclose(position, index, rtol=0, atol=1e-8):
+            return str(dates[index])
+        return ""
+
+    axes.xaxis.set_major_locator(MaxNLocator(nbins=5, integer=True, min_n_ticks=1))
+    axes.xaxis.set_major_formatter(FuncFormatter(date_label))
+    axes.tick_params(axis="x", labelsize=8, labelrotation=18, labelfontfamily=family)
+    for tick in axes.get_xticklabels():
+        tick.set_horizontalalignment("right")
     axes.set_xlabel("日時", fontfamily=family)
     axes.set_ylabel(result.options.value_axis, fontfamily=family)
     axes.legend(loc="upper left", ncols=3, prop={"family": family, "size": 8}, frameon=False)
     axes.grid(axis="y", color="#e1eaeb")
-    return canvas

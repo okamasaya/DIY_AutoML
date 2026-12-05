@@ -6,9 +6,10 @@ import os
 from pathlib import Path
 import platform
 import sys
+from time import perf_counter
 
 
-BP_VERSION = "0.1.3"
+BP_VERSION = "0.1.4"
 
 
 def smoke_test(output):
@@ -51,10 +52,12 @@ def smoke_test(output):
     if tabs != ["学習比較", "時系列（詳細）", "時系列（Lite）", "入力データ"] or window.tabs.currentIndex() != 0:
         raise RuntimeError(f"Unexpected tabs: {tabs}")
 
-    def run(button, page, name):
+    def run(button, page, name, *, after_start=None):
         button.click()
         if window.job is None:
             raise RuntimeError(f"Could not start {name}")
+        if after_start is not None:
+            after_start()
         loop = QEventLoop()
         timer = QTimer()
         timer.setSingleShot(True)
@@ -98,13 +101,29 @@ def smoke_test(output):
         raise RuntimeError("The edited copy was not saved and activated")
     window.tabs.setCurrentIndex(2)
     window.unit.setText("件")
-    workbook = run(window.lite_series.trend, window.lite_series, "trend")
+    lite = window.lite_series
+    workbook = run(lite.trend, lite, "trend")
     if not workbook["時系列"]._charts:
         raise RuntimeError("Missing Lite trend chart")
-    window.lite_series.horizon.setValue(3)
-    workbook = run(window.lite_series.predict, window.lite_series, "lite")
+    lite.horizon.setValue(3)
+    trend = lite.chart
+    ymin, ymax = trend.full_view[1]
+    view = ((24.0, 60.0), (ymin + 0.2 * (ymax - ymin), ymin + 0.8 * (ymax - ymin)))
+
+    def adjust_view():
+        if lite.chart is not trend or trend.view_limits() != trend.full_view:
+            raise RuntimeError("The trend chart was not available when the forecast started")
+        trend.axes.set_xlim(view[0])
+        trend.axes.set_ylim(view[1])
+
+    workbook = run(lite.predict, lite, "lite", after_start=adjust_view)
     if workbook["採用結果"].max_row != 4 or not workbook["時系列"]._charts:
         raise RuntimeError("Incomplete Lite forecast")
+    if lite.chart.view_limits() != view:
+        raise RuntimeError("The forecast did not keep the view adjusted during the run")
+    lite.chart.toolbar.actions()[0].trigger()
+    if lite.chart.view_limits() != lite.chart.full_view or lite.chart.full_view[0][1] <= trend.full_view[0][1]:
+        raise RuntimeError("The full view did not include the new forecast dates")
     summary = dict(workbook["まず読む"].values)
     if summary["予測開始"] != "2027-01-01" or summary["予測終了"] != "2027-03-01":
         raise RuntimeError("The forecast is not based on the most recent observation")
@@ -118,6 +137,16 @@ def smoke_test(output):
     chart = workbook["時系列"]._charts[0]
     if not chart.x_axis.title or not chart.y_axis.title or "候補設定" not in workbook.sheetnames:
         raise RuntimeError("Missing detailed chart titles or model trials")
+
+    detail = window.detail_series
+    detail.method.setCurrentIndex(detail.method.findData("sarima"))
+    detail.season.setValue(12)
+    started = perf_counter()
+    workbook = run(detail.predict, detail, "sarima")
+    sarima_seconds = round(perf_counter() - started, 3)
+    if not any(row[0] == "SARIMA" and row[1] == "評価済み"
+               for row in workbook["候補設定"].iter_rows(min_row=2, values_only=True)):
+        raise RuntimeError("The packaged app did not complete SARIMA evaluation")
 
     trading = output / "285A-sample.csv"
     sessions = pd.bdate_range("2026-10-26", "2026-12-30").difference(pd.DatetimeIndex(["2026-11-03", "2026-11-23"]))
@@ -137,7 +166,8 @@ def smoke_test(output):
     return {"version": BP_VERSION, "platform": platform.platform(), "machine": platform.machine(), "qt": qVersion(),
             "input_encoding": "cp932",
             "tabs": tabs, "models_scored": len(methods), "models_requested": len(MODEL_LABELS),
-            "workbooks": ["learning.xlsx", "trend.xlsx", "lite.xlsx", "detail.xlsx", "trading-days.xlsx"]}
+            "chart_view_persists": True, "sarima_workflow_seconds": sarima_seconds,
+            "workbooks": ["learning.xlsx", "trend.xlsx", "lite.xlsx", "detail.xlsx", "sarima.xlsx", "trading-days.xlsx"]}
 
 
 def main():
