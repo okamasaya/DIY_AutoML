@@ -34,6 +34,7 @@ _ON_DEMAND_HANDLERS = {
     "impute-series": (".series_imputation_workflow", "impute_series_csv"),
     "forecast-markov": (".series_markov_workflow", "forecast_markov_csv"),
     "prepare-root": (".root_prepare", "prepare_root_data"),
+    "stream-classify": (".stream_classification", "stream_classify"),
     "transform-coordinates": (".physics.coordinate_csv", "transform_coordinates_csv"),
     "ekf-benchmark": (".ekf_benchmark", "run_ekf_benchmark"),
     "ukf-benchmark": (".ekf_benchmark", "run_ukf_benchmark"),
@@ -196,6 +197,24 @@ def main():
     p.add_argument("--filter", dest="filters", action="append", default=[], metavar="EXPRESSION",
                    help="Filter with a ROOT C++ expression. Repeat to require all filters.")
     p.add_argument("--output", default=None, help="New output directory for data.root and the manifest")
+    p = sub.add_parser("stream-classify", help="Train and evaluate on batches from a Parquet or ROOT file")
+    p.add_argument("--source", required=True, help="Path to a .parquet or .root file")
+    p.add_argument("--target", required=True, help="Classification label column")
+    p.add_argument("--features", required=True, nargs="+", metavar="COLUMN", help="Numeric feature columns")
+    p.add_argument("--group-column", help="Keep rows with the same ID together in training or holdout")
+    p.add_argument("--batch-rows", type=int, default=8192, help="Maximum rows per batch (default: 8192)")
+    p.add_argument("--holdout-percent", type=int, default=20, help="Expected holdout share (default: 20%%)")
+    p.add_argument("--seed", type=int, default=42, help="Split and model seed (default: 42)")
+    p.add_argument("--epochs", type=int, default=3, help="Passes over training rows (default: 3)")
+    p.add_argument("--tree", help="TTree or TNtuple path for a ROOT source, optionally including its cycle")
+    p.add_argument("--rdataframe", action="store_true", help="Prepare a ROOT source with CERN PyROOT")
+    p.add_argument("--define", dest="definitions", action="append", nargs=2, default=[], metavar=("COLUMN", "EXPRESSION"),
+                   help="Add a derived column before filtering with RDataFrame")
+    p.add_argument("--filter", dest="filters", action="append", default=[], metavar="EXPRESSION",
+                   help="Select entries with RDataFrame")
+    p.add_argument("--save-prepared", choices=("csv", "parquet", "root"),
+                   help="Also save the selected data. ROOT output requires --rdataframe.")
+    p.add_argument("--output", default=None, help="New output directory for the report and manifest")
     report_summary = "Build an Excel report from a saved evaluation"
     p = sub.add_parser("report", help=report_summary, description=report_summary)
     p.add_argument("--run",dest="source",required=True)
@@ -391,7 +410,7 @@ def main():
     try:
         result = handler(**args)
     except (OSError, ValueError, RuntimeError) as error:
-        if command not in ("transform-coordinates", "extract-data", "prepare-root"):
+        if command not in ("transform-coordinates", "extract-data", "prepare-root", "stream-classify"):
             raise
         sub.choices[command].error(str(error))
     print(result, flush=True)

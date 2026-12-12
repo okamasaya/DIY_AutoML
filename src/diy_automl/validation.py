@@ -96,6 +96,21 @@ def validate(directory,schema=None,allow_failed=False):
         from .dl_repeat_validation import validate_dl_repeat
         return validate_dl_repeat(root,allow_failed=allow_failed)
     if m["status"]!="completed": raise ValueError("Run did not complete")
+    if version == 31:
+        from .reporting import file_sha256
+
+        prepared = m["settings"]["save_prepared"]
+        expected = {"report.xlsx", "arrays.npz"}
+        if prepared in ("csv", "parquet", "root"):
+            expected.add(f"prepared.{prepared}")
+        elif prepared is not None:
+            raise ValueError("Unexpected prepared format")
+        if set(m["artifacts"]) != expected:
+            raise ValueError("Unexpected streamed classification artifacts")
+        for name in expected:
+            if file_sha256(root / name) != m["artifacts"][name]:
+                raise ValueError(f"Artifact checksum mismatch: {name}")
+        return m
     if version in (29, 30):
         from .reporting import file_sha256
 
