@@ -18,5 +18,9 @@ UTF-8とShift_JIS系（WindowsのCP932）のCSVを開けます。時系列予測
 「名前を付けて保存」でグラフ付きExcelを保存できます。
 操作手順は、アプリ内の「ヘルプ」の「使い方」で検索できます。
 
+「AI 分析用に保存…」で、学習比較の集計と日本語・英語のプロンプトを ZIP に保存できます。
+展開後、ai-analysis-ja.txt（日本語）または ai-analysis-en.txt（英語）を用途に合わせて編集し、
+evaluation-summary.md と一緒に生成 AI に渡してください。prompts フォルダーにも元のテンプレートがあります。
+
 開発元 https://github.com/okamasaya/DIY_AutoML
 ライセンスとQtのソースの場所は、同梱のLicensesフォルダーに記載しています。

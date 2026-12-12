@@ -8,12 +8,13 @@ import sys
 import time
 
 from PySide6.QtCore import QIODevice, QKeyCombination, QSaveFile, QSignalBlocker, QStandardPaths, QThread, Qt, QUrl, Signal, Slot
-from PySide6.QtGui import QDesktopServices, QFontDatabase, QKeySequence, QShortcut
+from PySide6.QtGui import QDesktopServices, QFontDatabase, QIcon, QKeySequence, QPixmap, QShortcut
 from PySide6.QtWidgets import (
     QApplication, QComboBox, QDialog, QFileDialog, QFrame, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QProgressBar,
     QMenuBar, QMessageBox, QPushButton, QScrollArea, QSizePolicy, QTabWidget, QVBoxLayout, QWidget,
 )
 
+from .bp_analysis_export import make_analysis_archive
 from .bp_csv import CSV_ENCODING_ERROR, bp_csv_encoding
 from .bp_desktop_workflow import (
     ALL, CLASSIFICATION, CLUSTERING, DEPTH_LABELS, METRICS, MODE_LABELS, REINFORCEMENT,
@@ -43,7 +44,10 @@ def csv_source(path):
 
 
 def save_workbook_copy(source, destination):
-    data = source.read_bytes()
+    save_bytes(source.read_bytes(), destination)
+
+
+def save_bytes(data, destination):
     output = QSaveFile(str(destination))
     if not output.open(QIODevice.OpenModeFlag.WriteOnly):
         raise OSError(output.errorString())
@@ -253,6 +257,7 @@ class BpWindow(QWidget):
 
         self.setObjectName("bpWindow")
         self.setWindowTitle(f"DIY AutoML  |  BP {release_version}" if release_version else "DIY AutoML  |  BP")
+        self.setWindowIcon(QIcon(QPixmap(str(Path(__file__).with_name("bp_icon.jpg")))))
         self.setMinimumWidth(550)
         self.resize(830, 765)
         family = japanese_font_family()
@@ -360,6 +365,9 @@ class BpWindow(QWidget):
         actions.addWidget(self.folder_button)
         actions.addStretch()
         result_layout.addLayout(actions)
+        self.analysis_button = QPushButton("AI 分析用に保存…")
+        self.analysis_button.clicked.connect(self.save_analysis_as)
+        result_layout.addWidget(self.analysis_button, alignment=Qt.AlignmentFlag.AlignLeft)
 
         learning = QWidget()
         learning_layout = QVBoxLayout(learning)
@@ -497,6 +505,7 @@ class BpWindow(QWidget):
         self.save_button.setEnabled(self.directory is not None)
         self.report_button.setEnabled(self.directory is not None)
         self.folder_button.setEnabled(self.directory is not None)
+        self.analysis_button.setEnabled(self.directory is not None and bool(self.results))
         self.hint.setText({
             CLASSIFICATION: "正解列を指定すると、残りの数値列で分類モデルを比較します。",
             CLUSTERING: "数値列でクラスタリングを比較します。正解列を選ぶと、その列を特徴量から外します。",
@@ -846,6 +855,31 @@ class BpWindow(QWidget):
         self.directory = directory
         self.status.setText(f"比較が完了しました（{seconds:.1f} 秒）。名前を付けて Excel を保存できます。")
         self.update_controls()
+
+    @Slot()
+    def save_analysis_as(self):
+        if not self.analysis_button.isEnabled():
+            return
+        dialog = QFileDialog(self, "AI 分析用に名前を付けて保存", str(self.source.parent), "ZIP ファイル (*.zip)")
+        dialog.setAcceptMode(QFileDialog.AcceptMode.AcceptSave)
+        dialog.setDefaultSuffix("zip")
+        dialog.selectFile(f"UC_AutoMaiL_AI-analysis_{date.today():%y%m%d}.zip")
+        selected = dialog.selectedFiles() if dialog.exec() == QDialog.DialogCode.Accepted else []
+        dialog.deleteLater()
+        if not selected:
+            return
+        destination = Path(selected[0])
+        if destination.suffix.lower() != ".zip":
+            self.show_error("ファイル名の拡張子を .zip にしてください。")
+            return
+        try:
+            payload = make_analysis_archive(tuple(self.results.values()), self.depth.currentData())
+            save_bytes(payload, destination)
+        except OSError as error:
+            self.show_error(f"AI 分析用の ZIP を保存できませんでした。\n{destination}\n{error}")
+            return
+        self.error.hide()
+        self.status.setText(f"AI 分析用の ZIP を保存しました。{destination.name}")
 
     @Slot()
     def save_report_as(self, *, panel=None):

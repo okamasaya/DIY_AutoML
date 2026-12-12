@@ -50,6 +50,9 @@ diy-automl = "diy_automl.cli:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+diy_automl = ["bp_icon.jpg", "bp_prompts/*.txt"]
+
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]

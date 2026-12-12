@@ -19,6 +19,7 @@ from bp_release_entry import BP_VERSION
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = "DIY-AutoML-BP"
+BP_ASSETS = ROOT / "src/diy_automl"
 
 
 def run(command, **options):
@@ -32,6 +33,12 @@ def release_platform():
     if sys.platform == "darwin" and machine in ("arm64", "x86_64"):
         return "macos-arm64" if machine == "arm64" else "macos-x64"
     raise SystemExit(f"Unsupported BP build platform: {sys.platform} {machine}")
+
+
+def copy_release_documents(bundle):
+    release_documents = ROOT / "distribution/bp"
+    shutil.copy2(release_documents / "README.txt", bundle / "README.txt")
+    shutil.copytree(BP_ASSETS / "bp_prompts", bundle / "prompts")
 
 
 def copy_notices(bundle):
@@ -92,10 +99,13 @@ def build(output, work):
     work.mkdir(parents=True, exist_ok=False)
     output.mkdir(parents=True, exist_ok=True)
     dist, build_directory = work / "frozen", work / "build"
+    icon = BP_ASSETS / "bp_icon.jpg"
     started = time.perf_counter()
     run([sys.executable, "-m", "PyInstaller", "--noconfirm", "--onedir", "--windowed", "--noupx",
          "--name", APP, "--distpath", dist, "--workpath", build_directory, "--specpath", work,
          "--osx-bundle-identifier", "io.github.okamasaya.diyautoml.bp", "--paths", ROOT / "src",
+         "--icon", icon, "--add-data", f"{icon}:diy_automl",
+         "--add-data", f"{BP_ASSETS / 'bp_prompts'}:diy_automl/bp_prompts",
          ROOT / "scripts/bp_release_entry.py"], cwd=work)
     stamp = f"{APP}-{BP_VERSION}-{target}"
     archive = output / (stamp + ".zip")
@@ -109,7 +119,7 @@ def build(output, work):
         (dist / f"{APP}.app").rename(bundle / f"{APP}.app")
     else:
         (dist / APP).rename(bundle)
-    shutil.copy2(ROOT / "distribution/bp/README.txt", bundle / "README.txt")
+    copy_release_documents(bundle)
     packages = copy_notices(bundle)
     metadata_path = bundle / "build-info.json"
     revision = os.environ.get("GITHUB_SHA") or run(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True,

@@ -64,6 +64,7 @@ class Comparison:
     conditions: str = ""
     note: str = ""
     holdout: dict | None = None
+    input_audit: dict | None = None
 
     @property
     def ranking(self):
@@ -97,6 +98,19 @@ def require_input(codes):
     if codes:
         messages = "、".join(ISSUE_LABELS.get(code, code) for code in codes)
         raise ValueError(f"CSV の確認が必要です。{messages}。")
+
+
+def summarize_input_audit(profile):
+    scan = profile["scan"]
+    return {
+        "scan_status": scan["status"],
+        "valid_rows": scan["valid_rows"],
+        "columns": scan["columns"],
+        "missing_cells": sum(column["missing"] for column in profile["columns"]),
+        "duplicate_rows": profile["duplicates"]["whole_rows"]["extra_rows"],
+        "wrong_width_rows": scan["wrong_width_rows"],
+        "issues": [(issue["code"], issue["count"]) for issue in profile["issues"]],
+    }
 
 
 def model_options(depth, estimator, space):
@@ -268,7 +282,7 @@ def compare_csv(source, output, mode, target=None, depth="normal", *, environmen
         CLUSTERING: tuple(name for name, _, _ in clustering.models(SEED, (2,))),
         REINFORCEMENT: bp_reinforcement.METHODS,
     }
-    profile = None
+    profile = input_audit = None
     results = []
     with limit_sl_threads({"cpu_threads": 1}):
         for key in requested:
@@ -289,6 +303,8 @@ def compare_csv(source, output, mode, target=None, depth="normal", *, environmen
                         raise ValueError("教師あり比較には正解列の指定が必要です。")
                     if profile is None:
                         profile = build_profile(source, audit_settings(source, target), digest, encoding=encoding)
+                        input_audit = summarize_input_audit(profile)
+                    result.input_audit = input_audit
                     if key == CLASSIFICATION:
                         classify(result, source, target, digest, profile, sl_models, depth, progress, encoding=encoding)
                     else:
