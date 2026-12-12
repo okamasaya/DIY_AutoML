@@ -1,0 +1,49 @@
+name: Publish verified GUI 0.1.5
+
+on:
+  push:
+    branches: ['codex/publish-gui-0.1.5']
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: github.repository == 'okamasaya/DIY_AutoML'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    timeout-minutes: 10
+    steps:
+      - name: Verify and publish the GUI 0.1.5 draft
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_COMMIT: '9fdabaabb58e499d5ca325356482185192b506b1'
+        run: |
+          set -euo pipefail
+          tag=bp-v0.1.5
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,targetCommitish,assets > release.json
+          jq -e --arg sha "$SOURCE_COMMIT" '
+            .isDraft and (.targetCommitish == $sha) and
+            (([.assets[].name] | sort) == ([
+              "DIY-AutoML-BP-0.1.5-macos-arm64.json", "DIY-AutoML-BP-0.1.5-macos-arm64.zip",
+              "DIY-AutoML-BP-0.1.5-macos-x64.json", "DIY-AutoML-BP-0.1.5-macos-x64.zip",
+              "DIY-AutoML-BP-0.1.5-windows-x64.json", "DIY-AutoML-BP-0.1.5-windows-x64.zip",
+              "SHA256SUMS.txt"
+            ] | sort))
+          ' release.json
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir assets --pattern '*'
+          cd assets
+          sha256sum -c SHA256SUMS.txt
+          for platform in macos-arm64 macos-x64 windows-x64; do
+            name="DIY-AutoML-BP-0.1.5-$platform"
+            hash=$(sha256sum "$name.zip" | cut -d ' ' -f 1)
+            jq -e --arg sha "$SOURCE_COMMIT" --arg target "$platform" --arg hash "$hash" '
+              .source_commit == $sha and .target == $target and .sha256 == $hash and
+              .app_version == "0.1.5" and .smoke.version == "0.1.5" and .smoke.localized_ui == true and
+              .smoke.ai_analysis_export == true and .smoke.chart_view_persists == true
+            ' "$name.json"
+          done
+          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --latest --title "UC_AutoMaiL GUI 0.1.5"
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft,publishedAt,url
