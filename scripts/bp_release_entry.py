@@ -1,5 +1,6 @@
 """Entry point for the standalone BP application and its build smoke test."""
 
+from io import BytesIO
 import json
 import multiprocessing
 import os
@@ -7,6 +8,7 @@ from pathlib import Path
 import platform
 import sys
 from time import perf_counter
+from zipfile import ZipFile
 
 
 BP_VERSION = "0.1.4"
@@ -24,6 +26,7 @@ def smoke_test(output):
     from PySide6.QtCore import QEventLoop, QTimer, qVersion
     from PySide6.QtWidgets import QApplication
 
+    from diy_automl.bp_analysis_export import make_analysis_archive
     from diy_automl.bp_desktop import BpWindow, save_workbook_copy
     from diy_automl.bp_evaluation import BP_REPORT
     from diy_automl.bp_profile import desktop_profile
@@ -47,6 +50,10 @@ def smoke_test(output):
 
     app = QApplication([])
     window = BpWindow(output / "runs", release_version=BP_VERSION)
+    icon = window.windowIcon()
+    for size in (16, 32):
+        if icon.pixmap(size, size).width() != size:
+            raise RuntimeError(f"The application icon could not be loaded at {size} pixels")
     window.show()
     tabs = [window.tabs.tabText(i) for i in range(window.tabs.count())]
     if tabs != ["学習比較", "時系列（詳細）", "時系列（Lite）", "入力データ"] or window.tabs.currentIndex() != 0:
@@ -90,6 +97,13 @@ def smoke_test(output):
     workbook = run(window.run_button, window, "learning")
     if not workbook["評価グラフ"]._charts:
         raise RuntimeError("Missing learning chart")
+    analysis = make_analysis_archive(tuple(window.results.values()), "shallow")
+    with ZipFile(BytesIO(analysis)) as archive:
+        if set(archive.namelist()) != {"evaluation-summary.md", "ai-analysis-ja.txt", "ai-analysis-en.txt"}:
+            raise RuntimeError("Missing AI analysis export files")
+        summary = archive.read("evaluation-summary.md").decode("utf-8")
+        if "| Held-out rows | 18 |" not in summary or "髙" in summary or str(learning) in summary:
+            raise RuntimeError("Unexpected data in the AI analysis export")
 
     window.load_csv(str(monthly))
     model = window.input_page.model
@@ -166,7 +180,7 @@ def smoke_test(output):
     return {"version": BP_VERSION, "platform": platform.platform(), "machine": platform.machine(), "qt": qVersion(),
             "input_encoding": "cp932",
             "tabs": tabs, "models_scored": len(methods), "models_requested": len(MODEL_LABELS),
-            "chart_view_persists": True, "sarima_workflow_seconds": sarima_seconds,
+            "chart_view_persists": True, "ai_analysis_export": True, "sarima_workflow_seconds": sarima_seconds,
             "workbooks": ["learning.xlsx", "trend.xlsx", "lite.xlsx", "detail.xlsx", "sarima.xlsx", "trading-days.xlsx"]}
 
 

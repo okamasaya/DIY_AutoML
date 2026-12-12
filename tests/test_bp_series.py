@@ -1,6 +1,7 @@
 """Regression coverage for the BP time-series workbooks and tab flow."""
 
 from pathlib import Path
+from zipfile import ZipFile
 
 import numpy as np
 from openpyxl import load_workbook
@@ -295,6 +296,7 @@ def test_qt_tabs_reuse_inputs_and_save_separate_reports(tmp_path, monkeypatch):
         iris = Path(__file__).resolve().parents[1] / "data/reference/iris.csv"
         window.load_csv(str(iris))
         assert not window.tabs.isTabEnabled(1) and not window.tabs.isTabEnabled(2)
+        assert not window.analysis_button.isEnabled()
         window.target.setCurrentIndex(window.target.findData("target"))
         window.depth.setCurrentIndex(window.depth.findData("shallow"))
         window.run_button.click()
@@ -302,6 +304,22 @@ def test_qt_tabs_reuse_inputs_and_save_separate_reports(tmp_path, monkeypatch):
         assert window.directory is not None, window.error.text()
         assert (window.directory / BP_REPORT).is_file()
         assert window.lite_series.directory is None and window.detail_series.directory is None
+
+        class AnalysisDialog(SaveDialog):
+            def selectFile(self, name):
+                assert name.startswith("UC_AutoMaiL_AI-analysis_") and name.endswith(".zip")
+
+            def selectedFiles(self):
+                return [str(tmp_path / "analysis.zip")]
+
+        monkeypatch.setattr(bp_desktop, "QFileDialog", AnalysisDialog)
+        assert window.analysis_button.isEnabled()
+        window.analysis_button.click()
+        with ZipFile(tmp_path / "analysis.zip") as archive:
+            assert set(archive.namelist()) == {"evaluation-summary.md", "ai-analysis-ja.txt", "ai-analysis-en.txt"}
+            assert "| Held-out rows | 30 |" in archive.read("evaluation-summary.md").decode("utf-8")
+        window.depth.setCurrentIndex(window.depth.findData("normal"))
+        assert not window.analysis_button.isEnabled()
     finally:
         if window.job is not None:
             window.job.wait()

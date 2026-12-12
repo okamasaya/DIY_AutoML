@@ -1,9 +1,12 @@
+from io import BytesIO
 from pathlib import Path
+from zipfile import ZipFile
 
 from openpyxl import load_workbook
 import pandas as pd
 import pytest
 
+from diy_automl.bp_analysis_export import make_analysis_archive
 from diy_automl.bp_csv import bp_csv_encoding
 from diy_automl.bp_desktop_workflow import (
     ALL, CLASSIFICATION, CLUSTERING, REINFORCEMENT, Comparison, compare_csv, evaluate_methods,
@@ -59,6 +62,17 @@ def test_all_on_iris_saves_each_method_and_a_separate_holdout(tmp_path):
     finally:
         workbook.close()
 
+    with ZipFile(BytesIO(make_analysis_archive(results, "normal"))) as archive:
+        summary = archive.read("evaluation-summary.md").decode("utf-8")
+        assert "評価サマリー" in archive.read("ai-analysis-ja.txt").decode("utf-8")
+        assert "evaluation summary" in archive.read("ai-analysis-en.txt").decode("utf-8")
+    assert "| Rows with the expected number of cells | 150 |" in summary
+    assert all(f"## {mode.title()}" in summary for mode in (CLASSIFICATION, CLUSTERING, REINFORCEMENT))
+    assert "| Held-out rows | 30 |" in summary
+    assert "| Majority-class baseline accuracy | 0.3333333333 |" in summary
+    assert "(95%, 1,000 resamples)" in summary
+    assert reinforcement.note not in summary
+
 
 def test_shallow_reinforcement_evaluates_both_methods_in_the_environment(tmp_path):
     results = []
@@ -85,7 +99,6 @@ def test_reinforcement_input_error_is_reported_for_each_method(tmp_path):
         assert all(row[1] == "未実行" and row[-1] for row in rows)
     finally:
         workbook.close()
-
 
 
 @pytest.mark.parametrize("encoding", ["utf-8", "cp932"])
@@ -127,6 +140,13 @@ def test_all_accepts_a_separate_environment_csv(tmp_path, encoding):
         assert all(row[1] == "完了" for row in list(workbook["まず読む"].values)[1:])
     finally:
         workbook.close()
+
+    with ZipFile(BytesIO(make_analysis_archive(results, "shallow"))) as archive:
+        summary = archive.read("evaluation-summary.md").decode("utf-8")
+    assert str(tmp_path) not in summary
+    assert environment.name not in summary
+    if encoding == "cp932":
+        assert all(text not in summary for text in ("花びら", "種類", "髙", "入口"))
 
 
 def test_csv_encoding_checks_past_an_ascii_prefix_and_respects_utf8_bom(tmp_path):
