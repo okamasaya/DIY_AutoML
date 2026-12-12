@@ -2,16 +2,18 @@
 
 import argparse
 from datetime import date
+from functools import partial
 import logging
 from pathlib import Path
+import re
 import sys
 import time
 
-from PySide6.QtCore import QIODevice, QKeyCombination, QSaveFile, QSignalBlocker, QStandardPaths, QThread, Qt, QUrl, Signal, Slot
-from PySide6.QtGui import QDesktopServices, QFontDatabase, QIcon, QKeySequence, QPixmap, QShortcut
+from PySide6.QtCore import QIODevice, QKeyCombination, QSaveFile, QSettings, QSignalBlocker, QStandardPaths, QThread, Qt, QUrl, Signal, Slot
+from PySide6.QtGui import QActionGroup, QDesktopServices, QFont, QFontDatabase, QIcon, QKeySequence, QPixmap, QShortcut
 from PySide6.QtWidgets import (
-    QApplication, QComboBox, QDialog, QFileDialog, QFrame, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QProgressBar,
-    QMenuBar, QMessageBox, QPushButton, QScrollArea, QSizePolicy, QTabWidget, QVBoxLayout, QWidget,
+    QApplication, QComboBox, QDialog, QFileDialog, QFrame, QHBoxLayout, QInputDialog, QLineEdit, QProgressBar,
+    QMenuBar, QMessageBox, QScrollArea, QSizePolicy, QTabWidget, QVBoxLayout, QWidget,
 )
 
 from .bp_analysis_export import make_analysis_archive
@@ -23,6 +25,7 @@ from .bp_desktop_workflow import (
 from .bp_evaluation import BP_REPORT
 from .bp_help import HelpWindow, session_popup
 from .bp_input import InputPanel, read_input, time_columns
+from .bp_locale import DesktopLocale, LocalizedLabel
 from .bp_preview import preview_columns, result_path
 from .bp_profile import desktop_profile
 from .bp_reinforcement import COLUMNS, INPUT_HINT
@@ -103,8 +106,12 @@ QWidget#bpWindow QPushButton#runButton:enabled { background: #942035; border-col
 """
 
 
-def text_label(text="", role=None):
-    label = QLabel(text)
+FONT_SIZES = {"standard": ("標準", 1.0), "large": ("大", 1.15), "extra-large": ("特大", 1.3)}
+
+
+def text_label(words, text="", role=None):
+    label = LocalizedLabel(words)
+    label.setText(text)
     label.setTextFormat(Qt.TextFormat.PlainText)
     label.setWordWrap(True)
     if role:
@@ -131,13 +138,13 @@ def japanese_font_family():
 class CsvDropArea(QFrame):
     file_dropped = Signal(str)
 
-    def __init__(self):
+    def __init__(self, words):
         super().__init__()
         self.setObjectName("dropArea")
         self.setAcceptDrops(True)
-        self.caption = text_label("CSV をここにドロップ", "section")
+        self.caption = text_label(words, "CSV をここにドロップ", "section")
         self.caption.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.choose = QPushButton("CSV ファイルを選ぶ…")
+        self.choose = words.button("CSV ファイルを選ぶ…")
         layout = QVBoxLayout(self)
         layout.setContentsMargins(16, 15, 16, 15)
         layout.addWidget(self.caption)
@@ -239,7 +246,7 @@ class ImputationJob(QThread):
 
 
 class BpWindow(QWidget):
-    def __init__(self, output, *, release_version=None):
+    def __init__(self, output, *, release_version=None, preferences=None):
         super().__init__()
         self.output = output
         self.source = None
@@ -252,40 +259,43 @@ class BpWindow(QWidget):
         self.result_manually_selected = False
         self.help_window = None
         self.standard_session = False
+        self.preferences = preferences
+        language = preferences.value("language", "ja", type=str) if preferences is not None else "ja"
+        self.words = DesktopLocale(language, self)
+        size = preferences.value("fontSize", "standard", type=str) if preferences is not None else "standard"
+        self.font_size = size if size in FONT_SIZES else "standard"
         self.active_columns = ()
         self.detected_times = ()
 
         self.setObjectName("bpWindow")
-        self.setWindowTitle(f"DIY AutoML  |  BP {release_version}" if release_version else "DIY AutoML  |  BP")
+        self.setWindowTitle(f"UC_AutoMaiL  |  GUI {release_version}" if release_version else "UC_AutoMaiL  |  GUI")
         self.setWindowIcon(QIcon(QPixmap(str(Path(__file__).with_name("bp_icon.jpg")))))
         self.setMinimumWidth(550)
         self.resize(830, 765)
-        family = japanese_font_family()
-        if family is not None:
-            font = self.font()
-            font.setFamily(family)
-            self.setFont(font)
-        self.setStyleSheet(STYLE)
+        self.base_font = QFont(self.font())
+        self.base_font.setPointSizeF(self.fontInfo().pointSizeF())
+        if family := japanese_font_family():
+            self.base_font.setFamily(family)
+        self.apply_font_size()
 
-        self.drop_area = CsvDropArea()
+        make_label = partial(text_label, self.words)
+        self.drop_area = CsvDropArea(self.words)
         self.drop_area.choose.clicked.connect(self.choose_csv)
         self.drop_area.file_dropped.connect(self.load_csv)
         self.method = QComboBox()
-        for key, label in MODE_LABELS.items():
-            self.method.addItem(label, key)
+        self.words.add_choices(self.method, MODE_LABELS.items())
         self.depth = QComboBox()
-        for key, label in DEPTH_LABELS.items():
-            self.depth.addItem(label, key)
+        self.words.add_choices(self.depth, DEPTH_LABELS.items())
         self.depth.setCurrentIndex(self.depth.findData("normal"))
         self.target = QComboBox()
-        self.target_label = text_label("正解列")
+        self.target_label = make_label("正解列")
         self.target_label.setBuddy(self.target)
-        self.run_button = QPushButton("比較を実行")
+        self.run_button = self.words.button("比較を実行")
         self.run_button.setObjectName("runButton")
         self.run_button.clicked.connect(self.start_comparison)
-        self.hint = text_label(role="detail")
-        self.status = text_label(role="detail")
-        self.error = text_label(role="error")
+        self.hint = make_label(role="detail")
+        self.status = make_label(role="detail")
+        self.error = make_label(role="error")
         self.error.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         self.error.hide()
         self.progress = QProgressBar()
@@ -293,11 +303,11 @@ class BpWindow(QWidget):
         self.progress.setTextVisible(False)
 
         settings = QHBoxLayout()
-        method_label = text_label("学習方法")
+        method_label = make_label("学習方法")
         method_label.setBuddy(self.method)
         settings.addWidget(method_label)
         settings.addWidget(self.method, stretch=1)
-        depth_label = text_label("探索の深さ")
+        depth_label = make_label("探索の深さ")
         depth_label.setBuddy(self.depth)
         settings.addWidget(depth_label)
         settings.addWidget(self.depth, stretch=1)
@@ -310,13 +320,13 @@ class BpWindow(QWidget):
         self.environment_row = QWidget()
         environment_layout = QHBoxLayout(self.environment_row)
         environment_layout.setContentsMargins(0, 0, 0, 0)
-        environment_layout.addWidget(text_label("環境 CSV（任意）"))
-        self.environment_name = text_label("未指定", "detail")
+        environment_layout.addWidget(make_label("環境 CSV（任意）"))
+        self.environment_name = make_label("未指定", "detail")
         environment_layout.addWidget(self.environment_name, stretch=1)
-        self.environment_choose = QPushButton("環境 CSV を選ぶ…")
+        self.environment_choose = self.words.button("環境 CSV を選ぶ…")
         self.environment_choose.clicked.connect(self.choose_environment)
         environment_layout.addWidget(self.environment_choose)
-        self.environment_clear = QPushButton("解除")
+        self.environment_clear = self.words.button("解除")
         self.environment_clear.clicked.connect(self.clear_environment)
         environment_layout.addWidget(self.environment_clear)
 
@@ -325,16 +335,16 @@ class BpWindow(QWidget):
         result_layout = QVBoxLayout(self.result_panel)
         result_layout.setContentsMargins(17, 14, 17, 14)
         result_header = QHBoxLayout()
-        result_header.addWidget(text_label("速報", "section"), stretch=1)
+        result_header.addWidget(make_label("速報", "section"), stretch=1)
         self.result_mode = QComboBox()
         self.result_mode.currentIndexChanged.connect(self.render_result)
         self.result_mode.activated.connect(self.select_result)
         result_header.addWidget(self.result_mode)
         result_layout.addLayout(result_header)
-        self.model = text_label(role="section")
-        self.conditions = text_label(role="detail")
+        self.model = make_label(role="section")
+        self.conditions = make_label(role="detail")
         result_layout.addWidget(self.model)
-        self.runner_up = text_label(role="detail")
+        self.runner_up = make_label(role="detail")
         result_layout.addWidget(self.runner_up)
         result_layout.addWidget(self.conditions)
 
@@ -344,20 +354,20 @@ class BpWindow(QWidget):
             card = QWidget()
             metric = QVBoxLayout(card)
             metric.setContentsMargins(0, 0, 0, 0)
-            label = text_label(role="detail")
-            value = text_label(role="metric")
+            label = make_label(role="detail")
+            value = make_label(role="metric")
             metric.addWidget(label)
             metric.addWidget(value)
             self.metrics.append((card, label, value))
             metrics.addWidget(card, stretch=1)
         result_layout.addLayout(metrics)
-        self.note = text_label(role="detail")
+        self.note = make_label(role="detail")
         result_layout.addWidget(self.note)
-        self.save_button = QPushButton("名前を付けて保存…")
+        self.save_button = self.words.button("名前を付けて保存…")
         self.save_button.clicked.connect(self.save_report_as)
-        self.report_button = QPushButton("評価 Excel を開く")
+        self.report_button = self.words.button("評価 Excel を開く")
         self.report_button.clicked.connect(self.open_result)
-        self.folder_button = QPushButton("保存先を開く")
+        self.folder_button = self.words.button("保存先を開く")
         self.folder_button.clicked.connect(lambda: self.open_result(folder=True))
         actions = QHBoxLayout()
         actions.addWidget(self.save_button)
@@ -365,7 +375,7 @@ class BpWindow(QWidget):
         actions.addWidget(self.folder_button)
         actions.addStretch()
         result_layout.addLayout(actions)
-        self.analysis_button = QPushButton("AI 分析用に保存…")
+        self.analysis_button = self.words.button("AI 分析用に保存…")
         self.analysis_button.clicked.connect(self.save_analysis_as)
         result_layout.addWidget(self.analysis_button, alignment=Qt.AlignmentFlag.AlignLeft)
 
@@ -380,23 +390,22 @@ class BpWindow(QWidget):
         self.time_column = QComboBox()
         self.value_column = QComboBox()
         self.calendar = QComboBox()
-        self.calendar.addItem("自動（暦日・週次など）", False)
-        self.calendar.addItem("東証の取引日（日足）", True)
+        self.words.add_choices(self.calendar, ((False, "自動（暦日・週次など）"), (True, "東証の取引日（日足）")))
         self.unit = QLineEdit()
-        self.unit.setPlaceholderText("例  件")
+        self.words.bind(self.unit.setPlaceholderText, "例  件")
         self.shared_series = QWidget()
         self.shared_series.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
         shared = QVBoxLayout(self.shared_series)
         shared.setContentsMargins(0, 0, 0, 0)
         columns_row = QHBoxLayout()
         for caption, widget in (("日時列", self.time_column), ("数値列", self.value_column), ("単位（任意）", self.unit)):
-            field = text_label(caption)
+            field = make_label(caption)
             field.setBuddy(widget)
             columns_row.addWidget(field)
             columns_row.addWidget(widget, stretch=1)
         shared.addLayout(columns_row)
         calendar_row = QHBoxLayout()
-        calendar_label = text_label("日付の扱い")
+        calendar_label = make_label("日付の扱い")
         calendar_label.setBuddy(self.calendar)
         calendar_row.addWidget(calendar_label)
         calendar_row.addWidget(self.calendar, stretch=1)
@@ -406,8 +415,8 @@ class BpWindow(QWidget):
         self.unit.textChanged.connect(self.series_inputs_changed)
         self.calendar.currentIndexChanged.connect(self.series_inputs_changed)
 
-        self.detail_series = SeriesPanel(detailed=True)
-        self.lite_series = SeriesPanel(detailed=False)
+        self.detail_series = SeriesPanel(detailed=True, words=self.words)
+        self.lite_series = SeriesPanel(detailed=False, words=self.words)
         self.series_panels = (self.detail_series, self.lite_series)
         for panel in self.series_panels:
             panel.run_requested.connect(lambda predict, page=panel: self.start_series(page, predict))
@@ -421,23 +430,27 @@ class BpWindow(QWidget):
         scroll.setFrameShape(QFrame.Shape.NoFrame)
         scroll.setWidgetResizable(True)
         scroll.setWidget(learning)
-        self.tabs.addTab(scroll, "学習比較")
-        for title, page in zip(("時系列（詳細）", "時系列（Lite）"), self.series_panels, strict=True):
-            self.tabs.addTab(page, title)
-        self.input_page = InputPanel()
-        self.input_tab = self.tabs.addTab(self.input_page, "入力データ")
+        self.input_page = InputPanel(self.words)
+        self.tab_titles = ("学習比較", "時系列（詳細）", "時系列（Lite）", "入力データ")
+        for page, title in zip((scroll, *self.series_panels, self.input_page), self.tab_titles, strict=True):
+            self.tabs.addTab(page, self.words(title))
+        self.input_tab = self.tabs.indexOf(self.input_page)
         self.input_page.save_requested.connect(self.save_input_as)
         self.input_page.date_column.currentIndexChanged.connect(self.input_time_changed)
         self.input_page.model.edited.connect(self.update_input_notice)
         self.tabs.currentChanged.connect(self.update_controls)
-        self.source_error = text_label(role="error")
+        self.source_error = make_label(role="error")
         self.source_error.hide()
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(24, 18, 24, 18)
         layout.setSpacing(10)
         menu = QMenuBar(self)
-        help_action = menu.addMenu("ヘルプ").addAction("使い方…")
+        self.add_view_menu(menu)
+        help_menu = menu.addMenu("")
+        self.words.bind(help_menu.setTitle, "ヘルプ")
+        help_action = help_menu.addAction("")
+        self.words.bind(help_action.setText, "使い方…")
         help_action.triggered.connect(self.show_help)
         layout.setMenuBar(menu)
         layout.addWidget(self.drop_area)
@@ -453,8 +466,77 @@ class BpWindow(QWidget):
             shortcut = QShortcut(QKeySequence(QKeyCombination(modifiers, Qt.Key.Key_Tab)), self)
             shortcut.activated.connect(lambda step=direction: self.move_tab(step))
             self.tab_shortcuts.append(shortcut)
+        self.words.changed.connect(self.retranslate_options)
+        self.retranslate_options()
         self.update_controls()
         self.update_input_notice()
+
+    def add_view_menu(self, menu):
+        view = menu.addMenu("")
+        self.words.bind(view.setTitle, "表示")
+        language = view.addMenu("")
+        self.words.bind(language.setTitle, "言語")
+        self.language_actions = QActionGroup(language)
+        for value, caption in (("ja", "日本語"), ("en", "English")):
+            action = language.addAction(caption)
+            action.setData(value)
+            action.setCheckable(True)
+            action.setChecked(value == self.words.language)
+            self.language_actions.addAction(action)
+        self.language_actions.triggered.connect(self.choose_language)
+        sizes = view.addMenu("")
+        self.words.bind(sizes.setTitle, "文字サイズ")
+        self.font_actions = QActionGroup(sizes)
+        for value, (caption, _) in FONT_SIZES.items():
+            action = sizes.addAction("")
+            self.words.bind(action.setText, caption)
+            action.setData(value)
+            action.setCheckable(True)
+            action.setChecked(value == self.font_size)
+            self.font_actions.addAction(action)
+        self.font_actions.triggered.connect(self.choose_font_size)
+
+    def choose_language(self, action):
+        language = action.data()
+        self.words.set_language(language)
+        if self.preferences is not None:
+            self.preferences.setValue("language", language)
+
+    def choose_font_size(self, action):
+        self.font_size = action.data()
+        self.apply_font_size()
+        if self.preferences is not None:
+            self.preferences.setValue("fontSize", self.font_size)
+
+    def apply_font_size(self):
+        factor = FONT_SIZES[self.font_size][1]
+        font = QFont(self.base_font)
+        font.setPointSizeF(self.base_font.pointSizeF() * factor)
+        self.setFont(font)
+        if self.help_window is not None:
+            self.help_window.setFont(font)
+        style = STYLE + (SESSION_STYLE if self.standard_session else "")
+        self.setStyleSheet(re.sub(r"font-size: (\d+)px",
+                                  lambda match: f"font-size: {round(int(match[1]) * factor)}px", style))
+
+    def retranslate_options(self):
+        for index, title in enumerate(self.tab_titles):
+            self.tabs.setTabText(index, self.words(title))
+        placeholders = (
+            (self.target, self.words("指定しない")),
+            (self.time_column, self.words("列を選択")),
+            (self.value_column, self.words("列を選択")),
+            (self.input_page.date_column, self.auto_date_caption()),
+        )
+        for combo, caption in placeholders:
+            if combo.count() and combo.itemData(0) is None:
+                with QSignalBlocker(combo):
+                    combo.setItemText(0, caption)
+        with QSignalBlocker(self.result_mode):
+            for index in range(self.result_mode.count()):
+                self.result_mode.setItemText(index, self.words(MODE_LABELS[self.result_mode.itemData(index)]))
+        for panel in self.series_panels:
+            panel.horizon.setSuffix(self.horizon_suffix(panel))
 
     def move_tab(self, step):
         current = self.tabs.currentIndex()
@@ -479,7 +561,7 @@ class BpWindow(QWidget):
         if self.standard_session or not message:
             return
         self.standard_session = True
-        self.setStyleSheet(STYLE + SESSION_STYLE)
+        self.apply_font_size()
         dialog = session_popup(self.help_window or self, message)
         dialog.exec()
         dialog.deleteLater()
@@ -534,11 +616,22 @@ class BpWindow(QWidget):
     def series_inputs_changed(self, *, page=None):
         if self.job is None:
             for panel in (page,) if page is not None else self.series_panels:
-                panel.horizon.setSuffix(" 取引日先まで" if self.calendar.currentData() else " 期先まで")
+                panel.horizon.setSuffix(self.horizon_suffix(panel))
                 panel.clear_result(keep_chart=page is not None)
                 if panel.chart is not None:
                     panel.message("設定が変わりました。グラフは前回の結果です。")
             self.update_controls()
+
+    def horizon_suffix(self, panel):
+        trading_days = self.calendar.currentData()
+        if self.words.language == "en" and panel.horizon.value() == 1:
+            return " trading day ahead" if trading_days else " period ahead"
+        return self.words(" 取引日先まで" if trading_days else " 期先まで")
+
+    def auto_date_caption(self):
+        if self.detected_times:
+            return self.words("自動（{column}）").format(column=self.detected_times[0])
+        return self.words("自動（候補なし）")
 
     def set_series_columns(self, columns, time):
         value_names = {"value", "actual", "値", "実績", "売上", "件数"}
@@ -551,7 +644,7 @@ class BpWindow(QWidget):
             with QSignalBlocker(field):
                 field.clear()
                 if field is self.value_column or time is None:
-                    field.addItem("列を選択", None)
+                    field.addItem(self.words("列を選択"), None)
                 for name in columns:
                     field.addItem(name, name)
                 field.setCurrentIndex(field.findData(selected))
@@ -597,14 +690,14 @@ class BpWindow(QWidget):
     @Slot()
     def choose_csv(self):
         start = str(self.source.parent) if self.source else ""
-        path, _ = QFileDialog.getOpenFileName(self, "比較する CSV を選ぶ", start, "CSV (*.csv *.CSV)")
+        path, _ = QFileDialog.getOpenFileName(self, self.words("比較する CSV を選ぶ"), start, "CSV (*.csv *.CSV)")
         if path:
             self.load_csv(path)
 
     @Slot()
     def choose_environment(self):
         start = str(self.source.parent) if self.source else ""
-        path, _ = QFileDialog.getOpenFileName(self, "強化学習の環境 CSV を選ぶ", start, "CSV (*.csv *.CSV)")
+        path, _ = QFileDialog.getOpenFileName(self, self.words("強化学習の環境 CSV を選ぶ"), start, "CSV (*.csv *.CSV)")
         if path:
             self.load_environment(path)
 
@@ -646,7 +739,7 @@ class BpWindow(QWidget):
         if not self.input_page.model.dirty:
             return True
         buttons = QMessageBox.StandardButton
-        return QMessageBox.question(self, "未保存の編集", "入力データの未保存の編集を破棄しますか？",
+        return QMessageBox.question(self, self.words("未保存の編集"), self.words("入力データの未保存の編集を破棄しますか？"),
                                     buttons.Discard | buttons.Cancel, buttons.Cancel) == buttons.Discard
 
     def activate_input(self, source, columns, rows, *, manual_time=None, trading_days=None):
@@ -665,13 +758,13 @@ class BpWindow(QWidget):
         self.drop_area.caption.setToolTip(str(source))
         with QSignalBlocker(self.target):
             self.target.clear()
-            self.target.addItem("指定しない", None)
+            self.target.addItem(self.words("指定しない"), None)
             for column in columns:
                 self.target.addItem(column, column)
         field = self.input_page.date_column
         with QSignalBlocker(field):
             field.clear()
-            field.addItem(f"自動（{self.detected_times[0]}）" if self.detected_times else "自動（候補なし）", None)
+            field.addItem(self.auto_date_caption(), None)
             for column in columns:
                 field.addItem(column, column)
             field.setCurrentIndex(max(0, field.findData(manual_time)))
@@ -682,7 +775,7 @@ class BpWindow(QWidget):
         if self.source is None or self.job is not None:
             return
         suggested = self.source.with_name(f"{self.source.stem}_編集.csv")
-        dialog = QFileDialog(self, "入力 CSV に名前を付けて保存", str(suggested.parent), "CSV ファイル (*.csv)")
+        dialog = QFileDialog(self, self.words("入力 CSV に名前を付けて保存"), str(suggested.parent), self.words("CSV ファイル (*.csv)"))
         dialog.setAcceptMode(QFileDialog.AcceptMode.AcceptSave)
         dialog.setDefaultSuffix("csv")
         dialog.selectFile(suggested.name)
@@ -704,7 +797,7 @@ class BpWindow(QWidget):
         self.activate_input(destination, model.columns, model.rows, manual_time=self.input_page.date_column.currentData(),
                             trading_days=self.calendar.currentData())
         self.input_page.notice.setText(f"{destination.name} を保存し、各タブの入力に切り替えました。\n"
-                                       f"{self.input_page.notice.text()}")
+                                       f"{self.input_page.notice.source}")
 
     def series_options(self, panel, predict):
         return panel.options(self.time_column.currentData(), self.value_column.currentData(), self.unit.text().strip(),
@@ -729,7 +822,8 @@ class BpWindow(QWidget):
         if job.needs_frequency:
             choices = {"1分ごと": "min", "1時間ごと": "h", "毎日": "D", "平日（月〜金）": "B",
                        "7日ごと": "7D", "月初": "MS", "月末": "ME"}
-            selected, accepted = QInputDialog.getItem(self, "観測間隔", "元のデータの観測間隔を指定してください。",
+            choices = {self.words(caption): value for caption, value in choices.items()}
+            selected, accepted = QInputDialog.getItem(self, self.words("観測間隔"), self.words("元のデータの観測間隔を指定してください。"),
                                                       list(choices), 2, False)
             if accepted:
                 self.start_imputation(panel, frequency=choices[selected])
@@ -737,7 +831,7 @@ class BpWindow(QWidget):
             panel.show_error(job.error)
         else:
             plan = job.plan
-            dialog = ImputationDialog(self, plan)
+            dialog = ImputationDialog(self, plan, words=self.words)
             if dialog.exec() == QDialog.DialogCode.Accepted and plan.can_predict:
                 self.start_series(panel, True, imputation=plan)
             dialog.deleteLater()
@@ -764,7 +858,7 @@ class BpWindow(QWidget):
         mode = self.method.currentData()
         self.result_manually_selected = False
         for key in METRICS if mode == ALL else (mode,):
-            self.result_mode.addItem(MODE_LABELS[key], key)
+            self.result_mode.addItem(self.words(MODE_LABELS[key]), key)
         self.result_mode.setVisible(mode == ALL)
         self.result_panel.show()
         self.status.setText("データを点検しています…")
@@ -860,7 +954,7 @@ class BpWindow(QWidget):
     def save_analysis_as(self):
         if not self.analysis_button.isEnabled():
             return
-        dialog = QFileDialog(self, "AI 分析用に名前を付けて保存", str(self.source.parent), "ZIP ファイル (*.zip)")
+        dialog = QFileDialog(self, self.words("AI 分析用に名前を付けて保存"), str(self.source.parent), self.words("ZIP ファイル (*.zip)"))
         dialog.setAcceptMode(QFileDialog.AcceptMode.AcceptSave)
         dialog.setDefaultSuffix("zip")
         dialog.selectFile(f"UC_AutoMaiL_AI-analysis_{date.today():%y%m%d}.zip")
@@ -887,7 +981,7 @@ class BpWindow(QWidget):
         if result_page.directory is None or self.source is None:
             return
         suggested = result_page.saved_report or self.source.with_name(f"{self.source.stem}_{date.today():%y%m%d}.xlsx")
-        dialog = QFileDialog(self, "評価 Excel に名前を付けて保存", str(suggested.parent), "Excel ブック (*.xlsx)")
+        dialog = QFileDialog(self, self.words("評価 Excel に名前を付けて保存"), str(suggested.parent), self.words("Excel ブック (*.xlsx)"))
         dialog.setAcceptMode(QFileDialog.AcceptMode.AcceptSave)
         dialog.setDefaultSuffix("xlsx")
         dialog.selectFile(suggested.name)
@@ -947,10 +1041,12 @@ def main(argv=None, *, release_version=None):
 def launch_desktop(csv=None, output_dir=None, *, release_version=None):
     app = QApplication([sys.argv[0]])
     app.setApplicationName("DIY AutoML BP")
+    app.setApplicationDisplayName("UC_AutoMaiL GUI")
     output = Path(output_dir) if output_dir is not None else None
     if output is None:
         output = Path(QStandardPaths.writableLocation(QStandardPaths.StandardLocation.AppLocalDataLocation)) / "runs"
-    window = BpWindow(output.resolve(), release_version=release_version)
+    window = BpWindow(output.resolve(), release_version=release_version,
+                      preferences=QSettings("UC_AutoMaiL", "GUI"))
     if csv:
         window.load_csv(str(csv))
     window.show()

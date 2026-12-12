@@ -6,8 +6,8 @@ UC_AutoMaiL（旧DIY AutoML）は、機械学習モデルを比較し、評価�
 
 ## はじめに
 
-- **Pythonで使う**。Python 3.12以降で、モデル比較、保存済み結果の評価、時系列予測を実行できます。 [PyPI版をIrisで試す](PyPI/TRIAL.md) · [開発版の時系列ガイド](docs/SERIES_FORECAST.md)
-- **アプリで使う**。BPデスクトップはWindows・Macで、CSVの点検、学習比較、時系列予測、Excelへの保存ができます。 [ダウンロードと操作手順](docs/BP_DESKTOP.md)
+- **CLI版（旧DS版）**。Python 3.12以降のコマンドラインまたはPython APIで、モデル比較、保存済み結果の評価、時系列予測を実行できます。 [PyPI版をIrisで試す](PyPI/TRIAL.md) · [開発版の時系列ガイド](docs/SERIES_FORECAST.md)
+- **GUI版（旧BP版）**。Windows・MacのアプリでCSVの点検、学習比較、時系列予測、Excelへの保存ができます。 [ダウンロードと操作手順](docs/BP_DESKTOP.md)
 - **計算の根拠や開発経緯を読む**。 [文書案内](docs/README.md) · [記事と投稿資料](docs/PUBLICATIONS.md) · [文書アーカイブ](docs/archive/README.md)
 - **α版の全体像を見る**。 [Letter・Full Paper・Tech. Note](docs/alpha/README.md) · [UC_AutoMaiL公式サイト](https://ucautomail-creator.github.io/UC_AutoMaiL/)
 
@@ -17,7 +17,7 @@ Pythonパッケージの自作コードと配布用ファイルはMITライセ�
 
 評価値とその不確かさを記録し、データの量・品質や学習の安定性を検討する材料を残します。分類では、数値特徴量とラベルを持つ欠損のないCSVを使い、教師なし学習の外部診断には `target` 列を指定します。保留評価では、通常の行分割に加えて、グループ単位や日付順の分割を選べます。 [評価設計](docs/UNCERTAINTY_DESIGN.md) · [データ点検と分割](docs/DATA_AUDIT.md)
 
-DS版で必要な機能を整え、BP版には日常の操作に必要な範囲を取り込みます。推定や誤差評価のような数学的な処理は既存ライブラリの実装と照合し、比較条件と結果を再現できる形で残します。 [実装範囲と数値検証の方針](docs/ROADMAP.md#実装範囲と数値検証の方針)
+CLI版で必要な機能を整え、GUI版には日常の操作に必要な範囲を取り込みます。推定や誤差評価のような数学的な処理は既存ライブラリの実装と照合し、比較条件と結果を再現できる形で残します。 [実装範囲と数値検証の方針](docs/ROADMAP.md#実装範囲と数値検証の方針)
 
 開発作業は[2026年12月3日の再開記録](docs/HANDOFF_20261203.md)からたどれます。再実装に使った原本は `originals/` に収録しています。 [初期の再実装と検証記録](docs/RESET_HANDOFF.md)
 
@@ -51,7 +51,7 @@ python3.12 -m venv .venv
 
 Windowsでは `bp-preview` でCSVの点検、使う列の抽出と再点検、主要5モデルのCPU比較まで実行できます。保留テストの正解・誤分類とラベル別の見逃し・誤検知を画面で確認し、モデル比較表と評価区間をExcelで開けます。 [画面の起動と使い方](docs/DATA_AUDIT.md#データ点検の画面を使う)
 
-開発版の `bp-desktop` で、学習比較と2種類の時系列分析をQt画面から実行できます。 [BPデスクトップの起動と使い方](docs/BP_DESKTOP.md)
+開発版の `bp-desktop` でGUI版を起動し、学習比較と2種類の時系列分析を実行できます。 [GUI版の起動と使い方](docs/BP_DESKTOP.md)
 
 ```sh
 .venv/bin/python -m diy_automl run --csv data/reference/wine.csv --target target --output runs/wine

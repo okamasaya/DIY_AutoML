@@ -6,6 +6,7 @@ from unicodedata import normalize
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QDialog, QDialogButtonBox, QHBoxLayout, QLabel, QLineEdit, QListWidget, QTextBrowser, QVBoxLayout
 
+from .bp_locale import LocalizedLabel, english_catalog
 from .bp_profile import desktop_profile
 
 
@@ -37,6 +38,10 @@ TOPICS = (
 - 予測区間は、過去の予測誤差を使って見積もった予測値の上下の幅です。
 - Excel の「時系列」で予測値・下限・上限を確認できます。「採用結果」には過去の評価で実績が区間に入った割合と、上下別の外れを記録します。
 - 「評価 Excel を開く」で現在の結果を表示できます。別の場所に保管する場合は「名前を付けて保存…」を選びます。
+"""),
+    ("言語と文字サイズ", """
+- 「表示」メニューの「言語」で日本語と英語を切り替えます。入力データ、実行結果、グラフの表示範囲を引き継ぎます。
+- 「表示」の「文字サイズ」で標準・大・特大を選べます。言語と文字サイズは次回起動にも反映されます。
 """),
 )
 
@@ -78,10 +83,10 @@ class HelpWindow(QDialog):
 
     def __init__(self, parent):
         super().__init__(parent)
-        self.setWindowTitle("DIY AutoML BP | 使い方")
+        self.words = parent.words
+        self.setFont(parent.font())
         self.resize(760, 460)
         self.search = QLineEdit()
-        self.search.setPlaceholderText("使い方を検索")
         self.search.setClearButtonEnabled(True)
         self.search.textChanged.connect(self.find_topics)
         self.search.returnPressed.connect(self.submit)
@@ -89,7 +94,7 @@ class HelpWindow(QDialog):
         self.topics.currentRowChanged.connect(self.show_topic)
         self.topics.setMinimumWidth(180)
         self.body = QTextBrowser()
-        self.status = QLabel()
+        self.status = LocalizedLabel(self.words)
         pages = QHBoxLayout()
         pages.addWidget(self.topics, stretch=1)
         pages.addWidget(self.body, stretch=4)
@@ -97,23 +102,30 @@ class HelpWindow(QDialog):
         layout.addWidget(self.search)
         layout.addWidget(self.status)
         layout.addLayout(pages, stretch=1)
-        self.find_topics("")
+        self.words.changed.connect(self.retranslate)
+        self.retranslate()
+
+    def retranslate(self):
+        self.setWindowTitle(f"UC_AutoMaiL GUI | {self.words('ヘルプ')}")
+        self.search.setPlaceholderText(self.words("使い方を検索"))
+        self.topic_content = english_catalog()["help"] if self.words.language == "en" else TOPICS
+        self.find_topics(self.search.text())
 
     def find_topics(self, text):
         words = search_text(text).split()
-        self.matches = [index for index, (title, body) in enumerate(TOPICS)
+        self.matches = [index for index, (title, body) in enumerate(self.topic_content)
                         if all(word in search_text(f"{title} {body}") for word in words)]
         self.topics.clear()
-        self.topics.addItems([TOPICS[index][0] for index in self.matches])
+        self.topics.addItems([self.topic_content[index][0] for index in self.matches])
         self.status.setText(f"検索結果 {len(self.matches)} 件" if words else "目次")
         if self.matches:
             self.topics.setCurrentRow(0)
         else:
-            self.body.setPlainText("別のキーワードで検索してください。")
+            self.body.setPlainText(self.words("別のキーワードで検索してください。"))
 
     def show_topic(self, row):
         if row >= 0:
-            title, body = TOPICS[self.matches[row]]
+            title, body = self.topic_content[self.matches[row]]
             self.body.setMarkdown(f"# {title}\n{body}")
             for word in self.search.text().split():
                 if self.body.find(word):

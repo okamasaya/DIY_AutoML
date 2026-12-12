@@ -106,6 +106,7 @@ def build(output, work):
          "--osx-bundle-identifier", "io.github.okamasaya.diyautoml.bp", "--paths", ROOT / "src",
          "--icon", icon, "--add-data", f"{icon}:diy_automl",
          "--add-data", f"{BP_ASSETS / 'bp_prompts'}:diy_automl/bp_prompts",
+         "--add-data", f"{BP_ASSETS / 'bp_locale_en.json'}:diy_automl",
          ROOT / "scripts/bp_release_entry.py"], cwd=work)
     stamp = f"{APP}-{BP_VERSION}-{target}"
     archive = output / (stamp + ".zip")

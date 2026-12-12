@@ -8,10 +8,11 @@ from tempfile import NamedTemporaryFile
 import pandas as pd
 from PySide6.QtCore import QAbstractTableModel, QModelIndex, Qt, Signal
 from PySide6.QtWidgets import (
-    QAbstractItemView, QComboBox, QHBoxLayout, QInputDialog, QLabel, QPushButton, QTableView, QVBoxLayout, QWidget,
+    QAbstractItemView, QComboBox, QHBoxLayout, QInputDialog, QTableView, QVBoxLayout, QWidget,
 )
 
 from .bp_csv import bp_csv_encoding
+from .bp_locale import LocalizedLabel
 from .data_profile import read_header
 
 
@@ -152,29 +153,32 @@ class InputTable(QAbstractTableModel):
 class InputPanel(QWidget):
     save_requested = Signal()
 
-    def __init__(self):
+    def __init__(self, words):
         super().__init__()
+        self.words = words
         self.model = InputTable(self)
-        self.summary = QLabel()
+        self.summary = LocalizedLabel(words)
         self.summary.setTextFormat(Qt.TextFormat.PlainText)
         self.summary.setWordWrap(True)
-        self.notice = QLabel()
+        self.notice = LocalizedLabel(words)
         self.notice.setObjectName("detail")
         self.notice.setTextFormat(Qt.TextFormat.PlainText)
         self.notice.setWordWrap(True)
-        self.save = QPushButton("名前を付けて CSV を保存…")
+        self.save = words.button("名前を付けて CSV を保存…")
         self.save.clicked.connect(self.save_requested)
         self.date_column = QComboBox()
         self.date_column.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
         self.date_column.setMinimumContentsLength(10)
         actions = QHBoxLayout()
-        actions.addWidget(QLabel("日時列（時系列用）"))
+        date_label = LocalizedLabel(words)
+        date_label.setText("日時列（時系列用）")
+        actions.addWidget(date_label)
         actions.addWidget(self.date_column, stretch=1)
         actions.addWidget(self.save)
         self.table = QTableView()
         self.table.setModel(self.model)
         self.table.setHorizontalScrollMode(QAbstractItemView.ScrollMode.ScrollPerPixel)
-        self.table.horizontalHeader().setToolTip("見出しをダブルクリックすると列名を編集できます。")
+        words.bind(self.table.horizontalHeader().setToolTip, "見出しをダブルクリックすると列名を編集できます。")
         self.table.horizontalHeader().sectionDoubleClicked.connect(self.rename_column)
         layout = QVBoxLayout(self)
         layout.addWidget(self.summary)
@@ -183,7 +187,8 @@ class InputPanel(QWidget):
         layout.addWidget(self.table, stretch=1)
 
     def rename_column(self, index):
-        name, accepted = QInputDialog.getText(self, "列名の編集", "列名", text=self.model.columns[index])
+        name, accepted = QInputDialog.getText(self, self.words("列名の編集"), self.words("列名"),
+                                             text=self.model.columns[index])
         if accepted:
             try:
                 self.model.rename(index, name)

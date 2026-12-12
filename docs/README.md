@@ -6,7 +6,7 @@ UC_AutoMaiLを使う手順、計算の根拠を確かめる資料、開発を再
 
 ## 使い方
 
-**サルでも使えるUC_AutoMaiL(Which Even Monkeys Can Use)** · [DS版](tutorials/ds.md) · [BP版](tutorials/bp.md)
+**サルでも使えるUC_AutoMaiL(Which Even Monkeys Can Use)** · [CLI版（旧DS版）](tutorials/ds.md) · [GUI版（旧BP版）](tutorials/bp.md)
 
 | やりたいこと | 参照先 |
 | --- | --- |
