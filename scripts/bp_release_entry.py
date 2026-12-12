@@ -135,6 +135,15 @@ def smoke_test(output):
         raise RuntimeError("Incomplete Lite forecast")
     if lite.chart.view_limits() != view:
         raise RuntimeError("The forecast did not keep the view adjusted during the run")
+    language = {action.data(): action for action in window.language_actions.actions()}
+    sizes = {action.data(): action for action in window.font_actions.actions()}
+    language["en"].trigger()
+    sizes["extra-large"].trigger()
+    if (window.tabs.tabText(2) != "Time series (Lite)" or lite.chart.axes.get_xlabel() != "Date/time"
+            or lite.chart.view_limits() != view or window.font().pointSizeF() <= window.base_font.pointSizeF()):
+        raise RuntimeError("Changing the display settings did not preserve the chart or update the UI")
+    language["ja"].trigger()
+    sizes["standard"].trigger()
     lite.chart.toolbar.actions()[0].trigger()
     if lite.chart.view_limits() != lite.chart.full_view or lite.chart.full_view[0][1] <= trend.full_view[0][1]:
         raise RuntimeError("The full view did not include the new forecast dates")
@@ -180,7 +189,8 @@ def smoke_test(output):
     return {"version": BP_VERSION, "platform": platform.platform(), "machine": platform.machine(), "qt": qVersion(),
             "input_encoding": "cp932",
             "tabs": tabs, "models_scored": len(methods), "models_requested": len(MODEL_LABELS),
-            "chart_view_persists": True, "ai_analysis_export": True, "sarima_workflow_seconds": sarima_seconds,
+            "chart_view_persists": True, "ai_analysis_export": True, "localized_ui": True,
+            "sarima_workflow_seconds": sarima_seconds,
             "workbooks": ["learning.xlsx", "trend.xlsx", "lite.xlsx", "detail.xlsx", "sarima.xlsx", "trading-days.xlsx"]}
 
 

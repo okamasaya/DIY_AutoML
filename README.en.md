@@ -4,8 +4,8 @@
 
 UC_AutoMaiL, originally called DIY AutoML, helps you compare machine learning models and evaluate the uncertainty of their scores. It records which data you used, how you split it, how the candidates ranked, and how the selected model performed on held-out data. The saved predictions and evaluation intervals help you examine individual errors and judge how much the data supports a reported score.
 
-- **Data scientists** can use the Python API, CLI, or notebook to run and reproduce evaluations. [Guide for data scientists](docs/DATA_SCIENCE_GUIDE.en.md) · [Notebook](notebooks/Local_Comparison.ipynb)
-- **Business users** can use the Windows or macOS desktop app to inspect a CSV, compare models, forecast time series, and save results to Excel. The interface uses Japanese. [Desktop installation and user guide (Japanese)](docs/BP_DESKTOP.md)
+- **CLI edition (formerly DS)** includes the Python API and command-line tools for running and reproducing evaluations. [Python and CLI guide](docs/DATA_SCIENCE_GUIDE.en.md) · [Notebook](notebooks/Local_Comparison.ipynb)
+- **GUI edition (formerly BP)** is the Windows and macOS desktop app for inspecting a CSV, comparing models, forecasting time series, and saving results to Excel. [Desktop installation and user guide (Japanese)](docs/BP_DESKTOP.md)
 
 The five development notes cover the workflow, library cross-checks, storage benchmarks, feature selection, and the Windows preview. [English development notes](docs/development-notes/README.md)
 

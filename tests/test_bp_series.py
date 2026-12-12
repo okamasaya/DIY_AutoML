@@ -169,13 +169,14 @@ def test_qt_tabs_reuse_inputs_and_save_separate_reports(tmp_path, monkeypatch):
     monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
     pytest.importorskip("PySide6")
     from matplotlib.backend_bases import MouseEvent
-    from PySide6.QtCore import QEventLoop, QPoint, QTimer
+    from PySide6.QtCore import QEventLoop, QPoint, QSettings, QTimer
     from PySide6.QtWidgets import QApplication, QDialog, QFileDialog
 
     from diy_automl import bp_desktop
 
     app = QApplication.instance() or QApplication([])
-    window = bp_desktop.BpWindow(tmp_path / "runs")
+    preferences = QSettings(str(tmp_path / "preferences.ini"), QSettings.Format.IniFormat)
+    window = bp_desktop.BpWindow(tmp_path / "runs", preferences=preferences)
     source, _, _ = monthly_csv(tmp_path / "series.csv", encoding="cp932")
     window.show()
 
@@ -244,6 +245,32 @@ def test_qt_tabs_reuse_inputs_and_save_separate_reports(tmp_path, monkeypatch):
         assert lite.directory is not None, lite.error.text()
         assert lite.chart.view_limits() == adjusted
         assert positions(*fields) == before
+        chart, directory = lite.chart, lite.directory
+        view_before_switch = chart.view_limits()
+        language_actions = {action.data(): action for action in window.language_actions.actions()}
+        font_actions = {action.data(): action for action in window.font_actions.actions()}
+        language_actions["en"].trigger()
+        font_actions["extra-large"].trigger()
+        assert window.tabs.tabText(2) == "Time series (Lite)"
+        assert window.tabs.currentIndex() == 2
+        assert chart is lite.chart and lite.directory == directory and chart.view_limits() == view_before_switch
+        assert chart.axes.get_xlabel() == "Date/time"
+        assert chart.toolbar.actions()[0].text() == "Reset view"
+        assert lite.horizon.suffix() == " period ahead"
+        assert window.value_column.currentData() == "件数"
+        assert window.font().pointSizeF() > window.base_font.pointSizeF()
+        window.show_help()
+        window.help_window.search.setText("forecast horizon")
+        assert window.help_window.matches
+        assert "Forecast" in window.help_window.body.toPlainText()
+        window.help_window.close()
+        preferences.sync()
+        reopened = bp_desktop.BpWindow(tmp_path / "reopened", preferences=preferences)
+        assert reopened.run_button.text() == "Run comparison"
+        assert reopened.font_size == "extra-large"
+        reopened.close()
+        language_actions["ja"].trigger()
+        font_actions["standard"].trigger()
         lite.chart.toolbar.actions()[0].trigger()
         assert lite.chart.view_limits() == lite.chart.full_view
         assert lite.chart.full_view[0][1] > trend.full_view[0][1]

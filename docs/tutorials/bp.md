@@ -1,8 +1,8 @@
 # サルでも使えるUC_AutoMaiL(Which Even Monkeys Can Use)
 
-**BP版 · アプリではじめる**
+**GUI版（旧BP版） · アプリではじめる**
 
-IrisのCSVを開いて分類を実行し、結果をExcelに保存します。次は月次需要のCSVで、3か月先までの予測を画面に出します。 [DS版のチュートリアル](ds.md)
+IrisのCSVを開いて分類を実行し、結果をExcelに保存します。次は月次需要のCSVで、3か月先までの予測を画面に出します。 [CLI版のチュートリアル](ds.md)
 
 ## 準備
 

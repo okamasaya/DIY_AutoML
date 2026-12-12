@@ -1,0 +1,425 @@
+{
+  "messages": {
+    "表示": "View",
+    "言語": "Language",
+    "文字サイズ": "Text size",
+    "標準": "Standard",
+    "大": "Large",
+    "特大": "Extra large",
+    "ヘルプ": "Help",
+    "使い方…": "User guide…",
+    "使い方を検索": "Search help",
+    "目次": "Contents",
+    "別のキーワードで検索してください。": "Try a different search term.",
+    "学習比較": "Model comparison",
+    "時系列（詳細）": "Time series (Advanced)",
+    "時系列（Lite）": "Time series (Lite)",
+    "入力データ": "Input data",
+    "CSV をここにドロップ": "Drop a CSV here",
+    "CSV ファイルを選ぶ…": "Choose a CSV…",
+    "正解列": "Target column",
+    "正解列（任意）": "Target column (optional)",
+    "比較を実行": "Run comparison",
+    "学習方法": "Learning mode",
+    "探索の深さ": "Search depth",
+    "浅く": "Shallow",
+    "普通": "Normal",
+    "深く": "Deep",
+    "教師あり": "Supervised",
+    "教師なし": "Unsupervised",
+    "強化学習": "Reinforcement learning",
+    "全部": "All",
+    "環境 CSV（任意）": "Environment CSV (optional)",
+    "未指定": "None selected",
+    "環境 CSV を選ぶ…": "Choose environment CSV…",
+    "解除": "Clear",
+    "速報": "Summary",
+    "名前を付けて保存…": "Save as…",
+    "評価 Excel を開く": "Open evaluation workbook",
+    "保存先を開く": "Open output folder",
+    "AI 分析用に保存…": "Save for AI analysis…",
+    "自動（暦日・週次など）": "Auto (calendar interval)",
+    "東証の取引日（日足）": "Tokyo Stock Exchange trading days",
+    "例  件": "e.g. units",
+    "日時列": "Date/time column",
+    "数値列": "Numeric column",
+    "単位（任意）": "Unit (optional)",
+    "日付の扱い": "Date handling",
+    "正解列を指定すると、残りの数値列で分類モデルを比較します。": "Choose a target column. The remaining numeric columns are used to compare classifiers.",
+    "数値列でクラスタリングを比較します。正解列を選ぶと、その列を特徴量から外します。": "Compare clusters using numeric columns. An optional target column is excluded from the inputs.",
+    "正解列を指定すると教師ありも、環境 CSV を指定すると強化学習も実行します。": "Choose a target to include supervised learning and an environment CSV to include reinforcement learning.",
+    "強化学習には state, action, next_state, reward の4列を含む環境 CSV が必要です。": "Reinforcement learning needs an environment CSV with state, action, next_state, and reward columns.",
+    " 取引日先まで": " trading days ahead",
+    " 期先まで": " periods ahead",
+    "設定が変わりました。グラフは前回の結果です。": "Settings changed. The chart shows the previous result.",
+    "列を選択": "Choose a column",
+    "指定しない": "None",
+    "自動（候補なし）": "Auto (no match)",
+    "自動（{column}）": "Auto ({column})",
+    "CSV を読み込むと、ここに使用中のデータが表示されます。": "Open a CSV to view its data here.",
+    "セルと列名はダブルクリックで編集できます。": "Double-click a cell or heading to edit it.",
+    "未保存の編集があります。分析に使うには CSV を保存してください。": "Save your pending edits before using them for analysis.",
+    "日時列が見つかりません。時系列を使う場合は CSV を確認し、日時列を指定してください。": "A date/time column was not found. Check the CSV and choose a date/time column to use the time-series tabs.",
+    "比較する CSV を選ぶ": "Choose a CSV for comparison",
+    "強化学習の環境 CSV を選ぶ": "Choose the reinforcement learning environment CSV",
+    "未保存の編集": "Unsaved edits",
+    "入力データの未保存の編集を破棄しますか？": "Discard the unsaved edits to the input data?",
+    "入力 CSV に名前を付けて保存": "Save input CSV as",
+    "CSV ファイル (*.csv)": "CSV file (*.csv)",
+    "元のファイルを残すため、別の名前の .csv ファイルを指定してください。": "Choose a different .csv filename to preserve the original file.",
+    "欠損を確認し、補完方式を比較しています…": "Checking gaps and comparing imputation methods…",
+    "観測間隔": "Observation interval",
+    "元のデータの観測間隔を指定してください。": "Choose the observation interval used by the source data.",
+    "1分ごと": "Every minute",
+    "1時間ごと": "Hourly",
+    "毎日": "Daily",
+    "平日（月〜金）": "Weekdays (Mon–Fri)",
+    "7日ごと": "Every seven days",
+    "月初": "Start of month",
+    "月末": "End of month",
+    "データを点検しています…": "Checking the data…",
+    "評価結果を待っています…": "Waiting for evaluation results…",
+    "評価結果がありません": "No evaluation result",
+    "各メソッドの実行状態は評価 Excel で確認できます。": "See the evaluation workbook for each method’s status.",
+    "同点": "Tie",
+    "差 0.001 未満": "Gap under 0.001",
+    "保留評価": "Holdout size",
+    "正解": "Correct",
+    "誤分類": "Misclassified",
+    "保留 macro F1": "Held-out macro F1",
+    "検証 macro F1": "Validation macro F1",
+    "シルエット係数": "Silhouette score",
+    "平均割引報酬": "Mean discounted reward",
+    "AI 分析用に名前を付けて保存": "Save AI analysis files as",
+    "ZIP ファイル (*.zip)": "ZIP archive (*.zip)",
+    "ファイル名の拡張子を .zip にしてください。": "Use the .zip file extension.",
+    "評価 Excel に名前を付けて保存": "Save the evaluation workbook as",
+    "Excel ブック (*.xlsx)": "Excel workbook (*.xlsx)",
+    "ファイル名の拡張子を .xlsx にしてください。": "Use the .xlsx file extension.",
+    "モデル比較が終わってからウィンドウを閉じてください。": "Wait for model comparison to finish before closing the window.",
+    "処理が終わってからウィンドウを閉じてください。": "Wait for the current run to finish before closing the window.",
+    "名前を付けて CSV を保存…": "Save CSV as…",
+    "日時列（時系列用）": "Date/time column (for time series)",
+    "見出しをダブルクリックすると列名を編集できます。": "Double-click a heading to rename the column.",
+    "列名の編集": "Rename column",
+    "列名": "Column name",
+    "何期先まで予測するか": "Forecast horizon",
+    "比較する方式": "Models to compare",
+    "自動": "Auto",
+    "移動平均の窓幅": "Moving average window",
+    "空欄は自動": "Blank for automatic",
+    "空欄は最新の観測": "Blank for latest observation",
+    "過去の評価開始": "Evaluation start",
+    "過去の評価終了": "Evaluation end",
+    "季節周期（観測数）": "Seasonal period (observations)",
+    "CSV の日時を入力してください。例 2026-04-01": "Enter a date/time from the CSV, such as 2026-04-01.",
+    "推移を見る": "Show trend",
+    "比較して予測する": "Compare and forecast",
+    "予測する": "Forecast",
+    "欠損値処理…": "Handle missing values…",
+    "欠損値処理の確認": "Review missing values",
+    "欠損区間": "Missing intervals",
+    "補完値": "Imputed value",
+    "連続欠損数": "Consecutive missing",
+    "種類": "Type",
+    "補完して予測": "Impute and forecast",
+    "キャンセル": "Cancel",
+    "閉じる": "Close",
+    "全体表示": "Reset view",
+    "グラフ全体を表示": "Show the full chart",
+    "拡大": "Zoom",
+    "グラフで範囲をドラッグして拡大": "Drag to zoom to an area",
+    "移動": "Pan",
+    "グラフをドラッグして表示位置を移動": "Drag to move the visible area",
+    "実績": "Observed",
+    "移動平均": "Moving average",
+    "前期": "Previous period",
+    "前年同期": "Same period last year",
+    "予測": "Forecast",
+    "予測区間": "Prediction interval",
+    "日時": "Date/time",
+    "値": "Value",
+    "直近値": "Last value",
+    "季節ナイーブ": "Seasonal naive",
+    "単純移動平均": "Simple moving average",
+    "1次元カルマン": "One-dimensional Kalman filter",
+    "単純指数平滑": "Simple exponential smoothing",
+    "ETS（指数平滑）": "ETS (exponential smoothing)",
+    "ラグ勾配ブースティング": "Lagged gradient boosting",
+    "決定木": "Decision tree",
+    "ランダムフォレスト": "Random forest",
+    "ロジスティック回帰": "Logistic regression",
+    "k近傍法": "k-nearest neighbors",
+    "未補完": "Not imputed",
+    "線形補完": "Linear interpolation",
+    "PCHIP補完": "PCHIP interpolation",
+    "回帰補完": "Regression imputation",
+    "欠損開始": "First missing observation",
+    "欠損終了": "Last missing observation",
+    "行の欠落": "Missing rows",
+    "補完数": "Imputed count",
+    "状態・未補完の理由": "Status or reason",
+    "補完済み": "Imputed",
+    "全件が欠損": "All values missing",
+    "先頭の欠損": "Leading gap",
+    "末尾の欠損": "Trailing gap",
+    "補完方式を選定できませんでした": "No imputation method could be selected",
+    "補完方式は共通の状態空間モデルで比較しました。": "Imputation methods were compared using a shared state-space model.",
+    "各一覧の先頭100行を表示しています。": "Showing the first 100 rows in each list.",
+    "各一覧の先頭100行を表示しています。全件を評価Excelに記録します。": "Showing the first 100 rows in each list. The evaluation workbook contains all rows.",
+    "比較を完了できませんでした。": "Could not complete the comparison.",
+    "時系列の処理を完了できませんでした。": "Could not complete the time-series run.",
+    "欠損値の処理を完了できませんでした。": "Could not process the missing values.",
+    "AI 分析用の ZIP を保存できませんでした。": "Could not save the AI analysis ZIP.",
+    "Excel を保存できませんでした。": "Could not save the Excel workbook.",
+    "開けませんでした。": "Could not open the file or folder.",
+    "CSV ファイルを1つ選んでください。": "Choose one CSV file.",
+    "見出しに名前のある列が必要です。": "The CSV needs named columns.",
+    "CSV の文字コードを読み取れません。UTF-8 または Shift_JIS（CP932）で保存してください。": "Unable to decode the CSV. Save it as UTF-8 or Shift_JIS (CP932).",
+    "CSV の1行目には、すべての列に見出しを付けてください。": "Give every column a heading in the first CSV row.",
+    "CSV の見出しが重複しています。列ごとに異なる名前を付けてください。": "Use a different heading for each CSV column.",
+    "CSV の1行目が数値だけです。各列に見出しを付けてください。": "The first CSV row contains only numbers. Add a heading to each column.",
+    "CSV にデータ行がありません。": "The CSV has no data rows.",
+    "CSV の見出しを読み取れませんでした。": "Could not read the CSV header.",
+    "教師あり比較には正解列の指定が必要です。": "Choose a target column for supervised learning.",
+    "環境 CSV の見出しに同名の列があります。": "The environment CSV has duplicate headings.",
+    "この CSV は強化学習の環境として使用しました。表データの CSV が必要です。": "This CSV defines a reinforcement learning environment. Provide a tabular CSV for the other modes.",
+    "80/20 分割後に、各ラベルの学習データが5件以上必要です。": "Each class needs at least five training rows after the 80/20 split.",
+    "CSV が点検後に変更されました。比較を実行し直してください。": "The CSV changed after inspection. Run the comparison again.",
+    "教師なし比較の入力は5,000行までです。": "Unsupervised comparison supports up to 5,000 input rows.",
+    "教師なし比較には3行以上と、異なる特徴量の組が2種類以上必要です。": "Unsupervised comparison needs at least three rows and two distinct feature rows.",
+    "特徴量は欠損のない有限の数値を指定してください。": "Use finite numeric features with no missing values.",
+    "一定の観測間隔を確認できません。日時の抜けや集計間隔を確認してください。": "A regular interval could not be established. Check missing timestamps and the aggregation interval.",
+    "時系列のデータを点検し、結果を計算しています…": "Checking the time-series data and calculating results…",
+    "グラフ付き Excel を作成しています…": "Creating the Excel report and charts…",
+    "日時列と数値列は別々に選んでください。": "Choose different columns for dates and numeric values.",
+    "日時の空欄・重複・並び順と、数値列に数値以外がないかを確認してください。": "Check for blank or duplicate dates, chronological order, and non-numeric values in the numeric column.",
+    "評価終了には評価開始と同じか、それより後の日時を指定してください。": "Choose an evaluation end date on or after the start date.",
+    "この予測の長さに対し、学習・選定・評価の行が足りません。予測を短くするか、観測行を増やしてから実行してください。": "There are too few rows for training, selection, and evaluation at this forecast horizon. Shorten the horizon or add observations.",
+    "数値列に無限大があります。元の CSV を確認してください。": "The numeric column contains infinity. Check the original CSV.",
+    "数値列に欠損があります。「欠損値処理…」で確認してください。": "The numeric column has missing values. Use Handle missing values… to review them.",
+    "予測設定が変わりました。欠損値処理をやり直してください。": "The forecast settings changed. Check missing values again.",
+    "未補完の欠損があります。欠損区間を確認してください。": "Some values remain missing. Review the missing intervals.",
+    "指定した観測間隔と日時列を確認してください。": "Check the selected observation interval and date/time column.",
+    "数値の日時列は等間隔にし、欠けている時点を空欄の行として追加してください。": "Use evenly spaced numeric dates. Add rows with blank values for missing dates.",
+    "欠損した日時を見つけるため、観測間隔を指定してください。": "Select the observation interval to identify missing dates.",
+    "選んだ数値列は、観測値がすべてそろっています。": "The selected numeric column has all its observations.",
+    "処理中に CSV が更新されました。ファイルを選び直してください。": "The CSV changed during the run. Choose the file again.",
+    "季節周期には「自動」または 2 以上の観測数を指定してください。": "Set the seasonal period to Auto or at least two observations.",
+    "補完方式を比較するための過去の実測が足りません。予測を短くするか、観測行を増やしてください。": "There are too few historical observations to compare imputation methods. Shorten the forecast horizon or add rows.",
+    "「欠損値処理…」で確認できます。": "Use Handle missing values… to check the gaps.",
+    "日時の行が欠落": "Missing date row",
+    "値が欠落": "Missing value",
+    "評価開始": "Evaluation start",
+    "評価終了": "Evaluation end",
+    "保守": "Conservative"
+  },
+  "patterns": [
+    [
+      "検索結果 ([\\d,]+) 件",
+      "Matches: {0}"
+    ],
+    [
+      "(.+?)　([\\d,]+) 行 × ([\\d,]+) 列",
+      "{0}  ·  {1} rows × {2} columns"
+    ],
+    [
+      "(.+)（編集は未保存）",
+      "{0} (unsaved edits)"
+    ],
+    [
+      "(.+) を保存し、各タブの入力に切り替えました。",
+      "Saved {0} and made it the input for all tabs."
+    ],
+    [
+      "([\\d,]+) 件",
+      "{0} rows"
+    ],
+    [
+      "差 ([-.\\d]+)",
+      "Gap {0}"
+    ],
+    [
+      "最良メソッド  (.+)",
+      "Best method: {0}"
+    ],
+    [
+      "次点  (.+?)  ([-.\\d]+)（(.+)）",
+      "Runner-up: {0}  {1} ({2})"
+    ],
+    [
+      "保留 macro F1 の95%区間  (.+)～(.+)",
+      "95% interval for held-out macro F1: {0} to {1}"
+    ],
+    [
+      "比較が完了しました（([\\d.]+) 秒）。名前を付けて Excel を保存できます。",
+      "Comparison finished in {0} s. You can save a copy of the workbook."
+    ],
+    [
+      "AI 分析用の ZIP を保存しました。(.+)",
+      "AI analysis ZIP saved: {0}"
+    ],
+    [
+      "Excel を保存しました。(.+)",
+      "Workbook saved: {0}"
+    ],
+    [
+      "(教師あり|教師なし|強化学習)の入力を点検しています…",
+      "Checking input for {0}…"
+    ],
+    [
+      "(教師あり|教師なし|強化学習)・(.+)  \\((.+)\\)",
+      "{0} · {1} ({2})"
+    ],
+    [
+      "教師あり・選定モデルの保留評価",
+      "Supervised · evaluating the selected model on held-out data"
+    ],
+    [
+      "全メソッドの結果を Excel に保存しています…",
+      "Saving all method results to Excel…"
+    ],
+    [
+      "層化80/20分割。学習側 ([\\d,]+)件で5分割検証、保留 ([\\d,]+)件。",
+      "Stratified 80/20 split. Five-fold CV on {0} training rows and {1} held-out rows."
+    ],
+    [
+      "入力 ([\\d,]+)件を標準化し、同じデータ上の分かれ方を評価。特徴量には指定した正解列以外を使用。",
+      "Standardized {0} rows and scored clustering on those rows. The target column was excluded from features."
+    ],
+    [
+      "入力 ([\\d,]+)件を標準化し、同じデータ上の分かれ方を評価。",
+      "Standardized {0} rows and scored clustering on those rows."
+    ],
+    [
+      "CSV のシミュレーション環境。開始状態 ([\\d,]+) 種を同じ重みで平均。最大 (\\d+) ステップ、割引率 ([\\d.]+)。",
+      "CSV simulation. {0} start states weighted equally, up to {1} steps, discount {2}."
+    ],
+    [
+      "欠損 (\\d+) 件・補完候補 (\\d+) 件",
+      "Missing observations: {0} · candidates for imputation: {1}"
+    ],
+    [
+      "(\\d+) 件が未補完です。欠損区間の理由を確認してください。",
+      "{0} observations remain missing. Check the reasons in the missing-intervals table."
+    ],
+    [
+      "連続(\\d+)件を超えています",
+      "Gap exceeds {0} consecutive observations"
+    ],
+    [
+      "(.+?)を選定。(\\d+)(?:取引日|期)先の予測RMSE (.+?)（(\\d+) 起点）  (.+)",
+      "Selected {0}. {1}-step RMSE {2} ({3} origins), {4}"
+    ],
+    [
+      "(.+?) の予測値  (.+)",
+      "Forecast for {0}: {1}"
+    ],
+    [
+      "最新の実績  (.+?)   (.+)",
+      "Latest observation: {0} · {1}"
+    ],
+    [
+      "予測期間 (.+?) ～ (.+?)（(\\d+)取引日先まで）",
+      "Forecast period: {0} to {1} ({2} trading days ahead)"
+    ],
+    [
+      "予測期間 (.+?) ～ (.+?)（(\\d+)期先まで）",
+      "Forecast period: {0} to {1} ({2} periods ahead)"
+    ],
+    [
+      "最終期の予測区間 (.+?) ～ (.+?)   /   採用方式 (.+?)   /   評価条件 (.+)",
+      "Final prediction interval: {0} to {1} · model: {2} · evaluation: {3}"
+    ],
+    [
+      "過去の評価期間 (.+?) ～ (.+?)   /   MAE (.+)",
+      "Historical evaluation: {0} to {1} · MAE {2}"
+    ],
+    [
+      "区間内 (.+?) 件（(.+)）   /   下限外 (.+?) 件   /   上限外 (.+?) 件",
+      "Inside interval: {0} ({1}) · below: {2} · above: {3}"
+    ],
+    [
+      "選定時の上位2方式  (.+?)、(.+?)（RMSE差 (.+)）",
+      "Top two at selection: {0}, {1} (RMSE gap {2})"
+    ],
+    [
+      "(.+)で(\\d+)件を補完しました。",
+      "Imputed {1} observations with {0}."
+    ],
+    [
+      "評価できなかった方式があります。(.+)",
+      "Methods without evaluation: {0}"
+    ],
+    [
+      "予測区間の根拠が不足しています（区間の算定に使えた重複しない予測経路は (\\d+) 件）。",
+      "The prediction interval has limited evidence ({0} non-overlapping forecast paths)."
+    ],
+    [
+      "CSV の見出しを読み取れません（(\\d+)行目）。",
+      "Could not read the CSV header (line {0})."
+    ],
+    [
+      "CSV の書式を確認してください（(\\d+)行目）。(.*)",
+      "Check the CSV format on line {0}. {1}"
+    ],
+    [
+      "見出しの (\\d+) 列と合わない行が (\\d+) 件あります。",
+      "{1} rows do not match the {0}-column header."
+    ],
+    [
+      "(\\d+)行目（(\\d+)列）",
+      "Line {0} ({1} columns)"
+    ],
+    [
+      "CSV の確認が必要です。(.*)。",
+      "Check the CSV. {0}."
+    ],
+    [
+      "選定モデルの保留評価に失敗しました。(.*)",
+      "Held-out evaluation of the selected model failed. {0}"
+    ],
+    [
+      "取引のない日にデータがあります。(.*)",
+      "The CSV contains observations on non-trading dates: {0}"
+    ],
+    [
+      "データがない東証の取引日[：: ]*(.*)",
+      "Tokyo Stock Exchange trading days with missing observations: {0}"
+    ],
+    [
+      "(.+)に CSV の日時をそのまま指定してください（(.+) ～ (.+)）。",
+      "For {0}, choose a date exactly as it appears in the CSV ({1} to {2})."
+    ],
+    [
+      "前後に実測がある連続(\\d+)件までを補完できます。",
+      "Up to {0} consecutive missing observations can be imputed when actual values bracket the gap."
+    ],
+    [
+      "一定の観測間隔を確認できません。日時の抜けや集計間隔を確認してください。 予測には同じ間隔で並んだ系列が必要です。(?: 東証の日足なら、日付の扱いで「東証の取引日（日足）」を選んでください。)? 日時の欠損は「欠損値処理…」で確認できます。",
+      "Forecasting requires evenly spaced observations. Check the dates and aggregation interval. Use Handle missing values… for gaps, or select Tokyo Stock Exchange trading days for daily quotes."
+    ]
+  ],
+  "help": [
+    [
+      "Open and edit a CSV",
+      "- Drop a CSV on the window or choose a file. Give each column a unique name in the first row.\n- The app reads UTF-8 and Shift_JIS (Windows CP932).\n- Input data shows the active file and its dimensions. Scroll to see columns off screen.\n- Double-click a cell or column heading to edit it. Save CSV as… saves a copy and makes it the active input in every tab.\n- Select a date/time column in Input data to enable the time-series tabs."
+    ],
+    [
+      "Model comparison",
+      "- Choose supervised, unsupervised, reinforcement learning, or All. Classification requires a target column.\n- Select a search depth and run the comparison. The summary shows the leading methods and their metrics.\n- Save as… writes the comparison and results to Excel.\n- Save for AI analysis… writes a ZIP with an evaluation summary and editable Japanese and English prompts."
+    ],
+    [
+      "Time-series trends and forecasts",
+      "- Time series (Lite) offers a short workflow. Advanced lets you specify models and evaluation periods.\n- Select a date/time column and a numeric column. Use unique dates in ascending order at a regular interval.\n- Choose Tokyo Stock Exchange trading days for Japanese daily quotes. Forecasts skip market closures. Missing trading dates are listed separately.\n- Handle missing values… shows missing intervals and imputation candidates. Impute and forecast becomes available once the gaps can be filled.\n- Show trend displays the observed values and moving average. Forecast uses the horizon you choose. A period is one observation interval.\n- The chart marks the boundary between observed and forecast values. The historical evaluation period identifies the rows used to measure forecast accuracy.\n- Zoom and Pan adjust the chart. Reset view shows the full range. Changes made while a run is in progress carry over to the result."
+    ],
+    [
+      "Prediction intervals and Excel export",
+      "- Prediction intervals use earlier forecast errors to estimate lower and upper limits.\n- The time-series worksheet includes forecasts and limits. The selected-result sheet reports historical coverage and misses on either side.\n- Open evaluation workbook shows the current result. Save as… keeps a copy in a location you choose."
+    ],
+    [
+      "Language and text size",
+      "- Use View → Language to switch between Japanese and English. The loaded data, results, and chart view stay in place.\n- Use View → Text size to select Standard, Large, or Extra large. The app remembers both preferences."
+    ]
+  ]
+}

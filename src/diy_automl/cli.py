@@ -162,7 +162,7 @@ def main():
     p=sub.add_parser("bp-preview",help="CSVを選び、学習前のデータ点検を画面で確認します")
     p.add_argument("--csv",help="起動時に選ぶCSVファイル")
     p.add_argument("--output-dir",default="runs/bp-preview",help="点検結果を保存する親フォルダ")
-    p = sub.add_parser("bp-desktop", help="BP 向けの学習比較と時系列分析を Qt 画面で開きます")
+    p = sub.add_parser("bp-desktop", help="Open the GUI edition (formerly BP) for model comparison and time-series analysis")
     p.add_argument("--csv", help="起動時に読み込む CSV")
     p.add_argument("--output-dir", help="評価結果を保存する親フォルダ")
     p=sub.add_parser("extract-data",help="Select columns from a CSV, Parquet or DuckDB file")
@@ -330,7 +330,7 @@ def main():
             from .bp_desktop import launch_desktop
         except ModuleNotFoundError as error:
             if error.name == "PySide6":
-                parser.exit(2, 'BP デスクトップを使うには、python -m pip install -e ".[bp-desktop]" を実行してください。\n')
+                parser.exit(2, 'GUI 版を使うには、python -m pip install -e ".[bp-desktop]" を実行してください。\n')
             raise
         raise SystemExit(launch_desktop(**args))
     if args["output"] is None: args["output"]="runs/"+command+"-"+datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")

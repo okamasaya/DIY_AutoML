@@ -1,4 +1,4 @@
-# BPデスクトップ
+# UC_AutoMaiL GUI版（旧BP版）
 
 配布ZIPは [GitHub Releases](https://github.com/okamasaya/DIY_AutoML/releases) で管理します。Windows x64、MacのApple Silicon、MacのIntelに対応するZIPを選び、フォルダーごと展開してから、Windowsでは `DIY-AutoML-BP.exe`、Macでは `DIY-AutoML-BP.app` を開きます。
 
@@ -12,6 +12,12 @@ Python 3.12以降の仮想環境で、リポジトリのルートから起動し
 python -m pip install -e ".[bp-desktop]"
 python -m uc_automail bp-desktop
 ```
+
+## 表示を変更する
+
+「表示 → 言語」で「日本語」または「English」を選べます。メニュー、入力欄、結果表示、検索付きヘルプはその場で切り替わります。読み込んだCSV、選択中の列、比較結果、時系列グラフの表示範囲は引き継ぎます。
+
+「表示 → 文字サイズ」では「標準」「大」「特大」を選べます。言語と文字サイズは次回起動時にも反映されます。
 
 ## CSVを読み込む
 

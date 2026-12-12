@@ -1,6 +1,6 @@
 # UC_AutoMaiL
 
-UC_AutoMaiL is a Python package for comparing machine learning models and evaluating the uncertainty of their scores. It started as DIY AutoML. It saves data checks, evaluation splits, model selection, predictions, held-out scores, and their uncertainty in files you can inspect after a run.
+UC_AutoMaiL is a Python package for comparing machine learning models and evaluating the uncertainty of their scores. Its CLI edition (formerly DS) includes command-line tools and a Python API. It saves data checks, evaluation splits, model selection, predictions, held-out scores, and their uncertainty in files you can inspect after a run.
 
 ## Try the alpha
 
