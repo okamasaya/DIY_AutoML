@@ -1,0 +1,96 @@
+{
+  "python": "3.13.17",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "uproot": "5.7.9",
+  "source_rows": 120000,
+  "source_branches": 24,
+  "input_bytes": 11432218,
+  "input_sha256": "4ed0a3789dba35beb67fb29123d61cc654f8c7524b0c71d5a4002329de1b171b",
+  "seed": 173,
+  "runs": {
+    "csv_selected": {
+      "columns": [
+        "event",
+        "sensor_00",
+        "sensor_01"
+      ],
+      "repeats": [
+        {
+          "seconds": 0.43881449999753386,
+          "bytes": 6990914
+        },
+        {
+          "seconds": 0.4335398000112036,
+          "bytes": 6990914
+        },
+        {
+          "seconds": 0.4433546999935061,
+          "bytes": 6990914
+        }
+      ]
+    },
+    "parquet_selected": {
+      "columns": [
+        "event",
+        "sensor_00",
+        "sensor_01"
+      ],
+      "repeats": [
+        {
+          "seconds": 0.15974869999627117,
+          "bytes": 2669859
+        },
+        {
+          "seconds": 0.15709069999866188,
+          "bytes": 2669859
+        },
+        {
+          "seconds": 0.15500700000848155,
+          "bytes": 2669859
+        }
+      ]
+    },
+    "parquet_all": {
+      "columns": [
+        "event",
+        "sensor_00",
+        "sensor_01",
+        "sensor_02",
+        "sensor_03",
+        "sensor_04",
+        "sensor_05",
+        "sensor_06",
+        "sensor_07",
+        "sensor_08",
+        "sensor_09",
+        "sensor_10",
+        "sensor_11",
+        "sensor_12",
+        "sensor_13",
+        "sensor_14",
+        "sensor_15",
+        "sensor_16",
+        "sensor_17",
+        "sensor_18",
+        "sensor_19",
+        "sensor_20",
+        "sensor_21",
+        "sensor_22"
+      ],
+      "repeats": [
+        {
+          "seconds": 0.564444600007846,
+          "bytes": 17059810
+        },
+        {
+          "seconds": 0.5302718000020832,
+          "bytes": 17059810
+        },
+        {
+          "seconds": 0.5192849000013666,
+          "bytes": 17059810
+        }
+      ]
+    }
+  }
+}

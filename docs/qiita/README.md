@@ -1,5 +1,16 @@
 # Qiitaに投稿する原稿と図
 
+## 2026年12月12日の下書き
+
+| 原稿 | タグ候補 | 検証の記録 |
+| --- | --- | --- |
+| [Pythonでクォータニオンから座標と共分散を変換する](uc-automail-quaternion-coordinate-transform.md) | `Python` `クォータニオン` `座標変換` `SciPy` `ROOT` | [ROOTとの座標変換・SVDの照合結果](../../experiments/root_crosscheck/debian-20261212.json) |
+| [UC_AutoMaiL GUIで月次のCSVを3か月先まで予測する](uc-automail-gui-monthly-forecast-excel.md) | `時系列解析` `Excel` `Qt` `Python` | [GUI版の使い方](../BP_DESKTOP.md) · [Windowsでの計測結果](../../experiments/bp_preview_resources/gui-0.1.5-windows-20261212.json) |
+
+GUI編の [画面PNG](images/gui-015-monthly-lite.png) は、Qiitaの投稿画面でアップロードした画像のURLに差し替えます。 [Qiitaの画像アップロード手順](https://help.qiita.com/ja/articles/qiita-image-upload)
+
+## α版の原稿
+
 | 投稿順 | 原稿 | タグ候補 |
 | --- | --- | --- |
 | 1 | [紹介編](uc-automail-alpha-introduction.md) — 開発の目的、α版の機能、評価の不確かさ | `Python` `機械学習` `AutoML` `OSS` |

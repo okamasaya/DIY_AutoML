@@ -1,0 +1,86 @@
+{
+  "platform": "Linux-6.12.118+deb13-cloud-amd64-x86_64-with-glibc2.41",
+  "python": "3.14.10",
+  "root": "6.40.00",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "relative_rank_cutoff": 1e-08,
+  "genvector": {
+    "positions": 4,
+    "vectors": 4,
+    "results": {
+      "matrix": {
+        "max_point_absolute_difference": 0.0,
+        "max_vector_absolute_difference": 0.0
+      },
+      "quaternion": {
+        "max_point_absolute_difference": 1.7763568394002505e-15,
+        "max_vector_absolute_difference": 1.7763568394002505e-15
+      }
+    }
+  },
+  "svd": {
+    "three_dimensional": {
+      "rank": 6,
+      "expected_parameters": 6,
+      "condition_number": 2.4885436349881793,
+      "singular_values": [
+        3.911910497824303,
+        3.3995892485443804,
+        2.7201825376015876,
+        2.2360679774997894,
+        2.090280687422151,
+        1.5719678139551225
+      ],
+      "maximum_coefficient_difference_scipy": 2.185751579730777e-16,
+      "rms_residual": {
+        "root": 6.870841337606915e-06,
+        "scipy": 6.870841337607368e-06,
+        "numpy": 6.870841337607876e-06
+      }
+    },
+    "nearly_collinear": {
+      "rank": 6,
+      "expected_parameters": 6,
+      "condition_number": 16183.85727960764,
+      "singular_values": [
+        3.1622776695385726,
+        3.162277662312037,
+        2.236067980366429,
+        2.23606797749979,
+        2.2360679746331495,
+        0.0001953970314310161
+      ],
+      "maximum_coefficient_difference_scipy": 3.0110896415136423e-14,
+      "rms_residual": {
+        "root": 6.793302413573161e-06,
+        "scipy": 6.793302413573143e-06,
+        "numpy": 6.793302413573995e-06
+      }
+    },
+    "collinear": {
+      "rank": 5,
+      "expected_parameters": 6,
+      "condition_number": null,
+      "singular_values": [
+        3.162277660168379,
+        3.1622776601683786,
+        2.23606797749979,
+        2.23606797749979,
+        2.2360679774997894,
+        0.0
+      ],
+      "maximum_coefficient_difference_scipy": 6.938893903907228e-18,
+      "rms_residual": {
+        "root": 6.921987443526762e-06,
+        "scipy": 6.921987443527492e-06,
+        "numpy": 6.9219874435266565e-06
+      }
+    }
+  },
+  "cholesky": {
+    "max_factor_absolute_difference": 0.0,
+    "max_solution_absolute_difference": 2.220446049250313e-16,
+    "squared_mahalanobis_distance": 0.10152071814993163
+  }
+}

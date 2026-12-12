@@ -6,7 +6,16 @@
 
 2026年12月3日のソースを基準に、全体向けのLetter、利用者向けのFull Paper、開発者・研究者向けのTech. Noteにまとめました。 [3本の原稿とPDF](alpha/README.md) · [UC_AutoMaiL紹介ページのソースと確認手順](../site/README.md)
 
-## 今回の下書き
+## 2026年12月12日のZenn下書き
+
+| 原稿 | 検証の記録 |
+| --- | --- |
+| [CERN ROOTのTTreeから学習データを作る](../articles/diy-automl-root-rdataframe.md) | [ROOTからCSV・Parquetへの抽出計測](../experiments/root_crosscheck/extract-windows-20261212.json) |
+| [マルコフ連鎖で遷移が0件だったとき、0%をどう読むか](../articles/diy-automl-markov-zero-transitions.md) | [QuantEcon・PyMCとの照合と再実行手順](../experiments/markov_reference_validation/README.md) |
+| [振り子の軌道が合っていても、力学係数は合っているか](../articles/diy-automl-pendulum-coefficient-recovery.md) | [条件別の集計](../experiments/kalman_sensitivity/parameter-recovery-results.json) · [振り子の再実行コード](../experiments/kalman_sensitivity/parameter_recovery.py) |
+| [256回だけ評価できるとき、焼きなまし法はどこまで効くか](../articles/diy-automl-continuous-annealing-budget.md) | [比較と保留評価の集計](../experiments/continuous_annealing/results.json) · [探索の再実行コード](../experiments/continuous_annealing/benchmark.py) · [作図コード](../experiments/continuous_annealing/plot_convergence.py) |
+
+## 2026年12月3日のZenn原稿
 
 2026年12月3日のソースを起点に、Zenn向けに2本を整理しました。下書きは `published: false` です。
 
