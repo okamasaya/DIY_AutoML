@@ -99,4 +99,8 @@ The workbook's `Aggregate` sheet reports RMSE, coverage, and width by horizon. `
 
 The next experiment will measure how much the candidate set can shrink while preserving holdout accuracy. I will start with last-value and seasonal naive forecasts, then measure the accuracy and runtime changes when adding autoregression or Kalman models. Interval updates will be evaluated with the point forecasts held fixed. [Experiment records and follow-up plan](https://github.com/okamasaya/DIY_AutoML/blob/50de94873875a99408dfd6d9b7fa489e7519a339/experiments/horizon_wheel_regression/ARTICLE_DRAFT.md#次に検証すること)
 
+## Takeaways
+
+The interval update reduced large misses for AirPassengers and increased upper-side misses in the household-energy example. Keep the point forecasts fixed when comparing interval rules, and save coverage, width, the direction of misses, and the amount of evidence at each forecast origin.
+
 This English draft was prepared with AI assistance. Its reported values were checked against the saved experiments.

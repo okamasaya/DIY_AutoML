@@ -13,7 +13,7 @@ published: false
 処理の順番は **元CSVを保管する → 点検する → 必要に応じて中継ファイルを作る → 学習に使う列を取り出して再点検する** です。点検では、行数、欠損、重複、正解ラベルの内訳を確認します。中継ファイルを作ったときは、変換した行数と列の型、元CSVを照合するためのSHA-256も記録します。
 
 - **Parquet**は、列単位でデータを格納するファイル形式です。DIY AutoMLではZstandardで圧縮し、ディスクに書き込む量や、再利用時に読み込む量を抑えます。 [Apache Parquetの概要](https://parquet.apache.org/docs/overview/)
-- **DuckDB**は、Parquetを直接読み、必要な列に絞って取得するために使います。条件とParquetの統計情報から、対象が含まれないと判断できるデータのまとまりは読み飛ばせます。テーブルを再利用したい場合は、`.duckdb` ファイルとして保存することもできます。 [DuckDBでParquetを直接読む](https://duckdb.org/docs/data/parquet#partial-reading)
+- **DuckDB**は、Parquetを直接読み、必要な列に絞って取得するために使います。条件とParquetの統計情報から、対象が含まれないと判断できるデータのまとまりは読み飛ばせます。テーブルを再利用したい場合は、`.duckdb` ファイルとして保存することもできます。 [DuckDBでParquetを直接読む](https://duckdb.org/2021/06/25/querying-parquet#automatic-filter--projection-pushdown)
 
 PKSHAテックブログでは、DuckDBで同じ分析クエリをCSV・Parquet・ORCに実行し、保存サイズとクエリ時間を比較しています。必要な列だけ読むと、なぜI/Oを減らせるのかも図で紹介されています。 [分析基盤でParquetが選ばれやすい理由をDuckDBで検証してみた](https://zenn.dev/pksha/articles/038bcf47e627c2)
 
@@ -51,4 +51,8 @@ WindowsのCore i5-14400・メモリ16 GBのPCで、数値7列と二値ラベル�
 
 普段は、評価したい範囲を決めた上で必要な列を選び、その範囲の行を原則すべて使います。10万行以上または20列以上を一つの目安に、CSVの読み直しや整形を何度行うかも見て、中継ファイルを作るか考えます。学習の時間とメモリは、学習に渡す行数・列数とモデルで見積もります。
 
-次回は、どの特徴量を残すかを考えるために加えた、焼きなまし法（Simulated Annealing）のチェックを紹介します。
+## まとめ
+
+元データを保管し、何度も読むときにParquetの作業用ファイルを用意します。DuckDBで必要な行と列を取り出したら、件数、型、入力のハッシュを確認します。今回の100万行は点検と変換の規模で、学習と評価には抽出後の1万行を使いました。手元で時間を測るときも、最初の変換・再利用時の抽出・学習を別々に記録すると判断しやすくなります。
+
+次回は、どの特徴量を残すかを考えるために加えた、焼きなまし法（Simulated Annealing）のチェックを紹介します。 [開発メモ (4)](https://zenn.dev/okamasaya/articles/diy-automl-development-note-04-annealing)

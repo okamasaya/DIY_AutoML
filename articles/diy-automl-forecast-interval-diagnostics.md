@@ -12,7 +12,7 @@ AirPassengersの3か月先を予測すると、直近値を使う基準のRMSE�
 
 ## どちら側に外れたかを見る
 
-AirPassengersの1955〜1960年を24か月ずつ3期間に分けました。各期間に入る前の履歴でモデルと予測区間を決め、1・3・6・12か月先を評価します。すべての予測先で使える起点にそろえると、1期間あたり13起点です。3か月先では、3期間とも成長補正付き季節ナイーブが選ばれました。前年同月の値に、学習区間で見積もった成長率を加味する方法です。 [AirPassengersの出典](https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/AirPassengers.html) · [時系列のローリング評価](https://otexts.com/fpp3/toolbox.html#time-series-cross-validation)
+AirPassengersの1955〜1960年を24か月ずつ3期間に分けました。各期間に入る前の履歴でモデルと予測区間を決め、1・3・6・12か月先を評価します。すべての予測先で使える起点にそろえると、1期間あたり13起点です。3か月先では、3期間とも成長補正付き季節ナイーブが選ばれました。前年同月の値に、学習区間で見積もった成長率を加味する方法です。 [AirPassengersの出典](https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/AirPassengers.html) · [時系列のローリング評価](https://otexts.com/fpp3/toolbox.html#sec-tscv)
 
 ![AirPassengersの3か月先予測。上では3期間とも選定モデルのRMSEが直近値より小さい。下では1955〜1956年の13件がすべて区間の上側、1957〜1958年の12件が下側に外れた。](/images/diy-automl/airpassengers-interval-diagnostics.png)
 
@@ -53,5 +53,9 @@ Excelでは `Selection` に採用モデル、`Aggregate` に予測先別の誤�
 ## 次はISSのリブーストを1件
 
 過去のISSの軌道維持イベントを1件選び、計画と観測由来の再構成を同じ時刻・座標で照合できるかを調べます。補正に相当する速度変化が評価できて、機体質量と比推力も確認できる場合は、推進剤相当量を試算します。 [NASAのISS公開軌道データの説明](https://www.nasa.gov/general/spaceflight-nasa-gov-has-been-retired/) · [Full Paperと再現資料](https://github.com/okamasaya/DIY_AutoML/tree/main/docs/papers/DIY_AutoML_Evaluation_Synthesis_20261129)
+
+## まとめ
+
+予測の方式を選ぶときは、点予測の誤差に加え、予測先ごとの被覆、区間幅と外れた方向を見ます。軌跡の比較では、観測が届いた時刻と、参照軌跡がどのように作られたかもそろえて読みます。これらを結果に残すと、方式の変更で改善した箇所と、観測や参照を見直す箇所をたどれます。
 
 執筆補助に生成AIを使用し、記事の数値は実験記録と照合しました。

@@ -87,4 +87,8 @@ The filtered positions are about `[1.099, 2.033, 3.033, 3.936]` metres. At the m
 
 A follow-up experiment uses the public JPL Horizons ephemeris as the reference and feeds the filter simulated range and range-rate measurements. The public-trajectory experiment has its own inputs and results. [Voyager 1 reproduction code and results](https://github.com/okamasaya/DIY_AutoML/tree/4ea5e255939e6818186cc13b84ec49ec76e07146/experiments/voyager_crosscheck)
 
+## Takeaways
+
+Give the model and the simple baseline the same information at each forecast origin. For trajectory estimates, save the reference position, errors and interval coverage together so that a smaller point error can be checked against the uncertainty the filter reported.
+
 *AI assistance was used to adapt the project's development notes and experiment records into this English article.*

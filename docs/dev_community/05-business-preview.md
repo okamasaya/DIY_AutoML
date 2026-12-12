@@ -49,4 +49,8 @@ The proposed Windows workflow uses an initial batch file on a PC with Python alr
 
 That wraps up the classification examples. The next article uses the same chronological holdout idea to check predictions of future observations.
 
+## Takeaways
+
+After running the preview, read the holdout counts and class-level errors in Excel. When the inputs are time-ordered, check when the model falls behind a simple rule by comparing both on the same months and rows.
+
 *AI assistance was used to adapt the project's development notes and experiment records into this English article.*

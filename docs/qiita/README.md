@@ -7,7 +7,7 @@
 | [Pythonでクォータニオンから座標と共分散を変換する](uc-automail-quaternion-coordinate-transform.md) | `Python` `クォータニオン` `座標変換` `SciPy` `ROOT` | [ROOTとの座標変換・SVDの照合結果](../../experiments/root_crosscheck/debian-20261212.json) |
 | [UC_AutoMaiL GUIで月次のCSVを3か月先まで予測する](uc-automail-gui-monthly-forecast-excel.md) | `時系列解析` `Excel` `Qt` `Python` | [GUI版の使い方](../BP_DESKTOP.md) · [Windowsでの計測結果](../../experiments/bp_preview_resources/gui-0.1.5-windows-20261212.json) |
 
-GUI編の [画面PNG](images/gui-015-monthly-lite.png) は、Qiitaの投稿画面でアップロードした画像のURLに差し替えます。 [Qiitaの画像アップロード手順](https://help.qiita.com/ja/articles/qiita-image-upload)
+GUI編の原稿は、GitHubのコミットを固定した画像URLを使います。 [元の画面PNG](images/gui-015-monthly-lite.png) [Qiitaの画像アップロード手順](https://help.qiita.com/ja/articles/qiita-image-upload)
 
 ## α版の原稿
 
@@ -29,7 +29,7 @@ Qiitaでのパッケージ表記は `UC_AutoMaiL`、Pythonでの読み込みは 
 ## Qiitaエディタへの転記
 
 1. 原稿の先頭見出しをタイトル欄に入れ、次の段落から末尾までを本文欄に貼り付けます。 [Qiitaの記事投稿手順](https://help.qiita.com/ja/articles/qiita-post)
-2. 使い方編には混同行列、比較編にはVoyager 1の分割図を添付します。本文の画像パスをそれぞれQiitaでアップロードした画像のURLに置き換えます。 [混同行列のPNG](images/iris-holdout-confusion.png) · [Voyager 1の分割図のPNG](images/voyager-horizons-split.png) · [Qiitaの画像アップロード手順](https://help.qiita.com/ja/articles/qiita-image-upload)
+2. 使い方編の混同行列と比較編のVoyager 1の分割図には、GitHubのコミットを固定した画像URLを使います。Qiitaに画像をアップロードする場合は、原稿の画像URLを差し替えます。 [混同行列のPNG](images/iris-holdout-confusion.png) · [Voyager 1の分割図のPNG](images/voyager-horizons-split.png) · [Qiitaの画像アップロード手順](https://help.qiita.com/ja/articles/qiita-image-upload)
 3. 公開URLが揃ったら、関連記事として相互リンクを追加します。公式サイトの公開URLが決まったら、各記事からも案内します。
 
 ## 実行結果

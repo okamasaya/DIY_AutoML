@@ -99,4 +99,8 @@ The next experiments cover library cross-checks, reusable data preparation, feat
 
 For date-ordered classification, I want to estimate how uncertain the gap between a model and a simple rule is when nearby days are dependent. Then I want to see how results change with the amount of training data and when the entire selection process is repeated. [Project roadmap (Japanese)](https://github.com/okamasaya/DIY_AutoML/blob/64b17f120dad1ead6256d963b779c13630457898/docs/ROADMAP.md)
 
+## Takeaways
+
+The Iris example follows one path from an input audit to a held-out evaluation. Use the training folds to choose a model, then use the held-out worksheet to see how many observations were scored and where the model made mistakes.
+
 *AI assistance was used to adapt the project's development notes and experiment records into this English article.*

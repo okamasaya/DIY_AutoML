@@ -83,3 +83,7 @@ print(fit["residual_before"], fit["residual_after"], displacement_sd)
 - [ ] **地球近傍はISSとSwarm。** ISSの公開予測軌道で通常周回と軌道変更を含む区間を比べ、精度評価にはSwarmのGNSSに基づく精密軌道も試す。デブリは公開軌道要素で観測の粗い条件を試す候補。姿勢まで必要な民生データでは、クォータニオンと3軸の姿勢誤差を扱う。 [NASAのISS軌道情報](https://www.nasa.gov/spot-the-station/) · [Swarmの精密軌道](https://swarm-disc.github.io/product-catalogue-tools/SW_SP3xCOM_2_.html) · [NASAの姿勢誤差の表現](https://ntrs.nasa.gov/citations/20010067774)
 - [ ] **キオクシアの日足は一次元の別検証にする。** 分割調整済みの終値から日次リターンを求め、翌日の変化をゼロとする基準と比較する。時系列順に保留期間を置き、平常時と急変時の予測区間の幅と被覆率を見る。 [JPXの銘柄情報](https://www.jpx.co.jp/news/1031/20241217_01.html) · [J-Quantsのデータ仕様](https://jpx-jquants.com/ja/spec/data-spec)
 - [ ] **`uc_al` の誤差評価を広げる。** 非線形拘束、時刻をまたぐ共分散、力学モデルの係数の不確かさを扱う。候補経路の消費差や安全余裕は、両案に同じ外乱を入れたときの差の分布で評価する。
+
+## まとめ
+
+軌跡の精度を読むには、座標や時刻をそろえた上で、参照軌跡に含まれる補間や分解能まで確認します。運動学的フィットを使うときは、観測の共分散と拘束の不確かさを記録し、残差と派生量の区間がどの条件で変わるかを確かめます。

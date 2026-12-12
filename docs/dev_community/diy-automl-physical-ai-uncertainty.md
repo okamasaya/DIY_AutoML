@@ -68,4 +68,8 @@ In 4,000 synthetic cases with a 4 cm standard deviation of the true departure fr
 
 The next implementation work is to handle cross-time covariance and nonlinear constraints, then compare derived quantities under shared disturbances. The input identifiers, settings, results, and reproduction instructions are recorded in `experiments/deep_discoverer` and `experiments/hayabusa_itokawa`. The full manuscript and 4,000-case reproduction are in `docs/papers/DIY_AutoML_Physical_AI_20261129`. [Project repository](https://github.com/okamasaya/DIY_AutoML)
 
+## Takeaways
+
+Trajectory estimates carry the limits of their observations and reference tracks. When a fit uses an approximate constraint, record its uncertainty and check the coverage of the derived quantity alongside the residual and reported interval width.
+
 This English draft was prepared with AI assistance from the experiment records.

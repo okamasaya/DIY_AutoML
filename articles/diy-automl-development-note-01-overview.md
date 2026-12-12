@@ -77,11 +77,11 @@ BP（ビジネス利用者）向けのWindows画面では、同じ分類評価�
 
 第1回から第5回までは、データの点検から分類モデルの評価、結果の読み取りまでを扱います。第6回からは時系列編に入り、過去のデータで手法を選び、後の期間で評価する考え方を将来の値の予測にも広げます。
 
-- [(2) TensorFlow・PyTorch・AutoGluon・H2Oで結果を照合する](https://zenn.dev/okamasaya/articles/replace-with-note-02-slug)。TensorFlowとPyTorchで分類結果や予測確率を比べ、AutoGluonとH2O AutoMLはDIY AutoMLと同じ保留データで評価します。
-- [(3) ParquetとDuckDBで学習前のデータを整える](https://zenn.dev/okamasaya/articles/replace-with-note-03-slug)。元のCSVを保管しながら必要な列や行を取り出し、16 GBのPCでデータ点検・変換・抽出にかかる時間を測ります。
-- [(4) 焼きなまし法で特徴量を選ぶ](https://zenn.dev/okamasaya/articles/replace-with-note-04-slug)。焼きなまし法とランダム探索を同じ候補数で比べ、選んだ列だけで学習したときの成績を全列の場合と比較します。
-- [(5) CSVから学習結果をExcelとグラフで見る](https://zenn.dev/okamasaya/articles/replace-with-note-05-slug)。BP向けのWindows試作画面を紹介し、自転車貸出の例で分類モデルと曜日・時間帯の単純ルールの成績を月別に読み取ります。
-- [(6) カルマンフィルタを使う条件を時系列で確かめる](https://zenn.dev/okamasaya/articles/replace-with-note-06-slug)。航空旅客数とタクシー乗客数の予測でカルマンフィルタと直近値などを比べ、ボイジャーを題材にした合成軌道で予測区間の当たり方も確かめます。
+- [(2) TensorFlow・PyTorch・AutoGluon・H2Oで結果を照合する](https://zenn.dev/okamasaya/articles/diy-automl-development-note-02-cross-check)。TensorFlowとPyTorchで分類結果や予測確率を比べ、AutoGluonとH2O AutoMLはDIY AutoMLと同じ保留データで評価します。
+- [(3) ParquetとDuckDBで学習前のデータを整える](https://zenn.dev/okamasaya/articles/diy-automl-development-note-03-parquet-duckdb)。元のCSVを保管しながら必要な列や行を取り出し、16 GBのPCでデータ点検・変換・抽出にかかる時間を測ります。
+- [(4) 焼きなまし法で特徴量を選ぶ](https://zenn.dev/okamasaya/articles/diy-automl-development-note-04-annealing)。焼きなまし法とランダム探索を同じ候補数で比べ、選んだ列だけで学習したときの成績を全列の場合と比較します。
+- [(5) CSVから学習結果をExcelとグラフで見る](https://zenn.dev/okamasaya/articles/diy-automl-development-note-05-bp-preview)。BP向けのWindows試作画面を紹介し、自転車貸出の例で分類モデルと曜日・時間帯の単純ルールの成績を月別に読み取ります。
+- [(6) カルマンフィルタを使う条件を時系列で確かめる](https://zenn.dev/okamasaya/articles/diy-automl-development-note-06-time-series)。航空旅客数とタクシー乗客数の予測でカルマンフィルタと直近値などを比べ、ボイジャーを題材にした合成軌道で予測区間の当たり方も確かめます。
 
 ## 開発ロードマップ
 
