@@ -163,7 +163,7 @@ with duckdb.connect(config={"threads": "1"}) as db:
 
 ## 学習用CSVを抽出する
 
-`extract-data` はCSV、Parquet、DuckDBファイル内の `main.data` テーブルから、指定した列を抽出する。`--columns` を使うと指定順で `data.csv` に保存する。分類に使う場合は正解ラベルの列も含める。CSVからCSVへの列抽出は基本依存で実行できる。ParquetやDuckDBを入出力に使う場合は任意依存の `storage` を導入する。
+`extract-data` はCSV、Parquet、DuckDBファイル内の `main.data` テーブル、ROOTファイル内のツリーから、指定した列を抽出する。`--columns` を使うと指定順で保存し、既定の保存先ファイル名は `data.csv`。分類に使う場合は正解ラベルの列も含める。CSVからCSVへの列抽出は基本依存で実行できる。ParquetやDuckDBを入出力に使う場合は任意依存の `storage` を導入する。 [ROOTから学習用データを作る](#rootから学習用データを作る)
 
 ~~~powershell
 .\.venv\Scripts\python.exe -X utf8 -m diy_automl extract-data --source data/reference/raisin.csv --columns Area Perimeter target --output runs/raisin-selected-columns
@@ -207,6 +207,57 @@ CSV入力のセルは文字列表記を保持する。CSVからParquetやDuckDB�
 `manifest.json` に抽出条件、入力・出力ファイルのSHA-256、入力の列型、出力の件数を保存する。点検で作った中継ファイルを変換manifestと一緒に使うと、元CSVのSHA-256もたどれる。
 
 このRaisinの例は、元CSVでは各450行。面積が60,000画素以上の行を件数上限なしで抽出すると、Besni 428行、Kecimen 237行の665行だった。元順で先頭250行を取ると、Besni 13行、Kecimen 237行になる。条件のみの結果は `--limit 250` を省いて再現できる。3段階のExcelは `prepare-bp` で出力し、「まず読む」の対象行数と「Class_Counts」の品種別件数を確認した。250行の再点検と既存の `select` まで実行し、抽出CSVのハッシュが学習記録の入力と一致することも確認した。 [BP向けの解説原稿](../articles/backup/diy-automl-bp-filtered-rows.md)
+
+### ROOTから学習用データを作る
+
+開発版では、元のROOTファイルにあるTTree・TNtuple・TNtupleDを `--tree` で選ぶ。各エントリーに数値または真偽値が1つ入る列を指定すると、元の行順で読み出す。`run/events;1` のようにフォルダーとサイクルも指定できる。`--limit` で先頭の件数を絞れる。必要な列をバッチごとに読み、選択した列だけをCSVまたはParquetに書き出す。 [Uprootの読み出し手順](https://uproot.readthedocs.io/en/stable/basic.html)
+
+次はROOTの公開テストファイル `hsimple20.root` にあるTNtupleから、3列をParquetに出す例。CSVに出す場合は `root-io` を導入し、`--output-format parquet` を省く。 [ROOTのテストファイル](https://github.com/root-project/roottest/blob/master/root/io/evolution/versions/hsimple20.root)
+
+```sh
+python -m pip install -e ".[root-io,storage]"
+uc-automail extract-data --source hsimple20.root --tree "ntuple;1" --columns px pz i --output-format parquet --output runs/root-ntuple
+```
+
+Parquetには64ビット整数や32ビット浮動小数点といった数値型を保持する。`manifest.json` に元ファイルと出力のSHA-256、ツリー名とサイクル、列名と型、入出力件数、NaN・正負の無限大の件数を保存する。現行の学習コマンドへ渡すにはCSVに抽出する。Parquetを作業用に保存した場合は、Parquetから必要な行・列をCSVに変換して渡せる。
+
+公開TNtupleの25行・3列はParquet再読込後に元の値・型と全件一致した。WindowsのPython 3.13・Uproot 5.7.9で、12万行・24列の模擬TTreeから同じ3列を抽出した。出力までの3回の中央値はCSVで0.44秒と6.99 MB、Parquetで0.16秒と2.67 MBだった。全24列のParquetは0.53秒と17.06 MBだった。いずれも入力・出力のハッシュ計算を含み、出力後に値を照合した。模擬データはseed 173の乱数で、連番の符号なし64ビット整数1列、64ビット浮動小数点2列、32ビット浮動小数点21列を使用した。 [計測記録](../experiments/root_crosscheck/extract-windows-20261212.json)
+
+IrisをTTreeに格納した例では、150行をCSVに抽出し、既存の `select` で分類モデルの選定まで通した。学習側の入力SHA-256は抽出側の `data.csv` のSHA-256と一致した。
+
+### RDataFrameで抽出前に特徴量と選別条件を適用する
+
+対応するCERN ROOTとPyROOTを用意した環境では、開発版の `prepare-root` を使える。`--define` で派生列を作り、`--filter` で使うイベントを選ぶ。いずれもROOTが評価するC++式で、複数指定した場合は派生列を指定順で作り、すべての選別条件を適用する。RDataFrameの `Snapshot` と件数集計を同じイベントループで実行する。 [ROOTの導入方法](https://root.cern/install/) · [RDataFrameの実行方式](https://root.cern/doc/v640/classROOT_1_1RDataFrame.html)
+
+次の例は、`sensor.root` の `run/raw` にある `event` と `reading` から `scaled` を作る。平坦な列名を `--columns` で選び、ROOTのTTreeに保存する。学習向けの表が必要になった時点で、前節の `extract-data` でCSVまたはParquetに抽出する。
+
+```sh
+uc-automail prepare-root --source sensor.root --tree run/raw --columns event scaled --define scaled "reading * 2.0" --filter "scaled > 1.0" --output runs/rdf-prepared
+uc-automail extract-data --source runs/rdf-prepared/data.root --tree events --columns event scaled --output-format parquet --output runs/rdf-table
+```
+
+`runs/rdf-prepared/manifest.json` に元ROOT・出力ROOTのSHA-256、ROOTの版、ツリーとサイクル、定義式と選別式、選別前後のイベント件数を保存する。続く抽出のmanifestで中間ROOTのSHA-256を照合できる。
+
+PyROOTの暗黙的マルチスレッドが有効な場合、その設定をmanifestに記録する。この設定では出力のイベント順が入れ替わることがある。別の表と突き合わせる場合は `event_id` などの一意な列を出力に含め、IDで照合する。 [RDataFrameの実行方式](https://root.cern/doc/v640/classROOT_1_1RDataFrame.html)
+
+DebianのPyROOT 6.40.00で、派生列と選別式を適用して4イベント中2イベントを保存し、`2^54` を超える64ビット整数イベントIDも元の値と一致した。選別後が0イベントのときも出力TTreeの列定義を確認した。
+
+#### PythonからROOTの処理を呼び出す
+
+開発版の `root_pkg` から、CLIと同じ処理を呼べる。`prepare_root_data` はPyROOTで準備済みのTTreeを作り、`extract_data` は `root-io` のUprootで指定された列を抽出する。任意依存は各処理の呼び出し時に読み込む。
+
+```python
+from uc_automail import root_pkg
+
+prepared = root_pkg.prepare_root_data(
+    "sensor.root", "run/raw", ["event", "scaled"], "runs/rdf-python",
+    definitions=[("scaled", "reading * 2.0")], filters=["scaled > 1.0"],
+)
+table = root_pkg.extract_data(
+    prepared / "data.root", "runs/rdf-python-table", ["event", "scaled"],
+    tree="events", output_format="parquet",
+)
+```
 
 ## 確認する順序
 

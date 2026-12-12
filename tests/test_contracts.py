@@ -1,5 +1,8 @@
 from pathlib import Path
 import json
+import os
+import subprocess
+import sys
 import numpy as np
 import pandas as pd
 import pytest
@@ -27,6 +30,36 @@ def test_public_distribution_import():
     assert select_csv is diy_automl.select_csv
     assert kalman_track_csv is diy_automl.kalman_track_csv
     assert "kalman_track_csv" in dir(uc_automail)
+
+
+def test_public_root_pkg_loads_without_optional_root_libraries(monkeypatch):
+    source = Path(__file__).resolve().parents[1] / "src"
+    monkeypatch.setenv("PYTHONPATH", str(source), prepend=os.pathsep)
+    script = """
+import sys
+from importlib.abc import MetaPathFinder
+
+class BlockRoot(MetaPathFinder):
+    def find_spec(self, fullname, path=None, target=None):
+        if fullname.partition(".")[0] in {"ROOT", "uproot"}:
+            raise AssertionError(f"optional library imported: {fullname}")
+
+sys.meta_path.insert(0, BlockRoot())
+import uc_automail
+assert "uc_automail.root_pkg" not in sys.modules
+assert "diy_automl.root_prepare" not in sys.modules
+assert "root_pkg" in dir(uc_automail)
+
+from uc_automail import root_pkg
+from diy_automl.data_extract import extract_data
+from diy_automl.root_prepare import prepare_root_data
+
+assert uc_automail.root_pkg is root_pkg
+assert root_pkg.extract_data is extract_data
+assert root_pkg.prepare_root_data is prepare_root_data
+"""
+    process = subprocess.run([sys.executable, "-B", "-c", script], capture_output=True, text=True, timeout=30)
+    assert process.returncode == 0, process.stderr
 
 
 def test_input():

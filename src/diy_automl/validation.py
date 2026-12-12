@@ -96,6 +96,18 @@ def validate(directory,schema=None,allow_failed=False):
         from .dl_repeat_validation import validate_dl_repeat
         return validate_dl_repeat(root,allow_failed=allow_failed)
     if m["status"]!="completed": raise ValueError("Run did not complete")
+    if version in (29, 30):
+        from .reporting import file_sha256
+
+        if version == 29:
+            from .physics.coordinate_csv import ARTIFACT
+        else:
+            from .root_prepare import ARTIFACT
+        if set(m["artifacts"]) != {ARTIFACT}:
+            raise ValueError(f"Expected a single {ARTIFACT} artifact")
+        if file_sha256(root / ARTIFACT) != m["artifacts"][ARTIFACT]:
+            raise ValueError(f"Artifact checksum mismatch: {ARTIFACT}")
+        return m
     if version in (18, 19, 20, 21, 22, 23, 24, 25, 26, 28) and set(m["artifacts"]) != {"report.xlsx", "arrays.npz"}:
         kind = {22: "graph", 23: "series forecast", 24: "series backtest",
                 25: "horizon forecast", 26: "horizon backtest", 28: "Markov forecast"}.get(version, "tracking")

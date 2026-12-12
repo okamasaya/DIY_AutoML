@@ -18,6 +18,7 @@ from .annealing_workflow import annealing_check_csv
 from .data_audit import audit_data_csv, prepare_bp_csv
 from .data_conversion import FORMATS, TYPE_MODES
 from .data_extract import extract_data, extraction_settings, read_extraction_recipe
+from .data_extract import OUTPUT_FORMATS as EXTRACTION_FORMATS
 from .report_figures import CHART_MODES
 from .run_progress import MODES as PROGRESS_MODES
 from .sl_compute import sl_compute_settings
@@ -32,6 +33,8 @@ _ON_DEMAND_HANDLERS = {
     "backtest-horizons": (".series_backtest_workflow", "backtest_horizons_csv"),
     "impute-series": (".series_imputation_workflow", "impute_series_csv"),
     "forecast-markov": (".series_markov_workflow", "forecast_markov_csv"),
+    "prepare-root": (".root_prepare", "prepare_root_data"),
+    "transform-coordinates": (".physics.coordinate_csv", "transform_coordinates_csv"),
     "ekf-benchmark": (".ekf_benchmark", "run_ekf_benchmark"),
     "ukf-benchmark": (".ekf_benchmark", "run_ukf_benchmark"),
     "particle-benchmark": (".ekf_benchmark", "run_particle_benchmark"),
@@ -173,15 +176,26 @@ def main():
     p = sub.add_parser("bp-desktop", help="Open the GUI edition (formerly BP) for model comparison and time-series analysis")
     p.add_argument("--csv", help="CSV file to load at startup")
     p.add_argument("--output-dir", help="Parent directory for evaluation results")
-    p=sub.add_parser("extract-data",help="Select columns from a CSV, Parquet or DuckDB file")
-    p.add_argument("--source",required=True,help="Path to a .csv, .parquet or .duckdb file")
+    p=sub.add_parser("extract-data",help="Select columns from a CSV, Parquet, DuckDB or ROOT file")
+    p.add_argument("--source",required=True,help="Path to a .csv, .parquet, .duckdb or .root file")
+    p.add_argument("--tree", help="TTree or TNtuple object path for a ROOT file, optionally including its cycle")
     columns = p.add_mutually_exclusive_group(required=True)
-    columns.add_argument("--columns",nargs="+",metavar="COLUMN",help="Output columns in the requested order, as CSV")
+    columns.add_argument("--columns",nargs="+",metavar="COLUMN",help="Output columns in the requested order")
     columns.add_argument("--recipe",metavar="JSON",help="JSON file with columns and optional csv, parquet or duckdb format")
+    p.add_argument("--output-format", choices=EXTRACTION_FORMATS, help="Format to write (default: CSV or the recipe format)")
     p.add_argument("--where",action="append",nargs=3,default=[],metavar=("COLUMN", "OP", "VALUE"),
                    help="Filter Parquet or DuckDB using eq, ne, lt, le, gt or ge. Repeat to apply all conditions.")
     p.add_argument("--limit",type=int,help="Maximum output rows in source order")
     p.add_argument("--output",default=None)
+    p = sub.add_parser("prepare-root", help="Select entries and compute columns with ROOT RDataFrame")
+    p.add_argument("--source", required=True, help="Path to an existing local ROOT file")
+    p.add_argument("--tree", required=True, help="TTree or TNtuple object path and optional cycle")
+    p.add_argument("--columns", required=True, nargs="+", metavar="COLUMN", help="Columns to save in the output TTree")
+    p.add_argument("--define", dest="definitions", action="append", nargs=2, default=[], metavar=("COLUMN", "EXPRESSION"),
+                   help="Define a column with a ROOT C++ expression before filtering. Repeat to add more columns.")
+    p.add_argument("--filter", dest="filters", action="append", default=[], metavar="EXPRESSION",
+                   help="Filter with a ROOT C++ expression. Repeat to require all filters.")
+    p.add_argument("--output", default=None, help="New output directory for data.root and the manifest")
     report_summary = "Build an Excel report from a saved evaluation"
     p = sub.add_parser("report", help=report_summary, description=report_summary)
     p.add_argument("--run",dest="source",required=True)
@@ -280,6 +294,22 @@ def main():
     p.add_argument("--horizons", type=int, nargs="+", default=(1, 3, 5), help="Forecast steps (default: 1 3 5)")
     p.add_argument("--holdout-rows", type=int, help="Final observation slots to assess (default: 20%% rounded up)")
     p.add_argument("--output", default=None)
+    p = sub.add_parser("transform-coordinates", help="Apply a rigid coordinate transform to three CSV columns")
+    p.add_argument("--csv", required=True)
+    p.add_argument("--columns", nargs=3, default=("x", "y", "z"), metavar=("X", "Y", "Z"))
+    p.add_argument("--output-columns", nargs=3, metavar=("X", "Y", "Z"),
+                   help="Names to append (default: add _transformed to the input column names)")
+    p.add_argument("--source-frame", required=True)
+    p.add_argument("--target-frame", required=True)
+    p.add_argument("--unit", required=True, help="Shared coordinate unit, e.g. m (recorded without rescaling)")
+    rotation = p.add_mutually_exclusive_group(required=True)
+    rotation.add_argument("--quaternion", type=float, nargs=4, metavar="Q")
+    rotation.add_argument("--rotation-matrix", type=float, nargs=9, metavar="R", help="3 by 3, in row order")
+    p.add_argument("--quaternion-order", choices=("xyzw", "wxyz"), help="Component order (default: xyzw)")
+    p.add_argument("--translation", type=float, nargs=3, default=(0, 0, 0), metavar=("X", "Y", "Z"))
+    p.add_argument("--kind", choices=("point", "vector"), default="point",
+                   help="Points use rotation and translation. Vectors use rotation (default: point)")
+    p.add_argument("--output", default=None, help="New output directory for the CSV and manifest")
     for name, help_text in (
         ("ekf-benchmark", "Evaluate the extended Kalman filter on two simulated nonlinear models"),
         ("ukf-benchmark", "Compare EKF and UKF on the same simulated nonlinear trajectories"),
@@ -310,14 +340,16 @@ def main():
             sub.choices[command].error("--imputation-run uses the time and value columns from its manifest")
     if command == "extract-data":
         recipe = args.pop("recipe")
-        if recipe is not None:
-            try:
-                args.update(read_extraction_recipe(recipe))
-                extraction_settings(args["source"], args["columns"], args["where"], args["limit"],
-                                    output_format=args["output_format"])
-            except (OSError, ValueError) as error:
-                p = sub.choices[command]
-                p.error(str(error))
+        try:
+            if recipe is not None:
+                options = read_extraction_recipe(recipe)
+                args["columns"] = options["columns"]
+                args["output_format"] = args["output_format"] or options["output_format"]
+            args["output_format"] = args["output_format"] or "csv"
+            extraction_settings(args["source"], args["columns"], args["where"], args["limit"],
+                                output_format=args["output_format"], tree=args["tree"])
+        except (OSError, ValueError) as error:
+            sub.choices[command].error(str(error))
     if "tree_max_depth" in args:
         individual_depths = (args.pop("decision_tree_max_depth"), args.pop("random_forest_max_depth"))
         overrides = {model: depth for model, depth in zip(TREE_MODELS, individual_depths) if depth is not None}
@@ -339,7 +371,7 @@ def main():
             from .bp_desktop import launch_desktop
         except ModuleNotFoundError as error:
             if error.name == "PySide6":
-                parser.exit(2, 'GUI 版を使うには、python -m pip install -e ".[bp-desktop]" を実行してください。\n')
+                parser.exit(2, 'BP デスクトップを使うには、python -m pip install -e ".[bp-desktop]" を実行してください。\n')
             raise
         raise SystemExit(launch_desktop(**args))
     if args["output"] is None: args["output"]="runs/"+command+"-"+datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
@@ -356,7 +388,12 @@ def main():
         handler = getattr(import_module(module, __package__), function)
     else:
         handler = handlers[command]
-    result = handler(**args)
+    try:
+        result = handler(**args)
+    except (OSError, ValueError, RuntimeError) as error:
+        if command not in ("transform-coordinates", "extract-data", "prepare-root"):
+            raise
+        sub.choices[command].error(str(error))
     print(result, flush=True)
     if (command == "audit-data" and args["convert"]) or (command == "prepare-bp" and args["compress"]):
         conversion = json.loads((result / "manifest.json").read_text(encoding="utf-8"))["conversion"]

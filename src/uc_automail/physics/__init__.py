@@ -2,6 +2,7 @@
 
 from diy_automl.physics import (
     GRS80,
+    RigidTransform3D,
     WGS84,
     ecef_to_enu,
     ecef_to_enu_rotation,
