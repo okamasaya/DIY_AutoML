@@ -11,7 +11,7 @@ from time import perf_counter
 from zipfile import ZipFile
 
 
-BP_VERSION = "0.1.4"
+BP_VERSION = "0.1.5"
 
 
 def smoke_test(output):
