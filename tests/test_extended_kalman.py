@@ -7,7 +7,7 @@ from diy_automl.ekf_benchmark import CASES, run_ekf_benchmark
 from diy_automl.kalman import filter_series
 from diy_automl.reporting import file_sha256, write_json
 from diy_automl.validation import validate
-from uc_automail import ExtendedKalmanFilter
+from uc_automail import ExtendedKalmanFilter, filter_diagnostics
 
 
 @pytest.mark.parametrize("algorithm", [extended_kalman_filter, unscented_kalman_filter])
@@ -103,6 +103,124 @@ def test_streaming_ekf_can_retry_a_failed_step_and_owns_its_state():
     recovered = streaming.step([np.nan], control=1)
     np.testing.assert_allclose(recovered["filtered"], [3])
     np.testing.assert_allclose(recovered["filtered_covariance"], [[1]])
+
+
+def test_streaming_ekf_step_covariances_and_diagnostics_match_batch():
+    process = np.diag([.03, .05])
+    noise = np.array([[.5, .2], [.2, .6]])
+    transition_matrix = np.array([[1, .25], [0, .9]])
+    settings = dict(
+        initial_mean=[.1, .4], initial_covariance=np.eye(2),
+        transition=lambda x, k, u: transition_matrix @ x + u,
+        transition_jacobian=lambda x, k, u: transition_matrix,
+        measurement=lambda x, k: x, measurement_jacobian=lambda x, k: np.eye(2),
+        process_covariance=process, observation_covariance=noise,
+    )
+    observations = [[.1, .5], [np.nan, .3], [np.nan, np.nan], [.9, np.nan]]
+    controls = [[.02, .01], [.1, 0], [0, -.04], [.06, .1]]
+    overrides = [{"process_covariance": 2 * process}, {"observation_covariance": .5 * noise},
+                 {"process_covariance": 3 * process, "observation_covariance": 2 * noise}, {}]
+    tracker = ExtendedKalmanFilter(**settings)
+    steps = [tracker.step(z, control=u, diagnostics=True, **override)
+             for z, u, override in zip(observations, controls, overrides, strict=True)]
+    batch = extended_kalman_filter(observations, controls=controls, **{
+        **settings, "process_covariance": [item.get("process_covariance", process) for item in overrides],
+        "observation_covariance": [item.get("observation_covariance", noise) for item in overrides],
+    })
+    for key, expected in batch.items():
+        np.testing.assert_array_equal([row[key] for row in steps], expected)
+    diagnostics = filter_diagnostics(batch, observations, max_lag=0)
+    for key in ("innovation", "nis", "observed_dimensions"):
+        np.testing.assert_array_equal([row[key] for row in steps], diagnostics[key])
+    np.testing.assert_array_equal([row["observed_dimensions"] for row in steps], [2, 1, 0, 1])
+    assert np.isnan(steps[2]["nis"])
+
+
+def test_streaming_ekf_owns_public_state_and_resets_to_default_or_supplied_state():
+    initial_mean = np.array([1.])
+    initial_covariance = np.array([[2.]])
+    tracker = ExtendedKalmanFilter(
+        initial_mean=initial_mean, initial_covariance=initial_covariance,
+        transition=lambda x, step: x + step, transition_jacobian=lambda x, k: [[1]],
+        measurement=lambda x, k: x, measurement_jacobian=lambda x, k: [[1]],
+        process_covariance=[[0]], observation_covariance=[[1]],
+    )
+    initial_mean[:] = initial_covariance[:] = 99
+    assert tracker.step_count == 0
+    first = tracker.step([np.nan])
+    np.testing.assert_array_equal(tracker.mean, [2])
+    np.testing.assert_array_equal(tracker.covariance, [[2]])
+    assert tracker.step_count == 1
+    exported_mean, exported_covariance = tracker.mean, tracker.covariance
+    exported_mean[:] = exported_covariance[:] = 99
+    with pytest.raises(ValueError, match="both a mean and a covariance"):
+        tracker.reset(mean=[5])
+    with pytest.raises(ValueError, match="Reset covariance must be positive semidefinite"):
+        tracker.reset([5], [[-1]])
+    with pytest.raises(ValueError, match="Process covariance must be positive semidefinite"):
+        tracker.step([np.nan], process_covariance=[[-1]])
+    with pytest.raises(ValueError, match="Observation covariance must be positive definite"):
+        tracker.step([np.nan], observation_covariance=[[0]])
+    np.testing.assert_array_equal(tracker.mean, [2])
+    np.testing.assert_array_equal(tracker.covariance, [[2]])
+    assert tracker.step_count == 1
+
+    mean, covariance = np.array([5.]), np.array([[3.]])
+    tracker.reset(mean, covariance)
+    mean[:] = covariance[:] = 99
+    assert tracker.step_count == 0
+    np.testing.assert_array_equal(tracker.step([np.nan])["filtered"], [6])
+    np.testing.assert_array_equal(tracker.covariance, [[3]])
+    tracker.reset()
+    assert tracker.step_count == 0
+    restarted = tracker.step([np.nan])
+    assert restarted.keys() == first.keys()
+    for key in first:
+        np.testing.assert_array_equal(restarted[key], first[key])
+
+
+@pytest.mark.parametrize("callback", ["transition", "transition_jacobian"])
+def test_ekf_explains_incompatible_control_callback_signature(callback):
+    settings = dict(
+        initial_mean=[0], initial_covariance=[[1]],
+        transition=lambda x, step, control: x + control, transition_jacobian=lambda x, k, u: [[1]],
+        measurement=lambda x, k: x, measurement_jacobian=lambda x, k: [[1]],
+        process_covariance=[[0]], observation_covariance=[[1]],
+    )
+    settings[callback] = lambda x, step: x
+    tracker = ExtendedKalmanFilter(**settings)
+    message = rf"{callback} must accept \(state, step, control\)"
+    with pytest.raises(TypeError, match=message):
+        tracker.step([0], control=1)
+    assert tracker.step_count == 0
+    with pytest.raises(TypeError, match=message):
+        extended_kalman_filter([[0]], controls=[1], **settings)
+
+
+def test_ekf_model_callback_can_read_state_and_keeps_its_internal_error():
+    def transition(x, step, control):
+        np.testing.assert_array_equal(tracker.mean, x)
+        np.testing.assert_array_equal(tracker.covariance, [[1]])
+        assert tracker.step_count == step - 1
+        if control == 0:
+            raise TypeError("internal callback error")
+        if control < 0:
+            tracker.reset()
+        return x + control
+
+    tracker = ExtendedKalmanFilter(
+        initial_mean=[0], initial_covariance=[[1]],
+        transition=transition, transition_jacobian=lambda x, k, u: [[1]],
+        measurement=lambda x, k: x, measurement_jacobian=lambda x, k: [[1]],
+        process_covariance=[[0]], observation_covariance=[[1]],
+    )
+    with pytest.raises(TypeError, match="^internal callback error$"):
+        tracker.step([np.nan], control=0)
+    with pytest.raises(RuntimeError, match="Cannot reset"):
+        tracker.step([np.nan], control=-1)
+    assert tracker.step_count == 0
+    np.testing.assert_array_equal(tracker.step([np.nan], control=1)["filtered"], [1])
+    assert tracker.step_count == 1
 
 
 def test_squared_measurement_at_zero_has_zero_first_order_gain():

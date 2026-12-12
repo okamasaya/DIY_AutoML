@@ -49,9 +49,9 @@ def test_markov_cli_replays_excel_and_keeps_text_states(tmp_path):
     source.write_text("Step,State\n001,NA\n002,=2+2\n004,#N/A\n005,#N/A\n006,\n007,NA\n008,=2+2\n",
                       encoding="utf-8")
     output = tmp_path / "markov"
-    subprocess.run([sys.executable, "-m", "uc_automail", "forecast-markov", "--csv", str(source),
+    subprocess.run([sys.executable, "-X", "utf8", "-m", "uc_automail", "forecast-markov", "--csv", str(source),
                     "--time-column", "Step", "--state-column", "State", "--horizons", "1", "3", "30",
-                    "--output", str(output)], check=True, capture_output=True, text=True)
+                    "--output", str(output)], check=True, capture_output=True, encoding="utf-8")
     assert validate(output)["status"] == "completed"
     with np.load(output / "arrays.npz", allow_pickle=False) as arrays:
         assert arrays["time"].tolist() == ["001", "002", "3", "004", "005", "006", "007", "008"]

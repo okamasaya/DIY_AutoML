@@ -149,7 +149,8 @@ def test_global_class_set_in_conditional_intervals():
     for _,row in interval.iterrows(): assert row.Estimate==point[row.Metric]
 
 
-@pytest.mark.parametrize('kind',['test-split','fold-scaler','cv-pred','selection','test-score','bootstrap','checksum'])
+@pytest.mark.parametrize('kind',['test-split','fold-scaler','cv-pred','selection','test-score','bootstrap',
+                                 'svc-probability','svc-kernel','checksum'])
 def test_inconsistent_saved_results_rejected(completed,tmp_path,kind):
     out=tmp_path/'changed';shutil.copytree(completed,out)
     if kind in ['test-split','fold-scaler','cv-pred']:
@@ -162,13 +163,23 @@ def test_inconsistent_saved_results_rejected(completed,tmp_path,kind):
     elif kind=='selection':
         p=out/'manifest.json';m=json.loads(p.read_text());m['selected_candidate']=(m['selected_candidate']+1)%27
         p.write_text(json.dumps(m));artifact=None
-    elif kind in ['test-score','bootstrap']:
-        sheets=pd.read_excel(out/'report.xlsx',sheet_name=None)
-        name='SL_Test' if kind=='test-score' else 'SL_Bootstrap'
-        sheets[name].loc[0,'F1']=-99
+    elif kind in ['test-score','bootstrap','svc-probability','svc-kernel']:
+        sheets = pd.read_excel(out/'report.xlsx', sheet_name=None)
+        if kind in ['test-score','bootstrap']:
+            name = 'SL_Test' if kind == 'test-score' else 'SL_Bootstrap'
+            sheets[name].loc[0,'F1'] = -99
+        else:
+            settings = sheets['SL_Search_Settings']
+            row = settings.index[settings['Model'].eq('SVM')][0]
+            column = 'Estimator Parameters'
+            params = json.loads(settings.at[row, column])
+            key, value = ('probability', True) if kind == 'svc-probability' else ('kernel', 'poly')
+            params[key] = value
+            settings.at[row, column] = json.dumps(params, sort_keys=True)
         with pd.ExcelWriter(out/'report.xlsx') as writer:
-            for name,frame in sheets.items(): frame.to_excel(writer,sheet_name=name,index=False)
-        artifact='report.xlsx'
+            for name, frame in sheets.items():
+                frame.to_excel(writer, sheet_name=name, index=False)
+        artifact = 'report.xlsx'
     else:
         with (out/'arrays.npz').open('ab') as stream: stream.write(b'corrupted')
         artifact=None

@@ -2,7 +2,7 @@
 from importlib import import_module as _import_module
 from typing import TYPE_CHECKING as _TYPE_CHECKING
 
-__version__ = "0.4.1a3"
+__version__ = "0.4.1b1"
 from .workflow import run_csv
 from .selection_workflow import select_csv
 from .clustering_repeat_workflow import repeat_clustering_csv
@@ -37,6 +37,7 @@ if _TYPE_CHECKING:
     from .series_markov_workflow import forecast_markov_csv as forecast_markov_csv
     from .extended_kalman import ExtendedKalmanFilter as ExtendedKalmanFilter
     from .extended_kalman import extended_kalman_filter as extended_kalman_filter
+    from .unscented_kalman import UnscentedKalmanFilter as UnscentedKalmanFilter
     from .unscented_kalman import unscented_kalman_filter as unscented_kalman_filter
     from .particle_filter import bootstrap_particle_filter as bootstrap_particle_filter
     from .graph_classification import classify_graph_nodes as classify_graph_nodes
@@ -68,6 +69,7 @@ _ON_DEMAND_EXPORTS = {
     "forecast_markov_csv": ".series_markov_workflow",
     "ExtendedKalmanFilter": ".extended_kalman",
     "extended_kalman_filter": ".extended_kalman",
+    "UnscentedKalmanFilter": ".unscented_kalman",
     "unscented_kalman_filter": ".unscented_kalman",
     "bootstrap_particle_filter": ".particle_filter",
     "classify_graph_nodes": ".graph_classification",

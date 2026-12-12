@@ -2,12 +2,12 @@
 
 UC_AutoMaiL is a Python package for comparing machine learning models and evaluating the uncertainty of their scores. Its CLI edition (formerly DS) includes command-line tools and a Python API. It saves data checks, evaluation splits, model selection, predictions, held-out scores, and their uncertainty in files you can inspect after a run.
 
-## Try the alpha
+## Try the beta
 
-Use Python 3.12 or later and activate a fresh virtual environment. Install the alpha and its dependencies from PyPI. [Release notes and distribution files](https://github.com/okamasaya/DIY_AutoML/blob/main/PyPI/README.md)
+Use Python 3.12 or later and activate a fresh virtual environment. Install the beta and its dependencies from PyPI. [Release notes and distribution files](https://github.com/okamasaya/DIY_AutoML/blob/main/PyPI/README.md)
 
 ```sh
-python -m pip install "uc-automail==0.4.1a3"
+python -m pip install "uc-automail==0.4.1b1"
 python -m pip check
 uc-automail --version
 uc-automail --help
@@ -86,7 +86,9 @@ diagnostics = uc_al.filter_diagnostics(batch, observations, max_lag=2)
 print(diagnostics["autocorrelation_pairs"], diagnostics["ljung_box_status"])
 ```
 
-`filter_diagnostics` accepts either EKF or UKF batch output. It reports the normalized innovation, NIS, autocorrelations and a per-channel Ljung–Box status. The white-noise reference band and the lags outside it are given for complete channels with varying innovations. When the true state is available, `uc_al.evaluate_filter_consistency(truth, result)` returns pull summaries and NEES. Reported covariance reflects the transition and measurement models and the supplied noise covariances. [State-estimation guide](https://github.com/okamasaya/DIY_AutoML/blob/main/docs/UNCERTAINTY_DESIGN.md)
+Use `UnscentedKalmanFilter.step()` for a streaming UKF, or `unscented_kalman_filter()` for a batch. Both support control inputs and the `alpha`, `beta`, and `kappa` sigma-point parameters. The streaming EKF also lets you inspect the current mean and covariance, reset the filter, and override the process and observation covariance for an individual step.
+
+`filter_diagnostics` accepts either EKF or UKF batch output. It reports normalized innovations, NIS, autocorrelations, and a per-channel Ljung–Box status. It can group observation pairs by elapsed time and run a permutation test that preserves the observation schedule and missing values. When the true state is available, `uc_al.evaluate_filter_consistency(truth, result)` returns pull summaries and NEES. Reported covariance reflects the transition and measurement models and the supplied noise covariances. [State-estimation guide](https://github.com/okamasaya/DIY_AutoML/blob/main/docs/UNCERTAINTY_DESIGN.md)
 
 `uc_automail.physics` provides geodetic, ECEF, and ENU coordinate transforms and a weighted least-squares pseudorange solver.
 
@@ -98,6 +100,6 @@ ecef_m = physics.geodetic_to_ecef(reference, ellipsoid=physics.GRS80)
 print(physics.ecef_to_geodetic(ecef_m, ellipsoid=physics.GRS80))
 ```
 
-Existing DIY AutoML examples can still use the `diy_automl` import and the `diy-automl` command. The UC_AutoMaiL Python package is available under the MIT License. [License and scope](https://github.com/okamasaya/DIY_AutoML/blob/main/LICENSE)
+Install the `uc-automail` distribution for both current and older DIY AutoML examples. It provides the `uc_automail` import and `uc-automail` command, along with the `diy_automl` import and `diy-automl` command used in older examples. The UC_AutoMaiL Python package is available under the MIT License. [License and scope](https://github.com/okamasaya/DIY_AutoML/blob/main/LICENSE)
 
 [English documentation](https://github.com/okamasaya/DIY_AutoML/blob/main/README.en.md) · [Iris walkthrough](https://dev.to/masaya_oka/audit-an-iris-csv-before-ranking-five-classifiers-457) · [Forecasting examples](https://dev.to/masaya_oka/when-should-you-keep-a-kalman-filter-three-forecasting-checks-a64) · [Report an issue](https://github.com/okamasaya/DIY_AutoML/issues)

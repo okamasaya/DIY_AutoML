@@ -20,6 +20,22 @@ SHEETS={'SL_Search_Settings','SL_Search_Folds','SL_Search_Mean','SL_Search_SD',
         'SL_Test','SL_Bootstrap','SL_Test_Intervals','Summary'}
 
 
+def comparable_svc_settings(settings):
+    """Compare the equivalent disabled probability defaults across SVC versions."""
+    normalized = settings.copy()
+    rows = normalized['Model'].eq('SVM')
+    column = 'Estimator Parameters'
+    for index, encoded in normalized.loc[rows, column].items():
+        require(isinstance(encoded, str), 'Invalid SVM estimator parameters')
+        parameters = json.loads(encoded)
+        require(isinstance(parameters, dict), 'Invalid SVM estimator parameters')
+        probability = parameters.get('probability', False)
+        if probability is False or probability == 'deprecated':
+            parameters.pop('probability', None)
+        normalized.at[index, column] = json.dumps(parameters, sort_keys=True)
+    return normalized
+
+
 def validate_tuning(directory,allow_failed=False):
     root=Path(directory)
     m=json.loads((root/'manifest.json').read_text())
@@ -38,7 +54,9 @@ def validate_tuning(directory,allow_failed=False):
     require(s['limits']==dict(rows=MAX_ROWS,features=MAX_FEATURES),'Limits differ')
     require(s['tie_atol']==1e-12 and s['tie_rtol']==0,'Tie rule differs')
     configs=configurations(seed, **sl_model_options(s))
-    same_table(sheets['SL_Search_Settings'],configs,'Configurations differ')
+    saved_settings = sheets['SL_Search_Settings']
+    require(saved_settings.columns.equals(configs.columns), 'Configurations differ')
+    same_table(comparable_svc_settings(saved_settings), comparable_svc_settings(configs), 'Configurations differ')
     rows=sheets['SL_Search_Folds']
     require(rows.Candidate.tolist()==[i for i in range(len(configs)) for _ in range(5)],'Candidate fold order differs')
     require(rows.Fold.tolist()==list(range(5))*len(configs),'Fold order differs')

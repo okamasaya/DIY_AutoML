@@ -34,6 +34,8 @@ The repository also includes exploratory clustering and a reference neural netwo
 
 The core package requires Python 3.12 or later. The example uses Python 3.13 and runs on a CPU with the core dependencies. Clone the repository and run the commands from its root.
 
+The `uc-automail` distribution provides both `uc-automail` and `diy-automl` commands, and both `uc_automail` and `diy_automl` Python imports. Older examples use the DIY AutoML names.
+
 ```sh
 git clone https://github.com/okamasaya/DIY_AutoML.git
 cd DIY_AutoML
