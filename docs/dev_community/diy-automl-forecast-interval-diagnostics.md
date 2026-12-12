@@ -13,7 +13,7 @@ This is a development note on evaluating decisions in DIY_AutoML. The trajectory
 
 ## Check which side missed
 
-The backtest used the last 72 months of AirPassengers as three 24-month holdouts. Before each holdout, the workflow split the available history into fitting, model selection, and interval calibration. It evaluated forecasts at 1, 3, 6, and 12 months ahead using the same 13 origins per holdout. All three periods selected a growth-adjusted seasonal naive forecast at three months. It starts with the corresponding month from the previous year and applies a growth factor estimated on the fitting data. [AirPassengers dataset](https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/AirPassengers.html) · [Rolling-origin evaluation](https://otexts.com/fpp3/toolbox.html#time-series-cross-validation)
+The backtest used the last 72 months of AirPassengers as three 24-month holdouts. Before each holdout, the workflow split the available history into fitting, model selection, and interval calibration. It evaluated forecasts at 1, 3, 6, and 12 months ahead using the same 13 origins per holdout. All three periods selected a growth-adjusted seasonal naive forecast at three months. It starts with the corresponding month from the previous year and applies a growth factor estimated on the fitting data. [AirPassengers dataset](https://stat.ethz.ch/R-manual/R-devel/library/datasets/html/AirPassengers.html) · [Rolling-origin evaluation](https://otexts.com/fpp3/toolbox.html#sec-tscv)
 
 | Holdout | Below the interval | Within the interval | Above the interval |
 | --- | ---: | ---: | ---: |
@@ -56,5 +56,9 @@ print(output / "report.xlsx")
 `Window_Diagnostics` shows the selected model's holdout RMSE difference from the last-observation baseline, signed forecast error, and counts below and above the interval. `Aggregate` shows pooled errors, coverage, and average width per horizon. When human decisions affect a series, the availability time of an input belongs in the experiment record alongside the time it describes.
 
 The next case is one historical ISS reboost. We will check whether the planned orbit and a tracking-based reconstruction can be aligned for the same event. Where the records support an equivalent velocity change and identify the spacecraft mass and effective specific impulse, the evaluation can report a propellant-equivalent estimate. [NASA's description of the ISS orbit products](https://www.nasa.gov/general/spaceflight-nasa-gov-has-been-retired/) · [Full paper and reproduction notes](https://github.com/okamasaya/DIY_AutoML/tree/main/docs/papers/DIY_AutoML_Evaluation_Synthesis_20261129)
+
+## Takeaways
+
+Read point error, coverage, and interval width by horizon, with separate counts for upper and lower misses. For a trajectory, also record when each observation became available and how the reference track was produced.
 
 This English draft was prepared with AI assistance from the project's experiment records.

@@ -14,7 +14,7 @@ On a Windows PC with 16 GB of RAM, auditing a million-row CSV and writing Parque
 The workflow keeps and audits the original CSV, optionally creates a working file, then extracts and checks the training data. The audit looks at row counts, missing values, duplicate rows, and label counts. A conversion records the output row count, column types, and SHA-256 hash of the source CSV.
 
 - **Parquet** stores data by column. DIY AutoML writes it with Zstandard compression to reduce the bytes stored and read. [Apache Parquet overview](https://parquet.apache.org/docs/overview/)
-- **DuckDB** reads Parquet directly and can limit reads to the projected columns. If the row group statistics show that a group cannot match a filter, DuckDB can skip it. A persistent `.duckdb` file can also hold a table for reuse. [DuckDB Parquet documentation](https://duckdb.org/docs/data/parquet#partial-reading)
+- **DuckDB** reads Parquet directly and can limit reads to the projected columns. If the row group statistics show that a group cannot match a filter, DuckDB can skip it. A persistent `.duckdb` file can also hold a table for reuse. [DuckDB Parquet documentation](https://duckdb.org/2021/06/25/querying-parquet#automatic-filter--projection-pushdown)
 
 By default, conversion preserves the text read from each CSV field. That keeps leading zeros in identifiers, for example. The `--conversion-types numeric` option gives numerical types to feature columns whose values can be represented exactly. [Conversion and verification rules (Japanese)](https://github.com/okamasaya/DIY_AutoML/blob/64b17f120dad1ead6256d963b779c13630457898/docs/DATA_AUDIT.md#parquetとduckdbへの変換)
 

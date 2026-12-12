@@ -84,7 +84,7 @@ python iris_demo.py
 
 Python 3.13.17、scikit-learn 1.9.1で実行した例では、150件のうち学習側の120件で5モデルを比べ、平均macro F1でSVMを選びました。保留した30件では29件正解で、macro F1は **0.967**、95%の条件付きブートストラップ区間は **0.898〜1.000** でした。
 
-![保留30件の混同行列。クラス1の1件がクラス2と予測されている](images/iris-holdout-confusion.png)
+![保留30件の混同行列。クラス1の1件がクラス2と予測されている](https://raw.githubusercontent.com/okamasaya/DIY_AutoML/7c3058b4a73fa72af333dbb068e543240fc1499d/docs/qiita/images/iris-holdout-confusion.png)
 
 `SL_Test` に入る混同行列です。縦が正解、横が予測です。対角線の10件、9件、10件が正解で、対角線の外にはクラス1をクラス2と予測した1件が見えます。
 

@@ -4,7 +4,7 @@
 
 ## 1. センサー座標から実験室座標への変換を作る
 
-`RigidTransform3D` のクォータニオン対応を含む開発ソースを、Python 3.12以降の仮想環境に `python -m pip install -e .` で導入します。以下のPython例はNumPyとSciPyで動きます。 [UC_AutoMaiLのリポジトリ](https://github.com/okamasaya/DIY_AutoML)
+以下は、公開前の `RigidTransform3D` を含むUC_AutoMaiLの開発ソースで検証した例です。開発ソースを試す場合は、Python 3.12以降の仮想環境に `python -m pip install -e .` で導入します。変換はNumPyとSciPyで動きます。 [UC_AutoMaiLのプロジェクト情報](https://github.com/okamasaya/DIY_AutoML)
 
 右手系のZ軸まわりに+90度回転させ、変換後の座標で `(2, 3, 0) m` 平行移動します。クォータニオンの既定の成分順は `(x, y, z, w)` です。入力は内部で単位クォータニオンに正規化されるので、この例では `[0, 0, 1, 1]` と書けます。スカラー成分が先に来るデータでは `scalar_first=True` を指定します。 [SciPyのクォータニオンの成分順](https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.transform.Rotation.from_quat.html)
 
@@ -92,3 +92,7 @@ for scale in ([1, 1, 1], [1, 1e-4, 1e-4], [1, 0, 0]):
 3つの配置で残差RMSは同程度でした。ほぼ一直線では観測誤差に対して推定が敏感になり、完全に一直線では直線まわりの回転が決まりません。条件数は単位やパラメーターの尺度にも依存するので、この表の数値は同じ尺度で作った配置同士の比較として読みます。校正結果には残差に加えて、特異値と有効ランクを残しておきます。 [NumPyのSVD](https://numpy.org/doc/stable/reference/generated/numpy.linalg.svd.html)
 
 同じPyROOT環境では、別のクォータニオンを使い、位置4点と方向ベクトル4本の変換も照合しました。ROOTのクォータニオンから直接組み立てた変換とUC_AutoMaiLの最大絶対差は約 `1.78e-15` でした。PyROOTがある環境では `sensor_to_world.to_root()` で `ROOT.Math.Transform3D` に渡せます。 [CERN ROOTのGenVector](https://root.cern/doc/master/group__GenVector.html)
+
+## まとめ
+
+姿勢データを受け取ったら、まずクォータニオンの成分順と変換元・変換先を確認します。状態推定に渡す前に観測値と共分散の座標をそろえ、校正の段階では残差に加えて有効ランクも確認します。点の配置に起因する推定の難しさを、残差と別に判断できます。 [ROOT・NumPy・SciPyの照合結果](https://github.com/okamasaya/DIY_AutoML/blob/7c3058b4a73fa72af333dbb068e543240fc1499d/experiments/root_crosscheck/debian-20261212.json)

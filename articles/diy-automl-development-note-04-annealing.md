@@ -47,4 +47,8 @@ $work = "runs/zenn-development-note-04-annealing"
 
 出力された `report.xlsx` では、`Selected_Features` で選んだ列、`Search_History` で各候補のスコアと移動の有無、`Test_Differences` で保留テストの差と区間を確認できます。少ない列で測定を続けられるか検討するときは、全列とのスコア差に加えて、実際にどの行の予測が変わったかも保存した予測から確認できます。
 
-次回は、入力ファイルを選び、学習を実行し、Excelやグラフで結果を確認するBP向けアプリの準備を紹介します。
+## まとめ
+
+焼きなまし法とランダム探索を同じ探索予算で比べると、IrisとWineで結果の傾向が異なりました。特徴量を減らすときは、全列モデルを基準に、どの列が残ったか、保留データのどの行で予測が変わったかを確認すると、測定を省く判断につなげられます。
+
+次回は、入力ファイルを選び、学習を実行し、Excelやグラフで結果を確認するBP向けアプリの準備を紹介します。 [開発メモ (5)](https://zenn.dev/okamasaya/articles/diy-automl-development-note-05-bp-preview)

@@ -57,4 +57,6 @@ python -m uc_automail forecast-markov --csv equipment.csv --time-column Date --s
 
 1日先ではマルコフ連鎖、3日先では現状維持のスコアが小さくなりました。この短い系列では、3日先の実測状態が3件とも起点と同じでした。評価件数と起点を残すことで、手法の順位が変わった背景を確認できます。
 
-今後は、欠測のない共通データで遷移確率をQuantEconの最尤推定と照合し、観測が少ないときの確率の不確かさをPyMCで調べます。今回は合成例で、遷移の集計からExcelの採点までを再現しました。 [QuantEconの推定仕様](https://quanteconpy.readthedocs.io/en/latest/markov/estimate.html) · [PyMCのDirichlet分布](https://www.pymc.io/projects/docs/en/stable/api/distributions/generated/pymc.Dirichlet.html)
+## まとめ
+
+Excelの `Transitions` で確率の分母を確認し、`Scores` で現状維持の予測と日数ごとに比べます。この合成例で得た順位は、各予測先3件の結果です。続く検証では、欠測のない系列で遷移確率をQuantEconと照合し、少数観測の確率の幅をPyMCで調べました。 [検証結果と再実行手順](https://github.com/okamasaya/DIY_AutoML/blob/7c3058b4a73fa72af333dbb068e543240fc1499d/experiments/markov_reference_validation/README.md)

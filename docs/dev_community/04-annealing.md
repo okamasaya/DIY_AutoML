@@ -48,4 +48,8 @@ $work = "runs/dev-note-04-annealing"
 
 In `report.xlsx`, `Selected_Features` shows the chosen columns, `Search_History` shows the scores and accepted moves, and `Test_Differences` shows the held-out score differences and intervals. If you are considering dropping a measurement, the saved predictions can show which cases would be classified differently.
 
+## Takeaways
+
+The two datasets produced different results under the same candidate budget. Before dropping a measurement, compare the smaller model with the full-feature model on the same held-out rows, and inspect the predictions that changed.
+
 *AI assistance was used to adapt the project's development notes and experiment records into this English article.*

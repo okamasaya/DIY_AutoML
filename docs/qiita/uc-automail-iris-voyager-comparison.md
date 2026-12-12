@@ -18,7 +18,7 @@ UC_AutoMaiLとの差は、AutoGluonとH2Oでいずれもmacro F1が `+0.0334` �
 
 NASA/JPLのHorizons APIから、1980年12月1日から1982年11月29日（TDB）まで7日間隔で、Voyager 1と地球の太陽中心の位置・速度を取得しました。各105時点です。Horizonsの公開軌道は推定された位置・速度で、ここでは初日の探査機の位置と速度で定めた平面に射影して参照位置にします。モデルに入力する距離・距離変化率は、この平面内の探査機と地球の位置・速度から計算し、正規乱数でノイズを加えました。したがって、以下の誤差はシミュレーション入力で公開軌道の射影をどこまで再現できたかを表します。 [NASA/JPL HorizonsのAPI](https://ssd-api.jpl.nasa.gov/doc/horizons.html) · [Horizonsの軌道データの説明](https://ssd.jpl.nasa.gov/horizons/manual.html)
 
-![Voyager 1の公開軌道を平面に射影し、学習48時点、検証10時点、保留44時点を示した図](images/voyager-horizons-split.png)
+![Voyager 1の公開軌道を平面に射影し、学習48時点、検証10時点、保留44時点を示した図](https://raw.githubusercontent.com/okamasaya/DIY_AutoML/7c3058b4a73fa72af333dbb068e543240fc1499d/docs/qiita/images/voyager-horizons-split.png)
 
 学習48時点、検証10時点、保留44時点を時間順に取り、保留は1982年2月1日から11月29日までです。AutoGluonとH2Oは、現在と前回の観測、現在の時刻、地球の位置・速度から、7日先の2つの座標を別々に回帰します。UC_AutoMaiL `0.4.1a0` の拡張カルマンフィルタ（EKF）には、太陽の重力を使う運動モデル、距離・距離変化率の観測モデル、公開軌道の初日に一定のずれを加えた初期状態を与えます。EKFは観測を時系列順に取り込み、次の観測を使う前の予測を採点しました。
 

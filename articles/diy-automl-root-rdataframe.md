@@ -12,7 +12,7 @@ published: false
 
 入力は、イベントIDの `event` と測定値の `reading` を持つ小さな合成データです。`scaled = reading * 2.0` を定義し、`scaled > 1.0` のイベントを選びます。出力列は `event` と `scaled` です。IDには、倍精度浮動小数点では連続する全整数を表せない範囲の値を使い、数値型も確認します。
 
-以下はLinuxのシェルで、PyROOTを利用できるPython環境を使った例です。検証に使ったROOTはDebian上の6.40.00です。UC_AutoMaiLは `prepare-root` を含む開発ソースを使います。そのソースのルートで `python -m pip install -e ".[root-io,storage]"` を実行すると、抽出に使うUprootとParquet用の依存を導入できます。PyROOTは環境に合わせて別途用意します。 [UC_AutoMaiLのリポジトリ](https://github.com/okamasaya/DIY_AutoML) · [CERN ROOTの導入手順](https://root.cern/install/)
+以下はLinuxのシェルで、PyROOTを利用できるPython環境を使った例です。検証に使ったROOTはDebian上の6.40.00です。この手順は、公開前の `prepare-root` を含むUC_AutoMaiLの開発ソースで検証しました。そのソースのルートで `python -m pip install -e ".[root-io,storage]"` を実行すると、抽出に使うUprootとParquet用の依存を導入できます。PyROOTは環境に合わせて別途用意します。 [UC_AutoMaiLのプロジェクト情報](https://github.com/okamasaya/DIY_AutoML) · [CERN ROOTの導入手順](https://root.cern/install/)
 
 空の作業ディレクトリで、次のコードを `make_sensor_root.py` として保存します。
 

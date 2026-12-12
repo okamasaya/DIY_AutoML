@@ -46,7 +46,7 @@ published: false
 
 ## 再実行する
 
-実験スクリプトを含むソースを取得し、Python 3.12の仮想環境から実行します。出力先には新しいフォルダーを指定します。 [UC_AutoMaiLのリポジトリ](https://github.com/okamasaya/DIY_AutoML)
+実験スクリプトを含むソースを取得し、Python 3.12の仮想環境から実行します。出力先には新しいフォルダーを指定します。 [連続探索の実験スクリプト](https://github.com/okamasaya/DIY_AutoML/blob/7c3058b4a73fa72af333dbb068e543240fc1499d/experiments/continuous_annealing/benchmark.py)
 
 ```sh
 python -m pip install "uc-automail==0.4.1a3" "numpy==2.5.5" "scipy==1.18.1"
@@ -54,3 +54,7 @@ python -I experiments/continuous_annealing/benchmark.py --output runs/continuous
 ```
 
 4問題・2予算・4方式で、比較に使った目的関数の評価は計122,880回です。`results.json` には初期点別の結果と保留評価、`traces.npz` には全候補と目的値、受理の有無、焼きなましの温度を残します。最終値の順位とあわせて、どこで改善が止まり、どの条件で許容幅に届かなかったかを読み直せます。
+
+## まとめ
+
+今回、同じ評価回数でも、探索法の成績は問題によって変わりました。導入を判断するときは、貪欲探索のような単純な基準も同じ初期点と予算で実行し、最良値の差と目標に届いた回数を確認します。モデルの校正に使う場合は、選んだ設定を固定し、校正に使っていないデータで誤差と区間も採点します。

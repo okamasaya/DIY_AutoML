@@ -45,7 +45,7 @@ $$
 
 ## 再実行する
 
-実験スクリプトを含むソースを取得し、Python 3.12の仮想環境から実行します。表の元になった試験では、公開版UC_AutoMaiL 0.4.1a3、NumPy 2.5.5、SciPy 1.18.1を使いました。出力先には新しいフォルダーを指定します。 [UC_AutoMaiLのリポジトリ](https://github.com/okamasaya/DIY_AutoML)
+実験スクリプトを含むソースを取得し、Python 3.12の仮想環境から実行します。表の元になった試験では、公開版UC_AutoMaiL 0.4.1a3、NumPy 2.5.5、SciPy 1.18.1を使いました。出力先には新しいフォルダーを指定します。 [振り子の実験スクリプト](https://github.com/okamasaya/DIY_AutoML/blob/7c3058b4a73fa72af333dbb068e543240fc1499d/experiments/kalman_sensitivity/parameter_recovery.py)
 
 ```sh
 python -m pip install "uc-automail==0.4.1a3" "numpy==2.5.5" "scipy==1.18.1"
@@ -53,3 +53,7 @@ python -I experiments/kalman_sensitivity/parameter_recovery.py --output runs/par
 ```
 
 `results.json` に条件別の点推定・被覆・区間幅を、条件別の `.npz` に入力、観測、参照軌道、推定値、分散を保存します。この対照試験では、生成式と係数の真値を解析時に把握しています。
+
+## まとめ
+
+振り子の角度がよく再現できた小振幅の条件でも、線形近似では力学係数の区間に真値が入りにくくなりました。係数を校正結果として使うなら、角度のRMSEに加え、係数の偏り・区間幅・被覆を別に記録します。真値が分かる合成試験や、独立した参照測定を使うと、どの推定にずれが残ったかを確かめられます。
