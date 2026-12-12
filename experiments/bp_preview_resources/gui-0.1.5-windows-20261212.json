@@ -1,0 +1,479 @@
+{
+  "date": "2026-12-12",
+  "release_tag": "bp-v0.1.5",
+  "source_snapshot_commit": "e4d2b9acc67eab0c2d17ec26e8b56d4b615f5668",
+  "qt_platform": "offscreen",
+  "numeric_threads": 1,
+  "cases": {
+    "churn": {
+      "source_commit": "9fdabaabb58e499d5ca325356482185192b506b1",
+      "input": {
+        "name": "original.csv",
+        "bytes": 131728,
+        "sha256": "90d5fb6bd1630cd4de4b4d28fcf8b4cb92a8f6ab7484605b0799d47386f7dbe1"
+      },
+      "mode": "classification",
+      "settings": {
+        "target": "Churn",
+        "depth": "normal",
+        "time_column": "timestamp",
+        "value_column": "value",
+        "horizon": 3,
+        "season": 12
+      },
+      "host": {
+        "platform": "Windows-11-10.0.26300-SP0",
+        "python": "3.13.17",
+        "cpu_count": 16,
+        "physical_bytes": 16848969728,
+        "available_bytes": 3002085376,
+        "dependencies": {
+          "PySide6-Essentials": "6.11.1",
+          "numpy": "2.3.5",
+          "pandas": "2.2.3",
+          "scikit-learn": "1.8.0",
+          "matplotlib": "3.10.8",
+          "statsmodels": "0.14.6",
+          "openpyxl": "3.1.5"
+        }
+      },
+      "runs": [
+        {
+          "phases": {
+            "startup": {
+              "seconds": 21.700894800000242,
+              "working_set_bytes": 304857088,
+              "peak_working_set_bytes": 304857088
+            },
+            "load_csv": {
+              "seconds": 0.0316681000040262,
+              "working_set_bytes": 307441664,
+              "peak_working_set_bytes": 307445760
+            },
+            "evaluate": {
+              "seconds": 8.384919500000251,
+              "working_set_bytes": 314781696,
+              "peak_working_set_bytes": 320253952
+            }
+          },
+          "statsmodels_loaded_at_start": false,
+          "statsmodels_loaded_after_evaluation": false,
+          "outcome": {
+            "methods_scored": 5,
+            "held_out_rows": 630,
+            "rows": 3150,
+            "columns": 14,
+            "workbook_bytes": 15611
+          }
+        },
+        {
+          "phases": {
+            "startup": {
+              "seconds": 6.617727800003195,
+              "working_set_bytes": 306008064,
+              "peak_working_set_bytes": 306008064
+            },
+            "load_csv": {
+              "seconds": 0.03232739999657497,
+              "working_set_bytes": 308183040,
+              "peak_working_set_bytes": 308183040
+            },
+            "evaluate": {
+              "seconds": 8.997227599997132,
+              "working_set_bytes": 319279104,
+              "peak_working_set_bytes": 320716800
+            }
+          },
+          "statsmodels_loaded_at_start": false,
+          "statsmodels_loaded_after_evaluation": false,
+          "outcome": {
+            "methods_scored": 5,
+            "held_out_rows": 630,
+            "rows": 3150,
+            "columns": 14,
+            "workbook_bytes": 15598
+          }
+        },
+        {
+          "phases": {
+            "startup": {
+              "seconds": 6.387002199997369,
+              "working_set_bytes": 305545216,
+              "peak_working_set_bytes": 305545216
+            },
+            "load_csv": {
+              "seconds": 0.03538700000353856,
+              "working_set_bytes": 307884032,
+              "peak_working_set_bytes": 307884032
+            },
+            "evaluate": {
+              "seconds": 8.85887240000011,
+              "working_set_bytes": 314728448,
+              "peak_working_set_bytes": 320077824
+            }
+          },
+          "statsmodels_loaded_at_start": false,
+          "statsmodels_loaded_after_evaluation": false,
+          "outcome": {
+            "methods_scored": 5,
+            "held_out_rows": 630,
+            "rows": 3150,
+            "columns": 14,
+            "workbook_bytes": 15606
+          }
+        }
+      ]
+    },
+    "monthly-sarima": {
+      "source_commit": "9fdabaabb58e499d5ca325356482185192b506b1",
+      "input": {
+        "name": "monthly-demand.csv",
+        "bytes": 1275,
+        "sha256": "fd4665a5e7d3bf94eb8a687a2b12d83763e1600f23cbf0787f10afd0a49402e9"
+      },
+      "mode": "sarima",
+      "settings": {
+        "target": "target",
+        "depth": "normal",
+        "time_column": "Date",
+        "value_column": "Actual",
+        "horizon": 3,
+        "season": 12
+      },
+      "host": {
+        "platform": "Windows-11-10.0.26300-SP0",
+        "python": "3.13.17",
+        "cpu_count": 16,
+        "physical_bytes": 16848969728,
+        "available_bytes": 2806947840,
+        "dependencies": {
+          "PySide6-Essentials": "6.11.1",
+          "numpy": "2.3.5",
+          "pandas": "2.2.3",
+          "scikit-learn": "1.8.0",
+          "matplotlib": "3.10.8",
+          "statsmodels": "0.14.6",
+          "openpyxl": "3.1.5"
+        }
+      },
+      "runs": [
+        {
+          "phases": {
+            "startup": {
+              "seconds": 6.649157699997886,
+              "working_set_bytes": 304738304,
+              "peak_working_set_bytes": 304738304
+            },
+            "load_csv": {
+              "seconds": 0.042976299999281764,
+              "working_set_bytes": 305614848,
+              "peak_working_set_bytes": 305614848
+            },
+            "evaluate": {
+              "seconds": 2.355557900002168,
+              "working_set_bytes": 325132288,
+              "peak_working_set_bytes": 325132288
+            }
+          },
+          "statsmodels_loaded_at_start": false,
+          "statsmodels_loaded_after_evaluation": true,
+          "outcome": {
+            "forecast_horizon": 3,
+            "rows": 84,
+            "columns": 2,
+            "workbook_bytes": 15353
+          }
+        },
+        {
+          "phases": {
+            "startup": {
+              "seconds": 6.545032499998342,
+              "working_set_bytes": 304459776,
+              "peak_working_set_bytes": 304459776
+            },
+            "load_csv": {
+              "seconds": 0.0184166000035475,
+              "working_set_bytes": 305205248,
+              "peak_working_set_bytes": 305205248
+            },
+            "evaluate": {
+              "seconds": 1.1493683000007877,
+              "working_set_bytes": 324452352,
+              "peak_working_set_bytes": 324452352
+            }
+          },
+          "statsmodels_loaded_at_start": false,
+          "statsmodels_loaded_after_evaluation": true,
+          "outcome": {
+            "forecast_horizon": 3,
+            "rows": 84,
+            "columns": 2,
+            "workbook_bytes": 15353
+          }
+        },
+        {
+          "phases": {
+            "startup": {
+              "seconds": 6.343086000000767,
+              "working_set_bytes": 305766400,
+              "peak_working_set_bytes": 305766400
+            },
+            "load_csv": {
+              "seconds": 0.023080899998603854,
+              "working_set_bytes": 306835456,
+              "peak_working_set_bytes": 306835456
+            },
+            "evaluate": {
+              "seconds": 1.1429811000052723,
+              "working_set_bytes": 325345280,
+              "peak_working_set_bytes": 325345280
+            }
+          },
+          "statsmodels_loaded_at_start": false,
+          "statsmodels_loaded_after_evaluation": true,
+          "outcome": {
+            "forecast_horizon": 3,
+            "rows": 84,
+            "columns": 2,
+            "workbook_bytes": 15353
+          }
+        }
+      ]
+    },
+    "taxi-lite": {
+      "source_commit": "9fdabaabb58e499d5ca325356482185192b506b1",
+      "input": {
+        "name": "nyc_taxi.csv",
+        "bytes": 265771,
+        "sha256": "d8fa6f7f0734bf5c8be12c52a94e20a82664c397d9dec4449156bd453d32856d"
+      },
+      "mode": "lite",
+      "settings": {
+        "target": "target",
+        "depth": "normal",
+        "time_column": "timestamp",
+        "value_column": "value",
+        "horizon": 3,
+        "season": 12
+      },
+      "host": {
+        "platform": "Windows-11-10.0.26300-SP0",
+        "python": "3.13.17",
+        "cpu_count": 16,
+        "physical_bytes": 16848969728,
+        "available_bytes": 2833174528,
+        "dependencies": {
+          "PySide6-Essentials": "6.11.1",
+          "numpy": "2.3.5",
+          "pandas": "2.2.3",
+          "scikit-learn": "1.8.0",
+          "matplotlib": "3.10.8",
+          "statsmodels": "0.14.6",
+          "openpyxl": "3.1.5"
+        }
+      },
+      "runs": [
+        {
+          "phases": {
+            "startup": {
+              "seconds": 6.932924300002924,
+              "working_set_bytes": 305172480,
+              "peak_working_set_bytes": 305172480
+            },
+            "load_csv": {
+              "seconds": 0.031200099998386577,
+              "working_set_bytes": 308469760,
+              "peak_working_set_bytes": 308469760
+            },
+            "evaluate": {
+              "seconds": 1.8319562999968184,
+              "working_set_bytes": 343228416,
+              "peak_working_set_bytes": 343228416
+            }
+          },
+          "statsmodels_loaded_at_start": false,
+          "statsmodels_loaded_after_evaluation": false,
+          "outcome": {
+            "forecast_horizon": 3,
+            "rows": 10320,
+            "columns": 2,
+            "workbook_bytes": 364481
+          }
+        },
+        {
+          "phases": {
+            "startup": {
+              "seconds": 7.463653400001931,
+              "working_set_bytes": 304721920,
+              "peak_working_set_bytes": 304721920
+            },
+            "load_csv": {
+              "seconds": 0.03140179999900283,
+              "working_set_bytes": 308031488,
+              "peak_working_set_bytes": 308031488
+            },
+            "evaluate": {
+              "seconds": 1.8189234999954351,
+              "working_set_bytes": 342872064,
+              "peak_working_set_bytes": 342872064
+            }
+          },
+          "statsmodels_loaded_at_start": false,
+          "statsmodels_loaded_after_evaluation": false,
+          "outcome": {
+            "forecast_horizon": 3,
+            "rows": 10320,
+            "columns": 2,
+            "workbook_bytes": 364480
+          }
+        },
+        {
+          "phases": {
+            "startup": {
+              "seconds": 7.337279799998214,
+              "working_set_bytes": 305029120,
+              "peak_working_set_bytes": 305029120
+            },
+            "load_csv": {
+              "seconds": 0.032141000003321096,
+              "working_set_bytes": 308436992,
+              "peak_working_set_bytes": 308436992
+            },
+            "evaluate": {
+              "seconds": 1.7803136000002269,
+              "working_set_bytes": 343285760,
+              "peak_working_set_bytes": 343285760
+            }
+          },
+          "statsmodels_loaded_at_start": false,
+          "statsmodels_loaded_after_evaluation": false,
+          "outcome": {
+            "forecast_horizon": 3,
+            "rows": 10320,
+            "columns": 2,
+            "workbook_bytes": 364480
+          }
+        }
+      ]
+    },
+    "synthetic-classification": {
+      "source_commit": "9fdabaabb58e499d5ca325356482185192b506b1",
+      "input": {
+        "name": "synthetic-10000x28.csv",
+        "bytes": 1389039,
+        "sha256": "07d1625143622fbb0795dc1ed440bc69575d6a0104ecbb09d1eba86dc79a4bf7"
+      },
+      "mode": "classification",
+      "settings": {
+        "target": "target",
+        "depth": "shallow",
+        "time_column": "timestamp",
+        "value_column": "value",
+        "horizon": 3,
+        "season": 12
+      },
+      "host": {
+        "platform": "Windows-11-10.0.26300-SP0",
+        "python": "3.13.17",
+        "cpu_count": 16,
+        "physical_bytes": 16848969728,
+        "available_bytes": 2787528704,
+        "dependencies": {
+          "PySide6-Essentials": "6.11.1",
+          "numpy": "2.3.5",
+          "pandas": "2.2.3",
+          "scikit-learn": "1.8.0",
+          "matplotlib": "3.10.8",
+          "statsmodels": "0.14.6",
+          "openpyxl": "3.1.5"
+        }
+      },
+      "runs": [
+        {
+          "phases": {
+            "startup": {
+              "seconds": 7.376249900000403,
+              "working_set_bytes": 305815552,
+              "peak_working_set_bytes": 305815552
+            },
+            "load_csv": {
+              "seconds": 0.10365389999788022,
+              "working_set_bytes": 323948544,
+              "peak_working_set_bytes": 323948544
+            },
+            "evaluate": {
+              "seconds": 25.578854799998226,
+              "working_set_bytes": 333045760,
+              "peak_working_set_bytes": 386252800
+            }
+          },
+          "statsmodels_loaded_at_start": false,
+          "statsmodels_loaded_after_evaluation": false,
+          "outcome": {
+            "methods_scored": 5,
+            "held_out_rows": 2000,
+            "rows": 10000,
+            "columns": 29,
+            "workbook_bytes": 15049
+          }
+        },
+        {
+          "phases": {
+            "startup": {
+              "seconds": 6.991696199998842,
+              "working_set_bytes": 305266688,
+              "peak_working_set_bytes": 305266688
+            },
+            "load_csv": {
+              "seconds": 0.07365929999650689,
+              "working_set_bytes": 323309568,
+              "peak_working_set_bytes": 323309568
+            },
+            "evaluate": {
+              "seconds": 27.373297199999797,
+              "working_set_bytes": 332972032,
+              "peak_working_set_bytes": 386498560
+            }
+          },
+          "statsmodels_loaded_at_start": false,
+          "statsmodels_loaded_after_evaluation": false,
+          "outcome": {
+            "methods_scored": 5,
+            "held_out_rows": 2000,
+            "rows": 10000,
+            "columns": 29,
+            "workbook_bytes": 15044
+          }
+        },
+        {
+          "phases": {
+            "startup": {
+              "seconds": 7.094718100001046,
+              "working_set_bytes": 305438720,
+              "peak_working_set_bytes": 305438720
+            },
+            "load_csv": {
+              "seconds": 0.09889699999621371,
+              "working_set_bytes": 323715072,
+              "peak_working_set_bytes": 323715072
+            },
+            "evaluate": {
+              "seconds": 26.75416359999508,
+              "working_set_bytes": 332890112,
+              "peak_working_set_bytes": 386211840
+            }
+          },
+          "statsmodels_loaded_at_start": false,
+          "statsmodels_loaded_after_evaluation": false,
+          "outcome": {
+            "methods_scored": 5,
+            "held_out_rows": 2000,
+            "rows": 10000,
+            "columns": 29,
+            "workbook_bytes": 15039
+          }
+        }
+      ]
+    }
+  }
+}
