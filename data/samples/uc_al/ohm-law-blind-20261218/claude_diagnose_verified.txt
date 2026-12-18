@@ -1,0 +1,19 @@
+round 6: share with p<0.05   sensor(n)      exact   soft
+  ideal_full             n= 480  0.044 (480)   0.050   0.002
+  ideal_missing          n= 480  0.070 (284)   0.048   0.002
+  temperature_drift      n= 480  0.054 (480)   0.529   0.248
+  volt_precise           n= 480  0.044 (480)   0.077   0.031
+round 7: share with p<0.05   sensor(n)      exact   soft
+  control                n= 256  0.066 (256)   0.043   0.000
+  heavy_tail             n= 256  0.090 (256)   0.055   0.016
+  near_singular          n= 256  0.062 (256)   0.043   0.000
+  saturation             n= 256  0.027 (256)   0.484   0.355
+  scale_extreme          n= 256  0.039 (256)   0.055   0.000
+  shared_bias            n= 256  0.039 (256)   0.668   0.039
+  sparse_measurements    n= 256  nan (0)   0.051   0.000
+  thermal_nonlinear      n= 256  0.055 (256)   0.699   0.230
+A005 prescaled max relative gap to A005: 3.3306690738754696e-15
+A007 prescaled max relative gap to A005: 6.661338147750939e-15
+A015 prescaled max relative gap to A005: 6.661338147750939e-15
+A016 prescaled max relative gap to A005: 3.3306690738754696e-15
+A018 eigenvalues [0. 2.] tolerance 8.881784197001252e-16 squared singular values [2.0000000e+00 6.7844358e-28]
