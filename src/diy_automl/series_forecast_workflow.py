@@ -50,12 +50,12 @@ def model_trial_table(rows, *, by_window=False):
 
 def read_series_columns(path, time_column, value_column, *, encoding="utf-8-sig"):
     if not time_column or not value_column or time_column == value_column:
-        raise ValueError("Choose distinct time and value columns")
+        raise ValueError(f"Choose distinct time and value columns; got {time_column!r} and {value_column!r}")
     with path.open(encoding=encoding, newline="") as stream:
         reader = csv_module.reader(stream, strict=True)
         header = next(reader, [])
         if len(header) != len(set(header)) or not {time_column, value_column}.issubset(header):
-            raise ValueError("Choose existing columns from a CSV with unique headers")
+            raise ValueError(f"Choose existing columns from a CSV with unique headers; check {time_column!r} and {value_column!r}")
         time_index, value_index = header.index(time_column), header.index(value_column)
         times, values = [], []
         for row_number, row in enumerate(reader, start=2):

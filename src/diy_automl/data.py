@@ -1,4 +1,5 @@
 import csv as csv_module
+from collections import Counter
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -24,20 +25,21 @@ def load_csv(csv, target, *, target_as_text=False, group_column=None, time_colum
     with Path(csv).open(encoding=encoding or "utf-8-sig", newline="") as stream:
         header = next(csv_module.reader(stream), [])
     if len(header) != len(set(header)):
-        raise ValueError("Duplicate CSV columns are not supported")
+        duplicates = [repr(name) for name, count in Counter(header).items() if count > 1]
+        raise ValueError("Duplicate CSV columns are not supported: " + ", ".join(duplicates))
     types = {target: str} if target_as_text else {}
     if group_column is not None:
         if group_column == target or group_column not in header:
-            raise ValueError("Choose an existing group column distinct from the target")
+            raise ValueError(f"Choose an existing group column distinct from the target; got {group_column!r}")
         types[group_column] = str
     if time_column is not None:
         if time_column in (target, group_column) or time_column not in header:
-            raise ValueError("Choose an existing timestamp column distinct from the target and identifier")
+            raise ValueError(f"Choose an existing timestamp column distinct from the target and identifier; got {time_column!r}")
         types[time_column] = str
     options = {"engine": "python", "dtype": types} if types else {}
     frame = pd.read_csv(csv, encoding=encoding, **options)
     if not frame.columns.is_unique or target not in frame:
-        raise ValueError("A unique target column is required")
+        raise ValueError(f"A unique target column is required; check {target!r}")
     excluded = [target]
     groups = None
     if group_column is not None:

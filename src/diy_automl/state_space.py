@@ -58,7 +58,10 @@ def check_covariance(value, dimension, name, *, steps=None, positive=False):
 
 
 def check_initial_mean(value, name="Initial mean"):
-    mean = np.asarray(value, dtype=float)
+    try:
+        mean = np.asarray(value, dtype=float)
+    except (TypeError, ValueError) as error:
+        raise ValueError(f"{name} must be a nonempty finite state vector; {error}") from error
     if mean.ndim != 1 or not mean.size:
         raise ValueError(f"{name} must be a nonempty finite state vector; got shape {mean.shape}")
     invalid = np.flatnonzero(~np.isfinite(mean))
