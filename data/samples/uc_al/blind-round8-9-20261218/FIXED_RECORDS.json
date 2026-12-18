@@ -1,0 +1,73 @@
+{
+  "rounds": [
+    {
+      "round": 8,
+      "test_id": "tau-strata-20261218",
+      "package_version": "0.4.1b2.dev1",
+      "wheel_sha256": "3b31ad5283f409b411093bafcceaad4b5f844beda3a7e0e35ac5f6f7b47a85de",
+      "data_fixed_at": "2026-12-18T17:12:15+09:00",
+      "public_zip": "blind8_public.zip",
+      "public_zip_sha256": "36ef628d9e913a4ee420368dccbb50da0a41a4b7b081865e741160c5e2b2690b",
+      "sealed_zip_sha256": "f3ba8a54f451b49050f2156b3c622bb3951ee1bfbfaffa2e14c3a8015e2d0334",
+      "unsealed_zip_sha256": "6c30eb712355ad1a10d5965dbf1d7410352cd67bd009ff7f56aee1f2c13e59e9",
+      "truth_files_sha256": {
+        "reference.csv": "493c569df4448cfa781175d65901bb9c02adaecf7544adc87be0944ca281182a"
+      },
+      "score_py_sha256": "c4370bb614a036d4ec33018a2639261e880b7f9a7ac9cef75e9cbba332a113cd",
+      "submission_zip": "blind8_submission.zip",
+      "submission_zip_sha256": "458f34240216814f452db3b0fc7ffe5922a71a81d545b8467a6652893059706a",
+      "submission_size_bytes": 682433,
+      "submission_fixed_at_jst": "2026-12-18T17:36:56+09:00",
+      "received_at_jst": "2026-12-18T17:52:07+09:00",
+      "opened_at_jst": "2026-12-18T17:52:21+09:00",
+      "submission_member_sha256": {
+        "METHODS.md": "11b19c4ba27a897fd6ef3c985ae22aa46121ff4535287f01d76486bedb715d13",
+        "analysis.py": "564cf71cd2bfc817aa619a064658553c70bf51e0e9b68c49831d27fd79d1b3f6",
+        "diagnostics.csv": "4d1a70afaa17ca9ef5e655f00f097d3233d677d8caf06456c0aca6b7ce59d903",
+        "environment.json": "4739701df0fcc5e85e2b88bcae8acb47fd6e78b915ce58ab4abcc135d6a751ed",
+        "params.json": "d6d1e7663a652ebaca047b284e2389420d4eeec0271926c888d72668344f1d6d",
+        "predictions.csv": "f4891a3951907d324ba876ec1ddc94fc300caca0890b28703527dce99d02fe43"
+      },
+      "grading_metrics_sha256": "c815620ac7f5bd3385013ba3c673199d4c0981c1e756b980ea7e6de65b88cfe9",
+      "independence_note": "New analysis conversation for each round. Chat memory settings could not be independently verified; analyst declared no prior conversation or truth access."
+    },
+    {
+      "round": 9,
+      "test_id": "field-questions-20261218",
+      "package_version": "0.4.1b2.dev1",
+      "wheel_sha256": "3b31ad5283f409b411093bafcceaad4b5f844beda3a7e0e35ac5f6f7b47a85de",
+      "data_fixed_at": "2026-12-18T17:12:15+09:00",
+      "public_zip": "blind9_public.zip",
+      "public_zip_sha256": "f7e191cf7fb3a184c3419fe7c9feb7863b0197ba94dbcaead94e8235ed443aec",
+      "sealed_zip_sha256": "e06b61b2daf207be324a9b397597dc334fac874300ebe290cdafbe77491d4e08",
+      "unsealed_zip_sha256": "f291ba6f138620dec51f8b0b67b7b003fcd0f513ef8871b70eab9ce96f1fbecc",
+      "truth_files_sha256": {
+        "A_labels.csv": "c63dc33de6da89f96618213e08f1eeedc8268affbff850978322fcdc58b1a240",
+        "reference.csv": "30a163a4bb812425a003f82177001df6503c3e5ae73c8a28db6c25020783e262"
+      },
+      "score_py_sha256": "1aab948e93728bf2385e1f9d1106490a81e0634455eb131f6e950bdc34223275",
+      "submission_zip": "blind9_submission.zip",
+      "submission_zip_sha256": "be9f480ab1d7596c24a52b6975481dadf150ac89c0b6c9816ad525bfd63f5767",
+      "submission_size_bytes": 95253,
+      "submission_fixed_at_jst": "2026-12-18T17:42:15.249+09:00",
+      "received_at_jst": "2026-12-18T17:54:09+09:00",
+      "opened_at_jst": "2026-12-18T17:54:17+09:00",
+      "submission_member_sha256": {
+        "A_predictions.csv": "177ce6987accc98904fa66d13bdc561d5f59f029f7e2dd014bcfffe6320b95a0",
+        "METHODS.md": "58c2d1d171743a381dae953539a0f7f841b1c38f7df484bec2f3f8a9c91d21e3",
+        "UC_AUTOMAIL_VERSION.txt": "080a373b1f26993ff512ca75010502a02b09987a7b6090d3f8d3be5ac0825a83",
+        "analyze.py": "e469a5b3f680b0358c79a3b25ba27715eef1ae971d95a2fa37ae9b29de67c0e7",
+        "answers.csv": "4f45101b32050b956737f4859ddfc690a8527659b53be4d8b13179938e1f3d50",
+        "diagnostics.json": "5e2f9e81b1a426b9fb898e9ae02bd6920947503e7d4b10f75239c08585c32f45",
+        "explore_a.py": "310a435056bb436418cd3bbff534a3f980f4f102dd223c147d60b4688ec74f0f",
+        "explore_c.py": "77f2653fcbd47855e333ff5cc50a30c2df7fe17cc61a52a3a3633a56497f7dc5",
+        "prepare.py": "42d246d3b2d35a96b47c67221b71b0ec29840fe212f7f26bfc62c53684ac86fe",
+        "run_baselines.py": "6b34658c3ffe6828d9e56453e2626e177414c2c91447272d29302105fc4745a2",
+        "tool_outputs.csv": "2d99a75b7aed138a50d75e893ec6cf777c57209223cffc0e50395fef43fc8c0d"
+      },
+      "grading_metrics_sha256": "b880bd3706a822e9ddc07f0a7362cd070406b06809231da43b600e47e9ecef4f",
+      "independence_note": "New analysis conversation for each round. Chat memory settings could not be independently verified; analyst declared no prior conversation or truth access."
+    }
+  ],
+  "publication_approved": "2026-12-18"
+}
