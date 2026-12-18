@@ -35,7 +35,7 @@ The beta reports duplicate records, equal numerical predictor rows, conflicting 
 
 For supervised classification, `select` accepts per-model tree depth limits such as `--decision-tree-max-depth 3` and CPU controls such as `--cpu-threads 2 --forest-jobs 2`. To prepare a smaller dataset, `extract-data --source iris.csv --recipe columns.json --output runs/iris-extract` reads an ordered `columns` array and an optional `format` from JSON. CSV is the default. Install `uc-automail[storage]` for Parquet and DuckDB input or output.
 
-The base install includes tabular evaluation, Excel reports, state estimation, and graph node classification. The `storage` extra adds Parquet and DuckDB support. Use the `dl` extra for TensorFlow, `dl-torch` for PyTorch, or `dl-both` to compare them with `uc-automail compare-dl-backends`. The Japanese Windows preview uses Tcl/Tk and a desktop display.
+The base install includes tabular evaluation, Excel reports, state estimation, and graph node classification. The `storage` extra adds Parquet and DuckDB support. Use the `dl` extra for TensorFlow, `dl-torch` for PyTorch, or `dl-both` to compare them with `uc-automail compare-dl-backends`. The pinned TensorFlow 2.20.0 dependencies (`dl` and `dl-both`) support Python 3.12 and 3.13 for this package. On Python 3.14, use `dl-torch` for PyTorch. The Japanese Windows preview uses Tcl/Tk and a desktop display.
 
 ## Backtest a time series
 
@@ -60,7 +60,7 @@ print(output / "report.xlsx")
 
 `Aggregate` reports RMSE, empirical coverage, and mean interval width by forecast step. With `interval_method="adaptive"`, `Interval_Evidence` records the completed forecast paths used for calibration. `selection_tolerance=0.02` adds the `Selection_Band` sheet with a 2% relative RMSE tolerance, the retained candidates, and the selected model. Coverage changed in both directions in the release benchmarks. [Time-series reference and evaluation results](https://github.com/okamasaya/DIY_AutoML/blob/main/docs/SERIES_FORECAST.md)
 
-The one-step `forecast-series` and `backtest-series` commands warn when a point forecast lies outside its reported interval. Signed-residual calibration can shift the interval because of systematic forecast errors; review calibration and input changes when this warning is present.
+The one-step `forecast-series` and `backtest-series` commands use finite-sample-adjusted signed-residual order statistics. Fewer than 39 calibration rows use the observed residual minimum and maximum; nominal 95% coverage cannot be assured. Time dependence and distribution changes may affect coverage. These commands warn when a point forecast lies outside its reported interval. Signed-residual calibration can shift the interval because of systematic forecast errors; review calibration and input changes when this warning is present.
 
 Use `impute-series` to fill short gaps between observations with linear, shape-preserving cubic, or regression interpolation. The output includes the prepared CSV and an Excel report that records observed, filled, and unresolved values. To estimate future probabilities for observed categorical states, use `forecast-markov`. It counts transitions between consecutive observed states and compares forecasts with a persistence baseline on a chronological holdout. Install `uc-automail[trading-calendar]` to use the Tokyo Stock Exchange schedule with `--calendar XTKS`. [Gap handling and Markov forecasts](https://github.com/okamasaya/DIY_AutoML/blob/main/docs/SERIES_FORECAST.md)
 
@@ -110,7 +110,8 @@ print(physics.ecef_to_geodetic(ecef_m, ellipsoid=physics.GRS80))
 
 - The tabular classification commands require complete numeric predictors. Use the data audit to identify input issues before fitting.
 - Chronological classification reports holdout point scores; its temporal uncertainty intervals are pending.
-- Feature availability and leakage still require review of the data's origin and prediction time. Duplicate and group warnings support that review.
+- Precision bootstrap intervals may have lower than nominal coverage when some classes receive few predictions. Review per-class test and predicted support alongside the intervals.
+- `audit-data` and `select` do not automatically detect data leakage, such as features derived from the target or unavailable at prediction time. Review the data's origin and prediction time. Duplicate and group warnings support that review.
 - Forecasts use an ordered series of finite observations. The imputation workflow handles specified short gaps and records unresolved observations.
 
 The [published synthetic validation samples](https://github.com/okamasaya/DIY_AutoML/tree/main/data/samples/uc_al) include inputs, reference values, submitted predictions and scoring procedures.

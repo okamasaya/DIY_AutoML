@@ -49,6 +49,8 @@
 
 macro指標の対象は保存元の全クラスで固定し、`zero_division=0`です。testで観測0件のクラスも対象から勝手に除きませんが、値の0は「性能が確認できた」意味ではありません。クラス別には`class_absent_in_test`、件数シートには注意を残します。通常bootstrapで反復中にクラスが消えた場合も、同じクラス集合と計算規約を使います。
 
+Precisionは各クラスの予測件数が分母となるため、少数しか予測されないクラスがあると、現在のbootstrap区間の被覆が公称値を下回る場合があります。特に不均衡なデータでは、区間と併せて `Class_Uncertainty` の `Predicted Support`・`Test Support`・TP・FPを確認してください。少数クラスの区間推定は開発課題です。
+
 `arrays.npz`には、評価ごとの正解・予測・train/validation/test index、全再標本化index、4指標の反復値、クラス別反復値、confusion matrixを保存します。`source_manifest.json`と`source_report.xlsx`は元ファイルのコピーです。元NPZのSHA256も記録しますが、特徴量やモデル重み全体はコピーしません。
 
 ## Python / Notebook

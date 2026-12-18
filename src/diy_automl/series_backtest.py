@@ -3,7 +3,7 @@
 import numpy as np
 
 from .dl_contract import integer
-from .series_forecast import forecast_series, interval_scores
+from .series_forecast import FINITE_SAMPLE_INTERVAL, forecast_series, interval_scores
 
 
 def backtest_windows(values, window_rows, windows):
@@ -32,7 +32,8 @@ def pool_window_forecasts(paths):
 
 
 def backtest_series(values, *, window_rows, windows=3, models=None, season_length=None, ar_order=None,
-                    transform="identity", min_rmse_gain=.05, lag_max=None, lag_budget=16, lag_seed=42):
+                    transform="identity", min_rmse_gain=.05, lag_max=None, lag_budget=16, lag_seed=42,
+                    interval_method=FINITE_SAMPLE_INTERVAL):
     """Evaluate expanding input prefixes with nonoverlapping held-out windows."""
     observed, starts = backtest_windows(values, window_rows, windows)
     first = starts.start
@@ -45,7 +46,8 @@ def backtest_series(values, *, window_rows, windows=3, models=None, season_lengt
         stop = start + starts.step
         result = forecast_series(observed[:stop], holdout_rows=starts.step, models=models,
                                  season_length=season_length, ar_order=ar_order, transform=transform,
-                                 min_rmse_gain=min_rmse_gain, lag_max=lag_max, lag_budget=lag_budget, lag_seed=lag_seed)
+                                 min_rmse_gain=min_rmse_gain, lag_max=lag_max, lag_budget=lag_budget, lag_seed=lag_seed,
+                                 interval_method=interval_method)
         folds.append({"start": start, "stop": stop, "selected": result["selected"],
                       "selection_gain": result["selection_gain"], "fit_end": result["fit_end"],
                       "selection_end": result["selection_end"], "model_settings": result["settings"],
@@ -60,7 +62,8 @@ def backtest_series(values, *, window_rows, windows=3, models=None, season_lengt
     final = observed[first:]
     aggregate = [{"Model": model, **interval_scores(final, **trace)} for model, trace in forecast.items()
                  if np.isfinite(trace["forecast"]).all()]
-    return {"first_test": first, "folds": folds, "forecasts": forecast, "aggregate": aggregate}
+    return {"first_test": first, "folds": folds, "forecasts": forecast, "aggregate": aggregate,
+            "interval_method": interval_method}
 
 
 def horizon_diagnostics(result, observed, policy):
@@ -86,7 +89,7 @@ def horizon_diagnostics(result, observed, policy):
 
 def backtest_horizons(values, *, horizons=(1, 3, 5), window_rows, windows=3, models=None, season_length=None,
                       ar_order=None, transform="identity", min_rmse_gain=.05, lag_max=None, lag_budget=16, lag_seed=42,
-                      interval_method="empirical", selection_tolerance=None):
+                      interval_method="empirical", selection_tolerance=None, one_step_interval_method=FINITE_SAMPLE_INTERVAL):
     """Repeat model selection and interval calibration before each multistep holdout."""
     from .series_horizons import forecast_horizons
 
@@ -102,7 +105,8 @@ def backtest_horizons(values, *, horizons=(1, 3, 5), window_rows, windows=3, mod
             result = forecast_horizons(observed[:stop], horizons=horizons, holdout_rows=starts.step, models=models,
                                        season_length=season_length, ar_order=ar_order, transform=transform,
                                        min_rmse_gain=min_rmse_gain, lag_max=lag_max, lag_budget=lag_budget, lag_seed=lag_seed,
-                                       interval_method=interval_method, selection_tolerance=selection_tolerance)
+                                       interval_method=interval_method, selection_tolerance=selection_tolerance,
+                                       one_step_interval_method=one_step_interval_method)
         except ValueError as error:
             raise ValueError(f"Window {number} (rows {start + 1}–{stop}): {error}") from error
         candidates = result["forecasts"]
@@ -126,4 +130,5 @@ def backtest_horizons(values, *, horizons=(1, 3, 5), window_rows, windows=3, mod
         for j, step in enumerate(steps) for model, trace in forecasts.items() if np.isfinite(trace["forecast"]).all()
     ]
     return {"first_test": starts.start, "horizons": steps, "test_origins": origins,
-            "folds": folds, "forecasts": forecasts, "aggregate": aggregate}
+            "folds": folds, "forecasts": forecasts, "aggregate": aggregate,
+            **({"one_step_interval_method": result["one_step_interval_method"]} if "one_step_interval_method" in result else {})}

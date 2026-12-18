@@ -8,7 +8,7 @@ import pandas as pd
 
 from .data_profile import MISSING
 from .reporting import fail, file_sha256, prepare, save, summary
-from .series_forecast import CONFIDENCE, forecast_series
+from .series_forecast import CONFIDENCE, FINITE_SAMPLE_INTERVAL, LEGACY_INTERVAL, forecast_series
 
 
 SCHEMA = 23
@@ -20,6 +20,11 @@ MODEL_TRIAL_COLUMNS = ("Model", "Settings", "Status", "Selection RMSE", "Selecte
 INTERVAL_WARNING = (
     "Signed residual calibration can shift a prediction interval away from its point forecast. "
     "Review the direction of calibration errors and the input series."
+)
+FINITE_SAMPLE_DESCRIPTION = (
+    "Empirical 95% signed residual order statistics with finite-sample correction. "
+    "Below 39 calibration rows, the observed minimum and maximum are used; "
+    "nominal coverage cannot be assured. Time dependence may also affect coverage."
 )
 
 
@@ -114,6 +119,8 @@ def result_artifacts(time, observation, result, settings, *, diagnostics=True):
     test_start = result["test_start"]
     holdout_size = len(observation) - test_start
     methods = result["models"]
+    interval_description = (FINITE_SAMPLE_DESCRIPTION if result["interval_method"] == FINITE_SAMPLE_INTERVAL
+                            else f"Empirical {CONFIDENCE:.0%} signed residual quantiles from the pre-holdout calibration segment")
     rows, next_rows = [], []
     arrays = {"time": time, "observation": observation}
     for method in methods:
@@ -134,7 +141,7 @@ def result_artifacts(time, observation, result, settings, *, diagnostics=True):
             ("Calibration rows", str(test_start - result["selection_end"])),
             ("Holdout rows", str(holdout_size)),
             ("Forecast step", "Next observed row; model parameters fixed before the holdout"),
-            ("Prediction intervals", f"Empirical {CONFIDENCE:.0%} signed residual quantiles from the pre-holdout calibration segment"),
+            ("Prediction intervals", interval_description),
             ("MAE differences", "Model minus last observation; paired block bootstrap sensitivity (4,000 draws, seed 43)"),
         ]),
         "Scores": pd.DataFrame(result["scores"]),
@@ -178,7 +185,8 @@ def forecast_series_csv(csv, output, *, time_column, value_column, holdout_rows=
         if digest != manifest["input_sha256"]:
             raise ValueError("The source CSV changed while being read or evaluated")
         manifest.update(selected_model=result["selected"], selection_gain=result["selection_gain"],
-                        model_settings=result["settings"], confidence=CONFIDENCE, diagnostics=True)
+                        model_settings=result["settings"], confidence=CONFIDENCE, diagnostics=True,
+                        interval_method=result["interval_method"])
         sheets, arrays = result_artifacts(time, observation, result, settings)
         manifest["interval_warnings"] = add_interval_warnings(sheets)
         return save(directory, manifest, sheets, arrays)
@@ -196,6 +204,9 @@ def validate_forecast_result(directory, manifest, tables):
         "holdout_rows", "models", "season_length", "ar_order", "transform", "min_rmse_gain",
         "lag_max", "lag_budget", "lag_seed",
     ) if name in settings}
+    options["interval_method"] = manifest.get("interval_method", LEGACY_INTERVAL)
+    if "interval_method" not in manifest and options.get("models") is None:
+        options["models"] = ("kalman", "ar", "seasonal") if options.get("season_length") is not None else ("kalman", "ar")
     with np.load(directory / "arrays.npz", allow_pickle=False) as saved:
         time, observation = saved["time"], saved["observation"]
         if time.shape != observation.shape or time.dtype.kind != "U":

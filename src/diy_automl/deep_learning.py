@@ -44,8 +44,10 @@ def fit_seed(prepared, training_seed=42, epochs=100, batch_size=16, *, dl_backen
     except ModuleNotFoundError as error:
         require_unchanged_preparation(prepared,fingerprint)
         if error.name in DL_FRAMEWORK_MODULES[dl_backend]:
+            supported_python = " TensorFlow 2.20.0 requires Python 3.12 or 3.13 for this package." if dl_backend == "tensorflow" else ""
             raise ImportError(
-                f"Install UC_AutoMaiL[{DL_EXTRAS[dl_backend]}] to use the {dl_backend} DL backend."
+                f'Run python -m pip install "uc-automail[{DL_EXTRAS[dl_backend]}]" '
+                f"to use the {dl_backend} DL backend.{supported_python}"
             ) from error
         raise
     except Exception:

@@ -88,7 +88,7 @@ def load_csv(csv, target, *, target_as_text=False, group_column=None, time_colum
             raise ValueError(f"No missing target labels are allowed in column {target!r}, data row {row}")
     y = encoder.fit_transform(labels)
     if len(encoder.classes_) < 2:
-        raise ValueError("At least two target classes are required")
+        raise ValueError(f"At least two target classes are required in column {target!r}")
     return Dataset(X, y, list(features.columns), encoder.classes_.tolist(), str(Path(csv).resolve()),
                    groups=groups, observation_days=observation_days, clock=clock, observation_hours=observation_hours)
 

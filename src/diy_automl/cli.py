@@ -391,7 +391,7 @@ def main():
             from .bp_desktop import launch_desktop
         except ModuleNotFoundError as error:
             if error.name == "PySide6":
-                parser.exit(2, 'BP デスクトップを使うには、python -m pip install -e ".[bp-desktop]" を実行してください。\n')
+                parser.exit(2, 'BP デスクトップを使うには、python -m pip install "uc-automail[bp-desktop]" を実行してください。\n')
             raise
         raise SystemExit(launch_desktop(**args))
     if args["output"] is None: args["output"]="runs/"+command+"-"+datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")

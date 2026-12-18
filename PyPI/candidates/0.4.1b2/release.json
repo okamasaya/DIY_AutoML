@@ -6,7 +6,7 @@
   "repository": "https://github.com/okamasaya/DIY_AutoML",
   "import_name": "uc_automail",
   "compatible_import_name": "diy_automl",
-  "stage": "formal_validation_passed_release_decision_pending",
+  "stage": "formal_validation_passed_followup_development_requested",
   "frozen_at_jst": "2026-12-19T00:19:50.010+09:00",
   "source_commit": "d0c437a654e55e8217ac121403d4c092eba70e29",
   "source_kind": "git_archive",

@@ -175,7 +175,7 @@ def export_storage_projection(source, destination, scratch, settings, lineage):
     try:
         import duckdb
     except ImportError as error:
-        raise RuntimeError("Install the optional storage dependencies with pip install -e '.[storage]'") from error
+        raise RuntimeError('Install the optional storage dependencies with python -m pip install "uc-automail[storage]"') from error
 
     is_parquet = source.suffix.lower() == ".parquet"
     output_format = settings.get("output_format", "csv")

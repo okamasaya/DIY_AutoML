@@ -81,6 +81,7 @@ def test_invalid_csv(tmp_path,kind):
 
 @pytest.mark.parametrize("command,body,expected", [
     ("select", "測定メモ,target\n1,0\ntext,1\n", ("測定メモ", "data row 2")),
+    ("select", "測定値,target\n1,0\n2,0\n", ("target", "At least two target classes")),
     ("forecast-series", "time,負荷\n2026-01-01,1\n2026-01-02,\n", ("負荷", "data row 2")),
     ("forecast-series", "時刻,負荷\n2026-01-01T09:00:00+09:00,1\n2026-01-01T00:00:00Z,2\n",
      ("時刻", "data rows 1 and 2")),

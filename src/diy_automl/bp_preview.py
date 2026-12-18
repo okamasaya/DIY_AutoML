@@ -557,8 +557,11 @@ class PreviewWindow:
             if ready:
                 note.set("学習の推移と保留テストの結果をExcelに保存します。")
                 command_box.pack_forget()
+            elif selected == "tensorflow" and sys.version_info >= (3, 14):
+                note.set("この版のTensorFlowはPython 3.12・3.13に対応しています。対応する環境を用意するか、PyTorchを選択してください。")
+                command_box.pack_forget()
             else:
-                note.set("追加のインストールが必要です。プロジェクトのフォルダーで以下を実行し、アプリを開き直してください。")
+                note.set("追加のインストールが必要です。このアプリを利用するPython環境で以下を実行し、アプリを開き直してください。")
                 command.set(install_command(selected))
                 command_box.pack(fill="x", before=actions)
 

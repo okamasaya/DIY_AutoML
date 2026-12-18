@@ -30,7 +30,7 @@ def test_missing_torch_names_install_extra(monkeypatch):
 
     monkeypatch.setattr(pytorch_backend, "pytorch_model", missing)
     data = load_csv(CSV, "target")
-    with pytest.raises(ImportError, match=r"UC_AutoMaiL\[dl-torch\]"):
+    with pytest.raises(ImportError, match=r'python -m pip install "uc-automail\[dl-torch\]"'):
         fit_seed(prepare_data(data.X, data.y), epochs=1, dl_backend="pytorch")
 
 
