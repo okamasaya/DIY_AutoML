@@ -57,10 +57,15 @@ def check_covariance(value, dimension, name, *, steps=None, positive=False):
     return np.broadcast_to(value, (steps, dimension, dimension)) if steps is not None else value
 
 
-def check_initial_mean(value):
+def check_initial_mean(value, name="Initial mean"):
     mean = np.asarray(value, dtype=float)
-    if mean.ndim != 1 or not mean.size or not np.isfinite(mean).all():
-        raise ValueError("Initial mean must be a nonempty finite state vector")
+    if mean.ndim != 1 or not mean.size:
+        raise ValueError(f"{name} must be a nonempty finite state vector; got shape {mean.shape}")
+    invalid = np.flatnonzero(~np.isfinite(mean))
+    if invalid.size:
+        index = invalid[0]
+        reason = "NaN" if np.isnan(mean[index]) else "infinite"
+        raise ValueError(f"{name} must be a nonempty finite state vector; index {index} is {reason}")
     return mean
 
 

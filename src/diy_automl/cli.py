@@ -2,6 +2,7 @@ import argparse
 from datetime import datetime,timezone
 from importlib import import_module
 import json
+import sys
 from . import __version__
 from .workflow import run_csv
 from .selection_workflow import select_csv
@@ -409,11 +410,19 @@ def main():
         handler = handlers[command]
     try:
         result = handler(**args)
-    except (OSError, ValueError, RuntimeError) as error:
+    except (OSError, ValueError) as error:
+        sub.choices[command].exit(2, f"{sub.choices[command].prog}: error: {error}\n")
+    except RuntimeError as error:
         if command not in ("transform-coordinates", "extract-data", "prepare-root", "stream-classify"):
             raise
-        sub.choices[command].error(str(error))
+        sub.choices[command].exit(2, f"{sub.choices[command].prog}: error: {error}\n")
     print(result, flush=True)
+    if command in ("select", "forecast-series", "backtest-series"):
+        manifest = json.loads((result / "manifest.json").read_text(encoding="utf-8"))
+        for warning in (*manifest.get("data_warnings", ()), *manifest.get("interval_warnings", ())):
+            context = f" ({warning['scope']}, {warning['model']})" if "scope" in warning else ""
+            print(f"warning: {warning['code']}{context}: {warning['count']}. {warning['next_check']}",
+                  file=sys.stderr)
     if (command == "audit-data" and args["convert"]) or (command == "prepare-bp" and args["compress"]):
         conversion = json.loads((result / "manifest.json").read_text(encoding="utf-8"))["conversion"]
         if conversion["status"] != "completed":

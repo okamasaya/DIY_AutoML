@@ -68,3 +68,48 @@ def test_singular_state_covariance_and_redundant_constraints():
         uc_al.fit_linear_constraints([1, 2], np.eye(2), [[1, 1], [2, 2]], [0, 0])
     with pytest.raises(ValueError, match="positive definite residual covariance"):
         uc_al.fit_linear_constraints([1, 2], np.diag([0, 4]), [[1, 0]], [3])
+
+
+def test_extreme_constraint_scales_keep_outputs_and_original_units():
+    values = [0.12, 1.37]
+    covariance = np.diag([0.0001, 0.04])
+    matrix = np.array([[-12.0, 1.0]])
+    target = np.array([0.0])
+    reference = uc_al.fit_linear_constraints(values, covariance, matrix, target)
+    for factor in (1e160, 1e-160):
+        scaled = uc_al.fit_linear_constraints(values, covariance, matrix * factor, target * factor)
+        for field in ("estimate", "covariance", "standard_deviation", "adjustment",
+                      "correction_pull", "chi_square", "p_value", "degrees_of_freedom"):
+            np.testing.assert_allclose(scaled[field], reference[field], rtol=1e-12, atol=1e-12)
+        for field in ("residual_before", "residual_after", "constraint_residual_sd"):
+            np.testing.assert_allclose(scaled[field] / factor, reference[field], rtol=1e-12, atol=1e-12)
+
+    matrix = np.array([[-12.0, 1.0], [-12.0, 1.0]])
+    target = np.array([0.05, -0.02])
+    noise = np.array([[0.04, 0.01], [0.01, 0.09]])
+    reference = uc_al.fit_linear_constraints(values, covariance, matrix, target, constraint_covariance=noise)
+    factors = np.array([1e150, 1e-150])
+    scaled = uc_al.fit_linear_constraints(
+        values, covariance, matrix * factors[:, None], target * factors,
+        constraint_covariance=(noise * factors[:, None]) * factors[None, :],
+    )
+    for field in ("estimate", "covariance", "standard_deviation", "adjustment",
+                  "correction_pull", "chi_square", "p_value", "degrees_of_freedom"):
+        np.testing.assert_allclose(scaled[field], reference[field], rtol=1e-12, atol=1e-12)
+    for field in ("residual_before", "residual_after", "constraint_residual_sd"):
+        np.testing.assert_allclose(scaled[field] / factors, reference[field], rtol=1e-12, atol=1e-12)
+
+
+def test_constraint_errors_name_the_input_and_reason():
+    with pytest.raises(ValueError, match=r"observations.*index 0"):
+        uc_al.fit_linear_constraints([np.nan, 1], np.eye(2), [[1, -1]], [0])
+    with pytest.raises(ValueError, match=r"constraint_target.*shape"):
+        uc_al.fit_linear_constraints([1, 2], np.eye(2), [[1, -1]], [])
+    with pytest.raises(ValueError, match=r"zero coefficients"):
+        uc_al.fit_linear_constraints([1, 2], np.eye(2), [[0, 0]], [0])
+    with pytest.raises(ValueError, match=r"numerical rank 1 of 2"):
+        uc_al.fit_linear_constraints([1, 2], np.eye(2), [[1, 1], [1, 1]], [0, 0])
+    fit = uc_al.fit_linear_constraints([1, 2], np.eye(2), [[0, 0]], [3], constraint_covariance=[[4]])
+    np.testing.assert_allclose(fit["estimate"], [1, 2])
+    np.testing.assert_allclose(fit["covariance"], np.eye(2))
+    assert fit["chi_square"] == pytest.approx(2.25)

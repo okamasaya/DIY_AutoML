@@ -73,3 +73,22 @@ def test_csv_report_matches_recomputed_values(tmp_path):
     write_json(folder / "manifest.json", manifest)
     with pytest.raises(ValueError, match="Series forecast table differs"):
         validate(folder, 23)
+
+
+def test_interval_warning_reports_models_without_adjusting_bounds():
+    from diy_automl.series_forecast_workflow import add_interval_warnings
+    from diy_automl.reporting import summary
+
+    forecasts = pd.DataFrame({"Model": ["seasonal", "seasonal", "ar"],
+                              "Forecast": [1.0, 7.0, 3.0], "Lower": [2.0, 4.0, 2.0], "Upper": [5.0, 6.0, 4.0]})
+    next_forecast = pd.DataFrame({"Model": ["seasonal", "ar"],
+                                 "Forecast": [1.0, 3.0], "Lower": [2.0, 2.0], "Upper": [5.0, 4.0]})
+    sheets = {"Summary": summary([("Selected model", "seasonal")]),
+              "Forecasts": forecasts.copy(), "Next_Forecast": next_forecast.copy()}
+    warnings = add_interval_warnings(sheets)
+    assert [(issue["scope"], issue["model"], issue["count"]) for issue in warnings] == [
+        ("Forecasts", "seasonal", 2), ("Next_Forecast", "seasonal", 1),
+    ]
+    assert "Signed residual calibration" in sheets["Summary"]["Value"].iloc[-1]
+    pd.testing.assert_frame_equal(sheets["Forecasts"], forecasts)
+    pd.testing.assert_frame_equal(sheets["Next_Forecast"], next_forecast)

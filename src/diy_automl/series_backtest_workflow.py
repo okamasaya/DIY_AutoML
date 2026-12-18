@@ -8,7 +8,7 @@ import pandas as pd
 from .reporting import fail, file_sha256, prepare, save, summary
 from .series_backtest import backtest_horizons, backtest_series
 from .series_forecast import CONFIDENCE
-from .series_forecast_workflow import (BLOCK_COLUMNS, FORECAST_FIELDS, SEARCH_COLUMNS, TUNING_COLUMNS,
+from .series_forecast_workflow import (BLOCK_COLUMNS, FORECAST_FIELDS, SEARCH_COLUMNS, TUNING_COLUMNS, add_interval_warnings,
                                        check_time_labels, model_trial_table, read_series_csv)
 from .series_horizons_workflow import (
     ADAPTIVE_INTERVAL_DESCRIPTION, SELECTION_BAND_DESCRIPTION, interval_evidence_rows,
@@ -90,6 +90,7 @@ def backtest_series_csv(csv, output, *, time_column, value_column, window_rows, 
         manifest["window_models"] = [fold["model_settings"] for fold in result["folds"]]
         manifest["diagnostics"] = True
         sheets, arrays = result_artifacts(time, observed, result)
+        manifest["interval_warnings"] = add_interval_warnings(sheets)
         return save(directory, manifest, sheets, arrays)
     except Exception as error:
         fail(directory, manifest, error)
@@ -105,6 +106,8 @@ def validate_backtest_result(directory, manifest, tables):
         result = backtest_series(observed, **manifest["settings"]["backtest"])
         expected_tables, expected_arrays = result_artifacts(
             time, observed, result, diagnostics=manifest.get("diagnostics", False))
+        if "interval_warnings" in manifest and manifest["interval_warnings"] != add_interval_warnings(expected_tables):
+            raise ValueError("Saved interval warnings differ")
         if manifest["window_models"] != [fold["model_settings"] for fold in result["folds"]]:
             raise ValueError("Saved backtest configuration differs")
         check_backtest_artifacts(saved, tables, expected_arrays, expected_tables)

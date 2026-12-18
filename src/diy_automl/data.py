@@ -42,26 +42,48 @@ def load_csv(csv, target, *, target_as_text=False, group_column=None, time_colum
     groups = None
     if group_column is not None:
         identifiers = frame[group_column]
-        if identifiers.isna().any() or identifiers.str.strip().isin(MISSING).any():
-            raise ValueError("Group identifiers cannot be missing")
+        missing_ids = identifiers.isna() | identifiers.str.strip().isin(MISSING)
+        if missing_ids.any():
+            row = np.flatnonzero(missing_ids.to_numpy())[0] + 1
+            raise ValueError(f"Group identifiers cannot be missing in column {group_column!r}, data row {row}")
         groups, _ = pd.factorize(identifiers, sort=False)
         excluded.append(group_column)
     observation_days, observation_hours, clock = None, None, None
     if time_column is not None:
-        observation_days, observation_hours, clock = observation_dates(frame[time_column])
+        try:
+            observation_days, observation_hours, clock = observation_dates(frame[time_column])
+        except ValueError as error:
+            raise ValueError(f"Timestamp column {time_column!r}: {error}") from error
         excluded.append(time_column)
     features = frame.drop(columns=excluded)
-    if features.shape[1] == 0 or frame.isna().any().any():
+    if features.shape[1] == 0:
         raise ValueError("At least one feature and no missing values are required")
-    if any(not pd.api.types.is_numeric_dtype(t) for t in features.dtypes):
-        raise ValueError("Only numeric features are supported")
+    missing = frame.isna()
+    if missing.any().any():
+        details = [f"{column!r} (data row {np.flatnonzero(missing[column].to_numpy())[0] + 1})"
+                   for column in missing.columns[missing.any()]]
+        raise ValueError("At least one feature and no missing values are required; missing values in "
+                         + ", ".join(details))
+    nonnumeric = [column for column in features if not pd.api.types.is_numeric_dtype(features[column])]
+    if nonnumeric:
+        details = []
+        for column in nonnumeric:
+            invalid = np.flatnonzero(pd.to_numeric(features[column], errors="coerce").isna().to_numpy())
+            details.append(f"{column!r} (data row {invalid[0] + 1})" if invalid.size else repr(column))
+        raise ValueError("Only numeric features are supported; check " + ", ".join(details))
     X = features.to_numpy(dtype=float)
-    if not np.isfinite(X).all():
-        raise ValueError("Features must be finite")
+    nonfinite = ~np.isfinite(X)
+    if nonfinite.any():
+        details = [f"{features.columns[index]!r} (data row {np.flatnonzero(nonfinite[:, index])[0] + 1})"
+                   for index in np.flatnonzero(nonfinite.any(axis=0))]
+        raise ValueError("Features must be finite; check " + ", ".join(details))
     encoder = LabelEncoder()
     labels = frame[target]
-    if target_as_text and labels.str.strip().isin(MISSING).any():
-        raise ValueError("No missing target labels are allowed")
+    if target_as_text:
+        missing_target = labels.str.strip().isin(MISSING).to_numpy()
+        if missing_target.any():
+            row = np.flatnonzero(missing_target)[0] + 1
+            raise ValueError(f"No missing target labels are allowed in column {target!r}, data row {row}")
     y = encoder.fit_transform(labels)
     if len(encoder.classes_) < 2:
         raise ValueError("At least two target classes are required")

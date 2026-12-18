@@ -78,6 +78,31 @@ def test_invalid_csv(tmp_path,kind):
     path=tmp_path/'data.csv';frame.to_csv(path,index=False)
     with pytest.raises(ValueError): load_csv(path,'target')
 
+
+@pytest.mark.parametrize("command,body,expected", [
+    ("select", "測定メモ,target\n1,0\ntext,1\n", ("測定メモ", "data row 2")),
+    ("forecast-series", "time,負荷\n2026-01-01,1\n2026-01-02,\n", ("負荷", "data row 2")),
+    ("forecast-series", "時刻,負荷\n2026-01-01T09:00:00+09:00,1\n2026-01-01T00:00:00Z,2\n",
+     ("時刻", "data rows 1 and 2")),
+])
+def test_cli_input_error_shows_column_and_rows(tmp_path, monkeypatch, capsys, command, body, expected):
+    from diy_automl.cli import main
+
+    path = tmp_path / "data.csv"
+    path.write_text(body, encoding="utf-8")
+    args = ["uc-automail", command, "--csv", str(path), "--output", str(tmp_path / "output")]
+    if command == "select":
+        args += ["--target", "target"]
+    else:
+        args += ["--time-column", body.split(",")[0], "--value-column", "負荷"]
+    monkeypatch.setattr(sys, "argv", args)
+    with pytest.raises(SystemExit) as error:
+        main()
+    assert error.value.code == 2
+    stderr = capsys.readouterr().err
+    assert all(text in stderr for text in expected)
+    assert "Traceback" not in stderr
+
 def test_train_only_scaling_and_split():
     X,y=load_iris(return_X_y=True)
     train,val,test=dl_indices(y)

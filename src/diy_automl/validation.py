@@ -191,6 +191,13 @@ def validate(directory,schema=None,allow_failed=False):
             from .run_progress import validate_progress
 
             expected = expected | validate_progress(root, m, sheets)
+            if "data_warnings" in m:
+                warning_table = sheets["Summary"]
+                recorded = warning_table[warning_table["Item"].str.startswith("Data warning (", na=False)]
+                warning_rows = [(f"Data warning ({issue['code']})", f"{issue['count']}: {issue['next_check']}")
+                                for issue in m["data_warnings"]]
+                if list(recorded[["Item", "Value"]].itertuples(index=False, name=None)) != warning_rows:
+                    raise ValueError("Recorded data warnings differ")
         if version == 3 and m["settings"].get("time_column") is not None and "calendar_rule" in m:
             expected = expected | COMPARISON_SHEETS
         if set(sheets) != expected:
