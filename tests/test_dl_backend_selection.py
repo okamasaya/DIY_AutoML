@@ -1,6 +1,7 @@
 import json
 import os
 from pathlib import Path
+import sys
 
 import numpy as np
 import pandas as pd
@@ -22,8 +23,9 @@ def test_backend_selection_rejects_invalid_options(tmp_path):
         uc_al.run_csv(CSV, "target", tmp_path / "unused", methods="sl", dl_backend="pytorch")
 
 
-def test_missing_torch_names_install_extra(monkeypatch):
+def test_missing_torch_names_install_extra(monkeypatch, tmp_path, capsys):
     from diy_automl import pytorch_backend
+    from diy_automl.cli import main
 
     def missing(*args):
         raise ModuleNotFoundError("No module named torch", name="torch")
@@ -32,6 +34,15 @@ def test_missing_torch_names_install_extra(monkeypatch):
     data = load_csv(CSV, "target")
     with pytest.raises(ImportError, match=r'python -m pip install "uc-automail\[dl-torch\]"'):
         fit_seed(prepare_data(data.X, data.y), epochs=1, dl_backend="pytorch")
+    monkeypatch.setattr(sys, "argv", ["uc-automail", "run", "--csv", str(CSV), "--target", "target",
+                                     "--methods", "dl", "--dl-backend", "pytorch", "--epochs", "1",
+                                     "--output", str(tmp_path / "missing-backend")])
+    with pytest.raises(SystemExit) as error:
+        main()
+    assert error.value.code == 2
+    stderr = capsys.readouterr().err
+    assert 'python -m pip install "uc-automail[dl-torch]"' in stderr
+    assert "Traceback" not in stderr
 
 
 def test_pytorch_single_and_repeat_save_matching_seed(tmp_path):

@@ -6,11 +6,11 @@
 - [PyPIに掲載する英語説明](README.pypi.md) · [Windows・Colabでの試用手順](TRIAL.md) · [試用ノート](Alpha_Trial.ipynb)
 - [ビルド設定](../pyproject.toml) · [ソース配布物の収録設定](../MANIFEST.in) · [ライセンス](../LICENSE)
 
-## β版 0.4.1b2 の配布候補
+## β版 0.4.1b3 の配布候補
 
-2026年12月19日の正式自動判定でFAIL 0件となった。主バッチ297ケース、追加バッチ115ケースで、WARNの原因と扱い、既知の制限をリリースノートに記録した。WindowsのPython 3.12・3.13・3.14でwheelの導入と基本動作を確認済み。その後、正式判定で判明した課題を公開前に修正する方針となったため、固定済み配布物を検証記録として保管し、次の候補を開発している。
+2026年12月19日の0.4.1b2の正式自動判定はFAIL 0件となった。主バッチ297ケース、追加バッチ115ケースで、WARNの原因と扱い、既知の制限をリリースノートに記録した。公開前に改修する方針を受け、1ステップ予測区間の補正とモデル候補、追加依存の案内、入力エラー表示等を改善し、0.4.1b3を正式再判定用の候補とした。
 
-[リリースノート・既知の制限](candidates/0.4.1b2/RELEASE_NOTES.md) · [判定済み配布物とSHA-256](candidates/0.4.1b2/release.json)
+[0.4.1b3のリリースノート・既知の制限](candidates/0.4.1b3/RELEASE_NOTES.md) · [0.4.1b3候補の配布物とSHA-256](candidates/0.4.1b3/release.json) · [0.4.1b2の正式判定記録](candidates/0.4.1b2/RELEASE_NOTES.md)
 
 前回の配布候補 `0.4.1a1` は、両配布物の `twine check --strict`、収録した67モジュールとMITライセンスの照合、回帰テスト312件を通過した。下の2環境でインストールした版を確認し、制御入力を渡したEKFの一括・1ステップ出力、欠測がある場合の診断とNIS・NEES、IrisのSVM評価（保留30件中29件正解）と図4点のExcelを確認した。
 
@@ -33,7 +33,7 @@ TestPyPIに公開した `0.4.0a9` のwheelとソース配布物を再取得し�
 
 ## 配布物を作って確認する
 
-新しい候補をビルドする場合は、リポジトリのルートで `build` と `twine` を入れたPython環境から実行する。新しい出力先を使い、公開に使うwheelとソース配布物を一組で管理する。次は以前の0.4.1a3候補の手順例。正式判定済みの0.4.1b2は、下記の照合手順で固定した配布物を使う。
+新しい候補をビルドする場合は、リポジトリのルートで `build` と `twine` を入れたPython環境から実行する。新しい出力先を使い、公開に使うwheelとソース配布物を一組で管理する。次は以前の0.4.1a3候補の手順例。正式再判定用の0.4.1b3は、下記の照合手順で固定した配布物を使う。
 
 ```powershell
 $name = 'uc-automail'
@@ -52,7 +52,7 @@ Get-FileHash -Algorithm SHA256 -LiteralPath $wheel,$sdist
 
 ### 記録済みの配布物を照合する
 
-下の手順で `PyPI/candidates/0.4.1b2/` にある正式判定済みの2つの配布物のSHA-256を照合する。以前の配布物の照合には、`$releaseRoot` にそのバージョンのフォルダーを指定する。
+下の手順で `PyPI/candidates/0.4.1b3/` にある正式再判定用の2つの配布物のSHA-256を照合する。以前の配布物の照合には、`$releaseRoot` にそのバージョンのフォルダーを指定する。
 
 初回配布版 `uc-automail==0.4.0a8` は、Gitの `4ff386a` からビルドした。検証時のソースと試用ノートは `7692334` で確認できる。配布物のSHA-256とコミットは `release.json` に記録している。 [初回配布物と検証記録](candidates/0.4.0a8/)
 
@@ -61,7 +61,7 @@ Get-FileHash -Algorithm SHA256 -LiteralPath $wheel,$sdist
 リポジトリのルートで次を実行する。初回配布物の詳細ログは元の開発フォルダーの `runs/pypi-uc-automail-0.4.0a8-ready/` にある。
 
 ```powershell
-$releaseRoot = 'PyPI/candidates/0.4.1b2'
+$releaseRoot = 'PyPI/candidates/0.4.1b3'
 $release = Get-Content -Raw -LiteralPath "$releaseRoot/release.json" | ConvertFrom-Json
 $name = $release.name
 $version = $release.version

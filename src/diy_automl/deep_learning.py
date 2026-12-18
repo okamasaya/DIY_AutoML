@@ -14,6 +14,10 @@ DL_BACKENDS = tuple(DL_EXTRAS)
 DL_FRAMEWORK_MODULES = {"tensorflow": ("tensorflow", "keras"), "pytorch": ("torch",)}
 
 
+class MissingDLDependency(ImportError):
+    """An optional backend required by the requested workflow is unavailable."""
+
+
 def check_backend(dl_backend):
     if dl_backend not in DL_BACKENDS:
         raise ValueError(f"Unknown DL backend {dl_backend!r}; choose from {', '.join(DL_BACKENDS)}")
@@ -45,7 +49,7 @@ def fit_seed(prepared, training_seed=42, epochs=100, batch_size=16, *, dl_backen
         require_unchanged_preparation(prepared,fingerprint)
         if error.name in DL_FRAMEWORK_MODULES[dl_backend]:
             supported_python = " TensorFlow 2.20.0 requires Python 3.12 or 3.13 for this package." if dl_backend == "tensorflow" else ""
-            raise ImportError(
+            raise MissingDLDependency(
                 f'Run python -m pip install "uc-automail[{DL_EXTRAS[dl_backend]}]" '
                 f"to use the {dl_backend} DL backend.{supported_python}"
             ) from error
