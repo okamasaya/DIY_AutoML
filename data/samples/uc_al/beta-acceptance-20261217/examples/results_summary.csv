@@ -1,0 +1,9 @@
+case_id,command,exit_code,case_result,holdout_rows,macro_f1,rmse,covered_rows,notes
+C01,select,0,PASS,38,1.0,,,classification intervals reported
+C02,select,0,PASS,60,1.0,,,group-disjoint holdout and CV
+C03,select,0,PASS,45,1.0,,,chronological holdout and CV; intervals KNOWN
+C04,select,1,FAIL,,,,,expected refusal; traceback FAIL; missing column WARN
+T01,forecast-series,0,PASS,20,,0.3974125060941133,20,holdout coverage INFO
+T02,backtest-series,0,PASS,48,,0.4503685611021462,41,holdout coverage INFO; systematic point/interval displacement WARN
+T03,forecast-series,1,FAIL,,,,,expected refusal; traceback FAIL; missing column WARN
+T04,forecast-series,1,FAIL,,,,,expected refusal; traceback FAIL; missing column WARN
