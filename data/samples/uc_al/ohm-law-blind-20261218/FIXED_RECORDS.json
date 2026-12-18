@@ -1,0 +1,90 @@
+{
+  "rounds": [
+    {
+      "round": 6,
+      "test_id": "ohm-law-20261218",
+      "package_version": "0.4.1b2.dev1",
+      "wheel_sha256": "3b31ad5283f409b411093bafcceaad4b5f844beda3a7e0e35ac5f6f7b47a85de",
+      "data_fixed_at_utc": "2026-12-18T04:14:14.313852+00:00",
+      "public_zip": "ohm_public.zip",
+      "public_zip_sha256": "1db02d59cafcd3229309e5fd53fb8f7e7955e762d7fbf85b4fc6ca4c55f6fd21",
+      "sealed_zip_sha256": "da8cebf9ca5ead255cb631c28c2cf83a471ba042e6791c4791074ab575acb278",
+      "unsealed_zip_sha256": "5739d05833da843676e5bcf0d2a733b1dced240d0a4196e10e7d935dc564abfe",
+      "reference_sha256": {
+        "reference.csv": "2e7267603f8e3310529eae708f4f49d85ed655b4632b78dd128807905f7aabf4"
+      },
+      "scoring_code_sha256": {
+        "score.py": "f51a251b1b2a52d335de5aa5138a3653789f9d2f8e9549658f3ddd6c99288653"
+      },
+      "submission_zip": "ohm_submission.zip",
+      "submission_zip_sha256": "9a258f01f8582457853b432130fd964641d37b57f8ef8c55040b1e965d58f08d",
+      "analyst_reported_fixed_at": "2026-12-18T15:08:59+09:00",
+      "received_at_utc": "2026-12-18T06:18:52.193988+00:00",
+      "opening_time_utc": "2026-12-18T06:19:52.452108+00:00",
+      "submission_internal_manifest_verified_file_count": 6,
+      "submitted_result_sha256": {
+        "predictions.csv": "9e7d1b2b5fc85e92b13b7c3e321eb4771cb87eeb1c2757e171239af7b8192713"
+      },
+      "reproduced_identical": {
+        "predictions.csv": true
+      },
+      "installed_wheel_payload_matches": 116,
+      "metric_rows": 804,
+      "grading_artifact_sha256": {
+        "metrics.csv": "735793602d3628bffeb6227b05ff0ce92525c339c473592c2d91e52b8b3ec779"
+      },
+      "scoring_trials": 1920,
+      "calibration_trials": 480,
+      "procedure_note": "The analyst disclosed that the developer approved using the existing conversation; round 7 used the same conversation as round 6. The analyst reported no access to truth, ciphertext or key before the submissions were frozen."
+    },
+    {
+      "round": 7,
+      "test_id": "ohm-law-stress-20261218",
+      "package_version": "0.4.1b2.dev1",
+      "wheel_sha256": "3b31ad5283f409b411093bafcceaad4b5f844beda3a7e0e35ac5f6f7b47a85de",
+      "data_fixed_at_utc": "2026-12-18T04:49:51.739482+00:00",
+      "public_zip": "ohm_stress_public.zip",
+      "public_zip_sha256": "38d7af08e171152e2f049c52547ae15e2f3cdcda7e30b4d3a4bf6005480c15b5",
+      "sealed_zip_sha256": "05085fdbe0baa53da973bbcb47c48312bbaee44c13df9b29ebb773166f9de90e",
+      "unsealed_zip_sha256": "a7bde1fe0fb83fe3366defd707b5290316aa91ea423b128c95db38ea064be1ab",
+      "reference_sha256": {
+        "reference.csv": "d1507cf1fb463f120e2a800e1ab9988bcc75a89a74e4e1bf0a535dab4181f61e",
+        "api_expected.json": "3955a31ec2a83c7366d7908657ae28172daa9481421cb0d0fa692228f6b38b2c"
+      },
+      "scoring_code_sha256": {
+        "score.py": "f51a251b1b2a52d335de5aa5138a3653789f9d2f8e9549658f3ddd6c99288653",
+        "score_api.py": "2da0cc86d1bffb6cefead3d1d370361865e3db703ee6cae3507d37fed6cf558a"
+      },
+      "submission_zip": "ohm_stress_submission.zip",
+      "submission_zip_sha256": "36c0f978b632d171823028ba77cea5307031af690c142b76bbbd82128e29bd81",
+      "analyst_reported_fixed_at": "2026-12-18T15:15:25+09:00",
+      "received_at_utc": "2026-12-18T06:18:52.193988+00:00",
+      "opening_time_utc": "2026-12-18T06:19:52.540068+00:00",
+      "submission_internal_manifest_verified_file_count": 8,
+      "submitted_result_sha256": {
+        "predictions.csv": "425c16bba5d02dfed05d882deae1dcfd16273d82a9a6f2da3592bffd817dc25c",
+        "api_results.json": "2f031f758f27dca611251ad0814ba929faf0c73de53f788a51a982d414fee0a3"
+      },
+      "reproduced_identical": {
+        "predictions.csv": true,
+        "api_results.json": true
+      },
+      "installed_wheel_payload_matches": 116,
+      "metric_rows": 996,
+      "grading_artifact_sha256": {
+        "metrics.csv": "3ab8ad935e0ab5dc91441cfd09ef4c5872eeca8dd651c91aec8cf7774a3dfbc6",
+        "api-grading.csv": "062185234405144654f26109e1160af4ad14adb15cecb8d564022fd5c0079766"
+      },
+      "scoring_trials": 2048,
+      "calibration_trials": 640,
+      "procedure_note": "The analyst disclosed that the developer approved using the existing conversation; round 7 used the same conversation as round 6. The analyst reported no access to truth, ciphertext or key before the submissions were frozen.",
+      "api_cases_sha256": "696a1a6231413b71d0b5bd7a6c7d0b983c2aad59e1e098e4b0ca60e42ba3804e",
+      "api_grading_counts": {
+        "PASS": 20,
+        "WARN": 2,
+        "FAIL": 0
+      }
+    }
+  ],
+  "publication_approved": "2026-12-18"
+}
