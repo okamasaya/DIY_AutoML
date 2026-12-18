@@ -21,7 +21,8 @@ BP版の練習や既存の検証を再現するときに使う入力データで
 
 ## ブラインド検証の記録
 
-- [UC_AutoMaiL β版 受け入れテスト（2026-12-17）](uc_al/beta-acceptance-20261217/)：入力CSV・コマンド引数・実行結果・採点と総評の一式です。分類4件と時系列4件の合成データを使っています。
+- [UC_AutoMaiL β版 受け入れテスト（2026-12-17）](uc_al/beta-acceptance-20261217/)：分類4件と時系列4件の合成データ、採点用参照値、実行結果と総評です。[公開用ZIP](uc_al/beta-acceptance-20261217/beta_acceptance_sample.zip)
+- [検証資料の作成・提出・公開フロー](uc_al/WORKFLOW.md) · [固定・受領記録のひな形](uc_al/RECORD_TEMPLATE.md)
 
 ## 外部データを使った検証
 
