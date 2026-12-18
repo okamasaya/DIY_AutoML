@@ -21,6 +21,14 @@ Python 3.12以降、配布名・CLIは `uc-automail`、Python APIは `uc_automai
 
 [0.4.1b2の正式判定結果](../0.4.1b2/RELEASE_NOTES.md) · [β版受け入れ試験](../../../data/samples/uc_al/beta-acceptance-20261217/RESULTS.md) · [第6・7回](../../../data/samples/uc_al/ohm-law-blind-20261218/RESULTS.md) · [第8・9回](../../../data/samples/uc_al/blind-round8-9-20261218/RESULTS.md)
 
+## 正式再判定用の固定候補
+
+2026-12-19 07:51:09（JST）、ソース `c906ea9cce66d2848368c5a390bd80d126dec2a4` から作ったwheelとsdistのSHA-256を固定しました。両配布物の `twine check --strict` に合格し、116パッケージファイルが対応ソースと一致しています。
+
+固定済みwheelをWindowsのPython 3.12・3.13・3.14で基本実行し、Python 3.13でwheel・sdistの導入と `pip check` が完了しました。Parquetの `stream-classify`、1ステップの旧版・開発版の保存結果8件の再検証も確認しました。
+
+[配布記録・SHA-256](release.json) · [wheel](uc_automail-0.4.1b3-py3-none-any.whl) · [sdist](uc_automail-0.4.1b3.tar.gz)
+
 ## 既知の制限
 
 - 表形式分類は欠損のない数値特徴量が前提です。時間順の分類評価では保留期間の点推定を報告し、時間依存に対応した評価区間は今後の課題です。
