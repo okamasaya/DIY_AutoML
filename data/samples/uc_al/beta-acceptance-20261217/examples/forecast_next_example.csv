@@ -1,0 +1,2 @@
+case_id,model,origin,time,actual,forecast,lower,upper
+T01,seasonal,2026-12-01,2027-01-01,137.517,137.38,136.5,138.09324999999998

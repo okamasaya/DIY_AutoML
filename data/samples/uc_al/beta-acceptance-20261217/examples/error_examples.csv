@@ -1,0 +1,4 @@
+case_id,exit_code,traceback_shown,final_message,expected_cause_column
+C04,1,True,ValueError: Only numeric features are supported,測定メモ
+T03,1,True,ValueError: Provide one ordered series of finite values,負荷
+T04,1,True,ValueError: Time labels must be strictly increasing numeric values or ISO 8601 dates,observed_at

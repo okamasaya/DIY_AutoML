@@ -19,6 +19,11 @@ BP版の練習や既存の検証を再現するときに使う入力データで
 
 [分類サンプルの出典と検証記録](../reference/README.md)に、SeedsとRaisinの取得元・変換・配布条件を載せています。
 
+## ブラインド検証の記録
+
+- [UC_AutoMaiL β版 受け入れテスト（2026-12-17）](uc_al/beta-acceptance-20261217/)：分類4件と時系列4件の合成データ、採点用参照値、実行結果と総評です。[公開用ZIP](uc_al/beta-acceptance-20261217/beta_acceptance_sample.zip)
+- [検証資料の作成・提出・公開フロー](uc_al/WORKFLOW.md) · [固定・受領記録のひな形](uc_al/RECORD_TEMPLATE.md)
+
 ## 外部データを使った検証
 
 - [株価の取得元と検証手順](../../experiments/stock_forecast/README.md)

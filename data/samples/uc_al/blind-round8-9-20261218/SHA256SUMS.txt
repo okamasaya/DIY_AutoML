@@ -1,0 +1,2 @@
+6c4becb352ebcc87efb7752130c4c67bbbc8d43197f9e5f7e95a0b524dda5cf1  round8_tau_strata_sample.zip
+2c57c828ee6bc374a0185d36919b7ae2ba95b8773fbcba9978ccd2b95c0f3e0b  round9_field_questions_sample.zip

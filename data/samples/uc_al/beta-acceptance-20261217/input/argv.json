@@ -1,0 +1,102 @@
+{
+  "C01": [
+    "select",
+    "--csv",
+    "data/C01.csv",
+    "--target",
+    "等級",
+    "--output",
+    "results/C01/output"
+  ],
+  "C02": [
+    "select",
+    "--csv",
+    "data/C02.csv",
+    "--target",
+    "等級",
+    "--group-column",
+    "ロットID",
+    "--output",
+    "results/C02/output"
+  ],
+  "C03": [
+    "select",
+    "--csv",
+    "data/C03.csv",
+    "--target",
+    "等級",
+    "--time-column",
+    "取得日時",
+    "--output",
+    "results/C03/output"
+  ],
+  "C04": [
+    "select",
+    "--csv",
+    "data/C04.csv",
+    "--target",
+    "等級",
+    "--output",
+    "results/C04/output"
+  ],
+  "T01": [
+    "forecast-series",
+    "--csv",
+    "data/T01.csv",
+    "--time-column",
+    "観測月",
+    "--value-column",
+    "出荷量",
+    "--holdout-rows",
+    "20",
+    "--season-length",
+    "12",
+    "--output",
+    "results/T01/output"
+  ],
+  "T02": [
+    "backtest-series",
+    "--csv",
+    "data/T02.csv",
+    "--time-column",
+    "sample_at",
+    "--value-column",
+    "counter",
+    "--window-rows",
+    "16",
+    "--windows",
+    "3",
+    "--season-length",
+    "7",
+    "--output",
+    "results/T02/output"
+  ],
+  "T03": [
+    "forecast-series",
+    "--csv",
+    "data/T03.csv",
+    "--time-column",
+    "時点",
+    "--value-column",
+    "負荷",
+    "--holdout-rows",
+    "16",
+    "--season-length",
+    "7",
+    "--output",
+    "results/T03/output"
+  ],
+  "T04": [
+    "forecast-series",
+    "--csv",
+    "data/T04.csv",
+    "--time-column",
+    "observed_at",
+    "--value-column",
+    "rate",
+    "--holdout-rows",
+    "16",
+    "--output",
+    "results/T04/output"
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "package_version": "0.4.1b2.dev1",
+  "wheel_sha256": "3b31ad5283f409b411093bafcceaad4b5f844beda3a7e0e35ac5f6f7b47a85de",
+  "source_input_zip_sha256": "2e87178e2fc7bc433f929aec74b2015092501898254d96899bc67f095f4eb3ac",
+  "cases": {
+    "C01": {
+      "family": "classification",
+      "input_sha256": "e1d4d68462d718eb429d5237271762fac8853798d51137a71a11ef7fe1595689",
+      "encoding": "utf-8-sig",
+      "input_rows": 189,
+      "outcome": "completed",
+      "split": "row",
+      "accuracy_floor": 0.95,
+      "features": [
+        "補正値",
+        "観測値",
+        "雑音"
+      ],
+      "intervals": "four_metric_rows"
+    },
+    "C02": {
+      "family": "classification",
+      "input_sha256": "5681cc909ece1c2a644f4383110d3ddbf31f658d06589378594f14a4f8a845f1",
+      "encoding": "utf-8",
+      "input_rows": 288,
+      "outcome": "completed",
+      "split": "group_column",
+      "groups": 48,
+      "accuracy_floor": 0.95,
+      "features": [
+        "信号",
+        "補助値",
+        "雑音"
+      ],
+      "intervals": "four_metric_rows"
+    },
+    "C03": {
+      "family": "classification",
+      "input_sha256": "f8fca4e7523b272ef3e30d7f5aa6963dcd1e7c9d7c84db54cbf68141d6474f85",
+      "encoding": "utf-8",
+      "input_rows": 216,
+      "outcome": "completed",
+      "split": "time_column",
+      "dates": 72,
+      "accuracy_floor": 0.95,
+      "features": [
+        "雑音",
+        "信号",
+        "補助値"
+      ],
+      "intervals": "empty_with_explanation"
+    },
+    "C04": {
+      "family": "classification",
+      "input_sha256": "ba0cd2961bcd0ecf0dc7fd32c03de299b1e3375b5f62af1002145e3689e72a70",
+      "encoding": "utf-8",
+      "input_rows": 189,
+      "outcome": "controlled_rejection",
+      "reason": "one non-numeric value in a feature column",
+      "cause_column": "測定メモ",
+      "csv_record_numbers": [
+        41
+      ],
+      "remedy": "inspect the column and remove or convert the non-numeric value before retrying"
+    },
+    "T01": {
+      "family": "time_series",
+      "input_sha256": "1b3c726803561d16db32ae455a6c393538ca7ba1e1e82a4b16fab363025e8401",
+      "encoding": "utf-8-sig",
+      "input_rows": 84,
+      "outcome": "completed",
+      "workflow": "one_step",
+      "holdout_rows": 20,
+      "selected_holdout_rmse_ceiling": 4.0,
+      "point_forecast_abs_error_ceiling": 4.0
+    },
+    "T02": {
+      "family": "time_series",
+      "input_sha256": "275b482372c61745fff954d002dd19ab6e9cb8e48dd8b5e5b3f74b62dae3b8c1",
+      "encoding": "utf-8",
+      "input_rows": 144,
+      "outcome": "completed",
+      "workflow": "backtest",
+      "windows": 3,
+      "window_rows": 16,
+      "pooled_holdout_rows": 48,
+      "auto_rmse_ceiling": 1.25
+    },
+    "T03": {
+      "family": "time_series",
+      "input_sha256": "622229938dba3a02490405ef2fbb9dbc6947bca40e84a1413a505cf6399475c9",
+      "encoding": "utf-8",
+      "input_rows": 80,
+      "outcome": "controlled_rejection",
+      "reason": "three consecutive missing values",
+      "cause_column": "負荷",
+      "csv_record_numbers": [
+        35,
+        36,
+        37
+      ],
+      "remedy": "inspect the missing observations or prepare a continuous series; do not silently connect the two sides"
+    },
+    "T04": {
+      "family": "time_series",
+      "input_sha256": "5e62eebffbf69d484be9e179cca3b53d681c13aae1dadec8ed456cb5c94dfa3b",
+      "encoding": "utf-8",
+      "input_rows": 81,
+      "outcome": "controlled_rejection",
+      "reason": "two individually valid timestamps denote the same UTC instant",
+      "cause_column": "observed_at",
+      "csv_record_numbers": [
+        32,
+        33
+      ],
+      "remedy": "resolve the duplicate instant, then supply a strictly increasing series"
+    }
+  }
+}

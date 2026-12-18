@@ -1,0 +1,4 @@
+A005 exact all 11 returned fields equivalent with expected units; external scales = [1.e+160]
+A006 soft all 11 returned fields equivalent with expected units; external scales = [1.e+150]
+A013 two soft constraints all 11 returned fields equivalent with expected units; external scales = [1.e+150 1.e-150]
+Supplementary correlated soft constraints, nonzero targets all 11 returned fields equivalent with expected units; external scales = [1.e+150 1.e-150]
