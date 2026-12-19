@@ -8,7 +8,7 @@ import pandas as pd
 
 from .data_profile import MISSING
 from .reporting import fail, file_sha256, prepare, save, summary
-from .series_forecast import CONFIDENCE, forecast_series
+from .series_forecast import CONFIDENCE, FINITE_SAMPLE_INTERVAL, LEGACY_INTERVAL, forecast_series
 
 
 SCHEMA = 23
@@ -17,6 +17,34 @@ BLOCK_COLUMNS = ("Model", "Block sessions", "MAE difference", "Lower 95%", "Uppe
 TUNING_COLUMNS = ("Model", "Process ratio", "Selection RMSE")
 SEARCH_COLUMNS = ("Model", "Trial", "Lags", "Selection RMSE", "Move", "Temperature", "Accepted", "Best trial")
 MODEL_TRIAL_COLUMNS = ("Model", "Settings", "Status", "Selection RMSE", "Selected settings", "Reason")
+INTERVAL_WARNING = (
+    "Signed residual calibration can shift a prediction interval away from its point forecast. "
+    "Review the direction of calibration errors and the input series."
+)
+FINITE_SAMPLE_DESCRIPTION = (
+    "Empirical 95% signed residual order statistics with finite-sample correction. "
+    "Below 39 calibration rows, the observed minimum and maximum are used; "
+    "nominal coverage cannot be assured. Time dependence may also affect coverage."
+)
+
+
+def add_interval_warnings(sheets):
+    """Record point forecasts outside the reported bounds without changing predictions."""
+    warnings = []
+    for table in ("Forecasts", "Next_Forecast"):
+        if table not in sheets:
+            continue
+        frame = sheets[table]
+        outside = (frame["Forecast"] < frame["Lower"]) | (frame["Forecast"] > frame["Upper"])
+        for model, count in frame.loc[outside].groupby("Model", sort=False).size().items():
+            warnings.append({"code": "point_outside_interval", "count": int(count),
+                             "scope": table, "model": model, "next_check": INTERVAL_WARNING})
+    if warnings:
+        rows = [(f"Interval warning ({warning['scope']}, {warning['model']})",
+                 f"{warning['count']} point forecast(s) outside their intervals. {warning['next_check']}")
+                for warning in warnings]
+        sheets["Summary"] = pd.concat([sheets["Summary"], summary(rows)], ignore_index=True)
+    return warnings
 
 
 def model_trial_table(rows, *, by_window=False):
@@ -27,12 +55,12 @@ def model_trial_table(rows, *, by_window=False):
 
 def read_series_columns(path, time_column, value_column, *, encoding="utf-8-sig"):
     if not time_column or not value_column or time_column == value_column:
-        raise ValueError("Choose distinct time and value columns")
+        raise ValueError(f"Choose distinct time and value columns; got {time_column!r} and {value_column!r}")
     with path.open(encoding=encoding, newline="") as stream:
         reader = csv_module.reader(stream, strict=True)
         header = next(reader, [])
         if len(header) != len(set(header)) or not {time_column, value_column}.issubset(header):
-            raise ValueError("Choose existing columns from a CSV with unique headers")
+            raise ValueError(f"Choose existing columns from a CSV with unique headers; check {time_column!r} and {value_column!r}")
         time_index, value_index = header.index(time_column), header.index(value_column)
         times, values = [], []
         for row_number, row in enumerate(reader, start=2):
@@ -41,34 +69,58 @@ def read_series_columns(path, time_column, value_column, *, encoding="utf-8-sig"
             times.append(row[time_index].strip())
             values.append(row[value_index])
     labels = np.asarray(times, dtype=str)
-    check_time_labels(labels)
+    try:
+        check_time_labels(labels)
+    except ValueError as error:
+        raise ValueError(f"Time column {time_column!r}: {error}") from error
     return labels, values
 
 
 def read_series_csv(path, time_column, value_column, *, encoding="utf-8-sig", allow_missing=False):
     labels, values = read_series_columns(path, time_column, value_column, encoding=encoding)
-    if allow_missing:
-        values = [np.nan if value.strip() in MISSING else value for value in values]
-    return labels, np.asarray(pd.to_numeric(values, errors="raise"), dtype=float)
+    missing = np.array([value.strip() in MISSING for value in values], dtype=bool)
+    if missing.any() and not allow_missing:
+        row = np.flatnonzero(missing)[0] + 1
+        raise ValueError(f"Value column {value_column!r} contains a missing value in data row {row}; "
+                         "prepare a complete series or use impute-series to inspect supported gaps")
+    numeric = np.asarray(pd.to_numeric(values, errors="coerce"), dtype=float)
+    invalid = ~np.isfinite(numeric) & ~missing
+    if invalid.any():
+        row = np.flatnonzero(invalid)[0] + 1
+        raise ValueError(f"Value column {value_column!r} requires finite numeric values; check data row {row}")
+    numeric[missing] = np.nan
+    return labels, numeric
 
 
 def check_time_labels(labels):
-    if not len(labels) or np.any(labels == ""):
+    if not len(labels):
         raise ValueError("Time labels must be present")
+    missing = np.flatnonzero(labels == "")
+    if missing.size:
+        raise ValueError(f"Time labels must be present; missing data row {missing[0] + 1}")
     time = pd.to_numeric(labels, errors="coerce")
     if np.isnan(time).all():
-        parsed = pd.to_datetime(labels, format="ISO8601", utc=True, errors="raise")
+        parsed = pd.to_datetime(labels, format="ISO8601", utc=True, errors="coerce")
         if parsed.isna().any():
-            raise ValueError("Time labels must be present")
+            row = np.flatnonzero(parsed.isna())[0] + 1
+            raise ValueError(f"Expected an ISO 8601 time label in data row {row}")
         time = parsed.asi8
-    if not np.isfinite(time).all() or not (time[1:] > time[:-1]).all():
-        raise ValueError("Time labels must be strictly increasing numeric values or ISO 8601 dates")
+    invalid = np.flatnonzero(~np.isfinite(time))
+    if invalid.size:
+        raise ValueError(f"Time labels must be finite numeric values or ISO 8601 dates; check data row {invalid[0] + 1}")
+    unordered = np.flatnonzero(time[1:] <= time[:-1])
+    if unordered.size:
+        row = unordered[0] + 1
+        raise ValueError("Time labels must be strictly increasing numeric values or ISO 8601 dates; "
+                         f"duplicate or out-of-order times in data rows {row} and {row + 1}")
 
 
 def result_artifacts(time, observation, result, settings, *, diagnostics=True):
     test_start = result["test_start"]
     holdout_size = len(observation) - test_start
     methods = result["models"]
+    interval_description = (FINITE_SAMPLE_DESCRIPTION if result["interval_method"] == FINITE_SAMPLE_INTERVAL
+                            else f"Empirical {CONFIDENCE:.0%} signed residual quantiles from the pre-holdout calibration segment")
     rows, next_rows = [], []
     arrays = {"time": time, "observation": observation}
     for method in methods:
@@ -89,7 +141,7 @@ def result_artifacts(time, observation, result, settings, *, diagnostics=True):
             ("Calibration rows", str(test_start - result["selection_end"])),
             ("Holdout rows", str(holdout_size)),
             ("Forecast step", "Next observed row; model parameters fixed before the holdout"),
-            ("Prediction intervals", f"Empirical {CONFIDENCE:.0%} signed residual quantiles from the pre-holdout calibration segment"),
+            ("Prediction intervals", interval_description),
             ("MAE differences", "Model minus last observation; paired block bootstrap sensitivity (4,000 draws, seed 43)"),
         ]),
         "Scores": pd.DataFrame(result["scores"]),
@@ -133,8 +185,10 @@ def forecast_series_csv(csv, output, *, time_column, value_column, holdout_rows=
         if digest != manifest["input_sha256"]:
             raise ValueError("The source CSV changed while being read or evaluated")
         manifest.update(selected_model=result["selected"], selection_gain=result["selection_gain"],
-                        model_settings=result["settings"], confidence=CONFIDENCE, diagnostics=True)
+                        model_settings=result["settings"], confidence=CONFIDENCE, diagnostics=True,
+                        interval_method=result["interval_method"])
         sheets, arrays = result_artifacts(time, observation, result, settings)
+        manifest["interval_warnings"] = add_interval_warnings(sheets)
         return save(directory, manifest, sheets, arrays)
     except Exception as error:
         fail(directory, manifest, error)
@@ -150,6 +204,9 @@ def validate_forecast_result(directory, manifest, tables):
         "holdout_rows", "models", "season_length", "ar_order", "transform", "min_rmse_gain",
         "lag_max", "lag_budget", "lag_seed",
     ) if name in settings}
+    options["interval_method"] = manifest.get("interval_method", LEGACY_INTERVAL)
+    if "interval_method" not in manifest and options.get("models") is None:
+        options["models"] = ("kalman", "ar", "seasonal") if options.get("season_length") is not None else ("kalman", "ar")
     with np.load(directory / "arrays.npz", allow_pickle=False) as saved:
         time, observation = saved["time"], saved["observation"]
         if time.shape != observation.shape or time.dtype.kind != "U":
@@ -158,6 +215,8 @@ def validate_forecast_result(directory, manifest, tables):
         result = forecast_series(observation, **options)
         expected_tables, expected_arrays = result_artifacts(
             time, observation, result, settings, diagnostics=manifest.get("diagnostics", False))
+        if "interval_warnings" in manifest and manifest["interval_warnings"] != add_interval_warnings(expected_tables):
+            raise ValueError("Saved interval warnings differ")
         if (set(saved.files) != set(expected_arrays) or set(tables) != set(expected_tables)
                 or manifest["selected_model"] != result["selected"]
                 or manifest["model_settings"] != result["settings"]

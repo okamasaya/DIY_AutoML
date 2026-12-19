@@ -1,8 +1,11 @@
 import numpy as np
 import pandas as pd
+from pathlib import Path
 from .calendar_comparison import COMPARISON, calendar_comparison
 from .chronological_selection import chronological_partitions, chronology, require_class_coverage
 from .data import load_csv,split_indices
+from .data_audit import build_profile
+from .data_profile import audit_settings
 from .grouped_selection import grouped_partitions, identical_input_groups
 from .run_progress import RunProgress, progress_mode
 from .selection import select,bootstrap
@@ -42,8 +45,25 @@ def select_csv(csv,target,output,seed=42,metric="F1",bootstrap_repeats=1000,boot
         d=load_csv(csv,target,target_as_text=bp_summary,group_column=group_column,time_column=time_column)
         if expected_input_sha256 is not None and file_sha256(csv) != expected_input_sha256:
             raise ValueError("The training CSV changed while it was being read")
+        audit = build_profile(Path(csv), audit_settings(csv, target, group_column, time_column),
+                              m["input_sha256"])
+        m["data_warnings"] = [issue for issue in audit["issues"] if issue["code"] in {"duplicate_rows", "repeated_ids"}]
+        numeric_groups = identical_input_groups(d.X)
+        extra_features = len(numeric_groups) - (int(numeric_groups.max()) + 1)
+        if extra_features:
+            # Numeric equality is the equality used by the estimators, even
+            # when otherwise identical CSV values have different spellings.
+            m["data_warnings"].append({"code": "duplicate_features", "count": extra_features,
+                                       "next_check": "Check equal predictor rows and whether their evaluation units overlap."})
+            group_labels = np.unique(np.column_stack((numeric_groups, d.y)), axis=0)
+            conflicts = np.count_nonzero(np.bincount(group_labels[:, 0]) > 1)
+            if conflicts:
+                m["data_warnings"].append({"code": "conflicting_labels", "count": int(conflicts),
+                                           "next_check": "Compare the labels with the original records for these groups."})
+        warning_rows = [(f"Data warning ({issue['code']})", f"{issue['count']}: {issue['next_check']}")
+                        for issue in m["data_warnings"]]
         events.record("split")
-        groups = identical_input_groups(d.X) if group_identical else d.groups
+        groups = numeric_groups if group_identical else d.groups
         inner_folds, test_groups = None, None
         interval_scope = "Conditional on fixed fitted model and observed class counts; excludes training and selection variability"
         split_rows = []
@@ -112,7 +132,7 @@ def select_csv(csv,target,output,seed=42,metric="F1",bootstrap_repeats=1000,boot
                 "SL_Bootstrap":samples,"SL_Test_Intervals":intervals,
                 "Summary":summary([("Selected",name),("Selection",f"5-fold mean {metric}; atol=1e-12, rtol=0; candidate order"),
                     ("Interval",m["interval_scope"]),("Zero width","Does not imply no unknown uncertainty"),
-                    *split_rows, *tree_depth_summary(settings), *sl_compute_summary(settings)])}
+                    *split_rows, *warning_rows, *tree_depth_summary(settings), *sl_compute_summary(settings)])}
         if d.observation_days is not None:
             calendar_sheets, baselines, rule = calendar_comparison(arrays, len(d.classes))
             sheets.update(calendar_sheets)

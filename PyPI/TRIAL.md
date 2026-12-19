@@ -1,4 +1,22 @@
-# UC_AutoMaiL α版の試用手順
+# UC_AutoMaiLの試用手順
+
+## β版 0.4.1b4
+
+合成データ412ケースの正式判定と追加の改修確認を通過したβ版候補です。配布物・SHA-256、実測された区間被覆と既知の制限は[リリースノート](candidates/0.4.1b4/RELEASE_NOTES.md)を確認してください。
+
+正式公開後はPython 3.12以降の仮想環境で実行します。
+
+```sh
+python -m pip install "uc-automail==0.4.1b4"
+python -m pip check
+uc-automail --version
+```
+
+公開準備中はリポジトリに保存した同一のwheelを使って確認できます。下記の「Windowsで試す」を参照してください。
+
+Parquet・DuckDBの操作には `python -m pip install "uc-automail[storage]==0.4.1b4"`、追加の時系列モデルには `python -m pip install "uc-automail[forecast]==0.4.1b4"` を使います（PyPIの登録後）。固定中のTensorFlowを使う `dl`・`dl-both` はPython 3.12・3.13を対象とします。
+
+## α版の参照手順
 
 α期の参照版は、本番PyPIに公開した `uc-automail` 0.4.1a3です。分類、時系列の欠損補完・状態推定・複数期先の評価、カテゴリ状態の予測、グラフ分類をCPUで試せます。Python 3.12以降の仮想環境で導入します。
 
@@ -24,11 +42,11 @@ python -c "import uc_automail as uc_al; print(uc_al.__version__)"
 
 ## Windowsで試す
 
-リポジトリに保存した `0.4.1a2` のwheelで試用結果を再現します。ルートから、Python 3.12以降を使ってPowerShellで実行します。Irisの比較に加え、複数ステップ先の予測区間とモデル選定の許容差を確認できます。 [変更点とwheel](candidates/0.4.1a2/RELEASE_NOTES.md)
+リポジトリに保存した `0.4.1b4` の固定wheelで試用します。ルートから、Python 3.12以降を使ってPowerShellで実行します。Irisの比較に加え、複数ステップ先の予測区間とモデル選定の許容差を確認できます。 [変更点とwheel](candidates/0.4.1b4/RELEASE_NOTES.md)
 
 ```powershell
-$wheel = 'PyPI/candidates/0.4.1a2/uc_automail-0.4.1a2-py3-none-any.whl'
-$trial = "PyPI/runs/alpha-local-$(Get-Date -Format 'yyyyMMdd-HHmmss-fff')"
+$wheel = 'PyPI/candidates/0.4.1b4/uc_automail-0.4.1b4-py3-none-any.whl'
+$trial = "PyPI/runs/beta-local-$(Get-Date -Format 'yyyyMMdd-HHmmss-fff')"
 python -m venv "$trial/.venv"
 $python = "$trial/.venv/Scripts/python.exe"
 $cli = "$trial/.venv/Scripts/uc-automail.exe"
@@ -46,13 +64,13 @@ $cli = "$trial/.venv/Scripts/uc-automail.exe"
 時系列も試す場合は、Pythonの合成データ例を実行するか、下のコマンドで同じ時系列例、EKF、座標変換を一括で検証できます。時系列のExcelでは `Aggregate`、`Interval_Evidence`、`Selection_Band` を確認します。 [短いPython例](README.pypi.md#backtest-a-time-series)
 
 ```powershell
-& $python -I PyPI/scripts/smoke_pypi_install.py --version 0.4.1a2 --csv data/reference/iris.csv `
+& $python -I PyPI/scripts/smoke_pypi_install.py --version 0.4.1b4 --csv data/reference/iris.csv `
     --output "$trial/smoke" --kalman --horizons --physics
 ```
 
 Windowsの画面も試す場合は、Tcl/Tkが有効なPythonで `& $cli bp-preview --csv data/reference/iris.csv --output-dir "$trial/bp"` を実行します。日本語の画面で `target` を選び、点検、列の選択、5モデル比較へ進みます。 [画面の操作手順](../docs/DATA_AUDIT.md#データ点検の画面を使う)
 
-## ColabやローカルJupyterで試す
+## α版のColab・ローカルJupyterノートブック
 
 Colabでは、試用ノートブックをCPUランタイムで開き、最初のセルで配布候補の `0.4.1a2` のwheelを選びます。ローカルJupyterでは、リポジトリのルートまたは `PyPI/` から実行すると、保存済みのwheelが自動で選ばれます。 [試用ノートブック](Alpha_Trial.ipynb) · [配布候補の準備](README.md) · [Colabのノートブック読み込み手順](https://research.google.com/colaboratory/faq.html?hl=en)
 

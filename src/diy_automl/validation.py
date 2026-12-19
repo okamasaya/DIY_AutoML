@@ -96,6 +96,33 @@ def validate(directory,schema=None,allow_failed=False):
         from .dl_repeat_validation import validate_dl_repeat
         return validate_dl_repeat(root,allow_failed=allow_failed)
     if m["status"]!="completed": raise ValueError("Run did not complete")
+    if version == 31:
+        from .reporting import file_sha256
+
+        prepared = m["settings"]["save_prepared"]
+        expected = {"report.xlsx", "arrays.npz"}
+        if prepared in ("csv", "parquet", "root"):
+            expected.add(f"prepared.{prepared}")
+        elif prepared is not None:
+            raise ValueError("Unexpected prepared format")
+        if set(m["artifacts"]) != expected:
+            raise ValueError("Unexpected streamed classification artifacts")
+        for name in expected:
+            if file_sha256(root / name) != m["artifacts"][name]:
+                raise ValueError(f"Artifact checksum mismatch: {name}")
+        return m
+    if version in (29, 30):
+        from .reporting import file_sha256
+
+        if version == 29:
+            from .physics.coordinate_csv import ARTIFACT
+        else:
+            from .root_prepare import ARTIFACT
+        if set(m["artifacts"]) != {ARTIFACT}:
+            raise ValueError(f"Expected a single {ARTIFACT} artifact")
+        if file_sha256(root / ARTIFACT) != m["artifacts"][ARTIFACT]:
+            raise ValueError(f"Artifact checksum mismatch: {ARTIFACT}")
+        return m
     if version in (18, 19, 20, 21, 22, 23, 24, 25, 26, 28) and set(m["artifacts"]) != {"report.xlsx", "arrays.npz"}:
         kind = {22: "graph", 23: "series forecast", 24: "series backtest",
                 25: "horizon forecast", 26: "horizon backtest", 28: "Markov forecast"}.get(version, "tracking")
@@ -164,6 +191,13 @@ def validate(directory,schema=None,allow_failed=False):
             from .run_progress import validate_progress
 
             expected = expected | validate_progress(root, m, sheets)
+            if "data_warnings" in m:
+                warning_table = sheets["Summary"]
+                recorded = warning_table[warning_table["Item"].str.startswith("Data warning (", na=False)]
+                warning_rows = [(f"Data warning ({issue['code']})", f"{issue['count']}: {issue['next_check']}")
+                                for issue in m["data_warnings"]]
+                if list(recorded[["Item", "Value"]].itertuples(index=False, name=None)) != warning_rows:
+                    raise ValueError("Recorded data warnings differ")
         if version == 3 and m["settings"].get("time_column") is not None and "calendar_rule" in m:
             expected = expected | COMPARISON_SHEETS
         if set(sheets) != expected:

@@ -1,10 +1,10 @@
-"""Geodetic, Earth-centered Earth-fixed and local Cartesian coordinates."""
+"""Geodetic, Earth-centered Earth-fixed and Cartesian coordinate transforms."""
 
 from dataclasses import dataclass
 
 import numpy as np
 
-from ..state_space import finite_array
+from ..state_space import check_covariance, finite_array, symmetric
 
 
 @dataclass(frozen=True)
@@ -27,6 +27,77 @@ def _point_array(values, name):
     if not points.ndim or points.shape[-1] != 3 or not np.isfinite(points).all():
         raise ValueError(f"{name} must be finite with shape (..., 3)")
     return points
+
+
+@dataclass(frozen=True, eq=False)
+class RigidTransform3D:
+    """Map Cartesian coordinates from a source frame to a destination frame.
+
+    For a column position x, the destination is rotation @ x + translation.
+    Positions and translation must use the same length unit. The rotation is
+    a right-handed 3x3 matrix. All three transform methods use this direction.
+    """
+
+    rotation: np.ndarray
+    translation: np.ndarray
+
+    def __post_init__(self):
+        rotation = finite_array(self.rotation, (3, 3), "rotation").copy()
+        translation = finite_array(self.translation, (3,), "translation").copy()
+        if (np.max(np.abs(rotation)) > 1.0 + 1e-10
+                or not np.allclose(rotation.T @ rotation, np.eye(3), atol=1e-10, rtol=0)
+                or np.linalg.det(rotation) <= 0):
+            raise ValueError("rotation must be a right-handed orthogonal matrix")
+        rotation.setflags(write=False)
+        translation.setflags(write=False)
+        object.__setattr__(self, "rotation", rotation)
+        object.__setattr__(self, "translation", translation)
+
+    @classmethod
+    def from_quaternion(cls, quaternion, translation=(0, 0, 0), *, scalar_first=False):
+        """Create a transform from an (x, y, z, w) or scalar-first (w, x, y, z) quaternion."""
+        from scipy.spatial.transform import Rotation
+
+        quaternion = finite_array(quaternion, (4,), "quaternion")
+        scale = np.max(np.abs(quaternion))
+        if scale == 0:
+            raise ValueError("quaternion must have nonzero norm")
+        # Rescale first so the norm stays representable for very small or large inputs.
+        rotation = Rotation.from_quat(quaternion / scale, scalar_first=scalar_first)
+        return cls(rotation.as_matrix(), translation)
+
+    def as_quaternion(self, *, scalar_first=False):
+        """Return the rotation as a unit quaternion with a canonical sign."""
+        from scipy.spatial.transform import Rotation
+
+        rotation = Rotation.from_matrix(self.rotation.copy())
+        return rotation.as_quat(canonical=True, scalar_first=scalar_first)
+
+    def transform_points(self, points):
+        """Rotate and translate one point or an array of points shaped (..., 3)."""
+        return _point_array(points, "points") @ self.rotation.T + self.translation
+
+    def transform_vectors(self, vectors):
+        """Rotate vectors shaped (..., 3), such as velocities or displacements."""
+        return _point_array(vectors, "vectors") @ self.rotation.T
+
+    def transform_covariance(self, covariance):
+        """Rotate a 3x3 covariance conditional on a fixed rotation and translation."""
+        covariance = check_covariance(covariance, 3, "covariance")
+        return symmetric(self.rotation @ covariance @ self.rotation.T)
+
+    def inverse(self):
+        """Return the transform from the destination frame back to the source."""
+        rotation = self.rotation.T
+        return RigidTransform3D(rotation, -(rotation @ self.translation))
+
+    def to_root(self):
+        """Return a ROOT.Math.Transform3D in an environment with PyROOT installed."""
+        import ROOT
+
+        # ROOT takes the three rows of [rotation | translation] in order.
+        components = np.column_stack((self.rotation, self.translation)).ravel().tolist()
+        return ROOT.Math.Transform3D(*components)
 
 
 def _geodetic_angles(lat_deg, lon_deg):

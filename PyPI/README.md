@@ -6,6 +6,12 @@
 - [PyPIに掲載する英語説明](README.pypi.md) · [Windows・Colabでの試用手順](TRIAL.md) · [試用ノート](Alpha_Trial.ipynb)
 - [ビルド設定](../pyproject.toml) · [ソース配布物の収録設定](../MANIFEST.in) · [ライセンス](../LICENSE)
 
+## β版 0.4.1b4 の配布候補
+
+2026年12月19日の0.4.1b4正式再判定では、主297ケース・追加115ケースの正式バッチと改修確認でFAIL 0件、正式バッチでWARN 3件となり、配布条件を満たした。b3で発見した依存不足時の問題は解消した。分類4指標の区間被覆に関する制限、WARNの扱い、導入・回帰結果をリリースノートに記録した。配布物は判定時のハッシュで固定されており、公開の最終判断を待っている。
+
+[0.4.1b4のリリースノート・既知の制限](candidates/0.4.1b4/RELEASE_NOTES.md) · [0.4.1b4候補の配布物とSHA-256](candidates/0.4.1b4/release.json) · [0.4.1b3の正式判定記録](candidates/0.4.1b3/RELEASE_NOTES.md) · [0.4.1b2の正式判定記録](candidates/0.4.1b2/RELEASE_NOTES.md)
+
 前回の配布候補 `0.4.1a1` は、両配布物の `twine check --strict`、収録した67モジュールとMITライセンスの照合、回帰テスト312件を通過した。下の2環境でインストールした版を確認し、制御入力を渡したEKFの一括・1ステップ出力、欠測がある場合の診断とNIS・NEES、IrisのSVM評価（保留30件中29件正解）と図4点のExcelを確認した。
 
 | Windowsの新規環境 | 導入と追加確認 |
@@ -27,7 +33,7 @@ TestPyPIに公開した `0.4.0a9` のwheelとソース配布物を再取得し�
 
 ## 配布物を作って確認する
 
-リポジトリのルートで、`build` と `twine` を入れたPython環境から実行する。新しい出力先を使い、公開に使うwheelとソース配布物を一組で管理する。
+新しい候補をビルドする場合は、リポジトリのルートで `build` と `twine` を入れたPython環境から実行する。新しい出力先を使い、公開に使うwheelとソース配布物を一組で管理する。次は以前の0.4.1a3候補の手順例。正式再判定用の0.4.1b4は、下記の照合手順で固定した配布物を使う。
 
 ```powershell
 $name = 'uc-automail'
@@ -46,7 +52,7 @@ Get-FileHash -Algorithm SHA256 -LiteralPath $wheel,$sdist
 
 ### 記録済みの配布物を照合する
 
-下の手順で `PyPI/candidates/0.4.1a3/` にある2つの配布物のSHA-256を照合する。以前の配布物の照合には、`$releaseRoot` にそのバージョンのフォルダーを指定する。
+下の手順で `PyPI/candidates/0.4.1b4/` にある正式再判定用の2つの配布物のSHA-256を照合する。以前の配布物の照合には、`$releaseRoot` にそのバージョンのフォルダーを指定する。
 
 初回配布版 `uc-automail==0.4.0a8` は、Gitの `4ff386a` からビルドした。検証時のソースと試用ノートは `7692334` で確認できる。配布物のSHA-256とコミットは `release.json` に記録している。 [初回配布物と検証記録](candidates/0.4.0a8/)
 
@@ -55,7 +61,7 @@ Get-FileHash -Algorithm SHA256 -LiteralPath $wheel,$sdist
 リポジトリのルートで次を実行する。初回配布物の詳細ログは元の開発フォルダーの `runs/pypi-uc-automail-0.4.0a8-ready/` にある。
 
 ```powershell
-$releaseRoot = 'PyPI/candidates/0.4.1a3'
+$releaseRoot = 'PyPI/candidates/0.4.1b4'
 $release = Get-Content -Raw -LiteralPath "$releaseRoot/release.json" | ConvertFrom-Json
 $name = $release.name
 $version = $release.version

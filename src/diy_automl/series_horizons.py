@@ -4,7 +4,8 @@ import numpy as np
 
 from .dl_contract import integer
 from .kalman import filter_series
-from .series_forecast import SEASONAL, errors, interval_scores, prepare_forecasts, select_model
+from .series_forecast import (FINITE_SAMPLE_INTERVAL, SEASONAL, errors, interval_scores, prepare_forecasts,
+                              residual_interval, select_model)
 from .series_horizon_policy import adaptive_offsets, asymmetric_offsets, selection_band, tail_counts
 from .series_lags import fit_autoregression
 
@@ -58,13 +59,15 @@ def section_origins(start, stop, longest, label, minimum):
 def forecast_horizons(values, *, horizons=(1, 3, 5), holdout_rows=None, models=None, season_length=None,
                       ar_order=None, transform="identity", min_rmse_gain=.05,
                       lag_max=None, lag_budget=16, lag_seed=42, interval_method="empirical",
-                      selection_tolerance=None, moving_average_window=None, evaluation_stop=None, measured=None):
+                      selection_tolerance=None, moving_average_window=None, evaluation_stop=None, measured=None,
+                      one_step_interval_method=FINITE_SAMPLE_INTERVAL):
     """Select before holdout. For time-causal repairs, measured identifies real observations."""
     steps = [integer(h, "horizon", minimum=1) for h in horizons]
     if not steps or len(set(steps)) != len(steps):
         raise ValueError("Provide one or more distinct forecast steps")
     if interval_method not in ("empirical", "adaptive", "asymmetric", "asymmetric_stress"):
         raise ValueError("Unknown prediction interval method")
+    empirical_one_step = steps == [1] and interval_method == "empirical"
     asymmetric = interval_method in ("asymmetric", "asymmetric_stress")
     if selection_tolerance is not None:
         selection_tolerance = float(selection_tolerance)
@@ -73,7 +76,8 @@ def forecast_horizons(values, *, horizons=(1, 3, 5), holdout_rows=None, models=N
     prepared = prepare_forecasts(values, holdout_rows=holdout_rows, models=models, season_length=season_length,
                                  ar_order=ar_order, transform=transform, min_rmse_gain=min_rmse_gain,
                                  lag_max=lag_max, lag_budget=lag_budget, lag_seed=lag_seed,
-                                 moving_average_window=moving_average_window, measured=measured)
+                                 moving_average_window=moving_average_window, measured=measured,
+                                 include_seasonal_drift=empirical_one_step and one_step_interval_method == FINITE_SAMPLE_INTERVAL)
     observed, transformed = prepared["observed"], prepared["model_values"]
     n = len(observed)
     fit_end, selection_end, test_start = (prepared[key] for key in ("fit_end", "selection_end", "test_start"))
@@ -135,7 +139,8 @@ def forecast_horizons(values, *, horizons=(1, 3, 5), holdout_rows=None, models=N
                 lower, upper = inverse(path[saved_slice] - radius), inverse(path[saved_slice] + radius)
             else:
                 residual = transformed[calibrate[:, None] + steps] - path[calibrate_slice]
-                offsets = np.quantile(residual, [.025, .975], axis=0)
+                offsets = (residual_interval(residual, one_step_interval_method) if empirical_one_step
+                           else np.quantile(residual, [.025, .975], axis=0))
                 lower = inverse(path[saved_slice] + offsets[0])
                 upper = inverse(path[saved_slice] + offsets[1])
             saved_center = center[saved_slice].copy()
@@ -171,6 +176,7 @@ def forecast_horizons(values, *, horizons=(1, 3, 5), holdout_rows=None, models=N
             **({"evaluation_origins": evaluated} if evaluation_stop is not None else {}),
             "settings": prepared["settings"], "forecasts": forecasts, "scores": scores,
             "tuning": prepared["tuning"], "search_trials": prepared["search_trials"],
+            **({"one_step_interval_method": one_step_interval_method} if empirical_one_step else {}),
             **({"model_trials": prepared["model_trials"]} if prepared["model_trials"] else {}),
             **({"interval_evidence": evidence} if evidence else {}),
             **({"selection_band": band} if band else {})}

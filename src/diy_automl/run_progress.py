@@ -78,5 +78,8 @@ def validate_progress(directory, manifest, sheets):
     expected = pd.DataFrame.from_records(rows, columns=FIELDS)
     if expected.empty or expected.stage.iloc[-1] != "report" or not expected.elapsed_seconds.is_monotonic_increasing:
         raise ValueError("Invalid progress event order")
-    same_table(sheets[PROGRESS_SHEET].fillna(""), expected.fillna(""), "Progress sheet differs from the log")
+    actual = sheets[PROGRESS_SHEET]
+    same_table(actual.astype(object).where(actual.notna(), ""),
+               expected.astype(object).where(expected.notna(), ""),
+               "Progress sheet differs from the log")
     return {PROGRESS_SHEET}

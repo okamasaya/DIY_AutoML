@@ -1,5 +1,8 @@
 from pathlib import Path
 import json
+import os
+import subprocess
+import sys
 import numpy as np
 import pandas as pd
 import pytest
@@ -29,6 +32,36 @@ def test_public_distribution_import():
     assert "kalman_track_csv" in dir(uc_automail)
 
 
+def test_public_root_pkg_loads_without_optional_root_libraries(monkeypatch):
+    source = Path(__file__).resolve().parents[1] / "src"
+    monkeypatch.setenv("PYTHONPATH", str(source), prepend=os.pathsep)
+    script = """
+import sys
+from importlib.abc import MetaPathFinder
+
+class BlockRoot(MetaPathFinder):
+    def find_spec(self, fullname, path=None, target=None):
+        if fullname.partition(".")[0] in {"ROOT", "uproot"}:
+            raise AssertionError(f"optional library imported: {fullname}")
+
+sys.meta_path.insert(0, BlockRoot())
+import uc_automail
+assert "uc_automail.root_pkg" not in sys.modules
+assert "diy_automl.root_prepare" not in sys.modules
+assert "root_pkg" in dir(uc_automail)
+
+from uc_automail import root_pkg
+from diy_automl.data_extract import extract_data
+from diy_automl.root_prepare import prepare_root_data
+
+assert uc_automail.root_pkg is root_pkg
+assert root_pkg.extract_data is extract_data
+assert root_pkg.prepare_root_data is prepare_root_data
+"""
+    process = subprocess.run([sys.executable, "-B", "-c", script], capture_output=True, text=True, timeout=30)
+    assert process.returncode == 0, process.stderr
+
+
 def test_input():
     d=load_csv(CSV,'target')
     assert d.X.shape==(150,4)
@@ -44,6 +77,32 @@ def test_invalid_csv(tmp_path,kind):
     if kind=='nofeatures': frame=frame[['target']]
     path=tmp_path/'data.csv';frame.to_csv(path,index=False)
     with pytest.raises(ValueError): load_csv(path,'target')
+
+
+@pytest.mark.parametrize("command,body,expected", [
+    ("select", "測定メモ,target\n1,0\ntext,1\n", ("測定メモ", "data row 2")),
+    ("select", "測定値,target\n1,0\n2,0\n", ("target", "At least two target classes")),
+    ("forecast-series", "time,負荷\n2026-01-01,1\n2026-01-02,\n", ("負荷", "data row 2")),
+    ("forecast-series", "時刻,負荷\n2026-01-01T09:00:00+09:00,1\n2026-01-01T00:00:00Z,2\n",
+     ("時刻", "data rows 1 and 2")),
+])
+def test_cli_input_error_shows_column_and_rows(tmp_path, monkeypatch, capsys, command, body, expected):
+    from diy_automl.cli import main
+
+    path = tmp_path / "data.csv"
+    path.write_text(body, encoding="utf-8")
+    args = ["uc-automail", command, "--csv", str(path), "--output", str(tmp_path / "output")]
+    if command == "select":
+        args += ["--target", "target"]
+    else:
+        args += ["--time-column", body.split(",")[0], "--value-column", "負荷"]
+    monkeypatch.setattr(sys, "argv", args)
+    with pytest.raises(SystemExit) as error:
+        main()
+    assert error.value.code == 2
+    stderr = capsys.readouterr().err
+    assert all(text in stderr for text in expected)
+    assert "Traceback" not in stderr
 
 def test_train_only_scaling_and_split():
     X,y=load_iris(return_X_y=True)

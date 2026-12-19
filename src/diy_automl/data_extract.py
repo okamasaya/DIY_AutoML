@@ -1,4 +1,4 @@
-"""Export selected columns from CSV or from a portable storage file."""
+"""Export selected columns from CSV, ROOT or a portable storage file."""
 
 from collections import Counter
 from contextlib import closing
@@ -19,6 +19,7 @@ from .data_conversion import (
 )
 from .data_profile import NUMBER, read_header
 from .reporting import fail, file_sha256, prepare, write_json
+from .root_extract import ROOT_OUTPUT_FORMATS, extract_root_projection
 
 
 SCHEMA = 17
@@ -38,12 +39,19 @@ def read_extraction_recipe(path):
     return {"columns": recipe["columns"], "output_format": recipe.get("format", "csv")}
 
 
-def extraction_settings(source, columns, where=(), limit=None, *, output_format="csv"):
+def extraction_settings(source, columns, where=(), limit=None, *, output_format="csv", tree=None):
     kind = Path(source).suffix.lower()[1:]
-    if kind not in OUTPUT_FORMATS:
-        raise ValueError("Source must be a .csv, .parquet or .duckdb file")
+    if kind not in (*OUTPUT_FORMATS, "root"):
+        raise ValueError("Source must be a .csv, .parquet, .duckdb or .root file")
     if output_format not in OUTPUT_FORMATS:
         raise ValueError("Output format must be csv, parquet or duckdb")
+    if kind == "root":
+        if not isinstance(tree, str) or not tree.strip():
+            raise ValueError("Select a ROOT object with --tree")
+        if output_format not in ROOT_OUTPUT_FORMATS:
+            raise ValueError("ROOT extraction writes CSV or Parquet")
+    elif tree is not None:
+        raise ValueError("Tree selection requires a .root source")
     selected = [columns] if isinstance(columns, str) else list(columns)
     if not selected or any(not isinstance(name, str) or not name.strip() for name in selected):
         raise ValueError("Select at least one named output column")
@@ -59,7 +67,7 @@ def extraction_settings(source, columns, where=(), limit=None, *, output_format=
         if not isinstance(value, (str, int, float, Decimal)):
             raise ValueError("Filter values must be scalar strings, numbers or booleans")
         filters.append([name, operator, str(value)])
-    if kind == "csv" and filters:
+    if kind in ("csv", "root") and filters:
         raise ValueError("Row filters require a Parquet or DuckDB source")
     if limit is not None and (isinstance(limit, bool) or not isinstance(limit, Integral) or not 0 <= limit < 2**63):
         raise ValueError("limit must be a nonnegative 64-bit integer")
@@ -67,6 +75,8 @@ def extraction_settings(source, columns, where=(), limit=None, *, output_format=
                 "limit": int(limit) if limit is not None else None}
     if output_format != "csv":
         settings["output_format"] = output_format
+    if tree is not None:
+        settings["tree"] = tree
     return settings
 
 
@@ -165,7 +175,7 @@ def export_storage_projection(source, destination, scratch, settings, lineage):
     try:
         import duckdb
     except ImportError as error:
-        raise RuntimeError("Install the optional storage dependencies with pip install -e '.[storage]'") from error
+        raise RuntimeError('Install the optional storage dependencies with python -m pip install "uc-automail[storage]"') from error
 
     is_parquet = source.suffix.lower() == ".parquet"
     output_format = settings.get("output_format", "csv")
@@ -253,17 +263,18 @@ def export_csv_columns(source, destination, settings):
     return rows, [{"name": name, "type": "VARCHAR"} for name in header]
 
 
-def extract_data(source, output, columns, where=(), limit=None, *, expected_input_sha256=None, output_format="csv"):
-    """Select columns and apply AND filters, writing a CSV, Parquet or DuckDB file."""
+def extract_data(source, output, columns, where=(), limit=None, *, expected_input_sha256=None,
+                 output_format="csv", tree=None):
+    """Select columns, optionally filtering storage inputs or choosing a tree from ROOT."""
     source = Path(source).resolve()
-    settings = extraction_settings(source, columns, where, limit, output_format=output_format)
+    settings = extraction_settings(source, columns, where, limit, output_format=output_format, tree=tree)
     if not source.is_file():
         raise ValueError("Choose a single existing source file")
     digest = file_sha256(source)
     if expected_input_sha256 is not None and digest != expected_input_sha256:
         raise ValueError("The source no longer matches the audited file")
     kind = source.suffix.lower()[1:]
-    lineage = None if kind == "csv" else audit_lineage(source, digest, kind)
+    lineage = audit_lineage(source, digest, kind) if kind in FORMATS else None
     output, manifest = prepare(output, SCHEMA, settings)
     manifest.update(input_sha256=digest, source_audit=lineage)
     try:
@@ -283,6 +294,10 @@ def extract_data(source, output, columns, where=(), limit=None, *, expected_inpu
                     verify_formats(files, fields, profile)
                     if output_format == "duckdb":
                         duckdb_version = version("duckdb")
+            elif kind == "root":
+                rows, columns, metadata = extract_root_projection(source, destination, settings)
+                manifest["root_source"] = metadata
+                duckdb_version = None
             else:
                 rows, columns, duckdb_version = export_storage_projection(source, destination, scratch, settings, lineage)
             if file_sha256(source) != digest:

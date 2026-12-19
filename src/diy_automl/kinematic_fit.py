@@ -58,9 +58,9 @@ def fit_linear_constraints(observations, covariance, constraint_matrix, constrai
     undefined pull (NaN). The chi-square p-value assumes Gaussian errors and
     the supplied covariances. The returned fitted covariance may be singular.
     """
-    values = check_initial_mean(observations)
+    values = check_initial_mean(observations, "observations")
     state_covariance = check_covariance(covariance, values.size, "covariance")
-    targets = check_initial_mean(constraint_target)
+    targets = check_initial_mean(constraint_target, "constraint_target")
     matrix = finite_array(constraint_matrix, (targets.size, values.size), "constraint_matrix")
     noise = np.zeros((targets.size, targets.size)) if constraint_covariance is None else check_covariance(
         constraint_covariance, targets.size, "constraint_covariance",
@@ -69,21 +69,42 @@ def fit_linear_constraints(observations, covariance, constraint_matrix, constrai
     with np.errstate(over="raise", invalid="raise", divide="raise"):
         state_factor = covariance_factor(state_covariance)
         noise_factor = covariance_factor(noise)
-        mapped = matrix @ state_factor
-        scales = np.linalg.norm(np.hstack((mapped, noise_factor)), axis=1)
+        # Remove the arbitrary scale of each equality before products and norms.
+        # Scaling the noise factor also transforms its covariance, including
+        # correlations between constraint rows.
+        row_scale = np.maximum(np.max(np.abs(matrix), axis=1), np.max(np.abs(noise_factor), axis=1))
+        zero_rows = np.flatnonzero(row_scale == 0)
+        if zero_rows.size:
+            raise ValueError(
+                "Constraints must have a positive definite residual covariance; "
+                f"constraint rows {zero_rows.tolist()} have zero coefficients and no constraint uncertainty"
+            )
+        normalized_matrix = matrix / row_scale[:, None]
+        normalized_targets = targets / row_scale
+        normalized_noise = noise_factor / row_scale[:, None]
+        mapped = normalized_matrix @ state_factor
+        scales = np.hypot.reduce(np.hstack((mapped, normalized_noise)), axis=1)
         if (scales == 0).any():
-            raise ValueError("Constraints must have a positive definite residual covariance")
+            fixed_rows = np.flatnonzero(scales == 0)
+            raise ValueError(
+                "Constraints must have a positive definite residual covariance; "
+                f"constraint rows {fixed_rows.tolist()} have zero residual uncertainty (already fixed directions)"
+            )
         # Standardize each constraint before checking its rank to allow mixed units.
         scaled_state = mapped / scales[:, None]
-        scaled_noise = noise_factor / scales[:, None]
+        scaled_noise = normalized_noise / scales[:, None]
         residual_covariance = scaled_state @ scaled_state.T + scaled_noise @ scaled_noise.T
         eigenvalues = np.linalg.eigvalsh(residual_covariance)
-        if eigenvalues[0] <= eigenvalue_tolerance(eigenvalues):
-            raise ValueError("Constraints must have a positive definite residual covariance")
+        rank = np.count_nonzero(eigenvalues > eigenvalue_tolerance(eigenvalues))
+        if rank != targets.size:
+            raise ValueError(
+                "Constraints must have a positive definite residual covariance; "
+                f"numerical rank {rank} of {targets.size} (dependent or nearly dependent constraint rows)"
+            )
         factor = np.linalg.cholesky(residual_covariance)
         whitened_cross = solve_triangular(factor, scaled_state @ state_factor.T, lower=True)
-        residual_before = matrix @ values - targets
-        whitened = solve_triangular(factor, residual_before / scales, lower=True)
+        normalized_residual = normalized_matrix @ values - normalized_targets
+        whitened = solve_triangular(factor, normalized_residual / scales, lower=True)
         adjustment = -whitened_cross.T @ whitened
         estimate = values + adjustment
 
@@ -91,13 +112,15 @@ def fit_linear_constraints(observations, covariance, constraint_matrix, constrai
         remaining_state = state_factor - gain @ scaled_state
         remaining_noise = gain @ scaled_noise
         fit_covariance = remaining_state @ remaining_state.T + remaining_noise @ remaining_noise.T
-        correction_sd = np.linalg.norm(whitened_cross, axis=0)
+        correction_sd = np.hypot.reduce(whitened_cross, axis=0)
         pull = np.divide(adjustment, correction_sd, out=np.full(values.size, np.nan), where=correction_sd > 0)
         statistic = float(whitened @ whitened)
-        residual_after = matrix @ estimate - targets
+        residual_before = normalized_residual * row_scale
+        residual_after = (normalized_matrix @ estimate - normalized_targets) * row_scale
+        constraint_residual_sd = scales * row_scale
 
     return {"estimate": estimate, "covariance": fit_covariance,
             "standard_deviation": np.sqrt(np.diag(fit_covariance)), "adjustment": adjustment,
             "correction_pull": pull, "residual_before": residual_before, "residual_after": residual_after,
-            "constraint_residual_sd": scales, "chi_square": statistic, "degrees_of_freedom": targets.size,
+            "constraint_residual_sd": constraint_residual_sd, "chi_square": statistic, "degrees_of_freedom": targets.size,
             "p_value": float(chi2.sf(statistic, targets.size))}

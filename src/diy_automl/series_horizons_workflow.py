@@ -6,8 +6,8 @@ import numpy as np
 import pandas as pd
 
 from .reporting import fail, file_sha256, prepare, save, summary
-from .series_forecast import CONFIDENCE
-from .series_forecast_workflow import (FORECAST_FIELDS, SEARCH_COLUMNS, TUNING_COLUMNS,
+from .series_forecast import CONFIDENCE, FINITE_SAMPLE_INTERVAL, LEGACY_INTERVAL
+from .series_forecast_workflow import (FINITE_SAMPLE_DESCRIPTION, FORECAST_FIELDS, SEARCH_COLUMNS, TUNING_COLUMNS,
                                        check_time_labels, model_trial_table, read_series_csv)
 from .series_horizons import forecast_horizons
 from .series_imputation import impute_as_available
@@ -63,6 +63,7 @@ def result_artifacts(time, observed, result, settings, *, prepared=None, imputat
         ("Calibration origins", str(len(result["calibration_origins"]))),
         ("Holdout origins", str(len(origins))),
         ("Prediction intervals", ADAPTIVE_INTERVAL_DESCRIPTION if "interval_evidence" in result else
+         FINITE_SAMPLE_DESCRIPTION if result.get("one_step_interval_method") == FINITE_SAMPLE_INTERVAL else
          f"Pointwise empirical {CONFIDENCE:.0%} residual quantiles, calibrated separately by step"),
     ]
     if imputation is not None:
@@ -147,6 +148,8 @@ def forecast_horizons_csv(csv, output, *, time_column=None, value_column=None, h
                "min_rmse_gain": float(min_rmse_gain), "lag_max": lag_max, "lag_budget": lag_budget, "lag_seed": lag_seed}
     if interval_method != "empirical":
         options["interval_method"] = interval_method
+    elif options["horizons"] == [1]:
+        options["one_step_interval_method"] = FINITE_SAMPLE_INTERVAL
     if selection_tolerance is not None:
         options["selection_tolerance"] = float(selection_tolerance)
     settings["forecast"] = options
@@ -169,7 +172,8 @@ def validate_horizon_result(directory, manifest, tables):
     from .ul_subsample_validation import same_table
 
     settings = manifest["settings"]
-    options, imputation = settings["forecast"], settings.get("imputation")
+    options, imputation = dict(settings["forecast"]), settings.get("imputation")
+    options.setdefault("one_step_interval_method", LEGACY_INTERVAL)
     with np.load(directory / "arrays.npz", allow_pickle=False) as saved:
         time, observed = saved["time"], saved["observation"]
         if time.shape != observed.shape or time.dtype.kind != "U":

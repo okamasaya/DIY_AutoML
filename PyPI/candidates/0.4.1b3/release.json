@@ -1,0 +1,67 @@
+{
+  "display_name": "UC_AutoMaiL",
+  "name": "uc-automail",
+  "version": "0.4.1b3",
+  "license": "MIT",
+  "repository": "https://github.com/okamasaya/DIY_AutoML",
+  "import_name": "uc_automail",
+  "compatible_import_name": "diy_automl",
+  "stage": "formal_batches_passed_optional_dependency_regression_failed_withheld",
+  "frozen_at_jst": "2026-12-19T07:51:09+09:00",
+  "source_commit": "c906ea9cce66d2848368c5a390bd80d126dec2a4",
+  "source_kind": "git_archive",
+  "source_archive_sha256": "7924f618128a4596a63ac100d4a96754bba6c89ddc20b9f17671300625f52a22",
+  "previous_formal_candidate": "0.4.1b2",
+  "files": [
+    {
+      "filename": "uc_automail-0.4.1b3-py3-none-any.whl",
+      "kind": "bdist_wheel",
+      "size_bytes": 372549,
+      "sha256": "bcad8f554c28d4c607e996db27b35387b7ebc7215bfff435246821c754a8688f"
+    },
+    {
+      "filename": "uc_automail-0.4.1b3.tar.gz",
+      "kind": "sdist",
+      "size_bytes": 330010,
+      "sha256": "a8c5000e2a26013fa178da481deba4fc757446160a19e67b134aadbeba743f58"
+    }
+  ],
+  "verification": {
+    "twine_check_strict": "passed",
+    "wheel_and_sdist_package_files_matched": 116,
+    "candidate_installation": {
+      "platform": "Windows",
+      "wheel": {"python": ["3.12.16", "3.13.17", "3.14.7"], "version_and_one_step_smoke": "passed", "pip_check_3_13": "passed"},
+      "sdist": {"python": "3.13.17", "version_and_pip_check": "passed"},
+      "parquet_stream_classify": "passed",
+      "missing_dl_python_3_14_exit": 2,
+      "old_and_development_saved_results_validated": 8
+    },
+    "development_regression": {
+      "version": "0.4.1b3.dev1",
+      "python": "3.13.17",
+      "base": {"passed": 451, "failed_initially": 2, "failed_tests_passed_on_retry": 2, "skipped": 18, "deselected": 1},
+      "deep_learning": {"tensorflow": "2.20.0", "pytorch": "2.14.0+cpu", "passed": 31, "missing_dependency_test_passed_on_retry": true},
+      "final_dependency_error_targeted": {"passed": 25},
+      "prior_version_result_compatibility": {"passed": 8},
+      "interval_replay": {
+        "forecast_series": {"series": 73, "coverage_before": 0.9275625885687294, "coverage_after": 0.9726027397260274},
+        "backtest_series": {"series": 45, "coverage_before": 0.9188888888888889, "coverage_after": 0.9666666666666667},
+        "new_development_series": 540
+      }
+    },
+    "formal_evaluation": {
+      "status": "formal_batches_passed_release_withheld",
+      "date": "2026-12-19",
+      "report_sha256": "28f1106e36fb1f2e92254b943a6c358374c80184bca8551f0d11588384d70e8e",
+      "summary_sha256": "7a8bd6f1d15edb76014b8f880d48ea10409d9f085f0b792784a13f22214cac2b",
+      "summary_supplement_sha256": "3936fcd9ad03e686946d0a05b6636c17c87b8b648e89edcd4938e26b284a1602",
+      "main": {"cases": 297, "case_checks": {"PASS": 1460, "INFO": 92, "KNOWN": 5, "WARN": 1, "FAIL": 0}, "aggregate_checks": {"PASS": 9, "WARN": 0, "FAIL": 0}},
+      "supplement": {"cases": 115, "case_checks": {"PASS": 653, "INFO": 61, "KNOWN": 5, "WARN": 1, "FAIL": 0}, "aggregate_checks": {"PASS": 8, "WARN": 0, "FAIL": 0}},
+      "coverage": {"precision": {"covered": 207, "trials": 215}, "forecast_series": {"series": 73, "coverage": 0.965}, "backtest_series": {"series": 45, "coverage": 0.970}},
+      "regression_failure": {"kind": "missing_optional_dependency_traceback", "paths": ["compare-dl-backends", "forecast_models"], "exit": 1},
+      "gate": {"fail": 0, "warn": "investigate_and_document", "known": "document_beta_limitations"},
+      "release_decision": "withheld_and_repaired_in_b4"
+    }
+  }
+}

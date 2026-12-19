@@ -12,6 +12,11 @@ HISTORY_COLUMNS = ['accuracy', 'loss', 'val_accuracy', 'val_loss', 'Epoch']
 HIDDEN_LAYERS = (32, 16, 8)
 RESULT_CONTRACT = 'dense-32-16-8-v1'
 
+
+class MissingOptionalDependency(ImportError):
+    """An optional package required by the requested workflow is unavailable."""
+
+
 def integer(value, name, minimum=0, maximum=None):
     if (isinstance(value, bool) or not isinstance(value, Integral)
             or value < minimum or (maximum is not None and value > maximum)):

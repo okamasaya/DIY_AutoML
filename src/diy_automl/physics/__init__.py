@@ -2,6 +2,7 @@
 
 from .coordinates import (
     GRS80,
+    RigidTransform3D,
     WGS84,
     ecef_to_enu,
     ecef_to_enu_rotation,
@@ -13,6 +14,7 @@ from .gnss import solve_pseudoranges
 
 __all__ = [
     "GRS80",
+    "RigidTransform3D",
     "WGS84",
     "ecef_to_enu",
     "ecef_to_enu_rotation",

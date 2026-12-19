@@ -1,6 +1,8 @@
 import json
+from importlib.metadata import version
 import os
 from pathlib import Path
+import sys
 
 import numpy as np
 import pandas as pd
@@ -22,16 +24,26 @@ def test_backend_selection_rejects_invalid_options(tmp_path):
         uc_al.run_csv(CSV, "target", tmp_path / "unused", methods="sl", dl_backend="pytorch")
 
 
-def test_missing_torch_names_install_extra(monkeypatch):
+def test_missing_torch_names_install_extra(monkeypatch, tmp_path, capsys):
     from diy_automl import pytorch_backend
+    from diy_automl.cli import main
 
     def missing(*args):
         raise ModuleNotFoundError("No module named torch", name="torch")
 
     monkeypatch.setattr(pytorch_backend, "pytorch_model", missing)
     data = load_csv(CSV, "target")
-    with pytest.raises(ImportError, match=r"UC_AutoMaiL\[dl-torch\]"):
+    with pytest.raises(ImportError, match=r'python -m pip install "uc-automail\[dl-torch\]"'):
         fit_seed(prepare_data(data.X, data.y), epochs=1, dl_backend="pytorch")
+    monkeypatch.setattr(sys, "argv", ["uc-automail", "run", "--csv", str(CSV), "--target", "target",
+                                     "--methods", "dl", "--dl-backend", "pytorch", "--epochs", "1",
+                                     "--output", str(tmp_path / "missing-backend")])
+    with pytest.raises(SystemExit) as error:
+        main()
+    assert error.value.code == 2
+    stderr = capsys.readouterr().err
+    assert 'python -m pip install "uc-automail[dl-torch]"' in stderr
+    assert "Traceback" not in stderr
 
 
 def test_pytorch_single_and_repeat_save_matching_seed(tmp_path):
@@ -46,7 +58,7 @@ def test_pytorch_single_and_repeat_save_matching_seed(tmp_path):
     repeat_manifest = validate_dl_repeat(repeated)
     for manifest in (single_manifest, repeat_manifest):
         assert manifest["dl_backend"] == "pytorch"
-        assert manifest["dependencies"]["torch"] == torch.__version__
+        assert manifest["dependencies"]["torch"] == version("torch")
     with np.load(single / "arrays.npz") as one, np.load(repeated / "arrays.npz") as many:
         np.testing.assert_array_equal(one["dl_predictions"], many["seed_42_predictions"])
         for index in range(8):

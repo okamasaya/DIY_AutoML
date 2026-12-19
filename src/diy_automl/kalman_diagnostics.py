@@ -1,10 +1,11 @@
 """Offline consistency checks for Gaussian state-space filter results."""
 
-from numbers import Integral
+from numbers import Integral, Real
 
 import numpy as np
 from scipy.stats import chi2, norm
 
+from .innovation_lags import lag_pairs, observation_clock, pair_diagnostics
 from .state_space import check_covariance, finite_array
 
 
@@ -85,7 +86,8 @@ def _innovation_autocorrelation(normalized, lags):
     return autocorrelation, pairs, ljung_box, tuple(status)
 
 
-def filter_diagnostics(result, observations, *, max_lag=10, confidence=0.95):
+def filter_diagnostics(result, observations, *, max_lag=10, confidence=0.95, effect_threshold=None,
+                       times=None, lag_width=None, permutations=0, random_seed=None):
     """Measure innovation magnitude and serial correlation in an EKF or UKF result.
 
     Pass the same observation rows, with NaN for missing entries. The normalized
@@ -99,17 +101,59 @@ def filter_diagnostics(result, observations, *, max_lag=10, confidence=0.95):
     The Ljung–Box status is per channel. Complete, nonconstant channels also get
     a pointwise white-noise reference band of ±z/sqrt(rows) at ``confidence``
     and the lags outside that band. A NaN limit marks an unavailable band.
+
+    An effect_threshold in [0, 1] reports lags whose absolute correlation exceeds
+    that value. With times (one increasing numeric time per row), lag k uses
+    physical separations in [(k-.5)*lag_width, (k+.5)*lag_width). The default width
+    is the median interval between rows. Physical bins use the correlation of
+    globally centered endpoint values, normalized by their pairwise norms.
+    They have no classical Ljung–Box scores.
+
+    If permutations is positive, shuffle the observed standardized innovations
+    within each channel, keeping the schedule and missingness mask fixed. The
+    omnibus statistic sums pair count times squared correlation across lags
+    with at least two pairs. The p-value assumes exchangeability under the null.
     """
     if not isinstance(max_lag, Integral) or max_lag < 0:
         raise ValueError("max_lag must be a nonnegative integer")
+    if not isinstance(permutations, Integral) or isinstance(permutations, bool) or permutations < 0:
+        raise ValueError("permutations must be a nonnegative integer")
+    if effect_threshold is not None and (not isinstance(effect_threshold, Real) or not 0 <= effect_threshold <= 1):
+        raise ValueError("effect_threshold must be between 0 and 1")
     observed, predicted, covariance = _diagnostic_inputs(
         observations, result["predicted_observation"], result["predicted_observation_covariance"], positive=True,
     )
     innovation = observed - predicted
     normalized = _standardize(innovation, covariance)
     nis, dimensions, intervals = _quadratic_scores(innovation, covariance, confidence)
-    lags = np.arange(1, min(max_lag, len(observed) - 1) + 1)
-    autocorrelation, pairs, ljung_box, status = _innovation_autocorrelation(normalized, lags)
+    rows, channels = normalized.shape
+    elapsed, width = observation_clock(times, rows, lag_width)
+    lag_count = min(max_lag, rows - 1) if elapsed is None else (max_lag if rows > 1 else 0)
+    lags = np.arange(1, lag_count + 1)
+    extra = {}
+    if elapsed is not None or permutations:
+        groups, intervals = lag_pairs(rows, lags, elapsed, width)
+        correlations, counts, bounds, statistic, pvalue, permutation_status = pair_diagnostics(
+            normalized, groups, elapsed, permutations, random_seed,
+        )
+        if permutations:
+            extra.update(autocorrelation_permutation_statistic=statistic,
+                         autocorrelation_permutation_pvalue=pvalue,
+                         autocorrelation_permutation_status=permutation_status,
+                         autocorrelation_permutations=permutations)
+    if elapsed is None:
+        autocorrelation, pairs, ljung_box, status = _innovation_autocorrelation(normalized, lags)
+    else:
+        autocorrelation, pairs = correlations, counts
+        ljung_box = np.full(channels, np.nan)
+        status = ("time_lags" if lag_count else "no_lags",) * channels
+        extra.update(autocorrelation_lag_times=width * lags if lag_count else np.empty(0),
+                     autocorrelation_lag_intervals=intervals, autocorrelation_time_bounds=bounds)
+    if effect_threshold is not None:
+        extra.update(autocorrelation_effect_threshold=effect_threshold,
+                     autocorrelation_lags_above_effect_threshold=tuple(
+                         lags[np.abs(series) > effect_threshold] for series in autocorrelation.T
+                     ))
     reference_limit = norm.isf((1 - confidence) / 2) / np.sqrt(len(observed))
     limits = np.where(np.isfinite(ljung_box), reference_limit, np.nan)
     total_dimensions = dimensions.sum()
@@ -123,7 +167,7 @@ def filter_diagnostics(result, observations, *, max_lag=10, confidence=0.95):
             lags[np.abs(series) > limit] for series, limit in zip(autocorrelation.T, limits, strict=True)
         ),
         "ljung_box_statistic": ljung_box, "ljung_box_pvalue": chi2.sf(ljung_box, len(lags)),
-        "ljung_box_status": status,
+        "ljung_box_status": status, **extra,
     }
 
 

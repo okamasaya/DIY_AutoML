@@ -32,6 +32,8 @@ def test_grouped_bp_selection_keeps_ids_out_of_features_and_partitions(tmp_path)
     manifest = validate(directory, 3)
     assert manifest["features"] == ["値"]
     assert manifest["settings"]["group_column"] == "顧客ID"
+    assert any(issue["code"] == "repeated_ids" and issue["count"] == len(ids)
+               for issue in manifest["data_warnings"])
     assert result["split"]["mode"] == "group_column"
     assert result["split"]["train_groups"] + result["split"]["test_groups"] == len(ids)
 
@@ -62,6 +64,9 @@ def test_identical_numeric_features_are_kept_together_even_if_labels_differ(tmp_
     output = select_csv(source, "label", tmp_path / "evaluation", group_identical=True, bootstrap_repeats=25)
     manifest = validate(output, 3)
     assert manifest["split"]["mode"] == "identical_inputs"
+    assert {issue["code"]: issue["count"] for issue in manifest["data_warnings"]} == {
+        "duplicate_features": 25, "conflicting_labels": 25,
+    }
     with np.load(output / "arrays.npz", allow_pickle=False) as arrays:
         groups = arrays["group_ids"]
         np.testing.assert_array_equal(groups, np.repeat(np.arange(25), 2))

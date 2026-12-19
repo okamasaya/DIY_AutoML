@@ -2,11 +2,13 @@ import argparse
 from datetime import datetime,timezone
 from importlib import import_module
 import json
+import sys
 from . import __version__
 from .workflow import run_csv
 from .selection_workflow import select_csv
 from .clustering_repeat_workflow import repeat_clustering_csv
 from .deep_learning import DL_BACKENDS
+from .dl_contract import MissingOptionalDependency
 from .deep_learning_repeat_workflow import repeat_deep_learning_csv
 from .clustering_subsample_workflow import subsample_clustering_csv
 from .tuning_workflow import tune_csv
@@ -18,6 +20,7 @@ from .annealing_workflow import annealing_check_csv
 from .data_audit import audit_data_csv, prepare_bp_csv
 from .data_conversion import FORMATS, TYPE_MODES
 from .data_extract import extract_data, extraction_settings, read_extraction_recipe
+from .data_extract import OUTPUT_FORMATS as EXTRACTION_FORMATS
 from .report_figures import CHART_MODES
 from .run_progress import MODES as PROGRESS_MODES
 from .sl_compute import sl_compute_settings
@@ -32,6 +35,9 @@ _ON_DEMAND_HANDLERS = {
     "backtest-horizons": (".series_backtest_workflow", "backtest_horizons_csv"),
     "impute-series": (".series_imputation_workflow", "impute_series_csv"),
     "forecast-markov": (".series_markov_workflow", "forecast_markov_csv"),
+    "prepare-root": (".root_prepare", "prepare_root_data"),
+    "stream-classify": (".stream_classification", "stream_classify"),
+    "transform-coordinates": (".physics.coordinate_csv", "transform_coordinates_csv"),
     "ekf-benchmark": (".ekf_benchmark", "run_ekf_benchmark"),
     "ukf-benchmark": (".ekf_benchmark", "run_ukf_benchmark"),
     "particle-benchmark": (".ekf_benchmark", "run_particle_benchmark"),
@@ -55,8 +61,16 @@ def main():
     parser=argparse.ArgumentParser(description="UC_AutoMaiL model comparison and uncertainty evaluation")
     parser.add_argument("--version", action="version", version=f"UC_AutoMaiL {__version__}")
     sub=parser.add_subparsers(dest="command",required=True)
-    for command in ("run","select","repeat-ul","repeat-dl","subsample-ul","tune"):
-        p=sub.add_parser(command)
+    workflows = (
+        ("run", "Evaluate the selected supervised, clustering, or neural-network methods"),
+        ("select", "Rank classifiers by cross-validation and evaluate the selected model on a holdout"),
+        ("repeat-ul", "Measure clustering stability across random seeds"),
+        ("repeat-dl", "Repeat neural-network training with different training seeds"),
+        ("subsample-ul", "Measure clustering stability across subsamples"),
+        ("tune", "Tune classifier hyperparameters and report held-out performance"),
+    )
+    for command, summary in workflows:
+        p = sub.add_parser(command, help=summary, description=summary)
         p.add_argument("--csv",required=True); p.add_argument("--target",required=True)
         p.add_argument("--output",default=None)
         if command in ("run","select","tune"):
@@ -154,27 +168,57 @@ def main():
                    help="Export to a binary format after auditing, repeatable")
     p.add_argument("--conversion-types",choices=TYPE_MODES,default="preserve",
                    help="Preserve CSV text or convert eligible numeric feature columns exactly")
-    p=sub.add_parser("prepare-bp",help="点検結果を日本語で確認し、必要に応じて作業用ファイルを圧縮します")
-    p.add_argument("--csv",required=True,help="元のCSVファイル")
-    p.add_argument("--target",help="正解ラベルの列")
-    p.add_argument("--compress",action="store_true",help="作業用の圧縮Parquetを追加で保存")
-    p.add_argument("--output",default=None,help="結果を保存する新しいフォルダ")
-    p=sub.add_parser("bp-preview",help="CSVを選び、学習前のデータ点検を画面で確認します")
-    p.add_argument("--csv",help="起動時に選ぶCSVファイル")
-    p.add_argument("--output-dir",default="runs/bp-preview",help="点検結果を保存する親フォルダ")
+    p=sub.add_parser("prepare-bp",help="Create a Japanese data audit and optionally save a compressed working copy")
+    p.add_argument("--csv",required=True,help="Input CSV file")
+    p.add_argument("--target",help="Column containing the reference labels")
+    p.add_argument("--compress",action="store_true",help="Also save a compressed Parquet working copy")
+    p.add_argument("--output",default=None,help="New directory for the audit results")
+    p=sub.add_parser("bp-preview",help="Open the Japanese desktop preview for CSV selection and data auditing")
+    p.add_argument("--csv",help="CSV file to select at startup")
+    p.add_argument("--output-dir",default="runs/bp-preview",help="Parent directory for audit results")
     p = sub.add_parser("bp-desktop", help="Open the GUI edition (formerly BP) for model comparison and time-series analysis")
-    p.add_argument("--csv", help="起動時に読み込む CSV")
-    p.add_argument("--output-dir", help="評価結果を保存する親フォルダ")
-    p=sub.add_parser("extract-data",help="Select columns from a CSV, Parquet or DuckDB file")
-    p.add_argument("--source",required=True,help="Path to a .csv, .parquet or .duckdb file")
+    p.add_argument("--csv", help="CSV file to load at startup")
+    p.add_argument("--output-dir", help="Parent directory for evaluation results")
+    p=sub.add_parser("extract-data",help="Select columns from a CSV, Parquet, DuckDB or ROOT file")
+    p.add_argument("--source",required=True,help="Path to a .csv, .parquet, .duckdb or .root file")
+    p.add_argument("--tree", help="TTree or TNtuple object path for a ROOT file, optionally including its cycle")
     columns = p.add_mutually_exclusive_group(required=True)
-    columns.add_argument("--columns",nargs="+",metavar="COLUMN",help="Output columns in the requested order, as CSV")
+    columns.add_argument("--columns",nargs="+",metavar="COLUMN",help="Output columns in the requested order")
     columns.add_argument("--recipe",metavar="JSON",help="JSON file with columns and optional csv, parquet or duckdb format")
+    p.add_argument("--output-format", choices=EXTRACTION_FORMATS, help="Format to write (default: CSV or the recipe format)")
     p.add_argument("--where",action="append",nargs=3,default=[],metavar=("COLUMN", "OP", "VALUE"),
                    help="Filter Parquet or DuckDB using eq, ne, lt, le, gt or ge. Repeat to apply all conditions.")
     p.add_argument("--limit",type=int,help="Maximum output rows in source order")
     p.add_argument("--output",default=None)
-    p=sub.add_parser("report")
+    p = sub.add_parser("prepare-root", help="Select entries and compute columns with ROOT RDataFrame")
+    p.add_argument("--source", required=True, help="Path to an existing local ROOT file")
+    p.add_argument("--tree", required=True, help="TTree or TNtuple object path and optional cycle")
+    p.add_argument("--columns", required=True, nargs="+", metavar="COLUMN", help="Columns to save in the output TTree")
+    p.add_argument("--define", dest="definitions", action="append", nargs=2, default=[], metavar=("COLUMN", "EXPRESSION"),
+                   help="Define a column with a ROOT C++ expression before filtering. Repeat to add more columns.")
+    p.add_argument("--filter", dest="filters", action="append", default=[], metavar="EXPRESSION",
+                   help="Filter with a ROOT C++ expression. Repeat to require all filters.")
+    p.add_argument("--output", default=None, help="New output directory for data.root and the manifest")
+    p = sub.add_parser("stream-classify", help="Train and evaluate on batches from a Parquet or ROOT file")
+    p.add_argument("--source", required=True, help="Path to a .parquet or .root file")
+    p.add_argument("--target", required=True, help="Classification label column")
+    p.add_argument("--features", required=True, nargs="+", metavar="COLUMN", help="Numeric feature columns")
+    p.add_argument("--group-column", help="Keep rows with the same ID together in training or holdout")
+    p.add_argument("--batch-rows", type=int, default=8192, help="Maximum rows per batch (default: 8192)")
+    p.add_argument("--holdout-percent", type=int, default=20, help="Expected holdout share (default: 20%%)")
+    p.add_argument("--seed", type=int, default=42, help="Split and model seed (default: 42)")
+    p.add_argument("--epochs", type=int, default=3, help="Passes over training rows (default: 3)")
+    p.add_argument("--tree", help="TTree or TNtuple path for a ROOT source, optionally including its cycle")
+    p.add_argument("--rdataframe", action="store_true", help="Prepare a ROOT source with CERN PyROOT")
+    p.add_argument("--define", dest="definitions", action="append", nargs=2, default=[], metavar=("COLUMN", "EXPRESSION"),
+                   help="Add a derived column before filtering with RDataFrame")
+    p.add_argument("--filter", dest="filters", action="append", default=[], metavar="EXPRESSION",
+                   help="Select entries with RDataFrame")
+    p.add_argument("--save-prepared", choices=("csv", "parquet", "root"),
+                   help="Also save the selected data. ROOT output requires --rdataframe.")
+    p.add_argument("--output", default=None, help="New output directory for the report and manifest")
+    report_summary = "Build an Excel report from a saved evaluation"
+    p = sub.add_parser("report", help=report_summary, description=report_summary)
     p.add_argument("--run",dest="source",required=True)
     p.add_argument("--output",default=None)
     p.add_argument("--csv",default=None)
@@ -271,6 +315,22 @@ def main():
     p.add_argument("--horizons", type=int, nargs="+", default=(1, 3, 5), help="Forecast steps (default: 1 3 5)")
     p.add_argument("--holdout-rows", type=int, help="Final observation slots to assess (default: 20%% rounded up)")
     p.add_argument("--output", default=None)
+    p = sub.add_parser("transform-coordinates", help="Apply a rigid coordinate transform to three CSV columns")
+    p.add_argument("--csv", required=True)
+    p.add_argument("--columns", nargs=3, default=("x", "y", "z"), metavar=("X", "Y", "Z"))
+    p.add_argument("--output-columns", nargs=3, metavar=("X", "Y", "Z"),
+                   help="Names to append (default: add _transformed to the input column names)")
+    p.add_argument("--source-frame", required=True)
+    p.add_argument("--target-frame", required=True)
+    p.add_argument("--unit", required=True, help="Shared coordinate unit, e.g. m (recorded without rescaling)")
+    rotation = p.add_mutually_exclusive_group(required=True)
+    rotation.add_argument("--quaternion", type=float, nargs=4, metavar="Q")
+    rotation.add_argument("--rotation-matrix", type=float, nargs=9, metavar="R", help="3 by 3, in row order")
+    p.add_argument("--quaternion-order", choices=("xyzw", "wxyz"), help="Component order (default: xyzw)")
+    p.add_argument("--translation", type=float, nargs=3, default=(0, 0, 0), metavar=("X", "Y", "Z"))
+    p.add_argument("--kind", choices=("point", "vector"), default="point",
+                   help="Points use rotation and translation. Vectors use rotation (default: point)")
+    p.add_argument("--output", default=None, help="New output directory for the CSV and manifest")
     for name, help_text in (
         ("ekf-benchmark", "Evaluate the extended Kalman filter on two simulated nonlinear models"),
         ("ukf-benchmark", "Compare EKF and UKF on the same simulated nonlinear trajectories"),
@@ -301,14 +361,16 @@ def main():
             sub.choices[command].error("--imputation-run uses the time and value columns from its manifest")
     if command == "extract-data":
         recipe = args.pop("recipe")
-        if recipe is not None:
-            try:
-                args.update(read_extraction_recipe(recipe))
-                extraction_settings(args["source"], args["columns"], args["where"], args["limit"],
-                                    output_format=args["output_format"])
-            except (OSError, ValueError) as error:
-                p = sub.choices[command]
-                p.error(str(error))
+        try:
+            if recipe is not None:
+                options = read_extraction_recipe(recipe)
+                args["columns"] = options["columns"]
+                args["output_format"] = args["output_format"] or options["output_format"]
+            args["output_format"] = args["output_format"] or "csv"
+            extraction_settings(args["source"], args["columns"], args["where"], args["limit"],
+                                output_format=args["output_format"], tree=args["tree"])
+        except (OSError, ValueError) as error:
+            sub.choices[command].error(str(error))
     if "tree_max_depth" in args:
         individual_depths = (args.pop("decision_tree_max_depth"), args.pop("random_forest_max_depth"))
         overrides = {model: depth for model, depth in zip(TREE_MODELS, individual_depths) if depth is not None}
@@ -330,7 +392,7 @@ def main():
             from .bp_desktop import launch_desktop
         except ModuleNotFoundError as error:
             if error.name == "PySide6":
-                parser.exit(2, 'GUI 版を使うには、python -m pip install -e ".[bp-desktop]" を実行してください。\n')
+                parser.exit(2, 'BP デスクトップを使うには、python -m pip install "uc-automail[bp-desktop]" を実行してください。\n')
             raise
         raise SystemExit(launch_desktop(**args))
     if args["output"] is None: args["output"]="runs/"+command+"-"+datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
@@ -347,8 +409,21 @@ def main():
         handler = getattr(import_module(module, __package__), function)
     else:
         handler = handlers[command]
-    result = handler(**args)
+    try:
+        result = handler(**args)
+    except (OSError, ValueError, MissingOptionalDependency) as error:
+        sub.choices[command].exit(2, f"{sub.choices[command].prog}: error: {error}\n")
+    except RuntimeError as error:
+        if command not in ("transform-coordinates", "extract-data", "prepare-root", "stream-classify"):
+            raise
+        sub.choices[command].exit(2, f"{sub.choices[command].prog}: error: {error}\n")
     print(result, flush=True)
+    if command in ("select", "forecast-series", "backtest-series"):
+        manifest = json.loads((result / "manifest.json").read_text(encoding="utf-8"))
+        for warning in (*manifest.get("data_warnings", ()), *manifest.get("interval_warnings", ())):
+            context = f" ({warning['scope']}, {warning['model']})" if "scope" in warning else ""
+            print(f"warning: {warning['code']}{context}: {warning['count']}. {warning['next_check']}",
+                  file=sys.stderr)
     if (command == "audit-data" and args["convert"]) or (command == "prepare-bp" and args["compress"]):
         conversion = json.loads((result / "manifest.json").read_text(encoding="utf-8"))["conversion"]
         if conversion["status"] != "completed":
