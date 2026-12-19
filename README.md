@@ -2,7 +2,7 @@
 
 [English overview](README.en.md)
 
-UC_AutoMaiL（旧DIY AutoML）は、機械学習モデルを比較し、評価値の不確かさを調べるPythonパッケージです。名前の `UC` は開発の出発点である不確かさ（Uncertainty）に由来します。配布名とCLIは `uc-automail` です。 [α版の試用手順](PyPI/TRIAL.md)
+UC_AutoMaiL（旧DIY AutoML）は、機械学習モデルを比較し、評価値の不確かさを調べるPythonパッケージです。名前の `UC` は開発の出発点である不確かさ（Uncertainty）に由来します。配布名とCLIは `uc-automail` です。 [配布版の試用手順](PyPI/TRIAL.md)
 
 ## はじめに
 
@@ -23,7 +23,7 @@ CLI版で必要な機能を整え、GUI版には日常の操作に必要な範�
 
 ## セットアップ
 
-PyPIに **0.4.1a2** を公開しています。EKFの1ステップ処理と制御入力、複数ステップ先の時系列評価、予測区間の更新とモデル選定の許容差を収録しています。Pythonでは `import uc_automail as uc_al` で使えます。 [変更点と配布物](PyPI/candidates/0.4.1a2/RELEASE_NOTES.md) · [試用手順とノートブック](PyPI/TRIAL.md)
+PyPIの公開版は **0.4.1a3** です。次のβ版 `0.4.1b4` は、合成データ412ケースの正式判定と追加の改修確認でFAIL 0件となり、公開準備中です。時系列予測区間の補正、CLIの入力・追加依存の案内、ROOT入出力、状態推定・線形拘束APIの改善を含みます。Pythonでは `import uc_automail as uc_al` で使えます。 [β版の変更点・正式判定・既知の制限](PyPI/candidates/0.4.1b4/RELEASE_NOTES.md) · [試用手順とノートブック](PyPI/TRIAL.md)
 
 開発版ではニューラルネットワークの学習にTensorFlowまたはPyTorchを選べます。従来の既定はTensorFlowです。両方を同じ条件で実行する `compare-dl-backends` も用意しています。 [選び方と比較手順](docs/DL_BACKENDS.md)
 
