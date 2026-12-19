@@ -23,7 +23,7 @@ CLI版で必要な機能を整え、GUI版には日常の操作に必要な範�
 
 ## セットアップ
 
-PyPIの公開版は **0.4.1a3** です。次のβ版 `0.4.1b4` は、合成データ412ケースの正式判定と追加の改修確認でFAIL 0件となり、公開準備中です。時系列予測区間の補正、CLIの入力・追加依存の案内、ROOT入出力、状態推定・線形拘束APIの改善を含みます。Pythonでは `import uc_automail as uc_al` で使えます。 [β版の変更点・正式判定・既知の制限](PyPI/candidates/0.4.1b4/RELEASE_NOTES.md) · [試用手順とノートブック](PyPI/TRIAL.md)
+2026年12月20日にβ版 **[0.4.1b4](https://pypi.org/project/uc-automail/0.4.1b4/)** をPyPIで公開しました。合成データ412ケースの正式判定はFAIL 0件・WARN 3件で、公開後の取得・導入確認も通過しました。時系列予測区間の補正、CLIの入力・追加依存の案内、ROOT入出力、状態推定・線形拘束APIの改善を含みます。Pythonでは `import uc_automail as uc_al` で使えます。 [β版の変更点・正式判定・既知の制限](PyPI/candidates/0.4.1b4/RELEASE_NOTES.md) · [試用手順とノートブック](PyPI/TRIAL.md)
 
 開発版ではニューラルネットワークの学習にTensorFlowまたはPyTorchを選べます。従来の既定はTensorFlowです。両方を同じ条件で実行する `compare-dl-backends` も用意しています。 [選び方と比較手順](docs/DL_BACKENDS.md)
 

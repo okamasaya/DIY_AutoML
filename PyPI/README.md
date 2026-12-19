@@ -1,16 +1,16 @@
 # UC_AutoMaiLをPyPIへ公開する手順
 
-表示名は **UC_AutoMaiL**、配布名とCLIは `uc-automail`。本番PyPIの公開版 `0.4.1a3` はPython 3.12以降で動作し、時系列の欠損補完、補完の履歴を残す多段予測評価、カテゴリ状態のマルコフ連鎖予測を収録する。公開元はDIY_AutoML。Pythonでは `import uc_automail as uc_al` を使う。 [変更点・配布物・検証結果](candidates/0.4.1a3/RELEASE_NOTES.md) · [公開元リポジトリ](https://github.com/okamasaya/DIY_AutoML)
+表示名は **UC_AutoMaiL**、配布名とCLIは `uc-automail`。本番PyPIのβ公開版 `0.4.1b4` はPython 3.12以降で動作し、時系列区間の有限標本補正、入力・追加依存の診断、ROOT入出力、状態推定・線形拘束APIの改善を含む。公開元はDIY_AutoML。Pythonでは `import uc_automail as uc_al` を使う。 [変更点・配布物・検証結果](candidates/0.4.1b4/RELEASE_NOTES.md) · [公開元リポジトリ](https://github.com/okamasaya/DIY_AutoML)
 
-- [本番PyPIの公開版 `0.4.1a3`](https://pypi.org/project/uc-automail/0.4.1a3/) · [配布物とSHA-256](candidates/0.4.1a3/) · [前回の公開版 `0.4.1a2`](https://pypi.org/project/uc-automail/0.4.1a2/) · [TestPyPIの公開版 `0.4.1a0`](https://test.pypi.org/project/uc-automail/0.4.1a0/) · [0.4.1a0の検証記録](candidates/0.4.1a0/release.json) · [0.4.0a9の検証記録](candidates/0.4.0a9/release.json) · [0.4.0a8の検証記録](candidates/0.4.0a8/release.json)
+- [本番PyPIのβ公開版 `0.4.1b4`](https://pypi.org/project/uc-automail/0.4.1b4/) · [配布物とSHA-256](candidates/0.4.1b4/) · [α期の公開版 `0.4.1a3`](https://pypi.org/project/uc-automail/0.4.1a3/) · [以前の公開版 `0.4.1a2`](https://pypi.org/project/uc-automail/0.4.1a2/) · [TestPyPIの公開版 `0.4.1a0`](https://test.pypi.org/project/uc-automail/0.4.1a0/) · [0.4.1a0の検証記録](candidates/0.4.1a0/release.json) · [0.4.0a9の検証記録](candidates/0.4.0a9/release.json) · [0.4.0a8の検証記録](candidates/0.4.0a8/release.json)
 - [PyPIに掲載する英語説明](README.pypi.md) · [Windows・Colabでの試用手順](TRIAL.md) · [試用ノート](Alpha_Trial.ipynb)
 - [ビルド設定](../pyproject.toml) · [ソース配布物の収録設定](../MANIFEST.in) · [ライセンス](../LICENSE)
 
-## β版 0.4.1b4 の配布候補
+## β公開版 0.4.1b4
 
-2026年12月19日の0.4.1b4正式再判定では、主297ケース・追加115ケースの正式バッチと改修確認でFAIL 0件、正式バッチでWARN 3件となり、配布条件を満たした。b3で発見した依存不足時の問題は解消した。分類4指標の区間被覆に関する制限、WARNの扱い、導入・回帰結果をリリースノートに記録した。配布物は判定時のハッシュで固定されており、公開の最終判断を待っている。
+2026年12月19日の0.4.1b4正式再判定では、主297ケース・追加115ケースの正式バッチと改修確認でFAIL 0件、正式バッチでWARN 3件となり、配布条件を満たした。b3で発見した依存不足時の問題は解消した。分類4指標の区間被覆に関する制限、WARNの扱い、導入・回帰結果をリリースノートに記録した。2026年12月20日に正式判定時の固定配布物を本番PyPIへ登録した。公開された両配布物を再取得し、SHA-256の一致と新規Windows Python 3.13.17環境の導入・スモークテストを確認した。この公開ではTestPyPIを省略した。
 
-[0.4.1b4のリリースノート・既知の制限](candidates/0.4.1b4/RELEASE_NOTES.md) · [0.4.1b4候補の配布物とSHA-256](candidates/0.4.1b4/release.json) · [0.4.1b3の正式判定記録](candidates/0.4.1b3/RELEASE_NOTES.md) · [0.4.1b2の正式判定記録](candidates/0.4.1b2/RELEASE_NOTES.md)
+[0.4.1b4のリリースノート・既知の制限](candidates/0.4.1b4/RELEASE_NOTES.md) · [0.4.1b4公開版の配布物とSHA-256](candidates/0.4.1b4/release.json) · [0.4.1b3の正式判定記録](candidates/0.4.1b3/RELEASE_NOTES.md) · [0.4.1b2の正式判定記録](candidates/0.4.1b2/RELEASE_NOTES.md)
 
 前回の配布候補 `0.4.1a1` は、両配布物の `twine check --strict`、収録した67モジュールとMITライセンスの照合、回帰テスト312件を通過した。下の2環境でインストールした版を確認し、制御入力を渡したEKFの一括・1ステップ出力、欠測がある場合の診断とNIS・NEES、IrisのSVM評価（保留30件中29件正解）と図4点のExcelを確認した。
 
