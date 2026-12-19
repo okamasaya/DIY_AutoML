@@ -267,13 +267,32 @@ Wine・H2O & 0.971 & 0.941 & ［$-0.096$, 0.000］ \\\bottomrule
 \subsection{試し方}
 真の値が分かる合成データを作り、ツールに解かせて、区間が真の値を含んだ回数を数えた。判定の基準は、結果を見る前に固定した。
 
-さらに、問題を作って採点する担当と、正解を知らずに解析する担当を別の AI に分けたブラインド検証を行った。その一部では、製品と解析者の弱点を突く条件を意図して加える敵対的テスト（adversarial testing）を行った。目的は、よい成績を示すことではなく、公開前に誤りと適用限界を見つけることである。
+さらに、問題を作って採点する担当と、正解を知らずに解析する担当を別の AI に分けたブラインド検証を行った（図\ref{fig:cycle}）。
 
-\subsection{条件がよいとき}
+ブラインド解析は、素粒子実験などで使われる、\textbf{答えを見ないまま解析の方法を決めきる}やり方である\cite{klein}。テストの答えを見てから解き方を選べば、よい点が取れるのは当たり前である。答えを知っていると、本人にそのつもりがなくても、期待に合う結果が出たところで見直しをやめてしまう。ツールの開発では、作った側が「うまく動くはずだ」と思っているので、とくに起きやすい。
+
+そこで、二つの生成 AI（ChatGPT と Claude）が、問題を作る役と解く役を回ごとに交代し、採点の後で互いの問題点を指摘し合った。直すかどうか、公開するかどうかは、開発者である人が決めた。受け入れ試験の問題を固定してから b4 の判定を終えるまでは約 46 時間で、見つけた問題を直して試し直すまでを短い間に繰り返せた。
+
+\begin{figure}[t]\centering
+\input{../figures/blind-cycle.tex}
+\caption{ブラインド検証の 1 回分。}\label{fig:cycle}
+\end{figure}
 \begin{figure*}[t]\centering
 \includegraphics[width=0.97\textwidth]{classification-coverage.pdf}
 \caption{分類の 95\% 区間が真の値を含んだ割合。青は 1 回 215 ケース、橙は 4 回の合算。破線が看板の 95\% で、橙はどれも少し左にある。}\label{fig:cls}
 \end{figure*}
+\begin{figure*}[t]\centering
+\includegraphics[width=0.90\textwidth]{broken-assumptions.pdf}
+\caption{前提が崩れたときの 95\% 区間の被覆率。物理の式を使う推定の例。橙の条件でも、ツールはエラーを出さず、もっともらしい区間を返す。}\label{fig:broken}
+\end{figure*}
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{data-traps.pdf}
+\caption{加工前のデータを入れたときの F1 と、新しい行での成績。0.4.1b2.dev1 での事後解析。}\label{fig:traps}
+\end{figure}
+
+検証の一部では、製品と解析者の弱点を突く条件を意図して加える敵対的テスト（adversarial testing）を行った。目的は、よい成績を示すことではなく、公開前に誤りと適用限界を見つけることである。
+
+\subsection{条件がよいとき}
 
 \begin{itemize}\setlength{\itemsep}{1pt}
 \item \textbf{分類}（図\ref{fig:cls}）：860 ケースで F1 94.1\%、Accuracy と Recall 93.8\%、Precision 93.4\%。看板の 95\% より 1〜2 ポイント低い可能性が高い。保留が 120〜200 行の条件である。
@@ -282,17 +301,9 @@ Wine・H2O & 0.971 & 0.941 & ［$-0.096$, 0.000］ \\\bottomrule
 したがって、\textbf{行が互いに無関係で、集団が変わらず、正解が正しいなら、95\% 区間はおおむね信じてよい}。ぎりぎりの判断に使うときは、分類の区間を少し広めに考える。
 
 \subsection{条件が崩れたとき}
-\begin{figure*}[t]\centering
-\includegraphics[width=0.90\textwidth]{broken-assumptions.pdf}
-\caption{前提が崩れたときの 95\% 区間の被覆率。物理の式を使う推定の例。橙の条件でも、ツールはエラーを出さず、もっともらしい区間を返す。}\label{fig:broken}
-\end{figure*}
 
 図\ref{fig:broken} は、物理の式やセンサーの前提を壊した試験である。等速でない動きに等速の式を当てると、95\% 区間が真の値を含んだのは 10\% だった。未申告の偏りでは 18\%、センサーの飽和では 51\% である。
 
-\begin{figure}[t]\centering
-\includegraphics[width=\linewidth]{data-traps.pdf}
-\caption{加工前のデータを入れたときの F1 と、新しい行での成績。0.4.1b2.dev1 での事後解析。}\label{fig:traps}
-\end{figure}
 
 表データでも同じことが起きる（図\ref{fig:traps}）。解約を予測するデータに、解約した後で記録される列が混ざっていた。F1 は 0.92 と出たが、新しい行では 0.51 だった。\textbf{保留の行にも同じ列があるので、保留で採点しても気づけない。}一方、強すぎるように見えても正しく使える列もあり、そのときは表示どおりの成績が出た。点数の高さだけでは、どちらか分からない。
 
@@ -447,5 +458,6 @@ Wine・H2O & 0.971 & 0.941 & ［$-0.096$, 0.000］ \\\bottomrule
 \bibitem{data} DIY\_AutoML プロジェクト，\src{docs/DATA\string_AUDIT.md}{『学習前に CSV を点検する』}．
 \bibitem{fails} DIY\_AutoML プロジェクト，\src{docs/EXPERIMENT\string_FAILURES.md}{『実験の失敗集』}．
 \bibitem{gui} DIY\_AutoML プロジェクト，\src{docs/BP\string_DESKTOP.md}{『GUI 版の使い方』}．
+\bibitem{klein} J. R. Klein, A. Roodman, ``Blind Analysis in Nuclear and Particle Physics,'' \emph{Annu. Rev. Nucl. Part. Sci.}, 55, 141--163, 2005. \href{https://doi.org/10.1146/annurev.nucl.55.090704.151521}{doi:10.1146/annurev.nucl.55.090704.151521}．
 \end{thebibliography}
 \end{document}

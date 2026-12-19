@@ -28,9 +28,45 @@
 使い方は Full Paper、検証の設計と全数値は Tech. Note に譲り、本稿は結果の全体像を述べる。
 
 \section{試し方}
-正解が分かる問題を作り、解かせて、採点する。作った本人が解くと答えに寄せてしまうので、役割を分けた。開発は ChatGPT、判定試験は Claude が受け持ち、ブラインド検証の作問と解析は回ごとに入れ替えた。採否は人が決めた。正解は封印し、提出物と採点の基準を固定してから開いた。
+\subsection{なぜブラインド解析か}
+答えを知っている人は、期待に合わない結果だけを念入りに見直し、合ったところで見直しをやめてしまう。悪意がなくても起き、後から大きさを見積もることもできない。素粒子物理では、この偏りを避けるため、\textbf{答えを見ないまま解析の方法を決めきる}ブラインド解析が使われてきた\cite{klein,roodman}。ミューオン $g-2$ 実験では、測定に使う時計の周波数をずらし、その値の管理を共同研究の外の人に任せた\cite{gm2}。
 
-試験は三種類ある。
+ツールの開発でも事情は同じである。作った本人が問題も作り、解き、採点すれば、思い込みがそのまま合格になる。そこで、二つの生成 AI に役割を分けた（図\ref{fig:cycle}）。一方が問題を作って正解を封印し、他方が正解を知らずに解く。採点の後は互いの問題点を指摘し合い、次の回は役割を交代する。採否は、開発者である人が決める。
+
+\begin{figure}[t]\centering
+\input{../figures/blind-cycle.tex}
+\caption{ブラインド検証の 1 回分。}\label{fig:cycle}
+\end{figure}
+\begin{figure*}[t]\centering
+\includegraphics[width=0.97\textwidth]{classification-coverage.pdf}
+\caption{分類の 95\% 区間が真の値を含んだ割合。青は各回 215 ケース、橙は 4 回の合算 860 ケース、横棒は割合の 95\% 信頼区間、破線は看板の 95\%。}\label{fig:cls}
+\end{figure*}
+\begin{figure*}[t]\centering
+\includegraphics[width=0.97\textwidth]{forecast-intervals.pdf}
+\caption{1 期先の予測区間の補正前後。同じ系列、同じ点予測で、区間だけを変えた。左から、当たった割合、幅、両方を合わせた Interval Score。}\label{fig:ts}
+\end{figure*}
+\begin{figure*}[t]\centering
+\includegraphics[width=0.80\textwidth]{broken-assumptions.pdf}
+\caption{前提が崩れたときの 95\% 区間の被覆率。上から第 2 回（2 本）、第 6 回、第 7 回（2 本）、第 8 回のブラインド検証。}\label{fig:broken}
+\end{figure*}
+\begin{table*}[t]\centering\footnotesize
+\caption{うまくいかなかった主な試み（番号は Tech. Note の 36 件の通し番号）。}\label{tab:fail}
+\begin{tabular}{@{}lL{0.27\textwidth}L{0.33\textwidth}L{0.29\textwidth}@{}}\toprule
+ & 試みたこと & 起きたこと & 対応・学び \\\midrule
+F2 & 過去の誤差の分位点を、次の 95\% 区間にする & 被覆が約 92\% しかなかった & b3 で順序統計量に変更 \\
+F9 & 追加の依存がない環境で動かす（b3） & 案内ではなくトレースバックが出た & 公開を見送り、b4 で 180 回の確認を必須に \\
+F13 & 速度が変わる対象に厳密な等速の式 & 被覆 10.0\%、誤差 3.6 倍 & 式の誤りは区間に現れない \\
+F18 & 校正の少ない区分に、全体の値を流用する & 安全側のつもりが、逆だった（作問側の誤り） & 大きいほうを使う案を次の回で検証 \\
+F21 & 後から記録される列を含めて学習 & F1 0.92 と出たが、実際は 0.51 & 自動では見つけられない \\
+F28 & Bike Sharing で最良のモデルを選ぶ & 曜日と時間帯の多数決に負けた & 単純な方法を先に置く \\
+F33 & 第 6・7 回を新しい会話で解く計画 & 同じ会話を続けてしまった & 独立性の条件は未達と記録した \\\bottomrule
+\end{tabular}
+\end{table*}
+
+この形は速く回せた。受け入れ試験の問題を固定してから b4 の判定を終えるまで、4 回のブラインド検証と 3 つの候補の判定試験を含めて約 46 時間だった。人だけで行えばはるかに長い期間がかかると開発者は見ているが、比べて測ったわけではない。
+
+\subsection{三種類の試験}
+開発は ChatGPT、判定試験は Claude が受け持った。提出物と採点の基準は、正解を開く前に固定した。
 \begin{itemize}\setlength{\itemsep}{1pt}
 \item \textbf{ブラインド検証}：正解を知らない解析者が、ツールを使って問題を解く。道具と使い方の両方を試す。
 \item \textbf{敵対的テスト}：その一部で、測定の偏り、センサーの飽和、重複した行、途中で変わる単位などをわざと入れる。
@@ -41,14 +77,6 @@
 
 \section{条件がよいときの区間}
 \subsection{分類：看板より少し低い}
-\begin{figure*}[t]\centering
-\includegraphics[width=0.97\textwidth]{classification-coverage.pdf}
-\caption{分類の 95\% 区間が真の値を含んだ割合。青は各回 215 ケース、橙は 4 回の合算 860 ケース、横棒は割合の 95\% 信頼区間、破線は看板の 95\%。}\label{fig:cls}
-\end{figure*}
-\begin{figure*}[t]\centering
-\includegraphics[width=0.97\textwidth]{forecast-intervals.pdf}
-\caption{1 期先の予測区間の補正前後。同じ系列、同じ点予測で、区間だけを変えた。左から、当たった割合、幅、両方を合わせた Interval Score。}\label{fig:ts}
-\end{figure*}
 
 b2 から b4 まで、分類の計算は同じである。4 回 860 ケースを合わせると、F1 94.1\%、Accuracy と Recall 93.8\%、Precision 93.4\% だった（図\ref{fig:cls}）。信頼区間が 95\% を含まないのは Precision だけで、ほかは「95\% のとおり」も否定できない。それでも 4 指標とも低い側にあり、外れの多くは点数が高すぎる側だった。1〜2 ポイント低い可能性が高いと考え、既知の制限として明記した。
 
@@ -66,10 +94,6 @@ b2 までは、過去の予測誤差の 95\% が入る範囲を、そのまま�
 
 \section{前提が崩れたとき}
 \subsection{物理の式と測定}
-\begin{figure*}[t]\centering
-\includegraphics[width=0.80\textwidth]{broken-assumptions.pdf}
-\caption{前提が崩れたときの 95\% 区間の被覆率。上から第 2 回（2 本）、第 6 回、第 7 回（2 本）、第 8 回のブラインド検証。}\label{fig:broken}
-\end{figure*}
 
 正しい物理の式は強い味方になる。オームの法則が成り立ち、電圧計だけが高精度な条件では、式を足すと電流の誤差が 98.3\% 減り、区間も 95.4\% 当たった。
 
@@ -92,19 +116,6 @@ b2 までは、過去の予測誤差の 95\% が入る範囲を、そのまま�
 重複した行は、b2 から件数を警告する。ただし行番号の列を残したままだと、どの行も違って見えるので警告は出なかった。そして、ある列がいつ記録されるかは、数値を見ても分からない。
 
 \section{うまくいかなかったこと}
-\begin{table*}[t]\centering\footnotesize
-\caption{うまくいかなかった主な試み（番号は Tech. Note の 36 件の通し番号）。}\label{tab:fail}
-\begin{tabular}{@{}lL{0.27\textwidth}L{0.33\textwidth}L{0.29\textwidth}@{}}\toprule
- & 試みたこと & 起きたこと & 対応・学び \\\midrule
-F2 & 過去の誤差の分位点を、次の 95\% 区間にする & 被覆が約 92\% しかなかった & b3 で順序統計量に変更 \\
-F9 & 追加の依存がない環境で動かす（b3） & 案内ではなくトレースバックが出た & 公開を見送り、b4 で 180 回の確認を必須に \\
-F13 & 速度が変わる対象に厳密な等速の式 & 被覆 10.0\%、誤差 3.6 倍 & 式の誤りは区間に現れない \\
-F18 & 校正の少ない区分に、全体の値を流用する & 安全側のつもりが、逆だった（作問側の誤り） & 大きいほうを使う案を次の回で検証 \\
-F21 & 後から記録される列を含めて学習 & F1 0.92 と出たが、実際は 0.51 & 自動では見つけられない \\
-F28 & Bike Sharing で最良のモデルを選ぶ & 曜日と時間帯の多数決に負けた & 単純な方法を先に置く \\
-F33 & 第 6・7 回を新しい会話で解く計画 & 同じ会話を続けてしまった & 独立性の条件は未達と記録した \\\bottomrule
-\end{tabular}
-\end{table*}
 
 表\ref{tab:fail} に主なものを示す。並べると、三つのまとまりになる。\textbf{件数が足りない}もの、\textbf{計算は合っているのに前提が違う}もの、そして\textbf{試験の外にあった}ものである。一つ目は、計算で前もって分かる。二つ目は、データを作った人に聞かないと分からない。三つ目は、b3 の不具合が示したとおり、試験の成績には出てこない。
 
@@ -141,5 +152,8 @@ F33 & 第 6・7 回を新しい会話で解く計画 & 同じ会話を続けて�
 \bibitem{r89} \src{data/samples/uc\string_al/blind-round8-9-20261218/RESULTS.md}{第 8・9 回 ブラインド検証の記録}，2026．
 \bibitem{b4} \src{PyPI/candidates/0.4.1b4/RELEASE\string_NOTES.md}{\ucal{} 0.4.1b4 リリースノートと正式判定}，2026．
 \bibitem{lei} J. Lei et al., ``Distribution-Free Predictive Inference for Regression,'' \emph{J. Amer. Statist. Assoc.}, 113, 1094--1111, 2018.
+\bibitem{klein} J. R. Klein, A. Roodman, ``Blind Analysis in Nuclear and Particle Physics,'' \emph{Annu. Rev. Nucl. Part. Sci.}, 55, 141--163, 2005. \href{https://doi.org/10.1146/annurev.nucl.55.090704.151521}{doi:10.1146/annurev.nucl.55.090704.151521}．
+\bibitem{roodman} A. Roodman, ``Blind Analysis in Particle Physics,'' 2003. \href{https://arxiv.org/abs/physics/0312102}{arXiv:physics/0312102}．
+\bibitem{gm2} B. Abi et al. (Muon $g-2$ Collaboration), ``Measurement of the Positive Muon Anomalous Magnetic Moment to 0.46 ppm,'' 2021. \href{https://arxiv.org/abs/2104.03281}{arXiv:2104.03281}．
 \end{thebibliography}
 \end{document}

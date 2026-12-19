@@ -1,0 +1,15 @@
+% One round of the role-separated blind analysis. Needs tikz (loaded in common.tex).
+\begin{tikzpicture}[font=\footnotesize,>=Latex,
+  ai/.style={draw=#1,line width=0.9pt,rounded corners=3pt,align=center,minimum width=2.65cm,minimum height=1.25cm},
+  st/.style={draw=black!45,rounded corners=3pt,align=center,minimum width=7.6cm,minimum height=0.62cm}]
+\definecolor{cyA}{HTML}{257DE0}\definecolor{cyB}{HTML}{F47230}
+\node[ai=cyA] (q) at (0,0) {\textbf{作問・採点の AI}\\正解を封印};
+\node[ai=cyB] (a) at (4.95,0) {\textbf{解析の AI}\\正解を知らない};
+\draw[->] ([yshift=7pt]q.east) -- node[above]{(1) 問題だけ} ([yshift=7pt]a.west);
+\draw[->] ([yshift=-7pt]a.west) -- node[below]{(2) 固定した答え} ([yshift=-7pt]q.east);
+\node[st] (o) at (2.475,-1.65) {(3) 照合してから開封し、決めてあった方法で採点};
+\node[st] (r) at (2.475,-2.65) {(4) 二つの AI が、互いの問題点を指摘し合う};
+\node[st,line width=0.9pt] (h) at (2.475,-3.65) {(5) \textbf{開発者（人）}が、直すか・公開するかを決める};
+\draw[->] (2.475,-0.95) -- (o); \draw[->] (o) -- (r); \draw[->] (r) -- (h);
+\node[align=center] at (2.475,-4.3) {次の回は、作問と解析の役割を入れ替える};
+\end{tikzpicture}
