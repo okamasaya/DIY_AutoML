@@ -7,7 +7,7 @@ UC_AutoMaiL is a Python package for comparing machine learning models and evalua
 Use Python 3.12 or later and activate a fresh virtual environment. Install the beta and its dependencies from PyPI. [Release notes and distribution files](https://github.com/okamasaya/DIY_AutoML/blob/main/PyPI/README.md)
 
 ```sh
-python -m pip install "uc-automail==0.4.1b3"
+python -m pip install "uc-automail==0.4.1b4"
 python -m pip check
 uc-automail --version
 uc-automail --help
