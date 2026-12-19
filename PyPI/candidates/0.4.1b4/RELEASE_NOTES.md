@@ -2,6 +2,8 @@
 
 UC_AutoMaiLはPython 3.12以降を対象とします。配布名・CLIは `uc-automail`、Python APIは `uc_automail` です。従来の `diy_automl` とCLI `diy-automl` も利用できます。
 
+2026年12月20日に本番PyPIに公開しました。 [PyPI公開版 0.4.1b4](https://pypi.org/project/uc-automail/0.4.1b4/) · [対応ソースタグ v0.4.1b4](https://github.com/okamasaya/DIY_AutoML/tree/v0.4.1b4)
+
 ## 0.4.1a3からの主な変更
 
 - UKFの逐次処理、EKFの逐次状態の参照・初期化、制御入力とステップごとの共分散の指定を整備。欠測・不等間隔観測を含む残差診断を追加。
@@ -87,21 +89,23 @@ KNOWN 10件は、文字列や欠損を含む特徴量、欠損時系列、時間
 - b3の118系列および追加モデル28通り・438配列はb4と完全一致しました。b2の688件、b3の394件、b4の394件の保存結果を再検証し、すべて合格しました。
 - 正式判定は合成データで行いました。時系列の主バッチ73系列中70系列は1次自己回帰です。GUIの操作、Windows以外の環境、ROOTファイルの実処理、少数クラスのPrecisionの追加調査、第7回のAPI試験22件の再実行、TestPyPIからの導入は今回の正式判定の未確認項目です。
 
-正式判定の配布条件を満たしました。上記のWARNと制限を明記し、固定済み配布物による公開の最終判断を行います。
+正式判定の配布条件を満たし、上記のWARNと制限を明記したうえで、2026年12月20日に固定済み配布物を本番PyPIに公開しました。
 
 [0.4.1b3の正式判定記録](../0.4.1b3/RELEASE_NOTES.md) · [0.4.1b2の正式判定記録](../0.4.1b2/RELEASE_NOTES.md) · [β版受け入れ試験](../../../data/samples/uc_al/beta-acceptance-20261217/RESULTS.md) · [第6・7回](../../../data/samples/uc_al/ohm-law-blind-20261218/RESULTS.md) · [第8・9回](../../../data/samples/uc_al/blind-round8-9-20261218/RESULTS.md)
 
-## 正式再判定用の固定候補
+## 正式再判定・公開に用いた固定配布物
 
 2026-12-19 16:46:07（JST）、ソースコミット `0c3f0ec92333d1923e4e88d7f7343f32d28c5688` から作ったwheelとsdistのSHA-256を固定しました。両配布物は `twine check --strict` に合格し、116パッケージファイルが対応するソースと一致しています。
 
 Python 3.13で両配布物を導入し、版表示・`pip check`・パッケージファイルの一致を確認しました。固定wheelでPython 3.12・3.13・3.14の18回の確認を行い、依存不足の15回は終了コード2と案内、通常実行の3回は終了コード0、トレースバック0件でした。
 
+2026-12-20 08:49:55（JST）、本番PyPIからwheelとsdistを再取得し、両方のSHA-256が固定値と一致することを確認しました。取得したwheelを新規Windows Python 3.13.17環境へ導入し、`pip check` と分類・カルマン・多段予測・物理APIのスモークテストが通過しました。今回の公開ではTestPyPIを省略しました。
+
 [配布記録・SHA-256](release.json) · [wheel](uc_automail-0.4.1b4-py3-none-any.whl) · [sdist](uc_automail-0.4.1b4.tar.gz)
 
 ## 導入
 
-正式配布後、対象のPython仮想環境で次のコマンドを実行します。
+対象のPython仮想環境で次のコマンドを実行します。
 
 ```sh
 python -m pip install "uc-automail==0.4.1b4"

@@ -2,9 +2,9 @@
 
 ## β版 0.4.1b4
 
-合成データ412ケースの正式判定と追加の改修確認を通過したβ版候補です。配布物・SHA-256、実測された区間被覆と既知の制限は[リリースノート](candidates/0.4.1b4/RELEASE_NOTES.md)を確認してください。
+2026年12月20日にPyPIで公開したβ版です。合成データ412ケースの正式判定（FAIL 0件・WARN 3件）、追加の改修確認、公開後の導入確認を通過しました。配布物・SHA-256、実測された区間被覆と既知の制限は[リリースノート](candidates/0.4.1b4/RELEASE_NOTES.md)を確認してください。
 
-正式公開後はPython 3.12以降の仮想環境で実行します。
+Python 3.12以降の仮想環境で、[PyPI公開版](https://pypi.org/project/uc-automail/0.4.1b4/)を導入できます。
 
 ```sh
 python -m pip install "uc-automail==0.4.1b4"
@@ -12,9 +12,9 @@ python -m pip check
 uc-automail --version
 ```
 
-公開準備中はリポジトリに保存した同一のwheelを使って確認できます。下記の「Windowsで試す」を参照してください。
+リポジトリに保存した正式判定時の同一wheelでも確認できます。下記の「Windowsで試す」を参照してください。
 
-Parquet・DuckDBの操作には `python -m pip install "uc-automail[storage]==0.4.1b4"`、追加の時系列モデルには `python -m pip install "uc-automail[forecast]==0.4.1b4"` を使います（PyPIの登録後）。固定中のTensorFlowを使う `dl`・`dl-both` はPython 3.12・3.13を対象とします。
+Parquet・DuckDBの操作には `python -m pip install "uc-automail[storage]==0.4.1b4"`、追加の時系列モデルには `python -m pip install "uc-automail[forecast]==0.4.1b4"` を使います。固定中のTensorFlowを使う `dl`・`dl-both` はPython 3.12・3.13を対象とします。
 
 ## α版の参照手順
 
