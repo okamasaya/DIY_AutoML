@@ -1,0 +1,451 @@
+\input{../common.tex}
+\title{\textbf{点数の横に、信じてよい幅を書く}\\[0.3em]
+\large --- \ucal{} 0.4.1b4 β版 Full Paper：使い方、しくみ、使ってはいけない条件 ---}
+\author{DIY\_AutoML プロジェクト}
+\date{2026 年 12 月 20 日}
+\hypersetup{pdftitle={UC_AutoMaiL β版 Full Paper},pdfauthor={DIY_AutoML プロジェクト}}
+\begin{document}
+\twocolumn[\begin{@twocolumnfalse}\maketitle\vspace{-1.2em}
+\abstractbox{%
+\ucal{} は、CSV からモデルを比べ、点数に 95\% 区間を付け、時系列を予測し、測定値を物理の式で調整する Python のツールである。画面で使う GUI 版と、コマンドや Python から使う CLI 版がある。
+本稿は、β版 0.4.1b4（完成済み、PyPI 公開前）を使う人のために、使い方、しくみ、そして\textbf{そのスコアと 95\% 区間をどこまで信じてよいか}をまとめる。
+(1) Iris と月次需要の例は、すべて 0.4.1b4（GUI は 0.1.5）で動かし直した。同じ手順で、分類、欠損の補完、予測、状態の確率、測定の調整を試せる。
+(2) 正解の分かる合成データで試すと、分類の 95\% 区間は約 94\%、1 期先の予測の区間は約 96〜97\%、真の値を含んだ。\textbf{条件がよければ、ほぼ看板どおり}である。
+(3) ただし条件が崩れると、ツールは正しく計算したまま間違える。予測するときには分からない列が混ざったデータでは、F1 0.92 と表示され、実際は 0.51 だった。途中から千円単位に変わった売上を入れると、予測は 98\% 低く出た。いまの版は、どちらにも警告を出さなかった。
+(4) そこで、使う前に人が確かめる項目を 12 にまとめた。正解を知らない解析者が、列の意味と記録の時点を確かめながら解くと、引っかけを含む 28 問に全問正答できた。
+(5) 使ってはいけない条件、警告の読み方、止まったときの直し方を、場面ごとに示す。}
+\end{@twocolumnfalse}]
+
+\section{はじめに}
+\label{sec:intro}
+実験のレポートで「平均をとっているのだから、標準偏差も書くべきだ」と言われたことがある人は多いだろう。モデルの成績も同じである。F1 が 0.97 だったとして、それが 30 件のうち 1 件の間違いなのか、3,000 件のうち 100 件の間違いなのかで、次に同じことが起きる確からしさは違う。
+
+\ucal{} は、この「横に書く幅」を、分類、時系列、測定値のどれにも付けることを目指して作っている。名前の UC は不確かさ（uncertainty）にちなむ。
+
+ところが、幅を書くだけでは足りない。幅そのものが間違っていることもあるからである。本稿の問いは一つである。
+
+\begin{center}\textbf{そのスコアと 95\% 区間は、どこまで信じてよいか。}\end{center}
+
+\ref{sec:start} 章で入れ方、\ref{sec:cls}〜\ref{sec:other} 章で使い方、\ref{sec:how} 章でしくみ、\ref{sec:trust} 章で信じてよい範囲、\ref{sec:dont} 章で使ってはいけない条件、\ref{sec:check} 章で確認項目を述べる。検証の設計と全数値は Tech. Note、全体の要約は Letter にある。
+
+\section{入れ方と、二つの入口}
+\label{sec:start}
+\subsection{どちらを使うか}
+\begin{table}[t]\centering\footnotesize
+\caption{二つの入口。}\label{tab:gate}
+\begin{tabular}{@{}L{0.16\linewidth}L{0.37\linewidth}L{0.37\linewidth}@{}}\toprule
+ & GUI 版 0.1.5 & CLI・Python 版 0.4.1b4 \\\midrule
+向く人 & 画面で CSV を見ながら試したい & 条件を残して繰り返したい \\
+入れ方 & ZIP を展開して起動（Windows・Mac） & \code{pip}（Python 3.12 以降） \\
+できること & 分類の比較、時系列の予測、欠損の補完、Excel 保存 & 左に加えて、評価の再計算、状態推定、拘束つき推定、グラフ分類など \\
+中身 & 0.4.1a3 の計算部分 & 区間の補正など b4 までの改良を含む \\\bottomrule
+\end{tabular}
+\end{table}
+
+表\ref{tab:gate} に違いを示す。\textbf{GUI 0.1.5 の計算部分は、b3 で入れた時系列の区間の補正より前のもの}である。時系列の 1 期先の区間を使うなら、CLI 版を勧める。
+
+\subsection{CLI 版を入れる}
+公開後は次のコマンドで入る。いま PyPI にある最新版は 0.4.1a3 で、本稿の b4 はまだ置かれていない。
+\begin{Verbatim}
+python -m pip install "uc-automail==0.4.1b4"
+python -m pip check
+uc-automail --version
+\end{Verbatim}
+
+ARIMA などの追加モデルや Parquet を使うときは、追加の依存を入れる。入れ忘れて実行すると、必要なコマンドを表示して止まる。
+\begin{Verbatim}
+python -m pip install "uc-automail[forecast]==0.4.1b4"
+python -m pip install "uc-automail[storage]==0.4.1b4"
+\end{Verbatim}
+TensorFlow を使う \code{dl}・\code{dl-both} は Python 3.12 と 3.13 だけで使える。
+
+\section{分類する：Iris}
+\label{sec:cls}
+Iris は、花の 4 つの寸法と 3 種類の品種を記録した 150 行のデータである\cite{iris}。
+
+\subsection{画面で比べる}
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{gui-comparison.png}
+\caption{GUI 0.1.5 で Iris を比べた画面。保留 30 件がすべて正解なので、95\% 区間が 1.000〜1.000 になっている。「確実に 100 点」という意味ではない。}\label{fig:gui1}
+\end{figure}
+
+CSV を選び、「学習比較」で正解列に \code{target} を指定して「比較を実行」を押す。図\ref{fig:gui1} のように、最もよかった方法、次点、保留の件数、正解数、F1 と区間が出る。「評価 Excel を開く」で、候補ごとの点数と混同行列を確かめられる。
+
+ここで早速、区間の読み方が問題になる。保留の 30 件がすべて当たると、区間は 1.000〜1.000 になる。しかし 30 件しか試していないので、本当は 10 件に 1 件近く間違えるモデルでも、たまたま全部当たることはある。\textbf{幅が 0 の区間は、「誤りがない」ではなく「誤りを見ていない」}と読む。
+
+\subsection{コマンドで比べる}
+\begin{Verbatim}
+uc-automail audit-data --csv iris.csv \
+  --target target --output iris-audit
+uc-automail select --csv iris.csv \
+  --target target --output iris-select
+uc-automail report --run iris-select \
+  --charts detail --output iris-report
+\end{Verbatim}
+
+一つ目は学習の前の点検で、欠損、重複、列数の合わない行を数える。二つ目が比較で、次の警告が出る。
+\begin{Verbatim}
+warning: duplicate_rows: 1. Check whether
+identical records repeat the same observation.
+\end{Verbatim}
+Iris には同じ値の行が 1 組ある。寸法が偶然一致した別の花かもしれないし、二重に入力した同じ花かもしれない。\textbf{どちらかは、ツールには分からない。}件数だけを知らせ、行は消さない。
+
+\begin{table}[t]\centering\footnotesize
+\caption{Iris の \code{iris-select/report.xlsx}。候補は学習側 120 行の 5 分割交差検証で比べ、選んだモデルだけを保留 30 行で採点する。}\label{tab:iris}
+\begin{tabular}{@{}lrr@{}}\toprule
+候補（\code{SL\_CV\_Mean} ほか） & F1 の平均 & 分割間の SD \\\midrule
+\textbf{SVM（選定）} & 0.967 & 0.019 \\
+ロジスティック回帰 & 0.958 & 0.030 \\
+k 近傍法 & 0.958 & 0.030 \\
+決定木 & 0.950 & 0.019 \\
+ランダムフォレスト & 0.949 & 0.035 \\\midrule
+保留 30 行の採点（SVM） & F1 & 95\% 区間 \\\midrule
+\code{SL\_Test\_Intervals} & 0.967 & 0.898〜1.000 \\\bottomrule
+\end{tabular}
+\end{table}
+
+結果は表\ref{tab:iris} である。SVM が選ばれ、保留 30 件のうち 29 件が正解だった。読むべき点は三つある。
+
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{候補の差は小さい。}F1 の平均の差は最大 0.017 で、分割ごとのばらつき 0.02〜0.04 と同じくらいである。「SVM が最も優れている」と言えるほどの差ではない。
+\item \textbf{区間が広い。}0.90 から 1.00 までありうる。1 件の誤りが F1 を約 0.03 動かすからである。
+\item \textbf{GUI と違う。}GUI では 30 件全部が正解だった。同じデータ、同じ SVM でも、どの 30 行を保留にするかで結果は変わる。どちらも区間の中の出来事である。
+\end{itemize}
+
+\subsection{同じ人が何度も出てくるデータ}
+会員や装置が複数の行に出てくるときは、その列を \code{-{}-group-column} で指定する。同じ ID が学習側と保留側に分かれなくなる。指定しないと、同じ人を覚えているだけのモデルが高い点を取る。日付の順に使うモデルなら \code{-{}-time-column} を指定し、過去で学習して未来で採点する。この場合は区間を出さない。時間の相関を考えた区間を、まだ用意していないためである。
+
+\section{予測する：月次の需要}
+\label{sec:ts}
+84 か月の需要件数（合成データ）を使う。欠損のない CSV と、2021 年 6 月の値が空欄で 2024 年 2 月の行が抜けた CSV がある。
+
+\subsection{1 か月先を予測する}
+\begin{Verbatim}
+uc-automail forecast-series \
+  --csv monthly-demand.csv --time-column Date \
+  --value-column Actual --season-length 12 \
+  --output demand-one
+\end{Verbatim}
+
+\begin{table}[t]\centering\footnotesize
+\caption{月次需要の 1 期先予測。最後の 17 か月で採点。太字が選ばれた候補。単位は件。「次の月」は 2026 年 1 月の予測と 95\% 区間。}\label{tab:demand}
+\setlength{\tabcolsep}{3.5pt}\begin{tabular}{@{}lrrl@{}}\toprule
+候補 & 選定 RMSE & 保留 RMSE & 次の月 \\\midrule
+\textbf{成長つき季節} & 5.0 & 7.0 & 189［177, 202］ \\
+季節ナイーブ & 7.4 & 9.0 & 183［177, 202］ \\
+自己回帰 & 18.0 & 30.6 & 200［170, 246］ \\
+カルマン & 18.1 & 17.4 & 214［180, 250］ \\
+直近の値 & 20.3 & 19.1 & 246［180, 276］ \\\bottomrule
+\end{tabular}
+\end{table}
+
+候補は、保留より前の期間の RMSE で選ぶ（表\ref{tab:demand}）。選ばれた \code{seasonal\_drift}（成長つき季節）は、1 年前の値に平均の伸びを足す単純な方法である。自己回帰は選定では直近の値より少しよかったが、保留では最も悪かった。\textbf{選定でよかった候補が、次の期間でもよいとは限らない。}だから単純な候補を必ず並べて出す。
+
+84 か月は、当てはめ 33、選定 17、校正 17、保留 17 か月に分かれる。ここで帳票の \code{Summary} にある次の文が大事になる。「校正が 39 行に満たないときは、観測した最小と最大を使う。公称の被覆は保証できない」。17 か月では、理想的な場合でも 95\% ではなく約 89\% にしかならない（\ref{sec:how} 章）。\textbf{月次で 95\% の区間を名乗るには、今の分け方だと 16 年分ほどのデータがいる。}短い系列の区間は、目安として読む。
+
+\subsection{欠けた月を埋めて予測する}
+\begin{figure}[t]\centering
+\includegraphics[width=0.92\linewidth]{gui-missing.png}\\[3pt]
+\includegraphics[width=\linewidth]{gui-forecast.png}
+\caption{GUI 0.1.5 の欠損の確認と、補完後の予測。値の空欄と行の欠落を区別し、補完した点はひし形で残す。}\label{fig:gui2}
+\end{figure}
+
+GUI では「時系列（Lite）」の「欠損値処理…」を押す。図\ref{fig:gui2} の上のように、欠けた月、補完の値、欠け方の種類が出る。「補完して予測」を押すと、3 か月先まで予測する。この例では 2026 年 3 月が 200 件、区間は 194〜220.5 件、評価期間の MAE は 8.8 件だった。下限外が 0、上限外が 1 と、外れた向きも出る。
+
+Python では、補完の記録を予測に引き継ぐ。
+\begin{Verbatim}
+import uc_automail as uc_al
+imputed = uc_al.impute_series_csv(
+    "monthly-demand-missing.csv",
+    "demand-impute", time_column="Date",
+    value_column="Actual", frequency="MS",
+    method="linear", as_available=True)
+uc_al.forecast_horizons_csv(
+    None, "demand-forecast",
+    imputation_run=imputed, horizons=(1, 3),
+    models=("seasonal", "ses"),
+    season_length=12)
+\end{Verbatim}
+
+\code{as\_available=True} は、欠けた月の値を「次の実測が届いてから」埋める指定である。これがないと、過去の予測を採点するときに、その時点では知らなかったはずの値を使ってしまう。結果は、1 か月先も 3 か月先も季節ナイーブが選ばれ、3 か月先の RMSE は 9.5 件だった。区間に入ったのは、1 か月先で 15 回中 11 回、3 か月先で 15 回中 13 回である。複数の期を同時に出す経路には、まだ区間の補正が入っていない。\textbf{この区間は看板より狭いことがある。}
+
+\section{ほかの道具}
+\label{sec:other}
+\subsection{測る項目を減らす}
+測定に手間がかかるとき、どの列を減らせるかを焼きなまし法で探す。
+\begin{Verbatim}
+uc_al.annealing_check_csv("iris.csv", "target",
+    "iris-anneal", budget=8, search_seed=44,
+    exhaustive=True)
+\end{Verbatim}
+Iris では花弁の幅 1 列だけを選び、交差検証の F1 は 0.966（全 4 列は 0.971）だった。保留では 0.933 対 0.967 で、30 件中 1 件の差である。なお、同じ予算のランダム探索と全部の組み合わせを試した結果は、どちらも 4 列全部が最良だった。\textbf{1 列で済ませるかどうかは、差 1 件と測定の手間を比べて、人が決める。}
+
+\subsection{物理の式で測定値を調整する}
+位置を 2 回と速度を 1 回測り、「2 秒間ほぼ等速」という式で調整する。
+\begin{Verbatim}
+uc_al.fit_linear_constraints(
+    [10.0, 10.50, 0.22],
+    [[.0004, .00024, 0],
+     [.00024, .0004, 0],
+     [0, 0, .000225]],
+    [[-1, 1, -2]], [0.0],
+    constraint_covariance=[[.0016]])
+\end{Verbatim}
+1 行目が測定値、次が測定の共分散、その次が「位置の差 − 2 × 速度 = 0」という式である。最後の 0.0016 は、等速から標準偏差 4 cm ほどずれてもよい、という意味である。移動量は 0.500 m から 0.493 m に調整され、標準偏差は 1.79 cm から 1.68 cm になった。$p$ 値は 0.26 で、式と測定は食い違っていない。
+
+最後の引数を外すと、完全な等速を仮定する。標準偏差はさらに小さくなるが、\textbf{小さくなることと、正しいことは別}である。本当は 4 cm ほどずれる動きを 4,000 回作って試すと、表\ref{tab:fit} のようになる。厳密な等速だけが、自分の誤差を小さく見積もりすぎた。
+
+\begin{table}[t]\centering\footnotesize
+\caption{等速から標準偏差 4 cm ずれる動き 4,000 例（0.4.1b4 で再実行）。}\label{tab:fit}
+\setlength{\tabcolsep}{3.5pt}\begin{tabular}{@{}lrrr@{}}\toprule
+ & 実際の RMSE & 申告した SD & 95\% 区間の被覆 \\\midrule
+式を使わない & 1.81 cm & 1.83 cm & 95.4\% \\
+厳密な等速 & 1.88 cm & 1.57 cm & 89.9\% \\
+ずれを許す等速 & 1.70 cm & 1.72 cm & 95.3\% \\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{状態の移り変わりを予測する}
+設備の「正常・注意・停止」の記録から、1 日先と 3 日先に各状態にいる確率を求める。
+\begin{Verbatim}
+uc-automail forecast-markov \
+  --csv equipment.csv --time-column Date \
+  --state-column State --frequency D \
+  --horizons 1 3 --output equipment-markov
+\end{Verbatim}
+12 日分の例（1 日は記録の抜け）では、最後が「注意」のとき、翌日の「停止」の確率が 67\% と出る。しかし \code{Transitions} シートを見ると、根拠は「注意」から出た 3 回の移り変わりだけで、評価できた起点も 3 回しかない。\textbf{確率の数字より先に、件数を見る。}
+
+\subsection{そのほか}
+\code{kalman-track} などのカルマンフィルタは、雑音のある観測から位置や速度を追う。\code{gnn-compare} は、つながりのあるデータを分類する。\code{stream-classify} は、大きな Parquet から必要な列だけを分けて読む。手順は文書\cite{series,unc}にある。
+
+\section{しくみ}
+\label{sec:how}
+\subsection{分類の区間：保留の行を引き直す}
+保留の行から、同じ件数を重複を許して引き直し、点数を計算する。これを 1,000 回くり返し、下から 2.5\% と上から 2.5\% を除いた範囲が区間である（層化ブートストラップ）。クラスごとの件数は保つ。
+
+この方法が答えているのは、「\textbf{別の行で採点していたら、点数はどれくらい動いたか}」である。学習データを集め直したらどうなるか、来年はどうなるかには答えていない。
+
+\subsection{予測の区間：過去の外れ方を並べる}
+1 期先の予測が、校正の期間にどれだけ外れたかを並べ、その端を次の予測に足す。過去の外れ方の範囲に、次の外れ方も入るだろうと考える。
+
+どこを端にするかが問題になる。例えば過去の外れ方が 39 個あるとする。次の外れ方がその中の何番目の大きさになるかは、外れ方の性質が変わらないなら、40 通りが同じ確率である。だから、39 個の最小から最大までに入る確率は $1-2/40=95\%$ になる。一般に $n$ 個の両端から $r$ 番目を使うと
+\begin{equation}
+\text{次が入る確率}=1-\frac{2r}{n+1}
+\end{equation}
+である。17 個なら最小から最大までを使っても $1-2/18=88.9\%$ にしかならない。\textbf{39 個より少ないと、どう計算しても 95\% は名乗れない。}
+
+b2 までは「過去の 95\% が入る範囲」を使っており、次の値が入る割合は 92\% ほどだった。b3 で上の式に変え、約 96〜97\% になった。かわりに、区間の幅は約 3 割広がった。
+
+\subsection{物理の式：重みつきの歩み寄り}
+測定値 $z$ と式 $Ax=b$ が食い違うとき、それぞれの確からしさに応じて歩み寄る。
+\begin{equation}
+\hat x=z-CA^{\mathsf T}(ACA^{\mathsf T}+C_c)^{-1}(Az-b)
+\end{equation}
+$C$ は測定の共分散、$C_c$ は式に許すずれの分散である。測定が粗いほど、また式を厳しくするほど、答えは式に寄る。計算上の標準偏差は、式が間違っていても小さくなる。計算は、$C$ と $C_c$ が正しいと信じて進むからである。
+
+\subsection{状態推定：予測して、観測で直す}
+カルマンフィルタは、動きの式で次の状態を予測し、観測が来たら確からしさに応じて直す。観測がない時刻は予測だけを進め、幅を広げる。点検には、予測と観測のずれを使う。ただし、\textbf{センサーが一定量ずれていると、フィルタはずれた値に追いつくので、残差には現れない}。0.15 m の偏りを入れた試験では、残差の指標（NIS）は正常なときと同じ値のまま、95\% 区間の被覆は 95.1\% から 28.5\% に落ちた。
+
+\subsection{ほかの道具と比べて}
+α版のときに、同じ保留の行を使って AutoGluon 1.6.3、H2O AutoML 3.46 と比べた\cite{ag,h2o}（表\ref{tab:cmp}）。どの差も区間が 0 を含み、優劣は決められない。学習時間をかけて候補を積み重ねる道具に、点数で勝つことは狙っていない。\ucal{} の役目は、点数の根拠を行の単位まで残し、あとから計算し直せるようにすることである。
+
+\begin{table}[t]\centering\footnotesize
+\caption{保留の同じ行での macro F1（α版の記録）。差は比較先 − \ucal{}。}\label{tab:cmp}
+\begin{tabular}{@{}lrrl@{}}\toprule
+データと比較先 & 本ツール & 比較先 & 差の 95\% 区間 \\\midrule
+Iris・AutoGluon & 0.967 & 1.000 & ［0.000, 0.102］ \\
+Iris・H2O & 0.967 & 1.000 & ［0.000, 0.102］ \\
+Wine・AutoGluon & 0.971 & 0.971 & ［$-0.091$, 0.091］ \\
+Wine・H2O & 0.971 & 0.941 & ［$-0.096$, 0.000］ \\\bottomrule
+\end{tabular}
+\end{table}
+
+時系列では差が出た例もある。NYC Taxi の 30 分先では、\ucal{} が選んだ直近値の RMSE 1,708 人に対し、AutoGluon は 1,115 人、H2O は 1,172 人だった\cite{three}。ラグや暦を多く使える問題では、専用の道具のほうがよい。
+
+\section{どこまで信じてよいか}
+\label{sec:trust}
+\subsection{試し方}
+真の値が分かる合成データを作り、ツールに解かせて、区間が真の値を含んだ回数を数えた。判定の基準は、結果を見る前に固定した。
+
+さらに、問題を作って採点する担当と、正解を知らずに解析する担当を別の AI に分けたブラインド検証を行った。その一部では、製品と解析者の弱点を突く条件を意図して加える敵対的テスト（adversarial testing）を行った。目的は、よい成績を示すことではなく、公開前に誤りと適用限界を見つけることである。
+
+\subsection{条件がよいとき}
+\begin{figure*}[t]\centering
+\includegraphics[width=0.97\textwidth]{classification-coverage.pdf}
+\caption{分類の 95\% 区間が真の値を含んだ割合。青は 1 回 215 ケース、橙は 4 回の合算。破線が看板の 95\% で、橙はどれも少し左にある。}\label{fig:cls}
+\end{figure*}
+
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{分類}（図\ref{fig:cls}）：860 ケースで F1 94.1\%、Accuracy と Recall 93.8\%、Precision 93.4\%。看板の 95\% より 1〜2 ポイント低い可能性が高い。保留が 120〜200 行の条件である。
+\item \textbf{1 期先の予測}：b4 で 73 系列の平均 96.5\%、起点を動かした 45 系列で 96.6\%。校正が 60〜70 行の条件である。
+\end{itemize}
+したがって、\textbf{行が互いに無関係で、集団が変わらず、正解が正しいなら、95\% 区間はおおむね信じてよい}。ぎりぎりの判断に使うときは、分類の区間を少し広めに考える。
+
+\subsection{条件が崩れたとき}
+\begin{figure*}[t]\centering
+\includegraphics[width=0.90\textwidth]{broken-assumptions.pdf}
+\caption{前提が崩れたときの 95\% 区間の被覆率。物理の式を使う推定の例。橙の条件でも、ツールはエラーを出さず、もっともらしい区間を返す。}\label{fig:broken}
+\end{figure*}
+
+図\ref{fig:broken} は、物理の式やセンサーの前提を壊した試験である。等速でない動きに等速の式を当てると、95\% 区間が真の値を含んだのは 10\% だった。未申告の偏りでは 18\%、センサーの飽和では 51\% である。
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{data-traps.pdf}
+\caption{加工前のデータを入れたときの F1 と、新しい行での成績。0.4.1b2.dev1 での事後解析。}\label{fig:traps}
+\end{figure}
+
+表データでも同じことが起きる（図\ref{fig:traps}）。解約を予測するデータに、解約した後で記録される列が混ざっていた。F1 は 0.92 と出たが、新しい行では 0.51 だった。\textbf{保留の行にも同じ列があるので、保留で採点しても気づけない。}一方、強すぎるように見えても正しく使える列もあり、そのときは表示どおりの成績が出た。点数の高さだけでは、どちらか分からない。
+
+\subsection{0.4.1b4 で動かし直すと}
+同じ 28 問のうち、ツールで直接解ける 16 問を 0.4.1b4 の既定の設定で動かし直した。引っかけは 10 問で、8 問は答えが外れた。そのうち\textbf{警告が出たのは重複の 3 問だけ}で、予測時には分からない列の 3 問と、単位と税の 2 問には何も出なかった。外れなかった 2 問は、最後の月が途中までの売上である。b3 から加わった「成長つき季節」が前の年の値を使うため、直前の急な落ち込みに引きずられなかった。この 2 問には、点予測が区間の外に出たという警告も出た。
+
+重複の警告には、落とし穴がある。\textbf{行番号の列を残したまま入れると、どの行も違って見えるので、警告が出なかった。}番号の列は特徴量から外してから入れる。
+
+\subsection{人が確かめると防げる}
+この引っかけを含む 28 問を、正解を知らない解析者が、列の説明、記録の時点、番号の重なりを確かめながら解いた。結果は 28 問すべて正解だった。引っかけがあることは、採点が終わるまで知らせていない。同じデータでも、\textbf{ツールだけでは外れ、確かめながら使えば当たる}。次の二つの章は、その確かめ方をまとめたものである。
+
+\section{使ってはいけない条件}
+\label{sec:dont}
+表\ref{tab:dont} に、使わないほうがよい条件と、かわりにすることを示す。「止まる」ものは安心である。怖いのは「そのまま答えが出る」ほうで、太字で示した。
+
+\begin{table*}[t]\centering\footnotesize
+\caption{使ってはいけない条件。「ツールの反応」は 0.4.1b4 の動作。}\label{tab:dont}
+\begin{tabular}{@{}L{0.25\textwidth}L{0.17\textwidth}L{0.24\textwidth}L{0.26\textwidth}@{}}\toprule
+条件 & ツールの反応 & 起きること & かわりにすること \\\midrule
+予測するときには分からない列がある & \textbf{答えが出る。警告なし} & 点数が大きく上振れ（0.92 → 実際 0.51） & 列が記録される時点を調べ、外す \\
+同じ行・同じ人が何度も入っている & 答えが出る。重複の件数を警告。\textbf{行番号の列があると警告なし} & 点数が上振れ（0.98 → 0.59〜0.66） & 行番号の列を外して重複を調べる。\code{-{}-group-column} で ID を指定 \\
+最後の月が途中まで & 答えが出る。2 問とも「点予測が区間の外」の警告 & 選ばれるモデルしだい。b2 で $-59\%$、b4 では 2\% 以内 & 完全な月までで学習し、先の期を予測 \\
+途中から単位や税の扱いが変わった & \textbf{答えが出る。警告なし} & 予測が低く出る（単位 $-98\%$、税 $-7\%$） & 同じ単位に換算してから入れる \\
+校正が 39 期に満たない時系列 & 答えが出る。帳票に注意書き & 95\% 区間が狭すぎる & 目安として読む。期間を延ばす \\
+複数の期を同時に予測した区間 & 答えが出る & 95\% より低くなりうる（未補正） & 目安として読む。保留での被覆を見る \\
+後から水準が変わる系列 & \textbf{答えが出る} & 誤差が大きくなり、区間も外れる & 直近の外れを見て、学習し直す \\
+センサーの偏り・飽和 & \textbf{答えが出る} & 区間が真の値を外す（被覆 16〜51\%） & 独立した基準で校正する \\
+成り立つか分からない物理の式 & 答えが出る。$p$ 値を返す & 区間が狭すぎる（被覆 10〜42\%） & ずれを許す。校正時と $p$ 値を比べる \\
+時間の順に意味がある分類 & 区間を出さない & 点推定だけになる & \code{-{}-time-column} を使い、期間ごとに見る \\
+文字や欠損を含む特徴量 & 止まる（列名を表示） & --- & 数値にする。欠損の扱いを決める \\
+保証や安全の判断 & --- & 合成データの検証しかない & 用途ごとに実測の合格基準を決める \\\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{使う前の 12 の確認}
+\label{sec:check}
+\textbf{データについて}
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item その列は、\textbf{予測する時点で手に入る}か。結果が出た後に書き込まれる列はないか。
+\item 1 行は何を表すか。同じ人・装置・注文が何度も出てこないか。
+\item 番号が違うのに中身が同じ行は、二重の記録か、別の出来事か。\textbf{行番号の列は外したか。}
+\item 9,999 や 0 は本当の値か、仮の値か。
+\item 単位、税、集計の範囲は、途中で変わっていないか。
+\item 最後の期間は、最後まで記録されているか。
+\end{enumerate}
+\textbf{結果について}
+\begin{enumerate}\setlength{\itemsep}{1pt}\setcounter{enumi}{6}
+\item 保留は何件か。時系列なら校正は 39 期以上あるか。
+\item 直近の値、季節ナイーブ、多数決などの\textbf{単純な方法に勝っている}か。
+\item 点数がよすぎないか。よすぎるなら、一番効いた列の意味を言えるか。
+\item 外れは片側に寄っていないか。期間やクラスごとに見たか。
+\item 警告は出ていないか。点予測が自分の区間の外に出ていないか。
+\item これから使うデータは、学習したデータと同じ集団か。
+\end{enumerate}
+1〜6 はツールを動かす前に、7〜12 は帳票を見ながら確かめる。どれも、コードではなく\textbf{データを作った人に聞くと早い}ことが多い。
+
+\section{止まったとき、警告が出たとき}
+\label{sec:stop}
+\begin{table*}[t]\centering\footnotesize
+\caption{よく出る停止と警告。入力の誤りで止まるときは、終了コード 2 と理由を返し、完成した帳票は残さない。}\label{tab:stop}
+\begin{tabular}{@{}L{0.26\textwidth}L{0.34\textwidth}L{0.32\textwidth}@{}}\toprule
+表示 & 意味 & 直し方 \\\midrule
+列に文字・空欄・無限大がある & 分類の特徴量は、欠損のない数値だけ & \code{audit-data} で列を確かめ、数値にするか、欠損の扱いを決める \\
+時刻の抜け・重複・読めない日付 & 予測は、規則的な間隔の系列が前提 & 元の記録を直す。短い欠けは \code{impute-series} で埋める \\
+目的変数が 1 種類しかない & 比べる相手のクラスがない & 抽出の条件を見直す \\
+\code{pip install "uc-automail[...]"} の案内 & 追加の依存が入っていない & 表示されたコマンドを実行する \\
+\code{duplicate\_rows}、\code{duplicate\_features} & 同じ行、または特徴が等しい行がある & 二重の記録か、別の観測かを調べる \\
+指定した ID の反復 & 同じ ID が複数の行にある & 行ごとに別の観測でよいかを確かめる \\
+点予測が 95\% 区間の外にある & 校正の期間の誤差が片側に寄っている & 直近の水準、単位、途中までの月を確かめる \\
+拘束が正定でない、重複している & 同じ意味の式を 2 本渡した、など & 表示された行の式を 1 本減らす \\\bottomrule
+\end{tabular}
+\end{table*}
+
+判定試験では、わざと壊した入力 15 種類と未対応の入力 3 種類のすべてで、トレースバックではなく理由を出して止まることを確かめた（表\ref{tab:stop}）。追加の依存がないときの案内は、b3 で一部が抜けていた。b4 で直し、3 つの Python 環境で合計 180 回確かめた。
+
+\section{うまくいかなかったこと}
+\label{sec:fail}
+使う人に関わる失敗だけを表\ref{tab:fail} に挙げる。全 36 件は Tech. Note にある。
+
+\begin{table*}[t]\centering\footnotesize
+\caption{使う人に関わる、うまくいかなかったこと。}\label{tab:fail}
+\begin{tabular}{@{}lL{0.26\textwidth}L{0.35\textwidth}L{0.29\textwidth}@{}}\toprule
+ & 試みたこと & 起きたこと & 学び \\\midrule
+1 & 過去の 95\% の範囲を、次の 95\% 区間にする & 次の値が入るのは約 92\%。b3 で補正した & 過去に合うことと、次に当たることは違う \\
+2 & 自動で選んだモデルに任せる（Bike Sharing） & F1 0.638。曜日と時間帯の多数決 0.656 に負けた & 単純な方法を先に試す \\
+3 & 焼きなまし法で予測のラグを探す & 同じ予算のランダム探索に勝ったのは 10 回中 3 回 & 凝った探索がよいとは限らない \\
+4 & 3 か月先の旅客数を予測する（AirPassengers） & 誤差は直近値の約 5 分の 1 になったが、95\% 区間に入ったのは 39 回中 9 回 & 点がよくても、幅は別に確かめる \\
+5 & 予測の区間を直近の外れで広げる（消費電力量） & 被覆は変わらず、幅と上への外れが増えた & 被覆と幅は必ず並べて見る \\
+6 & 遅れて届いた観測を現在の値として使う（深海探査機） & 3 次元の誤差は減ったが、深さの誤差は 0.78 m から 2.17 m に増えた & 大事な軸は別に見る \\
+7 & GPS の高さをフィルタでよくする & 単純な累積平均に負け、区間は片側だけ外れた & 偏りはフィルタでは消えない \\
+8 & 行番号のある CSV で重複を調べる & 重複が 148〜2,400 行あっても、警告が出なかった & 番号の列を外してから調べる \\
+9 & モデルの候補を広げる & よくなる系列も悪くなる系列もあり、時間は最大 47 秒 & 既定は小さい候補。必要なら \code{expanded} \\\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{考察}
+\subsection{答えられること／答えられないこと}
+\textbf{答えられること。}手元のデータと同じ集団の新しい行に使ったとき、点数がどれくらい動くか。過去と同じ外れ方が続くなら、次の値がどの範囲に入るか。式と測定が、申告した誤差の範囲で合っているか。
+
+\textbf{答えられないこと。}その列を使ってよいか。来年も同じ集団か。センサーがずれていないか。なぜそのクラスを間違えるのか。点数が高い理由が、正しい手がかりか、答えの写しか。
+
+\subsection{計算が正しくても、答えは間違う}
+今回の検証で見つけた大きな外れの多くは、計算の誤りではなかった。ツールは、渡された前提の中で正しく計算し、間違った答えに狭い区間を付けた。だから「95\% 区間が付いている」ことを、正しさの証明として使わないでほしい。区間は、\textbf{前提を確かめた後に残る、避けられない揺れの大きさ}である。
+
+\subsection{警告を増やせばよいか}
+重複のように数えられるものは、警告にした。一方、途中からの単位の変更は、本当に売上が変わった段差と、数値だけでは見分けにくい。第 9 回の問題には、本物の段差も入っていた。何にでも警告を出せば、誰も読まなくなる。直近の急な変化に注意を促す機能は、次の版で検討している。それでも、決めるのは使う人である。
+
+\section{結論と今後}
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item 条件がよければ、95\% 区間はおおむね信じてよい。分類は約 94\%、1 期先の予測は約 96〜97\%。
+\item 条件が崩れても、点数と区間はもっともらしいまま出る。
+\item 条件が崩れていないかは、列の意味、記録の時点、単位、センサーを知る人が確かめる。本稿の 12 項目は、そのための最小限の一覧である。
+\end{enumerate}
+
+今後は、分類の区間と、複数の期の区間の補正、直近の急な変化への注意、GUI への b4 の計算の反映を進める。いまの検証は合成データが中心で、正式な判定は Windows だけで行った。実際のデータでの合格基準は、用途ごとに決める必要がある。
+
+\appendix
+\section{主なコマンド}
+表\ref{tab:cmd} に示す。どの出力フォルダーにも、人が読む \code{report.xlsx}、再計算用の \code{arrays.npz}、版・設定・入力のハッシュを記した \code{manifest.json} が入る。
+
+\begin{table*}[t]\centering\footnotesize
+\caption{主なコマンド。詳しい引数は各コマンドに \code{-{}-help} を付けて確かめる。}\label{tab:cmd}
+\begin{tabular}{@{}L{0.19\textwidth}L{0.33\textwidth}L{0.40\textwidth}@{}}\toprule
+コマンド & すること & 最初に見るシート \\\midrule
+\code{audit-data} & 学習前の点検（欠損、重複、列数、クラスの件数） & \code{Review}、\code{Duplicates} \\
+\code{select} & 分類モデルを比べ、保留で 1 回採点 & \code{SL\_CV\_Mean}、\code{SL\_Test\_Intervals}、\code{Summary} の警告 \\
+\code{report} & 保存した結果から図つき Excel を作る & 混同行列の図 \\
+\code{forecast-series} & 1 期先の予測（補正した区間） & \code{Scores}、\code{Next\_Forecast}、\code{Summary} の校正行数 \\
+\code{backtest-series} & 起点を動かして 1 期先の予測を採点 & \code{Aggregate}、\code{Windows} \\
+\code{impute-series} & 欠損の点検と補完 & \code{Gaps} \\
+\code{forecast-horizons} & 複数の期を同時に予測（区間は未補正） & \code{Selection}、\code{Scores} \\
+\code{annealing-check} & 使う列を探す & \code{Selection}、\code{Test\_Differences} \\
+\code{forecast-markov} & 状態の確率を予測 & \code{Transitions}（件数）、\code{Scores} \\
+\code{kalman-track} & 観測から位置や速度を追う & 区間の被覆と、基準との誤差 \\
+\code{stream-classify} & 大きな Parquet・ROOT を分けて読んで分類 & 行数と保留の採点 \\\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{再現}
+例の CSV は \src{data/reference/iris.csv}{iris.csv} と \srcdir{data/samples/bp}{月次需要}にある。\ref{sec:cls}〜\ref{sec:other} 章の値は、Windows、Python 3.13、0.4.1b4 で 2026 年 12 月 20 日に実行した。GUI の画面は、GUI 0.1.5 のソース（タグ \code{bp-v0.1.5}）をこの環境で起動して保存したもので、配布している ZIP を操作した画面ではない。表\ref{tab:fit} は\src{docs/papers/DIY\string_AutoML\string_Physical\string_AI\string_20261129/reproduce\string_fit.py}{再現コード}で作り直せる。第 9 回の動かし直しは事後の確認で、結果は \src{docs/beta/data/round9-b4-rerun.csv}{CSV} にある。検証の集計値は \srcdir{docs/beta/data}{CSV} に置いた。
+
+\section{改版の記録}
+2026-12-20　初版。0.4.1b4（PyPI 公開前）と GUI 0.1.5 に対応。
+
+\begin{thebibliography}{9}\footnotesize
+\bibitem{iris} R. A. Fisher, \emph{Iris}, UCI Machine Learning Repository. \href{https://doi.org/10.24432/C56C76}{doi:10.24432/C56C76}．
+\bibitem{series} DIY\_AutoML プロジェクト，\src{docs/SERIES\string_FORECAST.md}{『1 系列の予測とモデル比較』}．
+\bibitem{unc} DIY\_AutoML プロジェクト，\src{docs/UNCERTAINTY\string_DESIGN.md}{『誤差評価を中心にした目的と次の設計』}．
+\bibitem{ag} DIY\_AutoML プロジェクト，\src{experiments/autogluon\string_sl\string_crosscheck/README.md}{『AutoGluon Tabular とのクロスチェック』}．
+\bibitem{h2o} DIY\_AutoML プロジェクト，\src{experiments/h2o\string_sl\string_crosscheck/README.md}{『H2O AutoML との照合』}．
+\bibitem{three} DIY\_AutoML プロジェクト，\src{experiments/seasonal\string_forecast\string_crosscheck/README.md}{『公開時系列の三者比較』}．
+\bibitem{data} DIY\_AutoML プロジェクト，\src{docs/DATA\string_AUDIT.md}{『学習前に CSV を点検する』}．
+\bibitem{fails} DIY\_AutoML プロジェクト，\src{docs/EXPERIMENT\string_FAILURES.md}{『実験の失敗集』}．
+\bibitem{gui} DIY\_AutoML プロジェクト，\src{docs/BP\string_DESKTOP.md}{『GUI 版の使い方』}．
+\end{thebibliography}
+\end{document}

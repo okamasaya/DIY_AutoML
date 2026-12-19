@@ -1,0 +1,8 @@
+batch,version,cases,FAIL,WARN,KNOWN,INFO,PASS
+main,0.4.1b2 formal,297,0,4,5,100,1449
+main,0.4.1b2 follow-up,297,0,2,5,97,1454
+main,0.4.1b3 formal,297,0,1,5,92,1460
+main,0.4.1b4 formal,297,0,1,5,99,1453
+supplement,0.4.1b2 formal,115,0,1,5,63,651
+supplement,0.4.1b3 formal,115,0,1,5,61,653
+supplement,0.4.1b4 formal,115,0,0,5,63,652

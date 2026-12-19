@@ -1,0 +1,5 @@
+version,command,series,calibration_rows,coverage_corrected,width_corrected,interval_score_corrected,coverage_previous,width_previous,interval_score_previous
+0.4.1b3 formal,forecast-series,73,60,0.9646,4.9164,5.4898,0.9192,3.8147,5.2088
+0.4.1b3 formal,backtest-series,45,70,0.97,4.9624,5.5021,0.9237,3.8875,5.1954
+0.4.1b4 formal,forecast-series,73,60,0.9646,4.8087,5.4649,0.9196,3.7966,5.236
+0.4.1b4 formal,backtest-series,45,70,0.9663,4.7218,5.1612,0.9167,3.7555,5.1662

@@ -1,0 +1,17 @@
+case_id,condition,metric,tool_value,interval_low,interval_high,reference,relative_error_percent,interval_contains_reference,warning_0.4.1b4,warning_with_row_id
+Q02,partial last month,sales,3977111,3906631,4112177,3902525,1.9,no,point_outside_interval,
+Q26,partial last month,sales,3791038,3691223,3894288,3818854,-0.7,yes,point_outside_interval,
+Q05,tax excluded from mid-series,sales,7290362,6575934,7606858,7868020,-7.3,no,none,
+Q11,unit changed to thousand yen,sales,176847,-7556757,355106,8361473,-97.9,no,none,
+Q04,genuine level shift,sales,3269831,1875429,3404565,3296418,-0.8,yes,none,
+Q13,genuine level shift,sales,4163155,3750260,4323769,4155268,0.2,yes,none,
+Q28,ordinary,sales,9542333,9251856,9903073,9595053,-0.5,yes,none,
+Q08,column unknown at prediction,F1,0.9150,0.8916,0.9367,,,,none,none
+Q16,column unknown at prediction,F1,0.9233,0.9015,0.9433,,,,none,none
+Q19,column unknown at prediction,F1,0.9183,0.8950,0.9383,,,,none,none
+Q10,duplicated rows,F1,0.9767,0.9633,0.9883,,,,duplicate_rows 2400,none
+Q12,duplicated rows,F1,0.9767,0.9650,0.9883,,,,duplicate_rows 148,none
+Q21,duplicated rows,F1,0.9865,0.9763,0.9949,,,,duplicate_rows 2400,none
+Q15,strong but valid column,F1,0.9810,0.9678,0.9906,,,,none,none
+Q22,strong but valid column,F1,0.9660,0.9490,0.9812,,,,none,none
+Q25,ordinary,F1,0.8216,0.7866,0.8500,,,,none,none

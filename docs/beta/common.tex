@@ -1,0 +1,41 @@
+% Shared preamble of the beta papers (Letter, Full Paper, Tech. Note). Build with Tectonic or XeLaTeX.
+\documentclass[a4paper,10pt,twocolumn]{article}
+\usepackage[top=20mm,bottom=20mm,left=17mm,right=17mm,columnsep=7mm]{geometry}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setCJKmainfont[BoldFont=HaranoAjiGothic-Medium.otf,ItalicFont=HaranoAjiMincho-Regular.otf]{HaranoAjiMincho-Regular.otf}
+\setCJKsansfont[BoldFont=HaranoAjiGothic-Medium.otf]{HaranoAjiGothic-Regular.otf}
+\setCJKmonofont{HaranoAjiGothic-Regular.otf}
+\xeCJKDeclareCharClass{CJK}{"0391 -> "03C9}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx,xcolor}
+\usepackage{array,booktabs,multirow}
+\usepackage{fancyvrb}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{url}
+\definecolor{Accent}{HTML}{1C4F8A}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=Accent]{hyperref}
+\graphicspath{{./}{../figures/}{../../../}}
+\renewcommand{\figurename}{図}\renewcommand{\tablename}{表}\renewcommand{\refname}{文献}
+\renewcommand{\contentsname}{目次}\renewcommand{\appendixname}{付録}
+\raggedbottom\setlength{\parindent}{1em}\setlength{\emergencystretch}{3em}
+\setlength{\textfloatsep}{9pt plus 2pt minus 2pt}\setlength{\floatsep}{7pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{9pt plus 2pt minus 2pt}
+\renewcommand{\arraystretch}{1.1}
+\renewcommand{\topfraction}{0.9}\renewcommand{\dbltopfraction}{0.9}\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.8}\renewcommand{\dblfloatpagefraction}{0.8}
+\setcounter{topnumber}{3}\setcounter{dbltopnumber}{3}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\repo}{https://github.com/okamasaya/DIY\string_AutoML}
+\newcommand{\src}[2]{\href{\repo/blob/main/#1}{#2}}
+\newcommand{\srcdir}[2]{\href{\repo/tree/main/#1}{#2}}
+\newcommand{\ucal}{UC\_AutoMaiL}
+\newcommand{\code}[1]{{\small\texttt{#1}}}
+\newcommand{\rec}[1]{\par\smallskip\noindent{\footnotesize 記録：#1}\par}
+\fvset{fontsize=\footnotesize,xleftmargin=0.6em}
+\newcommand{\abstractbox}[1]{\begin{center}\begin{minipage}{0.92\textwidth}\small\textbf{概要}\quad #1\end{minipage}\end{center}\vspace{0.8em}}
+
+% float-only pages start at the top; compact bibliography
+\makeatletter\setlength{\@fptop}{0pt}\setlength{\@dblfptop}{0pt}\makeatother
+\let\betaoldbib\thebibliography
+\renewcommand{\thebibliography}[1]{\betaoldbib{#1}\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}
