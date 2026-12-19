@@ -6,7 +6,7 @@
   "repository": "https://github.com/okamasaya/DIY_AutoML",
   "import_name": "uc_automail",
   "compatible_import_name": "diy_automl",
-  "stage": "independent_formal_reevaluation_pending",
+  "stage": "formal_validation_passed_release_decision_pending",
   "frozen_at_jst": "2026-12-19T16:46:07+09:00",
   "source_commit": "0c3f0ec92333d1923e4e88d7f7343f32d28c5688",
   "source_kind": "git_archive",
@@ -62,7 +62,50 @@
       "expanded_forecast_parity": {"commands": 4, "arrays": 174, "all_equal": true}
     },
     "formal_evaluation": {
-      "status": "pending",
+      "status": "passed",
+      "date": "2026-12-19",
+      "conditions_fixed_at_jst": "2026-12-19T17:06:14+09:00",
+      "conditions_sha256": "10b4ec0094822c8ae45ec68ebe5acfcc23de229d72800de070d48696c422997c",
+      "report_sha256": "ffa6035d4723e5958823f34a8890626fd6fe73360958537d31108ba040fa1b1d",
+      "summary_sha256": "b8e319b509de393a412b12e8b179bb49fe2ad9ce64ea6ddf6ed517a53468a575",
+      "summary_supplement_sha256": "d1eaa7c3646062520981eea59a9ec01d46e578b833a9723cbc8c3b12b762e572",
+      "main": {
+        "cases": 297,
+        "case_checks": {"PASS": 1453, "INFO": 99, "KNOWN": 5, "WARN": 1, "FAIL": 0},
+        "aggregate_checks": {"PASS": 7, "WARN": 2, "FAIL": 0},
+        "score_json_sha256": "9f59475996f5bfadaf53fd39450694ef407aa64d4fd973a7b144bb1e539d04ff"
+      },
+      "supplement": {
+        "cases": 115,
+        "case_checks": {"PASS": 652, "INFO": 63, "KNOWN": 5, "WARN": 0, "FAIL": 0},
+        "aggregate_checks": {"PASS": 8, "WARN": 0, "FAIL": 0},
+        "score_json_sha256": "0d5bf7f695a732a273862ec617c8d21bbfa932e604c56891864023ff6b67d3f5"
+      },
+      "coverage": {
+        "classification_main": {"trials": 215, "f1_covered": 199, "accuracy_covered": 199, "precision_covered": 197, "recall_covered": 198},
+        "classification_group": {"trials": 40, "f1_covered": 37, "accuracy_covered": 37, "precision_covered": 36, "recall_covered": 36},
+        "forecast_series": {"series": 73, "mean_coverage": 0.965},
+        "backtest_series": {"series": 45, "mean_coverage": 0.966}
+      },
+      "classification_post_hoc_reference": {
+        "trials": 860,
+        "batches": ["b2 main", "b2 post-hoc follow-up", "b3 main", "b4 main"],
+        "covered": {"f1": 809, "accuracy": 807, "precision": 803, "recall": 807},
+        "status": "post_hoc_reference_only"
+      },
+      "warn_disposition": {
+        "classification_precision_and_recall": "documented_beta_limitation_and_future_calibration_work",
+        "ts_ar1_r15": "recorded_model_limit_under_holdout_level_change"
+      },
+      "regression_checks": {
+        "product_failures": 0,
+        "missing_optional_dependencies": {"python": ["3.12.16", "3.13.17", "3.14.7"], "test_conditions": 180, "expected_negative": 138, "normal": 42, "tracebacks": 0, "evaluator_argument_correction_retests": 3},
+        "additional_model_array_parity": 438,
+        "saved_results_validated": {"b2": 688, "b3": 394, "b4": 394}
+      },
+      "installations": {"platform": "Windows", "wheel_python": ["3.12.16", "3.13.17", "3.14.7"], "sdist_python": ["3.13.17"], "deep_learning_python": ["3.13.17"], "parquet_stream_classify_cases": 10},
+      "not_verified": ["manual_gui_operations", "non_windows_platforms", "root_actual_processing", "precision_rare_class_followup", "round7_api_replay", "testpypi_installation"],
+      "data_scope": "synthetic_data",
       "gate": {"fail": 0, "warn": "investigate_and_document", "known": "document_beta_limitations", "missing_optional_dependencies": "required_on_all_three_python_versions"}
     }
   }
