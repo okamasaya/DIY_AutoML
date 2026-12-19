@@ -1,4 +1,5 @@
 import json
+from importlib.metadata import version
 import os
 from pathlib import Path
 import sys
@@ -57,7 +58,7 @@ def test_pytorch_single_and_repeat_save_matching_seed(tmp_path):
     repeat_manifest = validate_dl_repeat(repeated)
     for manifest in (single_manifest, repeat_manifest):
         assert manifest["dl_backend"] == "pytorch"
-        assert manifest["dependencies"]["torch"] == torch.__version__
+        assert manifest["dependencies"]["torch"] == version("torch")
     with np.load(single / "arrays.npz") as one, np.load(repeated / "arrays.npz") as many:
         np.testing.assert_array_equal(one["dl_predictions"], many["seed_42_predictions"])
         for index in range(8):

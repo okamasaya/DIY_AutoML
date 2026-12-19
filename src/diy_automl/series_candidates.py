@@ -8,6 +8,7 @@ import numpy as np
 from numpy.lib.stride_tricks import sliding_window_view
 from scipy.signal import lfilter
 
+from .dl_contract import MissingOptionalDependency
 from .sl_compute import limit_sl_threads
 
 
@@ -134,8 +135,12 @@ def fit_candidate(method, prefix, setting):
 
     try:
         from statsmodels.tools.sm_exceptions import ConvergenceWarning
-    except ImportError as error:
-        raise ImportError("Install uc-automail[forecast] to use MA, ARMA, ARIMA, SARIMA, ETS or Theta") from error
+    except ModuleNotFoundError as error:
+        if error.name not in ("statsmodels", "statsmodels.tools", "statsmodels.tools.sm_exceptions"):
+            raise
+        raise MissingOptionalDependency(
+            'Run python -m pip install "uc-automail[forecast]" to use MA, ARMA, ARIMA, SARIMA, ETS or Theta.'
+        ) from error
 
     if method == "theta":
         from statsmodels.tsa.forecasting.theta import ThetaModel

@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 
 from .data import load_csv
-from .deep_learning import prepare_data
+from .deep_learning import MissingDLDependency, prepare_data
 from .dl_contract import HIDDEN_LAYERS, integer
 from .metric_uncertainty import interval_rows, resample_indices, score_samples
 from .pytorch_backend import BETAS, EPSILON, LEARNING_RATE, initial_weights
@@ -159,9 +159,13 @@ def compare_dl_backends_csv(csv, target, output, *, split_seed=42, training_seed
     if not seeds or len(seeds) != len(set(seeds)):
         raise ValueError("Provide one or more distinct training seeds")
     try:
-        dependencies = {name: version(name) for name in (*tensorflow_packages(), "torch", "numpy", "scikit-learn")}
+        dependencies = {name: version(name) for name in (*tensorflow_packages(), "torch")}
     except PackageNotFoundError as error:
-        raise ImportError("Install UC_AutoMaiL[dl-both] to compare the two DL backends.") from error
+        raise MissingDLDependency(
+            'Run python -m pip install "uc-automail[dl-both]" to compare the two DL backends. '
+            "TensorFlow 2.20.0 requires Python 3.12 or 3.13 for this package."
+        ) from error
+    dependencies.update({name: version(name) for name in ("numpy", "scikit-learn")})
     input_hash = file_sha256(csv)
     data = load_csv(csv, target)
     if file_sha256(csv) != input_hash:

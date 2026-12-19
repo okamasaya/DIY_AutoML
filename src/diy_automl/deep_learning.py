@@ -4,7 +4,7 @@ from importlib import import_module
 import numpy as np
 
 from .data import dl_indices, scale_train
-from .dl_contract import (HISTORY_COLUMNS, PreparedDL, TrainingFailure, integer,
+from .dl_contract import (HISTORY_COLUMNS, MissingOptionalDependency, PreparedDL, TrainingFailure, integer,
                           preparation_fingerprint, require_unchanged_preparation,
                           validate_result)
 from .tensorflow_backend import MODEL_CONFIG
@@ -14,7 +14,7 @@ DL_BACKENDS = tuple(DL_EXTRAS)
 DL_FRAMEWORK_MODULES = {"tensorflow": ("tensorflow", "keras"), "pytorch": ("torch",)}
 
 
-class MissingDLDependency(ImportError):
+class MissingDLDependency(MissingOptionalDependency):
     """An optional backend required by the requested workflow is unavailable."""
 
 

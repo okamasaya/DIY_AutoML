@@ -7,7 +7,8 @@ from . import __version__
 from .workflow import run_csv
 from .selection_workflow import select_csv
 from .clustering_repeat_workflow import repeat_clustering_csv
-from .deep_learning import DL_BACKENDS, MissingDLDependency
+from .deep_learning import DL_BACKENDS
+from .dl_contract import MissingOptionalDependency
 from .deep_learning_repeat_workflow import repeat_deep_learning_csv
 from .clustering_subsample_workflow import subsample_clustering_csv
 from .tuning_workflow import tune_csv
@@ -410,7 +411,7 @@ def main():
         handler = handlers[command]
     try:
         result = handler(**args)
-    except (OSError, ValueError, MissingDLDependency) as error:
+    except (OSError, ValueError, MissingOptionalDependency) as error:
         sub.choices[command].exit(2, f"{sub.choices[command].prog}: error: {error}\n")
     except RuntimeError as error:
         if command not in ("transform-coordinates", "extract-data", "prepare-root", "stream-classify"):

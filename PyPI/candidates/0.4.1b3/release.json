@@ -6,7 +6,7 @@
   "repository": "https://github.com/okamasaya/DIY_AutoML",
   "import_name": "uc_automail",
   "compatible_import_name": "diy_automl",
-  "stage": "independent_formal_reevaluation_pending",
+  "stage": "formal_batches_passed_optional_dependency_regression_failed_withheld",
   "frozen_at_jst": "2026-12-19T07:51:09+09:00",
   "source_commit": "c906ea9cce66d2848368c5a390bd80d126dec2a4",
   "source_kind": "git_archive",
@@ -51,8 +51,17 @@
       }
     },
     "formal_evaluation": {
-      "status": "pending",
-      "gate": {"fail": 0, "warn": "investigate_and_document", "known": "document_beta_limitations"}
+      "status": "formal_batches_passed_release_withheld",
+      "date": "2026-12-19",
+      "report_sha256": "28f1106e36fb1f2e92254b943a6c358374c80184bca8551f0d11588384d70e8e",
+      "summary_sha256": "7a8bd6f1d15edb76014b8f880d48ea10409d9f085f0b792784a13f22214cac2b",
+      "summary_supplement_sha256": "3936fcd9ad03e686946d0a05b6636c17c87b8b648e89edcd4938e26b284a1602",
+      "main": {"cases": 297, "case_checks": {"PASS": 1460, "INFO": 92, "KNOWN": 5, "WARN": 1, "FAIL": 0}, "aggregate_checks": {"PASS": 9, "WARN": 0, "FAIL": 0}},
+      "supplement": {"cases": 115, "case_checks": {"PASS": 653, "INFO": 61, "KNOWN": 5, "WARN": 1, "FAIL": 0}, "aggregate_checks": {"PASS": 8, "WARN": 0, "FAIL": 0}},
+      "coverage": {"precision": {"covered": 207, "trials": 215}, "forecast_series": {"series": 73, "coverage": 0.965}, "backtest_series": {"series": 45, "coverage": 0.970}},
+      "regression_failure": {"kind": "missing_optional_dependency_traceback", "paths": ["compare-dl-backends", "forecast_models"], "exit": 1},
+      "gate": {"fail": 0, "warn": "investigate_and_document", "known": "document_beta_limitations"},
+      "release_decision": "withheld_and_repaired_in_b4"
     }
   }
 }

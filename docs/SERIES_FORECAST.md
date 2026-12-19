@@ -28,6 +28,8 @@ output = uc_al.forecast_series_csv(
 
 モデルを省略すると直近値・1状態カルマン・自己回帰を比較します。周期を指定した場合は季節ナイーブも候補に入ります。1ステップ予測では、学習区間が1周期より長い場合に成長補正付き季節ナイーブも候補に加わります。自己回帰の既定の次数は3で、学習行が少ない場合は下げます。`--transform log` は正の値の系列に使えます。誤差の集計とExcelは元の値の単位で出力します。 [水準の状態空間モデル](https://www.statsmodels.org/stable/generated/statsmodels.tsa.statespace.structural.UnobservedComponents.html) · [時系列の評価と基準モデル](https://otexts.com/fpp3/toolbox.html)
 
+`seasonal_drift` は1周期前の実測値を使うため、水準や単位が急に変わる系列では変化への追従が遅れて誤差が大きくなる場合があります。必要に応じて `--models` で比較候補を指定し、選定期間と保留期間の結果を確認してください。
+
 ## DS版で欠損を補完する
 
 欠損処理はDS版で実装と評価を行い、用途が確認できた処理をBP版に取り込みます。`impute-series` では日時と数値のCSVを読み、実測に挟まれた短い欠損を指定した方式で補完します。
