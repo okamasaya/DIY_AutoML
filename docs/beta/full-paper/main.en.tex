@@ -1,0 +1,462 @@
+\input{../common.en.tex}
+\title{\textbf{Write the Uncertainty Next to the Score}\\[0.3em]
+\large \ucal{} 0.4.1b4 Beta Full Paper: how to use it, how it works, and when not to use it}
+\author{DIY\_AutoML Project}
+\date{20 December 2026}
+\hypersetup{pdftitle={UC_AutoMaiL Beta Full Paper (English edition)},pdfauthor={DIY_AutoML Project}}
+\begin{document}
+\twocolumn[\begin{@twocolumnfalse}\maketitle\vspace{-1.2em}
+\abstractbox{%
+\ucal{} is a Python tool that compares models from a CSV, attaches 95\% intervals to their scores, forecasts time series, and adjusts measurements with physical equations. There is a GUI edition for use on screen and a CLI edition for use from the command line or Python.
+This paper is for users of the beta version 0.4.1b4 (complete, not yet published on PyPI). It explains how to use the tool, how it works, and \textbf{how far its scores and 95\% intervals can be trusted}.
+(1) All the Iris and monthly demand examples were rerun with 0.4.1b4 (GUI: 0.1.5). The same steps let you try classification, filling gaps, forecasting, state probabilities, and measurement adjustment.
+(2) On synthetic data with known answers, the 95\% intervals contained the true value about 94\% of the time for classification and about 96--97\% for one-step forecasts. \textbf{Under good conditions, they perform almost as labeled.}
+(3) When conditions break, the tool calculates correctly and is still wrong. With a column unknown at prediction time in the data, it showed an F1 of 0.92 when the real value was 0.51. With sales whose unit changed to thousands of yen partway through, its forecast was 98\% too low. The current version gave no warning in either case.
+(4) We therefore list 12 things for people to check. An analyst who did not know the answers, but checked what the columns meant and when they were recorded, answered all 28 questions correctly, including those with traps.
+(5) We describe, case by case, when not to use the tool, how to read its warnings, and what to do when it stops.}
+\end{@twocolumnfalse}]
+
+\section{Introduction}
+\label{sec:intro}
+Many people have been told about a lab report, ``You took an average, so you should write the standard deviation too.'' The same applies to model performance. If F1 is 0.97, the chance of seeing the same result again depends on whether that means 1 error in 30 or 100 errors in 3,000.
+
+\ucal{} aims to attach this spread to classification, time series, and measurements alike. The UC in its name comes from ``uncertainty''.
+
+Writing down a spread is not enough, though, because the spread itself can be wrong. This paper asks one question.
+
+\begin{center}\textbf{How far can the score\\and its 95\% interval be trusted?}\end{center}
+
+Section~\ref{sec:start} covers installation, Sections~\ref{sec:cls}--\ref{sec:other} usage, Section~\ref{sec:how} how it works, Section~\ref{sec:trust} how far to trust it, Section~\ref{sec:dont} when not to use it, and Section~\ref{sec:check} what to check. The test design and all the numbers are in the Tech.\ Note, and the Letter gives an overall summary.
+
+\section{Installation and two ways in}
+\label{sec:start}
+\subsection{Which one to use}
+\begin{table}[t]\centering\footnotesize
+\caption{Two ways in.}\label{tab:gate}
+\begin{tabular}{@{}L{0.16\linewidth}L{0.37\linewidth}L{0.37\linewidth}@{}}\toprule
+ & GUI edition 0.1.5 & CLI and Python edition 0.4.1b4 \\\midrule
+Suits & People who want to look at a CSV on screen & People who want to record settings and repeat runs \\
+Install & Unzip and launch (Windows, Mac) & \code{pip} (Python 3.12 or later) \\
+Features & Comparing classifiers, forecasting, filling gaps, saving to Excel & All of those, plus recalculation, state estimation, constrained fitting, graph classification, and more \\
+Engine & Calculations from 0.4.1a3 & Improvements up to b4, including the interval correction \\\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:gate} shows the differences. \textbf{The calculations in GUI 0.1.5 predate the correction to time-series intervals made in b3.} If you use intervals for one-step forecasts, we recommend the CLI edition.
+
+\subsection{Installing the CLI edition}
+After release, the commands below will install it. The latest version now on PyPI is 0.4.1a3, and the b4 described here is not there yet.
+\begin{Verbatim}
+python -m pip install "uc-automail==0.4.1b4"
+python -m pip check
+uc-automail --version
+\end{Verbatim}
+
+Extra models such as ARIMA and Parquet support need optional dependencies. If you run those features without them, the tool prints the command you need and stops.
+\begin{Verbatim}
+python -m pip install "uc-automail[forecast]==0.4.1b4"
+python -m pip install "uc-automail[storage]==0.4.1b4"
+\end{Verbatim}
+The \code{dl} and \code{dl-both} extras, which use TensorFlow, work only on Python 3.12 and 3.13.
+
+\section{Classification: Iris}
+\label{sec:cls}
+Iris has 150 rows, each with four flower measurements and one of three species\cite{iris}.
+
+\subsection{Comparing on screen}
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{gui-comparison.png}
+\caption{Iris compared in GUI 0.1.5, whose interface is in Japanese. All 30 holdout rows are correct, so the 95\% interval is 1.000--1.000. This does not mean ``certainly perfect''.}\label{fig:gui1}
+\end{figure}
+
+Choose a CSV, set the target column to \code{target} on the model comparison tab (the first tab), and press the blue run button. As in Figure~\ref{fig:gui1}, the screen shows the best method, the runner-up, the number of holdout rows, the number correct, and F1 with its interval. The button that opens the evaluation workbook shows the score of each candidate and the confusion matrix.
+
+This already raises the question of how to read an interval. When all 30 holdout rows are correct, the interval is 1.000--1.000. But with only 30 trials, a model that is really wrong almost 1 time in 10 can get them all right by chance. Read \textbf{an interval of zero width as ``no errors were seen'', not ``there are no errors''}.
+
+\subsection{Comparing from the command line}
+\begin{Verbatim}
+uc-automail audit-data --csv iris.csv \
+  --target target --output iris-audit
+uc-automail select --csv iris.csv \
+  --target target --output iris-select
+uc-automail report --run iris-select \
+  --charts detail --output iris-report
+\end{Verbatim}
+
+The first command inspects the data before training and counts missing values, duplicates, and rows with the wrong number of columns. The second runs the comparison and prints this warning.
+\begin{Verbatim}
+warning: duplicate_rows: 1. Check whether
+identical records repeat the same observation.
+\end{Verbatim}
+Iris has one pair of rows with the same values. They may be two flowers whose measurements happen to match, or one flower entered twice. \textbf{The tool cannot tell which.} It reports the count and does not delete the row.
+
+\begin{table}[t]\centering\footnotesize
+\caption{\code{iris-select/report.xlsx} for Iris. Candidates are compared by 5-fold cross-validation on 120 training rows, and only the selected model is scored on the 30 holdout rows.}\label{tab:iris}
+\begin{tabular}{@{}lrr@{}}\toprule
+Candidate (\code{SL\_CV\_Mean} etc.) & Mean F1 & Fold SD \\\midrule
+\textbf{SVM (selected)} & 0.967 & 0.019 \\
+Logistic regression & 0.958 & 0.030 \\
+$k$-nearest neighbors & 0.958 & 0.030 \\
+Decision tree & 0.950 & 0.019 \\
+Random forest & 0.949 & 0.035 \\\midrule
+Score on 30 holdout rows (SVM) & F1 & 95\% interval \\\midrule
+\code{SL\_Test\_Intervals} & 0.967 & 0.898--1.000 \\\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:iris} gives the results. SVM was selected and got 29 of the 30 holdout rows right. Three points matter.
+
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{The candidates are close.} Mean F1 differs by at most 0.017, about the same as the 0.02--0.04 variation between folds. That is not enough to say SVM is the best.
+\item \textbf{The interval is wide.} It runs from 0.90 to 1.00, because a single error moves F1 by about 0.03.
+\item \textbf{It differs from the GUI.} The GUI got all 30 rows right. With the same data and the same SVM, the result depends on which 30 rows are held out. Both results are within the interval.
+\end{itemize}
+
+\subsection{When the same person appears many times}
+If a customer or device appears in several rows, name that column with \code{-{}-group-column}. The same ID is then never split between training and holdout. Without it, a model that merely remembers people can score well. If the model will be used in date order, give \code{-{}-time-column} to train on the past and score on the future. No interval is shown in that case, because we do not yet have one that accounts for correlation over time.
+
+\section{Forecasting: monthly demand}
+\label{sec:ts}
+We use 84 months of demand counts (synthetic). One CSV is complete. In the other, the value for June 2021 is blank and the row for February 2024 is missing.
+
+\subsection{One month ahead}
+\begin{Verbatim}
+uc-automail forecast-series \
+  --csv monthly-demand.csv --time-column Date \
+  --value-column Actual --season-length 12 \
+  --output demand-one
+\end{Verbatim}
+
+\begin{table}[t]\centering\footnotesize
+\caption{One-step forecasts of monthly demand, scored on the last 17 months. Bold marks the selected candidate. Unit: items. Sel.: selection period. Hold.: holdout. ``Next month'' is the forecast for January 2026 with its 95\% interval.}\label{tab:demand}
+\setlength{\tabcolsep}{3.5pt}\begin{tabular}{@{}lrrl@{}}\toprule
+Candidate & Sel.\ RMSE & Hold.\ RMSE & Next month \\\midrule
+\textbf{Seasonal drift} & 5.0 & 7.0 & 189 [177, 202] \\
+Seasonal naive & 7.4 & 9.0 & 183 [177, 202] \\
+Autoregressive & 18.0 & 30.6 & 200 [170, 246] \\
+Kalman & 18.1 & 17.4 & 214 [180, 250] \\
+Last value & 20.3 & 19.1 & 246 [180, 276] \\\bottomrule
+\end{tabular}
+\end{table}
+
+Candidates are selected by RMSE over a period before the holdout (Table~\ref{tab:demand}). The winner, \code{seasonal\_drift}, is a simple method that adds average growth to the value one year earlier. The autoregressive model was slightly better than the last value during selection, but the worst on the holdout. \textbf{A candidate that did well in selection will not necessarily do well in the next period.} This is why simple candidates are always listed alongside the others.
+
+The 84 months are divided into 33 for fitting, 17 for selection, 17 for calibration, and 17 for the holdout. Here a note on the report's \code{Summary} sheet becomes important: with fewer than 39 calibration rows, the observed minimum and maximum are used and nominal coverage cannot be assured. With 17 months, even the ideal case gives about 89\%, not 95\% (Section~\ref{sec:how}). \textbf{With the current split, claiming a 95\% interval for monthly data takes about 16 years of data.} For short series, read the interval as a rough guide.
+
+\subsection{Filling gaps, then forecasting}
+\begin{figure}[t]\centering
+\includegraphics[width=0.92\linewidth]{gui-missing.png}\\[3pt]
+\includegraphics[width=\linewidth]{gui-forecast.png}
+\caption{Checking gaps and forecasting after they are filled, in GUI 0.1.5 (Japanese interface). The tool distinguishes a blank value from a missing row and keeps filled points visible as diamonds.}\label{fig:gui2}
+\end{figure}
+
+In the GUI, open the missing-value dialog on the time series (Lite) tab. As in the upper part of Figure~\ref{fig:gui2}, it lists the missing months, the filled values, and the kind of gap. The button for filling and forecasting then gives forecasts up to three months ahead. In this example, the forecast for March 2026 is 200 items, the interval is 194--220.5, and the MAE over the evaluation period is 8.8 items. It also shows the direction of the misses: 0 below the interval and 1 above.
+
+In Python, the record of what was filled carries over to the forecast.
+\begin{Verbatim}
+import uc_automail as uc_al
+imputed = uc_al.impute_series_csv(
+    "monthly-demand-missing.csv",
+    "demand-impute", time_column="Date",
+    value_column="Actual", frequency="MS",
+    method="linear", as_available=True)
+uc_al.forecast_horizons_csv(
+    None, "demand-forecast",
+    imputation_run=imputed, horizons=(1, 3),
+    models=("seasonal", "ses"),
+    season_length=12)
+\end{Verbatim}
+
+With \code{as\_available=True}, a missing month is filled only once the next actual value has arrived. Without it, scoring past forecasts would use values that were not known at the time. Seasonal naive was selected for both one and three months ahead, and the RMSE three months ahead was 9.5 items. The interval contained the actual value 11 times out of 15 one month ahead and 13 times out of 15 three months ahead. The route that forecasts several steps at once does not yet have the interval correction, so \textbf{these intervals can be narrower than their label implies}.
+
+\section{Other tools}
+\label{sec:other}
+\subsection{Measuring fewer items}
+When measurements take effort, simulated annealing searches for columns you can drop.
+\begin{Verbatim}
+uc_al.annealing_check_csv("iris.csv", "target",
+    "iris-anneal", budget=8, search_seed=44,
+    exhaustive=True)
+\end{Verbatim}
+On Iris it chose petal width alone, with a cross-validated F1 of 0.966 (0.971 with all 4 columns). On the holdout the scores were 0.933 and 0.967, a difference of 1 row in 30. Random search with the same budget and an exhaustive search both found all 4 columns best. \textbf{Whether one column is enough is for people to decide, by weighing one extra error against the effort of measuring.}
+
+\subsection{Adjusting measurements with a physical equation}
+Position is measured twice and speed once, and the values are adjusted using the equation ``speed is nearly constant for 2 seconds''.
+\begin{Verbatim}
+uc_al.fit_linear_constraints(
+    [10.0, 10.50, 0.22],
+    [[.0004, .00024, 0],
+     [.00024, .0004, 0],
+     [0, 0, .000225]],
+    [[-1, 1, -2]], [0.0],
+    constraint_covariance=[[.0016]])
+\end{Verbatim}
+The first argument holds the measurements, the next is their covariance, and the one after that is the equation ``difference in position $-$ 2 $\times$ speed $=$ 0''. The final 0.0016 allows deviations from constant speed with a standard deviation of 4 cm. The displacement is adjusted from 0.500 m to 0.493 m, and its standard deviation falls from 1.79 cm to 1.68 cm. The $p$-value is 0.26, so the equation and measurements do not conflict.
+
+Dropping the last argument assumes perfectly constant speed. The standard deviation gets smaller still, but \textbf{being smaller and being right are different things}. Table~\ref{tab:fit} shows the result on 4,000 simulated motions that really do deviate by about 4 cm. Only the exact equation understated its own error.
+
+\begin{table}[t]\centering\footnotesize
+\caption{4,000 motions deviating from constant speed with a standard deviation of 4 cm (rerun with 0.4.1b4).}\label{tab:fit}
+\setlength{\tabcolsep}{2.4pt}\begin{tabular}{@{}lrrr@{}}\toprule
+ & Actual RMSE & Stated SD & 95\% coverage \\\midrule
+No equation & 1.81 cm & 1.83 cm & 95.4\% \\
+Exactly constant speed & 1.88 cm & 1.57 cm & 89.9\% \\
+Deviation allowed & 1.70 cm & 1.72 cm & 95.3\% \\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Forecasting changes of state}
+From a record of equipment states (normal, caution, stopped), the tool estimates the probability of each state 1 and 3 days ahead.
+\begin{Verbatim}
+uc-automail forecast-markov \
+  --csv equipment.csv --time-column Date \
+  --state-column State --frequency D \
+  --horizons 1 3 --output equipment-markov
+\end{Verbatim}
+In a 12-day example (with 1 day unrecorded) whose last state is ``caution'', the probability of ``stopped'' the next day is 67\%. But the \code{Transitions} sheet shows that this rests on only 3 transitions out of ``caution'', and only 3 forecast origins could be evaluated. \textbf{Look at the counts before the probabilities.}
+
+\subsection{And more}
+Kalman filters such as \code{kalman-track} follow position and speed from noisy observations. \code{gnn-compare} classifies data with links between items. \code{stream-classify} reads only the columns it needs from a large Parquet file, in pieces. The documents\cite{series,unc} give the steps.
+
+\section{How it works}
+\label{sec:how}
+\subsection{Classification intervals: redrawing the holdout}
+The tool redraws the same number of rows from the holdout, allowing repeats, and calculates the score. It does this 1,000 times, and the interval is what remains after removing the lowest 2.5\% and highest 2.5\% (a stratified bootstrap). The number of rows in each class is kept.
+
+This answers the question ``\textbf{How much would the score have moved if it had been measured on different rows?}'' It does not say what would happen if you collected the training data again, or next year.
+
+\subsection{Forecast intervals: lining up past misses}
+The tool lines up how far the one-step forecasts missed during the calibration period and adds the ends of that list to the next forecast. The idea is that the next miss should fall within the range of past misses.
+
+The question is where to put the ends. Suppose there are 39 past misses. If the nature of the misses does not change, the next one is equally likely to take any of 40 possible ranks among them. The probability that it falls between the smallest and largest of the 39 is therefore $1-2/40=95\%$. In general, using the $r$-th from each end of $n$ misses gives
+\begin{equation}
+P(\text{next value is inside})=1-\frac{2r}{n+1}.
+\end{equation}
+With 17 misses, even the full range from smallest to largest gives only $1-2/18=88.9\%$. \textbf{With fewer than 39, no choice of ends can justify the label 95\%.}
+
+Up to b2, the tool used ``the range holding 95\% of past misses'', and the next value fell inside about 92\% of the time. In b3 we changed to the formula above, which raised this to about 96--97\%. In return, the intervals became about 30\% wider.
+
+\subsection{Physical equations: a weighted compromise}
+When measurements $z$ and an equation $Ax=b$ disagree, each gives way according to how certain it is.
+\begin{equation}
+\hat x=z-CA^{\mathsf T}(ACA^{\mathsf T}+C_c)^{-1}(Az-b)
+\end{equation}
+$C$ is the covariance of the measurements and $C_c$ is the variance of the deviation allowed from the equation. The rougher the measurements and the stricter the equation, the closer the answer moves to the equation. The calculated standard deviation shrinks even if the equation is wrong, because the calculation takes $C$ and $C_c$ to be correct.
+
+\subsection{State estimation: predict, then correct}
+A Kalman filter predicts the next state from equations of motion and corrects it when an observation arrives, in proportion to how certain each is. When there is no observation it only predicts, and the spread grows. To check the filter we look at the gap between prediction and observation. However, \textbf{if a sensor is off by a constant amount, the filter catches up with the shifted values, so the residuals show nothing}. In a test with a bias of 0.15 m, the residual measure (NIS) kept its normal value while coverage of the 95\% interval fell from 95.1\% to 28.5\%.
+
+\subsection{Compared with other tools}
+For the alpha version, we compared \ucal{} with AutoGluon 1.6.3 and H2O AutoML 3.46 on the same holdout rows\cite{ag,h2o} (Table~\ref{tab:cmp}). The interval of every difference includes 0, so we cannot rank them. We do not aim to beat tools that spend training time stacking up candidates. The role of \ucal{} is to keep the basis of a score down to individual rows, so that it can be recalculated later.
+
+\begin{table}[t]\centering\footnotesize
+\caption{Macro F1 on the same holdout rows (alpha-version records). Difference: other tool $-$ \ucal{}.}\label{tab:cmp}
+\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}lrrl@{}}\toprule
+Data and other tool & Ours & Other & 95\% interval of diff. \\\midrule
+Iris, AutoGluon & 0.967 & 1.000 & [0.000, 0.102] \\
+Iris, H2O & 0.967 & 1.000 & [0.000, 0.102] \\
+Wine, AutoGluon & 0.971 & 0.971 & [$-0.091$, 0.091] \\
+Wine, H2O & 0.971 & 0.941 & [$-0.096$, 0.000] \\\bottomrule
+\end{tabular}
+\end{table}
+
+For time series there was a case with a clear gap. For NYC Taxi 30 minutes ahead, \ucal{} selected the last value, with an RMSE of 1,708 passengers, against 1,115 for AutoGluon and 1,172 for H2O\cite{three}. For problems where many lags and calendar features help, a specialized tool is the better choice.
+
+\section{How far to trust it}
+\label{sec:trust}
+\subsection{How we tested}
+We made synthetic data with known true values, had the tool solve it, and counted how often the interval contained the true value. The criteria were fixed before we saw the results.
+
+We also ran blind validation, in which one AI set and scored the problems and a different AI analyzed them without knowing the answers (Figure~\ref{fig:cycle}).
+
+Blind analysis, used in particle physics among other fields, means \textbf{settling the method completely before looking at the answer}\cite{klein}. If you choose how to solve a test after seeing the answers, a good mark is no surprise. People who know the answer stop checking once the result matches what they expect, even when they do not mean to. This is especially likely in tool development, because the builders believe the tool should work.
+
+So two generative AIs, ChatGPT and Claude, alternated between setting and solving the problems from round to round, and pointed out each other's problems after scoring. The developer, a human, decided what to fix and whether to release. From freezing the acceptance-test problems to finishing the b4 verdict took about 46 hours, which let us find problems, fix them, and test again in quick succession.
+
+\begin{figure}[t]\centering
+\input{../figures/blind-cycle-en.tex}
+\caption{One round of blind validation.}\label{fig:cycle}
+\end{figure}
+\begin{figure*}[t]\centering
+\includegraphics[width=0.97\textwidth]{classification-coverage-en.pdf}
+\caption{How often the 95\% intervals for classification contained the true value. Blue: one run of 215 cases. Orange: four runs pooled. The dashed line is the nominal 95\%, and every orange point lies slightly to its left.}\label{fig:cls}
+\end{figure*}
+\begin{figure*}[t]\centering
+\includegraphics[width=0.90\textwidth]{broken-assumptions-en.pdf}
+\caption{Coverage of the 95\% interval when an assumption is broken, for estimates that use physical equations. Even in the orange conditions, the tool raises no error and returns a plausible interval.}\label{fig:broken}
+\end{figure*}
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{data-traps-en.pdf}
+\caption{F1 reported on the raw data and performance on new rows. Post hoc analysis with 0.4.1b2.dev1. The number of questions is in parentheses.}\label{fig:traps}
+\end{figure}
+
+Part of the validation was adversarial testing, in which conditions that target the weak points of the product and the analyst were added on purpose. The aim was not to show good results but to find errors and limits before release.
+
+\subsection{When conditions are good}
+
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Classification} (Figure~\ref{fig:cls}): over 860 cases, coverage was 94.1\% for F1, 93.8\% for Accuracy and Recall, and 93.4\% for Precision. It is probably 1 to 2 points below the nominal 95\%. The holdout had 120--200 rows.
+\item \textbf{One-step forecasts}: in b4, the mean was 96.5\% over 73 series and 96.6\% over 45 series with a rolling origin. Calibration used 60--70 rows.
+\end{itemize}
+So \textbf{if the rows are unrelated to one another, the population does not change, and the labels are right, the 95\% intervals can largely be trusted}. For close decisions, treat the classification interval as slightly wider than shown.
+
+\subsection{When conditions break}
+
+Figure~\ref{fig:broken} shows tests in which we broke the assumptions about equations and sensors. Applying a constant-speed equation to motion that was not at constant speed, the 95\% interval contained the true value 10\% of the time. The figure was 18\% for an undeclared bias and 51\% for sensor saturation.
+
+The same happens with tabular data (Figure~\ref{fig:traps}). Data for predicting churn included a column that is recorded after cancellation. F1 was shown as 0.92, but it was 0.51 on new rows. \textbf{The holdout rows have the same column, so scoring on the holdout does not reveal the problem.} On the other hand, some columns look too strong but are valid, and with those the performance was as shown. A high score alone does not tell you which case you are in.
+
+\subsection{Rerunning with 0.4.1b4}
+Of the same 28 questions, we reran the 16 that the tool can attempt directly, using the default settings of 0.4.1b4. Ten had traps, and the answer was wrong on 8. \textbf{Of those 8, only the 3 with duplicates produced a warning.} Nothing appeared for the 3 with columns unknown at prediction time or the 2 with changes of unit or tax. The 2 it did not get wrong were sales series whose last month was incomplete. Seasonal drift, added in b3, uses the previous year's value and so was not dragged down by the sudden drop at the end. Those 2 also produced a warning that the point forecast was outside its interval.
+
+The duplicate warning has a pitfall. \textbf{If a row-number column is left in, every row looks different and no warning appeared.} Remove number columns from the features first.
+
+\subsection{Checks by people prevent this}
+An analyst who did not know the answers solved the 28 questions, traps included, while checking the column descriptions, the time of recording, and repeated numbers. All 28 answers were correct. The analyst was not told about the traps until scoring was finished. On the same data, \textbf{the tool alone is wrong, and the tool used with checks is right}. The next two sections turn those checks into a guide.
+
+\section{When not to use it}
+\label{sec:dont}
+Table~\ref{tab:dont} lists conditions in which the tool is better not used, and what to do instead. Cases where the tool stops are safe. The dangerous ones, in bold, are those where it simply gives an answer.
+
+\begin{table*}[t]\centering\footnotesize
+\caption{When not to use the tool. ``Tool's reaction'' is the behavior of 0.4.1b4.}\label{tab:dont}
+\begin{tabular}{@{}L{0.23\textwidth}L{0.21\textwidth}L{0.24\textwidth}L{0.25\textwidth}@{}}\toprule
+Condition & Tool's reaction & What happens & What to do instead \\\midrule
+A column is unknown at prediction time & \textbf{Answers, no warning} & Score far too high (0.92, really 0.51) & Find out when the column is recorded and drop it \\
+The same row or person appears many times & Answers, warns with the number of duplicates. \textbf{No warning if a row-number column is present} & Score too high (0.98, really 0.59--0.66) & Drop row-number columns before checking. Give the ID with \code{-{}-group-column} \\
+The last month is incomplete & Answers. Warned ``point outside interval'' in both questions & Depends on the model selected: $-59\%$ in b2, within 2\% in b4 & Train up to the last full month and forecast further ahead \\
+The unit or tax treatment changed partway & \textbf{Answers, no warning} & Forecast too low (unit $-98\%$, tax $-7\%$) & Convert to one unit first \\
+Time series with fewer than 39 calibration periods & Answers, with a note in the report & 95\% interval too narrow & Read as a rough guide. Use a longer period \\
+Intervals for several steps forecast at once & Answers & Coverage can be below 95\% (uncorrected) & Read as a rough guide. Check coverage on the holdout \\
+The level shifts later & \textbf{Answers} & Larger errors, and intervals miss & Watch recent misses and retrain \\
+Sensor bias or saturation & \textbf{Answers} & Interval misses the true value (coverage 16--51\%) & Calibrate against an independent reference \\
+A physical equation that may not hold & Answers, with a $p$-value & Interval too narrow (coverage 10--42\%) & Allow deviation. Compare the $p$-value with calibration \\
+Classification where time order matters & Shows no interval & Point estimate only & Use \code{-{}-time-column} and look at each period \\
+Features with text or missing values & Stops and names the column & --- & Make them numeric. Decide how to treat gaps \\
+Guarantees or safety decisions & --- & Validated only on synthetic data & Set acceptance criteria from real measurements for each use \\\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Twelve checks before use}
+\label{sec:check}
+\textbf{About the data}
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item Is each column \textbf{available at the time of prediction}? Is any column written after the outcome is known?
+\item What does one row represent? Does the same person, device, or order appear many times?
+\item If rows have different numbers but the same content, are they double entries or separate events? \textbf{Have you removed row-number columns?}
+\item Are values such as 9,999 or 0 real, or placeholders?
+\item Did the unit, tax, or scope of the totals change partway?
+\item Is the last period recorded to its end?
+\end{enumerate}
+\textbf{About the results}
+\begin{enumerate}\setlength{\itemsep}{1pt}\setcounter{enumi}{6}
+\item How many rows are in the holdout? For time series, are there at least 39 calibration periods?
+\item Does it \textbf{beat simple methods} such as the last value, seasonal naive, or a majority rule?
+\item Is the score too good? If so, can you say what the most influential column means?
+\item Are the misses on one side? Have you looked at each period and class?
+\item Are there any warnings? Is the point forecast outside its own interval?
+\item Will the data you use it on come from the same population as the training data?
+\end{enumerate}
+Check 1--6 before running the tool and 7--12 while reading the report. For all of them, \textbf{asking the people who made the data} is often quicker than reading code.
+
+\section{When it stops or warns}
+\label{sec:stop}
+\begin{table*}[t]\centering\footnotesize
+\caption{Common stops and warnings. When invalid input stops the tool, it returns exit code 2 with the reason and leaves no finished report.}\label{tab:stop}
+\begin{tabular}{@{}L{0.27\textwidth}L{0.33\textwidth}L{0.32\textwidth}@{}}\toprule
+Message & Meaning & What to do \\\midrule
+A column has text, blanks, or infinities & Classification features must be numeric with nothing missing & Check the columns with \code{audit-data}, then make them numeric or decide how to treat gaps \\
+Missing, repeated, or unreadable dates & Forecasting needs a regularly spaced series & Correct the source records. Fill short gaps with \code{impute-series} \\
+The target has only one class & There is no other class to compare & Review how the data was extracted \\
+Advice to run \code{pip install "uc-automail[...]"} & An optional dependency is missing & Run the command shown \\
+\code{duplicate\_rows}, \code{duplicate\_features} & Some rows, or their features, are identical & Find out whether they are double entries or separate observations \\
+The specified ID repeats & The same ID is in several rows & Check that each row really is a separate observation \\
+Point forecast outside its 95\% interval & Errors in the calibration period lean to one side & Check the recent level, the unit, and incomplete months \\
+Constraint not positive definite, or duplicated & For example, two equations with the same meaning were given & Remove one of the equations in the rows shown \\\bottomrule
+\end{tabular}
+\end{table*}
+
+In the release test, all 15 kinds of deliberately broken input and all 3 kinds of unsupported input stopped with a reason rather than a traceback (Table~\ref{tab:stop}). In b3, guidance for missing optional dependencies was absent in some places. We fixed this in b4 and checked it a total of 180 times in 3 Python environments.
+
+\section{What did not work}
+\label{sec:fail}
+Table~\ref{tab:fail} lists only the failures that matter to users. All 36 are in the Tech.\ Note.
+
+\begin{table*}[t]\centering\footnotesize
+\caption{Attempts that did not work and matter to users.}\label{tab:fail}
+\begin{tabular}{@{}lL{0.27\textwidth}L{0.35\textwidth}L{0.28\textwidth}@{}}\toprule
+ & What we tried & What happened & Lesson \\\midrule
+1 & Using the range of 95\% of past errors as the next 95\% interval & The next value fell inside only about 92\% of the time. Corrected in b3 & Fitting the past is not the same as covering the next value \\
+2 & Trusting the automatically selected model (Bike Sharing) & F1 0.638, below the 0.656 of a weekday-and-hour majority rule & Try simple methods first \\
+3 & Searching for forecast lags with simulated annealing & Beat random search with the same budget in only 3 of 10 runs & An elaborate search is not always better \\
+4 & Forecasting passengers 3 months ahead (AirPassengers) & Error fell to about one fifth of the last-value method, but the 95\% interval covered only 9 of 39 & Even with good point forecasts, check the width separately \\
+5 & Widening forecast intervals by recent misses (electricity use) & Coverage did not change, while width and upward misses increased & Always look at coverage and width together \\
+6 & Using a delayed observation as the current value (deep-sea vehicle) & The 3D error fell, but the depth error grew from 0.78 m to 2.17 m & Look at important axes separately \\
+7 & Improving GPS height with a filter & Lost to a simple running average, and the interval missed on one side only & A filter does not remove bias \\
+8 & Checking for duplicates in a CSV with row numbers & No warning even with 148 to 2,400 duplicate rows & Remove number columns before checking \\
+9 & Widening the range of candidate models & Some series improved and some got worse, taking up to 47 seconds & The default is a small set. Use \code{expanded} if needed \\\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Discussion}
+\subsection{What it can and cannot answer}
+\textbf{It can answer} how much the score would move on new rows from the same population as your data, what range the next value should fall in if misses continue as in the past, and whether an equation and measurements agree within their declared errors.
+
+\textbf{It cannot answer} whether a column may be used, whether next year's population will be the same, whether a sensor is off, why a class is misclassified, or whether a high score comes from a legitimate clue or a copy of the answer.
+
+\subsection{Correct calculations, wrong answers}
+Most of the large misses we found were not calculation errors. The tool calculated correctly within the assumptions it was given and put a narrow interval on a wrong answer. So please do not treat ``it has a 95\% interval'' as proof of correctness. An interval is \textbf{the size of the unavoidable variation that remains after the assumptions have been checked}.
+
+\subsection{Would more warnings help?}
+Things that can be counted, such as duplicates, now produce warnings. A change of unit partway through, however, is hard to tell from a real step in sales by the numbers alone, and round 9 included real steps too. If a tool warns about everything, nobody reads the warnings. For the next version we are considering a notice about sudden recent changes. Even then, the decision belongs to the user.
+
+\section{Conclusion and next steps}
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item Under good conditions, the 95\% intervals can largely be trusted: about 94\% coverage for classification and about 96--97\% for one-step forecasts.
+\item When conditions break, the score and interval still look plausible.
+\item Whether conditions have broken must be checked by someone who knows what the columns mean, when they were recorded, their units, and the sensors. Our 12 items are the minimum list for that.
+\end{enumerate}
+
+Next we will work on correcting the intervals for classification and multi-step forecasts, notices about sudden recent changes, and bringing the b4 calculations to the GUI. Validation so far is mainly on synthetic data, and the formal verdict was made only on Windows. Acceptance criteria for real data need to be set for each use.
+
+\appendix
+\section{Main commands}
+Table~\ref{tab:cmd} lists them. Every output folder contains \code{report.xlsx} for people to read, \code{arrays.npz} for recalculation, and \code{manifest.json} with the version, settings, and input hashes.
+
+\begin{table*}[t]\centering\footnotesize
+\caption{Main commands. Add \code{-{}-help} to any command for its arguments.}\label{tab:cmd}
+\begin{tabular}{@{}L{0.19\textwidth}L{0.36\textwidth}L{0.37\textwidth}@{}}\toprule
+Command & What it does & Sheets to look at first \\\midrule
+\code{audit-data} & Inspects data before training (gaps, duplicates, column counts, class counts) & \code{Review}, \code{Duplicates} \\
+\code{select} & Compares classifiers and scores once on the holdout & \code{SL\_CV\_Mean}, \code{SL\_Test\_Intervals}, warnings in \code{Summary} \\
+\code{report} & Makes an Excel report with charts from saved results & Confusion matrix chart \\
+\code{forecast-series} & One-step forecast (corrected interval) & \code{Scores}, \code{Next\_Forecast}, calibration rows in \code{Summary} \\
+\code{backtest-series} & Scores one-step forecasts with a rolling origin & \code{Aggregate}, \code{Windows} \\
+\code{impute-series} & Inspects and fills gaps & \code{Gaps} \\
+\code{forecast-horizons} & Forecasts several steps at once (interval uncorrected) & \code{Selection}, \code{Scores} \\
+\code{annealing-check} & Searches for columns to use & \code{Selection}, \code{Test\_Differences} \\
+\code{forecast-markov} & Forecasts state probabilities & \code{Transitions} (counts), \code{Scores} \\
+\code{kalman-track} & Follows position and speed from observations & Interval coverage and error against the reference \\
+\code{stream-classify} & Reads large Parquet or ROOT files in pieces and classifies & Row counts and holdout scores \\\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Reproduction}
+The example CSVs are \src{data/reference/iris.csv}{iris.csv} and \srcdir{data/samples/bp}{monthly demand}. The values in Sections~\ref{sec:cls}--\ref{sec:other} were produced on 20 December 2026 on Windows with Python 3.13 and 0.4.1b4. The GUI images were captured by running the GUI 0.1.5 source (tag \code{bp-v0.1.5}) in this environment, not by operating the distributed ZIP. Table~\ref{tab:fit} can be rebuilt with the \src{docs/papers/DIY\string_AutoML\string_Physical\string_AI\string_20261129/reproduce\string_fit.py}{reproduction code}. The round 9 rerun was a post hoc check, and its results are in a \src{docs/beta/data/round9-b4-rerun.csv}{CSV}. The aggregate validation data are in \srcdir{docs/beta/data}{CSV files}.
+
+\section{Revision history}
+20 December 2026: first edition, for 0.4.1b4 (before PyPI release) and GUI 0.1.5. This is the English edition of the Japanese original.
+
+\begin{thebibliography}{9}\footnotesize
+\bibitem{iris} R. A. Fisher, \emph{Iris}, UCI Machine Learning Repository. \href{https://doi.org/10.24432/C56C76}{doi:10.24432/C56C76}.
+\bibitem{series} DIY\_AutoML Project, \src{docs/SERIES\string_FORECAST.md}{Forecasting a single series and comparing models} (in Japanese).
+\bibitem{unc} DIY\_AutoML Project, \src{docs/UNCERTAINTY\string_DESIGN.md}{Goals and next design, centered on error evaluation} (in Japanese).
+\bibitem{ag} DIY\_AutoML Project, \src{experiments/autogluon\string_sl\string_crosscheck/README.md}{Cross-check with AutoGluon Tabular} (in Japanese).
+\bibitem{h2o} DIY\_AutoML Project, \src{experiments/h2o\string_sl\string_crosscheck/README.md}{Cross-check with H2O AutoML} (in Japanese).
+\bibitem{three} DIY\_AutoML Project, \src{experiments/seasonal\string_forecast\string_crosscheck/README.md}{Three-way comparison on public time series} (in Japanese).
+\bibitem{data} DIY\_AutoML Project, \src{docs/DATA\string_AUDIT.md}{Inspecting a CSV before training} (in Japanese).
+\bibitem{fails} DIY\_AutoML Project, \src{docs/EXPERIMENT\string_FAILURES.md}{Collected experiment failures} (in Japanese).
+\bibitem{gui} DIY\_AutoML Project, \src{docs/BP\string_DESKTOP.md}{GUI edition user guide} (in Japanese).
+\bibitem{klein} J. R. Klein, A. Roodman, ``Blind Analysis in Nuclear and Particle Physics,'' \emph{Annu. Rev. Nucl. Part. Sci.}, 55, 141--163, 2005. \href{https://doi.org/10.1146/annurev.nucl.55.090704.151521}{doi:10.1146/annurev.nucl.55.090704.151521}.
+\end{thebibliography}
+\end{document}

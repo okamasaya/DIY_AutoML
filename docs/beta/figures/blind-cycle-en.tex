@@ -1,0 +1,15 @@
+% One round of the role-separated blind analysis. Needs tikz (loaded in common.tex).
+\begin{tikzpicture}[font=\footnotesize,>=Latex,
+  ai/.style={draw=#1,line width=0.9pt,rounded corners=3pt,align=center,minimum width=2.45cm,minimum height=1.25cm},
+  st/.style={draw=black!45,rounded corners=3pt,align=center,minimum width=7.6cm,minimum height=0.62cm}]
+\definecolor{cyA}{HTML}{257DE0}\definecolor{cyB}{HTML}{F47230}
+\node[ai=cyA] (q) at (-0.1,0) {\textbf{Setter AI}\\seals the answers};
+\node[ai=cyB] (a) at (5.05,0) {\textbf{Analyst AI}\\cannot see them};
+\draw[->] ([yshift=7pt]q.east) -- node[above]{(1) problems} ([yshift=7pt]a.west);
+\draw[->] ([yshift=-7pt]a.west) -- node[below]{(2) results} ([yshift=-7pt]q.east);
+\node[st] (o) at (2.475,-1.65) {(3) Check hashes, unseal, score by the fixed method};
+\node[st] (r) at (2.475,-2.65) {(4) The two AIs point out each other's problems};
+\node[st,line width=0.9pt] (h) at (2.475,-3.65) {(5) \textbf{The developer (human)} decides on fixes and release};
+\draw[->] (2.475,-0.95) -- (o); \draw[->] (o) -- (r); \draw[->] (r) -- (h);
+\node[align=center] at (2.475,-4.3) {The setter and analyst roles alternate between rounds};
+\end{tikzpicture}

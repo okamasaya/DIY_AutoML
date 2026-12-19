@@ -1,0 +1,158 @@
+\input{../common.en.tex}
+\title{\textbf{Sound Assumptions over Narrow Intervals}\\[0.3em]
+\large Blind tests with hidden answers separate where the 95\% intervals\\of the evaluation tool \ucal{} can be trusted from where they cannot}
+\author{DIY\_AutoML Project}
+\date{December 2026}
+\hypersetup{pdftitle={UC_AutoMaiL Beta Letter (English edition)},pdfauthor={DIY_AutoML Project}}
+\begin{document}
+\twocolumn[\begin{@twocolumnfalse}\maketitle\vspace{-1.2em}
+\abstractbox{%
+How far can we trust a model's score and the 95\% interval printed next to it?
+This letter summarizes tests of \ucal{} 0.4.1b4, the beta version of a Python tool for evaluation and forecasting (complete, not yet published on PyPI), on problems whose answers are known.
+We used blind validation: one AI set and scored the problems, and a different AI analyzed them without knowing the answers. Part of the work was adversarial testing, in which conditions that target the weak points of the product and the analyst were added on purpose. The aim was not to show good results but to find errors and limits before release.
+(1) In the release test, whose conditions were fixed in advance (412 cases per run), b4 had 0 FAIL and 3 WARN. The previous candidate, b3, was withheld because a check outside the test found a defect.
+(2) Over 860 pooled cases, the 95\% intervals for classification contained the true value 94.1\% of the time for F1 and 93.4\% for Precision. Coverage is probably 1 to 2 points below nominal.
+(3) One-step forecast intervals had covered only about 92\%. A correction based on order statistics raised this to 96.5--97.0\%, but \textbf{the intervals became about 30\% wider}.
+(4) When assumptions were broken, the calculations stayed correct and the answers were wrong. Coverage of the 95\% interval was 10\% under a physical equation that did not hold and 18\% under an undeclared measurement bias. With a column unknown at prediction time in the data, a reported F1 of 0.92 was really 0.51.
+(5) An analyst who checked what each column meant and when it was recorded answered all 28 field-data questions correctly, traps included. \textbf{On the 10 trap questions that b4 can attempt by itself, it was wrong on 8, and on 5 of those it gave no warning}.
+An interval therefore measures only the variation within its assumptions, and errors in the assumptions have to be checked by people. The Tech.\ Note records 36 attempts that did not work, with their causes.}
+\end{@twocolumnfalse}]
+
+\section{Introduction}
+A tool that compares models returns a score. A good tool also prints a 95\% interval next to it. But \textbf{does that interval really contain the true value about 95 times in 100?} Users do not know the true value, so they cannot check this with their own data.
+
+\ucal{} compares classifiers, forecasts time series, estimates states, and adjusts measurements with physical equations, all with the same form of report. There is a GUI edition and an edition for the command line and Python. Before releasing the beta, we narrowed our work to one question.
+
+\begin{center}\textbf{How far can the score\\and its 95\% interval be trusted?}\end{center}
+
+The Full Paper\cite{full} covers usage, and the Tech.\ Note\cite{tech} covers the test design and all the numbers. This letter gives the overall picture.
+
+\section{How we tested}
+\subsection{Why blind analysis?}
+People who know the answer tend to recheck only the results that disagree with it, and to stop checking once the result agrees. This happens without any bad intent, and its size cannot be estimated afterwards. To avoid this bias, particle physics has used blind analysis, in which \textbf{the method is settled completely before anyone looks at the answer}\cite{klein,roodman}. In the muon $g-2$ experiment, the frequency of the clock used for the measurement was shifted, and people outside the collaboration were entrusted with the value of the shift\cite{gm2}.
+
+Tool development has the same problem. If the people who build a tool also set the problems, solve them, and score them, their preconceptions turn directly into a pass. We therefore split the roles between two generative AIs (Figure~\ref{fig:cycle}). One sets the problems and seals the answers, and the other solves them without knowing the answers. After scoring, each points out the other's problems, and the roles alternate between rounds. The developer, a human, decides what to adopt.
+
+\begin{figure}[t]\centering
+\input{../figures/blind-cycle-en.tex}
+\caption{One round of blind validation.}\label{fig:cycle}
+\end{figure}
+\begin{figure*}[t]\centering
+\includegraphics[width=0.97\textwidth]{classification-coverage-en.pdf}
+\caption{How often the 95\% intervals for classification contained the true value. Blue: one run of 215 cases. Orange: four runs pooled, 860 cases. Bars: 95\% confidence intervals of the proportion. Dashed line: the nominal 95\%.}\label{fig:cls}
+\end{figure*}
+\begin{figure*}[t]\centering
+\includegraphics[width=0.97\textwidth]{forecast-intervals-en.pdf}
+\caption{One-step forecast intervals before and after the correction. The series and point forecasts are the same, and only the intervals differ. Left to right: coverage, width, and the Interval Score, which combines the two.}\label{fig:ts}
+\end{figure*}
+\begin{figure*}[t]\centering
+\includegraphics[width=0.80\textwidth]{broken-assumptions-en.pdf}
+\caption{Coverage of the 95\% interval when an assumption is broken. Top to bottom: blind rounds 2 (two rows), 6, 7 (two rows), and 8.}\label{fig:broken}
+\end{figure*}
+\begin{table*}[t]\centering\footnotesize
+\caption{Main attempts that did not work. Numbers follow the list of 36 in the Tech.\ Note.}\label{tab:fail}
+\begin{tabular}{@{}lL{0.27\textwidth}L{0.33\textwidth}L{0.29\textwidth}@{}}\toprule
+ & What we tried & What happened & Response or lesson \\\midrule
+F2 & Using quantiles of past errors as the next 95\% interval & Coverage was only about 92\% & Changed to order statistics in b3 \\
+F9 & Running without the optional dependencies (b3) & A traceback appeared instead of guidance & Withheld b3 and made 180 checks mandatory for b4 \\
+F13 & Exact constant-velocity equation on an object whose speed changes & Coverage 10.0\%, error 3.6 times as large & An error in the equation does not show in the interval \\
+F18 & Reusing the overall value for strata with few calibration cases & Meant to be safe, but it was the opposite (setter's mistake) & Test ``use the larger value'' in a later round \\
+F21 & Training with a column recorded after the outcome & F1 was shown as 0.92 but was really 0.51 & Cannot be found automatically \\
+F28 & Choosing the best model for Bike Sharing & Lost to a weekday-and-hour majority rule & Set up simple methods first \\
+F33 & Planning to solve rounds 6 and 7 in new conversations & The same conversation was continued & Recorded as failing the independence condition \\\bottomrule
+\end{tabular}
+\end{table*}
+
+This arrangement was quick to repeat. From freezing the acceptance-test problems to finishing the b4 verdict took about 46 hours, including four blind rounds and the release tests of three candidates. The developer believes the same work done only by people would take far longer, but we did not measure that comparison.
+
+\subsection{Three kinds of test}
+ChatGPT did the development and Claude ran the release test. Submissions and scoring criteria were frozen before the answers were opened.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Blind validation}: an analyst who does not know the answers solves problems with the tool. This tests both the tool and how it is used.
+\item \textbf{Adversarial testing}: some of those rounds deliberately include measurement bias, sensor saturation, duplicated rows, units that change partway through, and similar conditions.
+\item \textbf{Release test}: with no analyst involved, the release candidate runs 412 cases with default settings. This decides whether it can be distributed.
+\end{itemize}
+
+Whenever we evaluate intervals, we report coverage together with width, because coverage can always be raised by widening the interval.
+
+\section{Intervals under good conditions}
+\subsection{Classification: slightly below nominal}
+
+The classification calculation is the same from b2 to b4. Over four runs and 860 cases, coverage was 94.1\% for F1, 93.8\% for Accuracy and Recall, and 93.4\% for Precision (Figure~\ref{fig:cls}). Only the confidence interval for Precision excludes 95\%, so for the others we cannot rule out that coverage is exactly nominal. Still, all four metrics are on the low side, and most misses were scores that were too high. We consider coverage probably 1 to 2 points low and list this as a known limitation.
+
+A pass on a single run of 215 cases is a coarser result than it may seem. Even if true coverage were 93\%, the test would pass two times out of three. \textbf{A pass does not prove that coverage is 95\%.}
+
+\subsection{Time series: the fix made intervals wider}
+Up to b2, the range holding 95\% of past forecast errors was used directly as the 95\% interval for the next value. This is not correct. If the nature of the errors does not change, the probability that the next error falls between the $r$-th values from each end of $n$ past errors is
+\begin{equation}
+1-\frac{2r}{n+1}.
+\end{equation}
+With the default of 60 errors, the expected coverage of the b2 method is 92.2\%, which agrees well with the 92.8\% we observed. Since b3, this formula sets the ends of the interval, and with fewer than 39 errors the report states that 95\% cannot be assured.
+
+Coverage after the correction was 96.5--97.0\% (Figure~\ref{fig:ts}). The price was width: intervals grew by 26--29\%, and the Interval Score, which combines width and misses, got worse in 3 of 4 comparisons. One can aim for nominal coverage or for narrow intervals. We decided that an interval labeled 95\% should be right 95\% of the time.
+
+\section{When assumptions break}
+\subsection{Physical equations and measurements}
+
+A correct physical equation is a strong ally. When Ohm's law holds and only the voltmeter is precise, adding the equation cut the error in current by 98.3\%, and the interval covered 95.4\%.
+
+But when a constant-velocity equation was applied to an object whose speed changes, the error became 3.6 times as large and the 95\% interval covered only 10.0\% (Figure~\ref{fig:broken}). The calculated standard deviation shrinks whether the equation is right or wrong. \textbf{A narrower interval is not evidence that the equation is correct.}
+
+Measurement bias is even harder to notice. With an undeclared bias, coverage fell to 18.0\% even without using the equation. Comparing two redundant voltmeters caught it only 3.9\% of the time. If both are off by the same amount, they appear to agree.
+
+A ``soft constraint'', which allows some deviation from the equation, reduces the damage but does not remove it. The allowed deviation is set from calibration data, so it no longer fits when the operating conditions change. When the effect of temperature was about twice as large, it was better not to use the equation.
+
+\subsection{Field data}
+\begin{figure}[t]\centering
+\includegraphics[width=0.9\linewidth]{data-traps-en.pdf}
+\caption{F1 reported on the raw data and performance on new rows (post hoc analysis of round 9). The number of questions is in parentheses.}\label{fig:traps}
+\end{figure}
+
+We wrote 28 questions on churn, the effect of a measure, sales, and average amounts, and put traps in 19 of them. The rest were ordinary questions or ones that go wrong if the analyst is too suspicious. The analyst was not told about the traps until scoring was finished.
+
+The analyst answered all 28 correctly, and the intervals contained the true value in 27. When the same data went straight into the tool, however, the questions with a column recorded after cancellation gave an F1 of 0.92. The real value on new rows was 0.51 (Figure~\ref{fig:traps}). For sales whose unit changed to thousands of yen partway through, the forecast was 98\% too low (from a rerun with b4). Neither case produced a warning. \textbf{The holdout rows are contaminated in the same way, so scoring on the holdout does not reveal the problem.}
+
+Since b2, the tool reports the number of duplicated rows. If a row-number column is left in, however, every row looks different and no warning appeared. And no amount of looking at the numbers shows when a column was recorded.
+
+\section{What did not work}
+
+Table~\ref{tab:fail} lists the main cases. They fall into three groups: \textbf{too few data}, \textbf{correct calculations on wrong assumptions}, and \textbf{things outside the test}. The first can be worked out in advance. The second cannot be known without asking the people who made the data. The third, as the b3 defect showed, never appears in the test results.
+
+\section{What the tool tells you and what you must check}
+\begin{table}[t]\centering\footnotesize
+\caption{What the tool tells you and what you must check.}\label{tab:who}
+\begin{tabular}{@{}L{0.17\linewidth}L{0.36\linewidth}L{0.37\linewidth}@{}}\toprule
+Topic & The tool tells you & You must check \\\midrule
+Classifi\-cation & Variation from redrawing the holdout rows (coverage about 94\%) & Is the column available at prediction time? \\
+Duplicates & Identical rows and repeats of the ID you specify & Does the same person or device appear many times? \\
+Time series & Interval for the next period and the number of calibration errors & Is the last month complete? Did the unit change partway? \\
+Physical equation & The $p$-value for disagreement between equation and measurements & Does the equation hold here? Are conditions the same as at calibration? \\
+Measure\-ment & Width based on the declared errors & Bias, saturation, and timing offsets \\\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:who} sums up our results. However far the tool develops, the right-hand column will not go away.
+
+The validation has limits of its own. The release test uses only synthetic data, and the same AI, Claude, both created and scored the cases. Failures nobody thought of are not in the test. Rounds 6 and 7 did not meet the condition of independent conversations. The release test was run only on Windows, and its seeds and answers are withheld for future tests, so third parties cannot reproduce it as it stands. Please read \textbf{94\% and 96.5\% as values under good conditions}.
+
+\section{Conclusion}
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item If rows are unrelated to one another, the population does not change, and the measurements are right, the 95\% intervals of \ucal{} can largely be trusted. On synthetic data, coverage was about 94\% for classification and about 96--97\% for one-step forecasts.
+\item When assumptions break, the score and interval still look plausible. \textbf{An interval measures only the variation within its assumptions.}
+\item Whether the assumptions hold depends on information outside the numbers: what the columns mean, when they were recorded, their units, and the state of the sensors. With those checks, even the 28 questions with traps could be solved.
+\end{enumerate}
+
+The answer to whether a tool can be trusted does not lie in the tool alone. In the next version we will work on correcting the intervals for classification and for multi-step forecasts, and on alerts for sudden recent changes.
+
+\begin{thebibliography}{9}\footnotesize
+\bibitem{full} DIY\_AutoML Project, \emph{Write the Uncertainty Next to the Score}, \ucal{} Beta Full Paper, 2026. \srcdir{docs/beta}{Sources and aggregate data}.
+\bibitem{tech} DIY\_AutoML Project, \emph{How Far Can the Score and Its 95\% Interval Be Trusted?}, \ucal{} Beta Tech.\ Note, 2026.
+\bibitem{r67} \src{data/samples/uc\string_al/ohm-law-blind-20261218/RESULTS.md}{Records of blind rounds 6 and 7} (in Japanese), 2026.
+\bibitem{r89} \src{data/samples/uc\string_al/blind-round8-9-20261218/RESULTS.md}{Records of blind rounds 8 and 9} (in Japanese), 2026.
+\bibitem{b4} \src{PyPI/candidates/0.4.1b4/RELEASE\string_NOTES.md}{\ucal{} 0.4.1b4 release notes and formal verdict} (in Japanese), 2026.
+\bibitem{lei} J. Lei et al., ``Distribution-Free Predictive Inference for Regression,'' \emph{J. Amer. Statist. Assoc.}, 113, 1094--1111, 2018.
+\bibitem{klein} J. R. Klein, A. Roodman, ``Blind Analysis in Nuclear and Particle Physics,'' \emph{Annu. Rev. Nucl. Part. Sci.}, 55, 141--163, 2005. \href{https://doi.org/10.1146/annurev.nucl.55.090704.151521}{doi:10.1146/annurev.nucl.55.090704.151521}.
+\bibitem{roodman} A. Roodman, ``Blind Analysis in Particle Physics,'' 2003. \href{https://arxiv.org/abs/physics/0312102}{arXiv:physics/0312102}.
+\bibitem{gm2} B. Abi et al. (Muon $g-2$ Collaboration), ``Measurement of the Positive Muon Anomalous Magnetic Moment to 0.46 ppm,'' 2021. \href{https://arxiv.org/abs/2104.03281}{arXiv:2104.03281}.
+\end{thebibliography}
+\end{document}
