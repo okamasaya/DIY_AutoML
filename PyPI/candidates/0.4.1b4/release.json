@@ -1,0 +1,69 @@
+{
+  "display_name": "UC_AutoMaiL",
+  "name": "uc-automail",
+  "version": "0.4.1b4",
+  "license": "MIT",
+  "repository": "https://github.com/okamasaya/DIY_AutoML",
+  "import_name": "uc_automail",
+  "compatible_import_name": "diy_automl",
+  "stage": "independent_formal_reevaluation_pending",
+  "frozen_at_jst": "2026-12-19T16:46:07+09:00",
+  "source_commit": "0c3f0ec92333d1923e4e88d7f7343f32d28c5688",
+  "source_kind": "git_archive",
+  "source_archive_sha256": "7bc8c00778fbae5b0b7d7c31633cef32e617c44e89ab2fe7d574799c812498ed",
+  "previous_formal_candidate": "0.4.1b3",
+  "previous_formal_report_sha256": "28f1106e36fb1f2e92254b943a6c358374c80184bca8551f0d11588384d70e8e",
+  "files": [
+    {
+      "filename": "uc_automail-0.4.1b4-py3-none-any.whl",
+      "kind": "bdist_wheel",
+      "size_bytes": 372968,
+      "sha256": "eeed4a20f02e4a7713652d1187716c615547038515ca9d2bda4de60af4b219ec"
+    },
+    {
+      "filename": "uc_automail-0.4.1b4.tar.gz",
+      "kind": "sdist",
+      "size_bytes": 330524,
+      "sha256": "a6ad8d1ab51aa331f366be0edf5a0bfa952bb856a9533d21a2e7b767801ca327"
+    }
+  ],
+  "verification": {
+    "twine_check_strict": "passed",
+    "wheel_and_sdist_package_files_matched": 116,
+    "changed_package_files_from_b3": [
+      "diy_automl/__init__.py",
+      "diy_automl/cli.py",
+      "diy_automl/deep_learning.py",
+      "diy_automl/dl_backend_comparison.py",
+      "diy_automl/dl_contract.py",
+      "diy_automl/series_candidates.py"
+    ],
+    "candidate_installation": {
+      "wheel_and_sdist": {"python": "3.13.17", "version_and_pip_check": "passed", "package_files_matched": 116},
+      "development_wheel_to_final_package_changes": ["diy_automl/__init__.py"],
+      "missing_optional_dependency_smoke": {"python": ["3.12", "3.13", "3.14"], "passed": 18, "negative_cases": 15, "normal_cases": 3, "tracebacks": 0}
+    },
+    "development_regression": {
+      "version": "0.4.1b4.dev1",
+      "commit": "074ba4ebfbc0537a9e261b4d4b6fc55bc932c17d",
+      "python": "3.13.17",
+      "base_full_suite": {"passed": 484, "failed": 0, "skipped": 18, "deselected": 1, "warnings": 1},
+      "deep_learning_suite": {"tensorflow": "2.20.0", "pytorch": "2.14.0+cpu", "passed": 32, "failed": 0},
+      "pypi_torch_2_14_0_metadata_test": "passed",
+      "root_and_streaming_suite": {"passed": 13, "failed": 0, "skipped": 2},
+      "targeted_optional_dependency_tests": {"passed": 56, "failed": 0},
+      "missing_optional_dependency_cli": {
+        "python": ["3.12", "3.13", "3.14"],
+        "negative_cases": 81,
+        "normal_cases": 6,
+        "passed": 87,
+        "tracebacks": 0
+      },
+      "expanded_forecast_parity": {"commands": 4, "arrays": 174, "all_equal": true}
+    },
+    "formal_evaluation": {
+      "status": "pending",
+      "gate": {"fail": 0, "warn": "investigate_and_document", "known": "document_beta_limitations", "missing_optional_dependencies": "required_on_all_three_python_versions"}
+    }
+  }
+}

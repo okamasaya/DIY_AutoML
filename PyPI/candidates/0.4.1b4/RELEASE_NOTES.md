@@ -49,6 +49,14 @@ b4.dev1での全体回帰は通常環境で484件合格（18件スキップ、1�
 
 [0.4.1b3の正式判定記録](../0.4.1b3/RELEASE_NOTES.md) · [0.4.1b2の正式判定記録](../0.4.1b2/RELEASE_NOTES.md) · [β版受け入れ試験](../../../data/samples/uc_al/beta-acceptance-20261217/RESULTS.md) · [第6・7回](../../../data/samples/uc_al/ohm-law-blind-20261218/RESULTS.md) · [第8・9回](../../../data/samples/uc_al/blind-round8-9-20261218/RESULTS.md)
 
+## 正式再判定用の固定候補
+
+2026-12-19 16:46:07（JST）、ソースコミット `0c3f0ec92333d1923e4e88d7f7343f32d28c5688` から作ったwheelとsdistのSHA-256を固定しました。両配布物は `twine check --strict` に合格し、116パッケージファイルが対応するソースと一致しています。
+
+Python 3.13で両配布物を導入し、版表示・`pip check`・パッケージファイルの一致を確認しました。固定wheelでPython 3.12・3.13・3.14の18回の確認を行い、依存不足の15回は終了コード2と案内、通常実行の3回は終了コード0、トレースバック0件でした。
+
+[配布記録・SHA-256](release.json) · [wheel](uc_automail-0.4.1b4-py3-none-any.whl) · [sdist](uc_automail-0.4.1b4.tar.gz)
+
 ## 導入
 
 正式配布後、対象のPython仮想環境で次のコマンドを実行します。
