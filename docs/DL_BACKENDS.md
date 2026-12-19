@@ -2,6 +2,8 @@
 
 UC_AutoMaiLでは、数値CSVの分類用MLP（隠れ層32・16・8）をTensorFlowまたはPyTorchで学習できます。下記はこのリポジトリの開発版の手順です。Pythonの入口は両方とも `import uc_automail as uc_al` です。
 
+現在固定しているTensorFlow 2.20.0を使う `dl`・`dl-both` はPython 3.12または3.13の環境を対象とします。Python 3.14では `dl-torch` の依存解決を確認済みです。PyPIからパッケージを入れた場合は、利用するPython環境で `python -m pip install "uc-automail[dl]"`、`python -m pip install "uc-automail[dl-torch]"`、または `python -m pip install "uc-automail[dl-both]"` を実行してください。
+
 ## BP向けに一方を選ぶ
 
 既存のTensorFlow環境でこれまでの結果を再現したい場合はTensorFlowを選びます。PyTorch環境を使っているチームはPyTorchを選べます。どちらも学習に使った行で標準化し、保留したテスト行の指標と各エポックの履歴をExcelに出します。

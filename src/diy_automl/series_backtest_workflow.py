@@ -7,8 +7,8 @@ import pandas as pd
 
 from .reporting import fail, file_sha256, prepare, save, summary
 from .series_backtest import backtest_horizons, backtest_series
-from .series_forecast import CONFIDENCE
-from .series_forecast_workflow import (BLOCK_COLUMNS, FORECAST_FIELDS, SEARCH_COLUMNS, TUNING_COLUMNS,
+from .series_forecast import CONFIDENCE, FINITE_SAMPLE_INTERVAL, LEGACY_INTERVAL
+from .series_forecast_workflow import (BLOCK_COLUMNS, FINITE_SAMPLE_DESCRIPTION, FORECAST_FIELDS, SEARCH_COLUMNS, TUNING_COLUMNS, add_interval_warnings,
                                        check_time_labels, model_trial_table, read_series_csv)
 from .series_horizons_workflow import (
     ADAPTIVE_INTERVAL_DESCRIPTION, SELECTION_BAND_DESCRIPTION, interval_evidence_rows,
@@ -62,6 +62,9 @@ def result_artifacts(time, observed, result, *, diagnostics=True):
         sheets["Fit_Scores"] = pd.DataFrame(fit_scores)
         if search_trials:
             sheets["Search_Trials"] = pd.DataFrame(search_trials, columns=("Window", *SEARCH_COLUMNS))
+    if result["interval_method"] == FINITE_SAMPLE_INTERVAL:
+        sheets["Summary"] = pd.concat([sheets["Summary"], summary([("Prediction intervals", FINITE_SAMPLE_DESCRIPTION)])],
+                                     ignore_index=True)
     model_trials = [{"Window": number, **row} for number, fold in enumerate(result["folds"], start=1)
                     for row in fold.get("model_trials", ())]
     if model_trials:
@@ -89,7 +92,9 @@ def backtest_series_csv(csv, output, *, time_column, value_column, window_rows, 
             raise ValueError("The source CSV changed while being read or evaluated")
         manifest["window_models"] = [fold["model_settings"] for fold in result["folds"]]
         manifest["diagnostics"] = True
+        manifest["interval_method"] = result["interval_method"]
         sheets, arrays = result_artifacts(time, observed, result)
+        manifest["interval_warnings"] = add_interval_warnings(sheets)
         return save(directory, manifest, sheets, arrays)
     except Exception as error:
         fail(directory, manifest, error)
@@ -102,9 +107,15 @@ def validate_backtest_result(directory, manifest, tables):
         if time.shape != observed.shape or time.dtype.kind != "U":
             raise ValueError("Invalid backtest time labels")
         check_time_labels(time)
-        result = backtest_series(observed, **manifest["settings"]["backtest"])
+        options = dict(manifest["settings"]["backtest"])
+        options["interval_method"] = manifest.get("interval_method", LEGACY_INTERVAL)
+        if "interval_method" not in manifest and options.get("models") is None:
+            options["models"] = ("kalman", "ar", "seasonal") if options.get("season_length") is not None else ("kalman", "ar")
+        result = backtest_series(observed, **options)
         expected_tables, expected_arrays = result_artifacts(
             time, observed, result, diagnostics=manifest.get("diagnostics", False))
+        if "interval_warnings" in manifest and manifest["interval_warnings"] != add_interval_warnings(expected_tables):
+            raise ValueError("Saved interval warnings differ")
         if manifest["window_models"] != [fold["model_settings"] for fold in result["folds"]]:
             raise ValueError("Saved backtest configuration differs")
         check_backtest_artifacts(saved, tables, expected_arrays, expected_tables)
@@ -164,6 +175,7 @@ def horizon_backtest_artifacts(time, observed, result, *, diagnostics=True):
             ("Auto", "Uses the model chosen for that step and holdout"),
             ("Aggregate", "Pool predictions across holdouts separately for each step and calculate errors from pooled rows"),
             ("Prediction intervals", ADAPTIVE_INTERVAL_DESCRIPTION if evidence else
+             FINITE_SAMPLE_DESCRIPTION if result.get("one_step_interval_method") == FINITE_SAMPLE_INTERVAL else
              f"Empirical {CONFIDENCE:.0%} pointwise intervals; calibration repeated by window and step"),
         ]),
         "Windows": pd.DataFrame(windows),
@@ -213,6 +225,8 @@ def backtest_horizons_csv(csv, output, *, time_column, value_column, window_rows
                "min_rmse_gain": float(min_rmse_gain), "lag_max": lag_max, "lag_budget": lag_budget, "lag_seed": lag_seed}
     if interval_method != "empirical":
         options["interval_method"] = interval_method
+    elif options["horizons"] == (1,):
+        options["one_step_interval_method"] = FINITE_SAMPLE_INTERVAL
     if selection_tolerance is not None:
         options["selection_tolerance"] = float(selection_tolerance)
     result = backtest_horizons(observed, **options)
@@ -235,7 +249,9 @@ def validate_horizon_backtest_result(directory, manifest, tables):
         if time.shape != observed.shape or time.dtype.kind != "U":
             raise ValueError("Invalid backtest time labels")
         check_time_labels(time)
-        result = backtest_horizons(observed, **manifest["settings"]["backtest"])
+        options = dict(manifest["settings"]["backtest"])
+        options.setdefault("one_step_interval_method", LEGACY_INTERVAL)
+        result = backtest_horizons(observed, **options)
         if any(manifest[key] != expected for key, expected in horizon_backtest_metadata(result).items()):
             raise ValueError("Saved horizon backtest configuration differs")
         expected_tables, expected_arrays = horizon_backtest_artifacts(

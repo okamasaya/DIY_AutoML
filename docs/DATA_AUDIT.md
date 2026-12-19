@@ -13,6 +13,10 @@
 
 分類ラベルは `--target`、グループの識別子は `--id-column`、観測時刻は `--time-column` で指定できる。`--prediction-time` に予測する時点を書き、予測時点で使える列を原資料と照合する。省略した評価条件は `unknown` と表示する。Python APIは `diy_automl.audit_data_csv`。
 
+`select` でも、重複行、数値として同じ特徴量の行、同じ特徴量で異なるラベル、指定したグループIDの反復を点検する。警告は標準エラー、Excelの `Summary`、および `manifest.json` の `data_warnings` に件数と確認事項を記録する。同じ顧客・機器などの観測が複数行ある場合は `--group-column` で評価単位を指定できる。重複の意味を原資料と照合したうえで、どの行を保持するか判断する。
+
+F1などの評価区間は採用した分割と評価単位に基づく。予測する時点で利用可能な特徴量を確認し、同一の顧客・機器の反復や時系列を考慮した分割を選ぶ。学習後に記録される列や、学習と運用の条件の変化は、区間だけから検出できない場合がある。
+
 ## ビジネス向けの点検と圧縮
 
 `prepare-bp` は先頭に日本語の「まず読む」シートを付ける。行数、欠損、重複、正解ラベルの種類数、詳しく確認するシートを表示する。`--compress` を付けると作業用の圧縮Parquetを追加し、前後のサイズと元CSV比を表示する。圧縮を使う場合の導入手順は下記の `storage` を参照。
@@ -163,7 +167,7 @@ with duckdb.connect(config={"threads": "1"}) as db:
 
 ## 学習用CSVを抽出する
 
-`extract-data` はCSV、Parquet、DuckDBファイル内の `main.data` テーブルから、指定した列を抽出する。`--columns` を使うと指定順で `data.csv` に保存する。分類に使う場合は正解ラベルの列も含める。CSVからCSVへの列抽出は基本依存で実行できる。ParquetやDuckDBを入出力に使う場合は任意依存の `storage` を導入する。
+`extract-data` はCSV、Parquet、DuckDBファイル内の `main.data` テーブル、ROOTファイル内のツリーから、指定した列を抽出する。`--columns` を使うと指定順で保存し、既定の保存先ファイル名は `data.csv`。分類に使う場合は正解ラベルの列も含める。CSVからCSVへの列抽出は基本依存で実行できる。ParquetやDuckDBを入出力に使う場合は任意依存の `storage` を導入する。 [ROOTから学習用データを作る](#rootから学習用データを作る)
 
 ~~~powershell
 .\.venv\Scripts\python.exe -X utf8 -m diy_automl extract-data --source data/reference/raisin.csv --columns Area Perimeter target --output runs/raisin-selected-columns
@@ -207,6 +211,86 @@ CSV入力のセルは文字列表記を保持する。CSVからParquetやDuckDB�
 `manifest.json` に抽出条件、入力・出力ファイルのSHA-256、入力の列型、出力の件数を保存する。点検で作った中継ファイルを変換manifestと一緒に使うと、元CSVのSHA-256もたどれる。
 
 このRaisinの例は、元CSVでは各450行。面積が60,000画素以上の行を件数上限なしで抽出すると、Besni 428行、Kecimen 237行の665行だった。元順で先頭250行を取ると、Besni 13行、Kecimen 237行になる。条件のみの結果は `--limit 250` を省いて再現できる。3段階のExcelは `prepare-bp` で出力し、「まず読む」の対象行数と「Class_Counts」の品種別件数を確認した。250行の再点検と既存の `select` まで実行し、抽出CSVのハッシュが学習記録の入力と一致することも確認した。 [BP向けの解説原稿](../articles/backup/diy-automl-bp-filtered-rows.md)
+
+### ROOTから学習用データを作る
+
+開発版では、元のROOTファイルにあるTTree・TNtuple・TNtupleDを `--tree` で選ぶ。各エントリーに数値または真偽値が1つ入る列を指定すると、元の行順で読み出す。`run/events;1` のようにフォルダーとサイクルも指定できる。`--limit` で先頭の件数を絞れる。必要な列をバッチごとに読み、選択した列だけをCSVまたはParquetに書き出す。 [Uprootの読み出し手順](https://uproot.readthedocs.io/en/stable/basic.html)
+
+次はROOTの公開テストファイル `hsimple20.root` にあるTNtupleから、3列をParquetに出す例。CSVに出す場合は `root-io` を導入し、`--output-format parquet` を省く。 [ROOTのテストファイル](https://github.com/root-project/roottest/blob/master/root/io/evolution/versions/hsimple20.root)
+
+```sh
+python -m pip install -e ".[root-io,storage]"
+uc-automail extract-data --source hsimple20.root --tree "ntuple;1" --columns px pz i --output-format parquet --output runs/root-ntuple
+```
+
+Parquetには64ビット整数や32ビット浮動小数点といった数値型を保持する。`manifest.json` に元ファイルと出力のSHA-256、ツリー名とサイクル、列名と型、入出力件数、NaN・正負の無限大の件数を保存する。`select` に渡す場合はCSVに抽出する。分割読み込みの分類には [`stream-classify`](#parquetやrootを分割して分類する) を使える。
+
+公開TNtupleの25行・3列はParquet再読込後に元の値・型と全件一致した。WindowsのPython 3.13・Uproot 5.7.9で、12万行・24列の模擬TTreeから同じ3列を抽出した。出力までの3回の中央値はCSVで0.44秒と6.99 MB、Parquetで0.16秒と2.67 MBだった。全24列のParquetは0.53秒と17.06 MBだった。いずれも入力・出力のハッシュ計算を含み、出力後に値を照合した。模擬データはseed 173の乱数で、連番の符号なし64ビット整数1列、64ビット浮動小数点2列、32ビット浮動小数点21列を使用した。 [計測記録](../experiments/root_crosscheck/extract-windows-20261212.json)
+
+IrisをTTreeに格納した例では、150行をCSVに抽出し、既存の `select` で分類モデルの選定まで通した。学習側の入力SHA-256は抽出側の `data.csv` のSHA-256と一致した。
+
+### RDataFrameで抽出前に特徴量と選別条件を適用する
+
+対応するCERN ROOTとPyROOTを用意した環境では、開発版の `prepare-root` を使える。`--define` で派生列を作り、`--filter` で使うイベントを選ぶ。いずれもROOTが評価するC++式で、複数指定した場合は派生列を指定順で作り、すべての選別条件を適用する。RDataFrameの `Snapshot` と件数集計を同じイベントループで実行する。 [ROOTの導入方法](https://root.cern/install/) · [RDataFrameの実行方式](https://root.cern/doc/v640/classROOT_1_1RDataFrame.html)
+
+次の例は、`sensor.root` の `run/raw` にある `event` と `reading` から `scaled` を作る。平坦な列名を `--columns` で選び、ROOTのTTreeに保存する。学習向けの表が必要になった時点で、前節の `extract-data` でCSVまたはParquetに抽出する。
+
+```sh
+uc-automail prepare-root --source sensor.root --tree run/raw --columns event scaled --define scaled "reading * 2.0" --filter "scaled > 1.0" --output runs/rdf-prepared
+uc-automail extract-data --source runs/rdf-prepared/data.root --tree events --columns event scaled --output-format parquet --output runs/rdf-table
+```
+
+`runs/rdf-prepared/manifest.json` に元ROOT・出力ROOTのSHA-256、ROOTの版、ツリーとサイクル、定義式と選別式、選別前後のイベント件数を保存する。続く抽出のmanifestで中間ROOTのSHA-256を照合できる。
+
+PyROOTの暗黙的マルチスレッドが有効な場合、その設定をmanifestに記録する。この設定では出力のイベント順が入れ替わることがある。別の表と突き合わせる場合は `event_id` などの一意な列を出力に含め、IDで照合する。 [RDataFrameの実行方式](https://root.cern/doc/v640/classROOT_1_1RDataFrame.html)
+
+DebianのPyROOT 6.40.00で、派生列と選別式を適用して4イベント中2イベントを保存し、`2^54` を超える64ビット整数イベントIDも元の値と一致した。選別後が0イベントのときも出力TTreeの列定義を確認した。
+
+#### PythonからROOTの処理を呼び出す
+
+開発版の `root_pkg` から、CLIと同じ処理を呼べる。`prepare_root_data` はPyROOTで準備済みのTTreeを作り、`extract_data` は `root-io` のUprootで指定された列を抽出する。任意依存は各処理の呼び出し時に読み込む。
+
+```python
+from uc_automail import root_pkg
+
+prepared = root_pkg.prepare_root_data(
+    "sensor.root", "run/raw", ["event", "scaled"], "runs/rdf-python",
+    definitions=[("scaled", "reading * 2.0")], filters=["scaled > 1.0"],
+)
+table = root_pkg.extract_data(
+    prepared / "data.root", "runs/rdf-python-table", ["event", "scaled"],
+    tree="events", output_format="parquet",
+)
+```
+
+### ParquetやROOTを分割して分類する
+
+`stream-classify` は指定した列をバッチごとに読み、分類器を逐次更新する。入力がParquetなら `storage`、ROOTなら加えて `root-io` を使う。次の例は整数の `event_id` を使い、同じ事象の行を学習か保留の片方にそろえる。
+
+```sh
+uc-automail stream-classify --source events.parquet --target label --features energy px py --group-column event_id --batch-rows 8192 --output runs/events-stream
+```
+
+学習側だけで標準化の統計量を確定し、同じ学習側で係数平均を使う `SGDClassifier` を更新してから、保留側を評価する。学習の走査数は `--epochs` で指定し、既定は3回。標準化と保留評価にそれぞれ1回の走査を使う。`--holdout-percent` は分割の目安で、既定は20%。`--group-column` を省略すると、シードと入力の行順から分割する。複数行が同じ事象・試行に属するデータではグループ列を指定する。標準化する特徴量は数値か真偽値で、欠損や無限大がある場合は事前に整える。
+
+ROOTのTTree・TNtupleを直接使うには `--tree` を指定する。PyROOT環境で `--rdataframe` を加えると、既存の `prepare-root` と同じ `--define`・`--filter` で学習前に派生列と選別を適用できる。
+
+```sh
+uc-automail stream-classify --source events.root --tree "run/raw;1" --rdataframe --define energy_kev "energy * 1000.0" --filter "energy_kev > 0" --target label --features energy_kev px py --group-column event_id --save-prepared parquet --output runs/root-stream
+```
+
+`--save-prepared` を指定したときは、選択した列を `prepared.csv` または `prepared.parquet` に残す。`root` はRDataFrameを使う場合に指定でき、結果のTTreeを `prepared.root` に残す。中間ファイルは処理終了後に一時領域から除く。
+
+Excelに保留側の正解率・マクロF1とクラス別件数を保存する。マクロF1は学習時のクラス集合で集計する。モデルと標準化のパラメーターは `arrays.npz` に、乱数シード、列、行数、最大バッチ行数、処理時間、プロセスのピーク常駐メモリ、SHA-256は `manifest.json` に残る。
+
+Windows x64、Python 3.13.17、PyArrow 26.0.1で、16特徴量の模擬データを測った。分割には3行ずつ共有するイベントIDを使い、学習は3エポック。ローカルのParquetで8,192行ずつ処理するために先読みを無効にしている。
+
+| 入力行数 | 保留行数 | 処理時間 | ピーク常駐メモリ |
+| ---: | ---: | ---: | ---: |
+| 100,000 | 20,082 | 1.55秒 | 195.7 MiB |
+| 1,000,000 | 200,145 | 13.38秒 | 194.8 MiB |
+
+この計測は各規模1回の実測。SGDの結果はデータの並び順とバッチ行数にも依存する。ラベル順のIrisを16行ずつ処理した動作確認では、保留32行中22行が正解だった。
 
 ## 確認する順序
 

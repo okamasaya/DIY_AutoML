@@ -8,6 +8,7 @@ from pathlib import Path
 from .data_conversion import DUCKDB_CONFIG
 from .data_extract import SCHEMA, extraction_settings
 from .reporting import file_sha256
+from .root_extract import TREE_CLASSES
 
 
 def validate_output(data, output_format, columns):
@@ -67,6 +68,12 @@ def validate_data_extract(directory, source=None):
     rows = validate_output(data, output_format, settings["columns"])
     if rows != manifest["rows"] or (settings["limit"] is not None and rows > settings["limit"]):
         raise ValueError("Extracted row count differs")
+    if "tree" in settings:
+        root_source = manifest["root_source"]
+        entries = root_source["entries"]
+        expected_rows = entries if settings["limit"] is None else min(entries, settings["limit"])
+        if root_source["class"] not in TREE_CLASSES or rows != expected_rows:
+            raise ValueError("ROOT source class or extracted entry count differs")
     if manifest["source_audit"] and rows > manifest["source_audit"]["rows"]:
         raise ValueError("Extraction contains more rows than the audited input")
     if source is not None and file_sha256(source) != manifest["input_sha256"]:

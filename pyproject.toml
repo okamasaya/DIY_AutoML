@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "UC_AutoMaiL"
-version = "0.4.1a3"
+version = "0.4.1b4"
 description = "Compare machine learning models and report uncertainty in their evaluation"
 readme = "PyPI/README.pypi.md"
 requires-python = ">=3.12"
@@ -12,10 +12,11 @@ license = "MIT"
 license-files = ["LICENSE"]
 dependencies = ["numpy>=2", "pandas>=2.2", "scipy>=1.14", "scikit-learn>=1.6", "threadpoolctl>=3.2", "openpyxl>=3.1", "matplotlib>=3.9"]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 4 - Beta",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
 ]
 
 [project.urls]
@@ -39,6 +40,7 @@ dl-both = [
 dev = ["pytest", "build"]
 notebook = ["ipykernel>=6", "nbclient>=0.10", "nbformat>=5"]
 storage = ["duckdb>=1.4,<2", "pyarrow>=18"]
+root-io = ["uproot>=5.7,<6"]
 forecast = ["statsmodels>=0.14.6,<0.15"]
 trading-calendar = ["exchange-calendars>=4.13.4,<5"]
 bp-desktop = ["PySide6-Essentials>=6.8,<7", "statsmodels>=0.14.6,<0.15", "exchange-calendars>=4.13.4,<5"]

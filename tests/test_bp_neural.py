@@ -61,7 +61,7 @@ def test_bp_neural_keeps_missing_dependency_optional(tmp_path, selection, monkey
     monkeypatch.setattr(bp_neural, "installed_backends", lambda: [])
     with pytest.raises(ImportError, match="PyTorch"):
         bp_neural.evaluate_neural_selection(selection, tmp_path / "missing", "pytorch")
-    assert "[dl-torch]" in bp_neural.install_command("pytorch")
+    assert bp_neural.install_command("pytorch") == 'python -m pip install "uc-automail[dl-torch]"'
 
 
 def test_bp_neural_does_not_train_with_edited_csv(tmp_path, selection):

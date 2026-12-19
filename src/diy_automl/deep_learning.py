@@ -4,7 +4,7 @@ from importlib import import_module
 import numpy as np
 
 from .data import dl_indices, scale_train
-from .dl_contract import (HISTORY_COLUMNS, PreparedDL, TrainingFailure, integer,
+from .dl_contract import (HISTORY_COLUMNS, MissingOptionalDependency, PreparedDL, TrainingFailure, integer,
                           preparation_fingerprint, require_unchanged_preparation,
                           validate_result)
 from .tensorflow_backend import MODEL_CONFIG
@@ -12,6 +12,10 @@ from .tensorflow_backend import MODEL_CONFIG
 DL_EXTRAS = {"tensorflow": "dl", "pytorch": "dl-torch"}
 DL_BACKENDS = tuple(DL_EXTRAS)
 DL_FRAMEWORK_MODULES = {"tensorflow": ("tensorflow", "keras"), "pytorch": ("torch",)}
+
+
+class MissingDLDependency(MissingOptionalDependency):
+    """An optional backend required by the requested workflow is unavailable."""
 
 
 def check_backend(dl_backend):
@@ -44,8 +48,10 @@ def fit_seed(prepared, training_seed=42, epochs=100, batch_size=16, *, dl_backen
     except ModuleNotFoundError as error:
         require_unchanged_preparation(prepared,fingerprint)
         if error.name in DL_FRAMEWORK_MODULES[dl_backend]:
-            raise ImportError(
-                f"Install UC_AutoMaiL[{DL_EXTRAS[dl_backend]}] to use the {dl_backend} DL backend."
+            supported_python = " TensorFlow 2.20.0 requires Python 3.12 or 3.13 for this package." if dl_backend == "tensorflow" else ""
+            raise MissingDLDependency(
+                f'Run python -m pip install "uc-automail[{DL_EXTRAS[dl_backend]}]" '
+                f"to use the {dl_backend} DL backend.{supported_python}"
             ) from error
         raise
     except Exception:

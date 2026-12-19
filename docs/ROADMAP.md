@@ -76,7 +76,8 @@
 
 ### β版公開前の妥当性検証
 
-- [ ] 力学モデルと運動学的フィットのブラインド解析を実施し、事前に固定した評価条件と開示後の全結果を、β版の妥当性判断の根拠として記録する。 [Tech. Noteの検証計画](alpha/tech-note/decisions.tex)
+- [x] 変位推定について、観測から3方式の予測を作り、参照を開示する前の固定から照合後の採点までを既知データで確認した。 [β版Tech. Noteの手順](beta/tech-note-blind-validation.md)
+- [ ] 力学モデルと運動学的フィットを評価担当が管理する未使用データで検証し、事前に固定した評価条件と開示後の採点結果を記録する。 [評価担当との受け渡し](beta/tech-note-blind-validation.md#評価担当との受け渡し)
 
 ### BPデスクトップアプリ（次の計画）
 
@@ -158,11 +159,76 @@
 
 この区切りで確認するのは「何のデータで、どの評価ができるか」です。区間幅から量不足/品質不良を自動診断する機能ではありません。
 
+### 大容量データの分類
+
+開発版の `stream-classify` はParquet、TTree、TNtupleの必要な列をバッチで処理する。学習側で標準化と逐次学習を行い、保留側の成績と件数、処理時間、ピーク常駐メモリを保存する。ROOT入力ではRDataFrameによる派生列・選別と、中間データの保存形式も選べる。 [操作と実行記録](DATA_AUDIT.md#parquetやrootを分割して分類する)
+
 ## Annealing check
 
 - 任意のCPU実行として、分類の特徴量選択を実装した。同予算のランダム探索、全列モデル、小規模な探索空間の全探索と比較できる。探索履歴、選んだ列、学習回数、時間と保留テストの評価を保存する。 [Annealing checkの記録](ANNEALING_CHECK.md)
 - BP向けは主要モデルのCPU比較から始める。Annealing checkを加えるかは、想定する16 GBのWindows環境での計算負荷と、入力項目を減らす効果を確認して判断する。 [負荷検証のTo Do](MODEL_VALIDATION_TODO.md)
 - QUBOによる定式化とQuantum Annealingは将来の研究テーマとする。
+
+## 座標変換とROOT連携
+
+物理計測のデータを、センサーや試験装置の座標から共通の座標にそろえ、変換した観測値と誤差を状態推定・運動学的フィット・比較に使う。既存の測地座標・ECEF・ENU変換に加え、`uc_automail.physics.RigidTransform3D` で直交座標系間の変換を扱う。
+
+```python
+from uc_automail.physics import RigidTransform3D
+
+sensor_to_world = RigidTransform3D(
+    rotation=[[0, -1, 0], [1, 0, 0], [0, 0, 1]],
+    translation=[2, 3, 0],
+)
+position = sensor_to_world.transform_points([1, 0, 0])  # [2, 4, 0]
+velocity = sensor_to_world.transform_vectors([1, 0, 0])  # [0, 1, 0]
+```
+
+この例では右手系でZ軸まわりに90度回転する。位置と平行移動には同じ長さの単位を使う。速度などの方向ベクトルは回転させる。`transform_covariance` は、回転と平行移動を既知として位置・ベクトルの3×3共分散を変換する。校正で推定した回転や平行移動に含まれる不確かさの伝播は後続とする。
+
+クォータニオンを使う姿勢データからも同じ変換を作成できる。次の例は同じ90度回転を表し、入力は単位クォータニオンに正規化する。成分順は既定で `(x, y, z, w)`、`scalar_first=True` で `(w, x, y, z)` を指定する。`as_quaternion()` では同じ順序で単位クォータニオンを取り出せる。同じ回転を表す `q` と `-q` は符号規約でそろえる。 [SciPyの回転の規約](https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.transform.Rotation.as_quat.html)
+
+```python
+sensor_to_world = RigidTransform3D.from_quaternion(
+    [0, 0, 1, 1], translation=[2, 3, 0],
+)
+position = sensor_to_world.transform_points([1, 0, 0])  # [2, 4, 0]
+```
+
+PyROOTを導入したPython環境では `sensor_to_world.to_root()` で `ROOT.Math.Transform3D` を作成できる。ROOTの導入手順はOSで異なるため、研究者が必要に応じて使う接続口とする。日常の変換は標準パッケージのPython APIと、これを呼ぶCLI・GUIで扱う。 [ROOTの導入手順](https://root.cern/install/) · [ROOT GenVector](https://root.cern/doc/master/group__GenVector.html)
+
+### ROOTで使うモジュールと線形代数
+
+ROOTの公式ソースはGitリポジトリとリリースごとのソース配布物で取得できる。検証ではROOTのリリースまたはタグを固定し、公開APIの呼び出しと結果の照合に使う。ROOT本体のソースはLGPL 2.1以降で公開されている。 [公式ソース](https://github.com/root-project/root) · [ソースからのビルド手順](https://root.cern/getroot/build_from_source/) · [ROOTのライセンス](https://github.com/root-project/root/blob/master/LICENSE)
+
+- **GenVector**。まず回転、平行移動、位置と方向ベクトルの変換を扱う。回転行列とクォータニオンの規約をそろえ、UC_AutoMaiLの変換結果と照合する。 [ROOT GenVector](https://root.cern/doc/master/group__GenVector.html)
+- **Matrix**。SVDによる校正のランク確認と、正定値の共分散に対するコレスキー分解から試す。同じデータでNumPy・SciPyのBLAS／LAPACK経由の結果と残差を比べ、観測の偏りで推定が不安定になる条件も記録する。 [ROOT Matrix](https://root.cern/doc/master/group__Matrix.html) · [LAPACK](https://netlib.org/lapack/)
+
+標準のCLI・GUIは共通の数値処理を使い、ROOT利用者はPyROOT経由でROOTのオブジェクトとやり取りできるようにする。C++から接続する段階では、必要なROOTコンポーネントをCMakeでリンクする構成を検討する。 [ROOTをCMakeで利用する方法](https://root.cern/manual/integrate_root_into_my_cmake_project/)
+
+- [x] 開発版のCLIでCSVの3列を一括変換し、変換元・変換先の座標系、単位、回転、平行移動を記録する。 [CSVの変換例](#cliでcsvの座標を変換する)
+- [x] DebianのPyROOTで、位置・方向ベクトルの変換、SVD、コレスキー分解を照合した。線形代数はNumPy・SciPyと比較し、校正で残す指標を記録した。 [照合条件・再実行・結果](../experiments/root_crosscheck/README.md)
+- [ ] GUIの「入力データ」から、列と変換条件を指定し、結果をプレビューして別名のCSVに保存できるようにする。CLIと共通の変換処理を呼び出す。
+
+### CLIでCSVの座標を変換する
+
+開発版の `transform-coordinates` は、既知の回転・平行移動を使って位置を別の座標系に移す。座標と平行移動には同じ長さの単位を使う。`--unit` に指定した単位は設定の記録に使う。
+
+```csv
+id,x,y,z
+001,1,0,0
+002,0,2,3
+```
+
+`sensor.csv` にこのデータを保存し、センサー座標をZ軸まわりに90度回してから、`(2, 3, 0)` メートル平行移動する。
+
+```sh
+uc-automail transform-coordinates --csv sensor.csv --source-frame sensor --target-frame world --unit m --quaternion 0 0 1 1 --translation 2 3 0 --output sensor-world
+```
+
+`sensor-world/transformed.csv` には元の列に加えて `x_transformed`、`y_transformed`、`z_transformed` が入り、1行目は `(2, 4, 0)`、2行目は `(0, 3, 3)` になる。`manifest.json` に入力・出力のSHA-256、列名、入出力の座標系、単位、回転行列、平行移動、行数が残る。
+
+入力はUTF-8またはCP932で、出力はUTF-8（BOM付き）。列名は `--columns` と `--output-columns` で変更できる。クォータニオンのスカラー成分が先頭の場合は `--quaternion-order wxyz`、回転を行列で指定する場合は `--rotation-matrix` に3×3の要素を行順に渡す。速度や変位の方向ベクトルには `--kind vector` を選ぶと回転を適用する。
 
 ## 保留・別の範囲
 

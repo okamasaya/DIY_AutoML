@@ -1,6 +1,6 @@
 """Causal next-observation model selection, calibration, and evaluation."""
 
-from math import ceil
+from math import ceil, floor
 
 import numpy as np
 
@@ -18,6 +18,22 @@ SEASONAL = ("seasonal", "seasonal_drift")
 NOISE_RATIOS = (0., .001, .01, .1, 1., 10.)
 SMOOTHING_ALPHAS = (.05, .15, .3, .5, .7, .9, 1.)
 CONFIDENCE = .95
+FINITE_SAMPLE_INTERVAL = "finite_sample_order_statistics"
+LEGACY_INTERVAL = "linear_quantiles"
+
+
+def residual_interval(residual, method):
+    """Use equal-tailed order statistics with a finite calibration sample."""
+    if method == LEGACY_INTERVAL:
+        return np.quantile(residual, [.025, .975], axis=0)
+    if method != FINITE_SAMPLE_INTERVAL:
+        raise ValueError("Unknown one-step prediction interval method")
+    # Under exchangeability, ranks in the n+1 pooled observations are uniform.
+    # For fewer than 39 calibration rows no finite equal-tailed 95% bound is
+    # available distribution-free. Use the widest finite observed bounds.
+    ordered = np.sort(residual, axis=0)
+    rank = max(1, floor((len(ordered) + 1) * (1 - CONFIDENCE) / 2))
+    return ordered[rank - 1], ordered[-rank]
 
 
 def paired_mae_intervals(actual, baseline, candidate):
@@ -94,7 +110,8 @@ def fitting_boundary(test_start, measured=None):
 
 
 def prepare_forecasts(values, *, holdout_rows, models, season_length, ar_order, transform, min_rmse_gain,
-                      lag_max, lag_budget, lag_seed, moving_average_window=None, measured=None):
+                      lag_max, lag_budget, lag_seed, moving_average_window=None, measured=None,
+                      include_seasonal_drift=False):
     """Fit and tune the shared candidates using the ordered pre-holdout sections."""
     observed = np.asarray(values, dtype=float)
     if observed.ndim != 1 or not np.isfinite(observed).all():
@@ -122,6 +139,8 @@ def prepare_forecasts(values, *, holdout_rows, models, season_length, ar_order, 
     if season_length is not None:
         season_length = integer(season_length, "season_length", minimum=2)
     default_models = ("kalman", "ar") if season_length is None else ("kalman", "ar", "seasonal")
+    if models is None and include_seasonal_drift and season_length is not None and season_length < fit_end:
+        default_models = (*default_models, "seasonal_drift")
     models = default_models if models is None else (models,) if isinstance(models, str) else tuple(models)
     if models == ("expanded",):
         models = (*default_models, "trend", "ses",
@@ -217,11 +236,13 @@ def prepare_forecasts(values, *, holdout_rows, models, season_length, ar_order, 
 
 
 def forecast_series(values, *, holdout_rows=None, models=None, season_length=None, ar_order=None,
-                    transform="identity", min_rmse_gain=.05, lag_max=None, lag_budget=16, lag_seed=42):
+                    transform="identity", min_rmse_gain=.05, lag_max=None, lag_budget=16, lag_seed=42,
+                    interval_method=FINITE_SAMPLE_INTERVAL):
     """Select a model before the test and forecast one observation beyond the input."""
     prepared = prepare_forecasts(values, holdout_rows=holdout_rows, models=models, season_length=season_length,
                                  ar_order=ar_order, transform=transform, min_rmse_gain=min_rmse_gain,
-                                 lag_max=lag_max, lag_budget=lag_budget, lag_seed=lag_seed)
+                                 lag_max=lag_max, lag_budget=lag_budget, lag_seed=lag_seed,
+                                 include_seasonal_drift=True)
     observed, model_values = prepared["observed"], prepared["model_values"]
     n, test_start = len(observed), prepared["test_start"]
     fit_end, select_end = prepared["fit_end"], prepared["selection_end"]
@@ -245,7 +266,7 @@ def forecast_series(values, *, holdout_rows=None, models=None, season_length=Non
             fit_forecast = center[:fit_end][fit_mask]
             fit_scores.append({"Model": method, "Rows": len(fit_observed),
                                **(errors(fit_observed, fit_forecast) if len(fit_observed) else {"MAE": None, "RMSE": None})})
-            low, high = np.quantile(model_values[calibration] - prediction[calibration], [.025, .975])
+            low, high = residual_interval(model_values[calibration] - prediction[calibration], interval_method)
             lower, upper = inverse(prediction + low), inverse(prediction + high)
             holdout_values = observed[test_start:]
             holdout_forecast, band = center[test_start:n], slice(test_start, n)
@@ -266,6 +287,7 @@ def forecast_series(values, *, holdout_rows=None, models=None, season_length=Non
     ]
     return {"selected": selected, "selection_gain": gain, "fit_end": fit_end,
             "selection_end": select_end, "test_start": test_start, "models": methods,
+            "interval_method": interval_method,
             "settings": settings, "forecasts": forecasts, "scores": scores,
             "fit_scores": fit_scores, "tuning": prepared["tuning"], "comparisons": comparisons,
             "search_trials": prepared["search_trials"],

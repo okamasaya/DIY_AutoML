@@ -1,23 +1,43 @@
 """First-order extended Kalman filtering with additive Gaussian noise."""
 
-from threading import Lock
+from inspect import signature
+from threading import RLock
 
 import numpy as np
 
-from .state_space import check_covariance, check_initial_mean, finite_array, gaussian_filter_inputs, symmetric
-
-
-_RESULT_FIELDS = (
-    "forecast", "forecast_covariance", "filtered", "filtered_covariance",
-    "predicted_observation", "predicted_observation_covariance",
+from .state_space import (
+    FILTER_RESULT_FIELDS, check_covariance, filter_controls, filter_step_inputs, finite_array,
+    gaussian_filter_initial, gaussian_filter_inputs, symmetric,
 )
 
 
-def _filter_step(observed, mean, covariance, process, noise, step, model, identity, control):
+def _call_transition(function, args, name):
+    try:
+        return function(*args)
+    except TypeError as error:
+        # Inspect only on failure, and preserve errors raised inside the callback.
+        try:
+            parameters = signature(function)
+        except (TypeError, ValueError):
+            parameters = None
+        if parameters is not None:
+            try:
+                parameters.bind(*args)
+            except TypeError:
+                expected = "(state, step, control) when a control is supplied" if len(args) == 3 else (
+                    "(state, step) when no control is supplied"
+                )
+                raise TypeError(f"{name} must accept {expected}") from error
+        raise
+
+
+def _filter_step(observed, mean, covariance, process, noise, step, model, identity, control, diagnostics=False):
     transition, transition_jacobian, measurement, measurement_jacobian = model
     transition_args = (mean, step) if control is None else (mean, step, control)
-    predicted = finite_array(transition(*transition_args), mean.shape, "Transition result")
-    f_jacobian = finite_array(transition_jacobian(*transition_args), covariance.shape, "Transition Jacobian")
+    predicted = finite_array(_call_transition(transition, transition_args, "transition"),
+                             mean.shape, "Transition result")
+    f_jacobian = finite_array(_call_transition(transition_jacobian, transition_args, "transition_jacobian"),
+                             covariance.shape, "Transition Jacobian")
     prediction_covariance = symmetric(f_jacobian @ covariance @ f_jacobian.T + process)
     expected = finite_array(measurement(predicted, step), observed.shape, "Measurement result")
     h_jacobian = finite_array(
@@ -28,29 +48,38 @@ def _filter_step(observed, mean, covariance, process, noise, step, model, identi
 
     innovation = observed - expected
     available = ~np.isnan(observed)
+    has_observation = available.any()
     mean, covariance = predicted, prediction_covariance
-    if available.any():
+    if has_observation:
         update_covariance = innovation_covariance
+        update_innovation = innovation
         if not available.all():
             selection = np.ix_(available, available)
             update_covariance = innovation_covariance[selection]
             noise = noise[selection]
             h_jacobian = h_jacobian[available]
             cross = cross[:, available]
-            innovation = innovation[available]
+            update_innovation = innovation[available]
         gain = np.linalg.solve(update_covariance, cross.T).T
-        mean = predicted + gain @ innovation
+        mean = predicted + gain @ update_innovation
         residual = identity - gain @ h_jacobian
         # Joseph form for the covariance update with the observed components.
         covariance = symmetric(residual @ prediction_covariance @ residual.T + gain @ noise @ gain.T)
-    return predicted, prediction_covariance, mean, covariance, expected, innovation_covariance
+    result = predicted, prediction_covariance, mean, covariance, expected, innovation_covariance
+    if diagnostics:
+        nis = np.nan
+        if has_observation:
+            whitened = np.linalg.solve(np.linalg.cholesky(update_covariance), update_innovation)
+            nis = float(whitened @ whitened)
+        return (*result, innovation, nis, int(available.sum()))
+    return result
 
 
 class ExtendedKalmanFilter:
     """Maintain one EKF state for observations that arrive in time order.
 
     The initial mean and covariance describe step 0. The process and observation
-    covariances are fixed matrices and are validated at construction. Model
+    covariances are validated at construction and can be overridden per step. Model
     callbacks receive (state, step), with step starting at 1. If a step supplies
     a control, the transition and its Jacobian receive (state, step, control).
     Measurement callbacks keep the two-argument signature.
@@ -58,45 +87,84 @@ class ExtendedKalmanFilter:
 
     def __init__(self, *, initial_mean, initial_covariance, transition, transition_jacobian,
                  measurement, measurement_jacobian, process_covariance, observation_covariance):
-        mean = check_initial_mean(initial_mean)
-        noise = np.asarray(observation_covariance, dtype=float)
-        if noise.ndim != 2 or not noise.size:
-            raise ValueError("Observation covariance must be a nonempty matrix")
-        self._mean = mean.copy()
-        self._covariance = check_covariance(initial_covariance, mean.size, "Initial covariance")
-        self._process = check_covariance(process_covariance, mean.size, "Process covariance")
-        self._noise = check_covariance(noise, noise.shape[0], "Observation covariance", positive=True)
+        self._mean, self._covariance, self._process, self._noise = gaussian_filter_initial(
+            initial_mean, initial_covariance, process_covariance, observation_covariance,
+        )
+        self._initial = self._mean.copy(), self._covariance.copy()
         self._model = transition, transition_jacobian, measurement, measurement_jacobian
-        self._identity = np.eye(mean.size)
-        self._observation_shape = (noise.shape[0],)
+        self._identity = np.eye(self._mean.size)
+        self._observation_shape = (self._noise.shape[0],)
         self._step = 0
-        self._lock = Lock()
+        self._lock = RLock()
+        self._updating = False
 
-    def step(self, observation, *, control=None):
+    @property
+    def mean(self):
+        """A copy of the current state estimate."""
+        with self._lock:
+            return self._mean.copy()
+
+    @property
+    def covariance(self):
+        """A copy of the current state covariance."""
+        with self._lock:
+            return self._covariance.copy()
+
+    @property
+    def step_count(self):
+        """Number of updates completed since construction or the last reset."""
+        with self._lock:
+            return self._step
+
+    def reset(self, mean=None, covariance=None):
+        """Start at step 0 with both supplied values or the constructor's initial state."""
+        with self._lock:
+            if self._updating:
+                raise RuntimeError("Cannot reset the filter from a model callback")
+            if mean is None and covariance is None:
+                mean, covariance = self._initial
+            elif mean is None or covariance is None:
+                raise ValueError("Reset requires both a mean and a covariance")
+            else:
+                mean = finite_array(mean, self._mean.shape, "Reset mean")
+                covariance = check_covariance(covariance, self._mean.size, "Reset covariance")
+            self._mean, self._covariance = mean.copy(), covariance.copy()
+            self._step = 0
+
+    def step(self, observation, *, control=None, process_covariance=None, observation_covariance=None,
+             diagnostics=False):
         """Process one observation vector, optionally with a finite scalar or vector control.
 
-        NaN skips an observation component. The returned arrays have the same keys
-        as the batch result without its leading time axis. The state advances only
-        after a successful update. Submit observations in chronological order.
+        NaN skips an observation component. Q and R overrides apply to this step.
+        The default result uses the six batch fields. With diagnostics, include
+        innovation, NIS and the number of observed components. With all components
+        missing, NIS is NaN. The state advances after a successful update. Submit
+        observations in chronological order.
         """
-        observed = np.asarray(observation, dtype=float)
-        if observed.shape != self._observation_shape or np.isinf(observed).any():
-            raise ValueError(f"Observation must have shape {self._observation_shape} and contain finite values or NaN")
-        if control is not None:
-            control = np.asarray(control, dtype=float)
-            if control.ndim > 1 or not control.size or not np.isfinite(control).all():
-                raise ValueError("Control must be a finite scalar or nonempty vector")
-            control = control[()]
+        observed, control = filter_step_inputs(observation, self._observation_shape, control)
+        process = self._process if process_covariance is None else check_covariance(
+            process_covariance, self._process.shape[0], "Process covariance",
+        )
+        noise = self._noise if observation_covariance is None else check_covariance(
+            observation_covariance, self._noise.shape[0], "Observation covariance", positive=True,
+        )
 
         with self._lock, np.errstate(over="raise", invalid="raise", divide="raise"):
-            step = self._step + 1
-            result = _filter_step(
-                observed, self._mean.copy(), self._covariance, self._process, self._noise,
-                step, self._model, self._identity, control,
-            )
-            self._mean, self._covariance = result[2].copy(), result[3].copy()
-            self._step = step
-        return dict(zip(_RESULT_FIELDS, result, strict=True))
+            if self._updating:
+                raise RuntimeError("Cannot advance the filter from a model callback")
+            self._updating = True
+            try:
+                step = self._step + 1
+                result = _filter_step(
+                    observed, self._mean.copy(), self._covariance, process, noise,
+                    step, self._model, self._identity, control, diagnostics,
+                )
+                self._mean, self._covariance = result[2].copy(), result[3].copy()
+                self._step = step
+            finally:
+                self._updating = False
+        fields = FILTER_RESULT_FIELDS + ("innovation", "nis", "observed_dimensions") if diagnostics else FILTER_RESULT_FIELDS
+        return dict(zip(fields, result, strict=True))
 
 
 def extended_kalman_filter(observations, *, initial_mean, initial_covariance, transition, transition_jacobian,
@@ -117,11 +185,7 @@ def extended_kalman_filter(observations, *, initial_mean, initial_covariance, tr
     )
     steps, sensors = observations.shape
     states = mean.size
-    if controls is not None:
-        controls = np.asarray(controls, dtype=float)
-        if (controls.ndim not in (1, 2) or len(controls) != steps
-                or not controls.size or not np.isfinite(controls).all()):
-            raise ValueError("Controls must contain one finite scalar or nonempty vector per observation row")
+    controls = filter_controls(controls, steps)
 
     shapes = ((states,), (states, states), (states,), (states, states), (sensors,), (sensors, sensors))
     outputs = tuple(np.empty((steps, *shape)) for shape in shapes)
@@ -136,4 +200,4 @@ def extended_kalman_filter(observations, *, initial_mean, initial_covariance, tr
             for output, value in zip(outputs, result, strict=True):
                 output[index] = value
             mean, covariance = result[2:4]
-    return dict(zip(_RESULT_FIELDS, outputs, strict=True))
+    return dict(zip(FILTER_RESULT_FIELDS, outputs, strict=True))

@@ -1,0 +1,67 @@
+{
+  "display_name": "UC_AutoMaiL",
+  "name": "uc-automail",
+  "version": "0.4.1b2",
+  "license": "MIT",
+  "repository": "https://github.com/okamasaya/DIY_AutoML",
+  "import_name": "uc_automail",
+  "compatible_import_name": "diy_automl",
+  "stage": "formal_validation_passed_followup_development_requested",
+  "frozen_at_jst": "2026-12-19T00:19:50.010+09:00",
+  "source_commit": "d0c437a654e55e8217ac121403d4c092eba70e29",
+  "source_kind": "git_archive",
+  "source_archive_sha256": "5e4f691c076eb6dcdcf99ac66dbadc886a9c54c46f51d90d66e8e1e401c4a84f",
+  "files": [
+    {
+      "filename": "uc_automail-0.4.1b2-py3-none-any.whl",
+      "kind": "bdist_wheel",
+      "size_bytes": 370784,
+      "sha256": "714efed6095c22f64f3cc5e281547eea0ee6e96a14f67ab6df239f5e00890029"
+    },
+    {
+      "filename": "uc_automail-0.4.1b2.tar.gz",
+      "kind": "sdist",
+      "size_bytes": 329083,
+      "sha256": "8769917049cdd55e6054de3dfaafcc9771a2b7db4eec13bea749e01f355b62e6"
+    }
+  ],
+  "verification": {
+    "twine_check_strict": "passed",
+    "wheel_package_files_matched": 116,
+    "sdist_package_content_matched_wheel": true,
+    "formal_evaluation": {
+      "date": "2026-12-19",
+      "conditions_fixed_at_jst": "2026-12-19T01:13:21+09:00",
+      "conditions_sha256": "a113cc806eb3f4cc64829045b09c856f070718529ef8536dde96cef0cf2a3383",
+      "report_sha256": "85235e88f9de70d67681fa0085351b59009dd33db2d133e416861eb8c0113b61",
+      "main": {
+        "cases": 297,
+        "case_checks": {"PASS": 1449, "INFO": 100, "KNOWN": 5, "WARN": 4, "FAIL": 0},
+        "aggregate_checks": {"PASS": 7, "WARN": 2, "FAIL": 0},
+        "summary_sha256": "05dfd5caf783ea46e49e29437d1027ce068f0c0de6e1c48258478da8832e9323"
+      },
+      "supplement": {
+        "cases": 115,
+        "case_checks": {"PASS": 651, "INFO": 63, "KNOWN": 5, "WARN": 1, "FAIL": 0},
+        "aggregate_checks": {"PASS": 7, "WARN": 1, "FAIL": 0},
+        "summary_sha256": "ec9330268b6f39e5878da679df02e62de29baa2706ad72bdbfedb56eecda6ab2"
+      },
+      "gate": {
+        "fail": 0,
+        "warn": 8,
+        "warn_disposition": "investigated_and_documented_in_release_notes",
+        "known": 10,
+        "known_disposition": "documented_beta_constraints"
+      },
+      "installations": {
+        "platform": "Windows",
+        "wheel_python": ["3.12.16", "3.13.17", "3.14.7"],
+        "sdist_python": ["3.13.17"],
+        "parquet_stream_classify_cases": 10,
+        "dl_and_dl_both_python_3_14": "dependency_resolution_unavailable"
+      },
+      "not_verified": ["deep_learning_execution", "gui_operations", "non_windows_platforms"],
+      "data_scope": "synthetic_data"
+    }
+  }
+}

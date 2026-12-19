@@ -33,7 +33,7 @@ def installed_backends():
 
 def install_command(backend):
     extra = DL_EXTRAS[backend]
-    return f'python -m pip install -e ".[{extra}]"'
+    return f'python -m pip install "uc-automail[{extra}]"'
 
 
 def evaluate_neural_selection(selection, output, backend):

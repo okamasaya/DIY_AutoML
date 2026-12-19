@@ -86,3 +86,90 @@ def test_nonzero_constant_innovations_have_no_autocorrelation_or_pvalue():
     assert np.isnan(diagnostics["autocorrelation"]).all()
     assert np.isnan(diagnostics["ljung_box_pvalue"]).all()
     assert diagnostics["ljung_box_status"] == ("constant_series",)
+
+
+def test_practical_effect_threshold_is_independent_of_ljung_box_and_reference_band():
+    observations = np.tile([[-1.], [1.]], (32, 1))
+    result = {"predicted_observation": np.zeros_like(observations), "predicted_observation_covariance": [[1.]]}
+    stats = uc_al.filter_diagnostics(result, observations, max_lag=2, effect_threshold=1.)
+    assert stats["ljung_box_pvalue"][0] < .001
+    assert stats["autocorrelation_lags_outside_reference"][0].tolist() == [1, 2]
+    assert stats["autocorrelation_lags_above_effect_threshold"][0].size == 0
+    large = uc_al.filter_diagnostics(result, observations, max_lag=2, effect_threshold=.9)
+    assert large["autocorrelation_lags_above_effect_threshold"][0].tolist() == [1, 2]
+
+
+def test_physical_lag_bins_count_only_observed_endpoints_and_report_their_distances():
+    times = np.array([0., .2, .5, .7, 1.5, 2.25, 4., np.nextafter(4.5, -np.inf), 4.5])
+    observations = np.array([
+        [1., 2.], [1.5, 1.], [2., np.nan], [2.5, 3.5], [np.nan, 3.],
+        [4., 5.], [6., np.nan], [6.5, 7.], [7., 8.],
+    ])
+    result = {"predicted_observation": np.zeros_like(observations), "predicted_observation_covariance": np.eye(2)}
+    stats = uc_al.filter_diagnostics(result, observations, times=times, lag_width=1, max_lag=4)
+    np.testing.assert_array_equal(stats["autocorrelation_lag_times"], [1, 2, 3, 4])
+    np.testing.assert_array_equal(stats["autocorrelation_lag_intervals"], [[.5, 1.5], [1.5, 2.5], [2.5, 3.5], [3.5, 4.5]])
+    for k, (lower, upper) in enumerate(stats["autocorrelation_lag_intervals"]):
+        for channel, series in enumerate(observations.T):
+            cases = [(i, j) for i in range(len(times)) for j in range(i + 1, len(times))
+                     if lower <= times[j] - times[i] < upper and np.isfinite([series[i], series[j]]).all()]
+            assert stats["autocorrelation_pairs"][k, channel] == len(cases)
+            durations = [times[j] - times[i] for i, j in cases]
+            expected_bounds = (min(durations), max(durations)) if durations else (np.nan, np.nan)
+            np.testing.assert_array_equal(stats["autocorrelation_time_bounds"][k, channel], expected_bounds)
+            expected = np.nan
+            if len(cases) >= 2:
+                centered = series - np.nanmean(series)
+                a, b = zip(*[(centered[i], centered[j]) for i, j in cases])
+                expected = np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b))
+            np.testing.assert_allclose(stats["autocorrelation"][k, channel], expected)
+    assert stats["ljung_box_status"] == ("time_lags", "time_lags")
+    assert np.isnan(stats["ljung_box_pvalue"]).all()
+
+
+@pytest.mark.parametrize("physical", [False, True])
+def test_seeded_permutation_test_keeps_missing_pairs_and_detects_strong_correlation(physical):
+    rng = np.random.default_rng(42)
+    observations = rng.normal(size=(180, 1))
+    for i in range(1, len(observations)):
+        observations[i] += .85 * observations[i - 1]
+    observations[::7] = np.nan
+    result = {"predicted_observation": np.zeros_like(observations), "predicted_observation_covariance": [[1.]]}
+    kwargs = dict(max_lag=4, permutations=99, random_seed=180)
+    if physical:
+        kwargs.update(times=np.cumsum(np.tile([.6, 1.4], 90)), lag_width=1.)
+    stats = uc_al.filter_diagnostics(result, observations, **kwargs)
+    repeated = uc_al.filter_diagnostics(result, observations, **kwargs)
+    assert stats["autocorrelation_permutation_status"] == ("ok",)
+    assert .01 <= stats["autocorrelation_permutation_pvalue"][0] <= .02
+    np.testing.assert_array_equal(stats["autocorrelation_permutation_pvalue"],
+                                  repeated["autocorrelation_permutation_pvalue"])
+    assert np.isnan(stats["ljung_box_pvalue"][0])
+    if not physical:
+        np.testing.assert_array_equal(stats["autocorrelation_pairs"][:, 0],
+                                      [np.count_nonzero(np.isfinite(observations[:-lag]) &
+                                                        np.isfinite(observations[lag:]))
+                                       for lag in stats["lags"]])
+
+
+def test_permutation_check_reports_channels_without_enough_information():
+    observations = np.array([[np.nan, 5., 1.], [np.nan, 5., np.nan], [np.nan, 5., 2.]])
+    result = {"predicted_observation": np.zeros_like(observations), "predicted_observation_covariance": np.eye(3)}
+    stats = uc_al.filter_diagnostics(result, observations, permutations=19, random_seed=5)
+    assert stats["autocorrelation_permutation_status"] == ("missing_observations", "constant_series", "insufficient_pairs")
+    assert np.isnan(stats["autocorrelation_permutation_pvalue"]).all()
+
+
+@pytest.mark.parametrize(("options", "message"), [
+    ({"times": [1.]}, "one finite time"),
+    ({"times": [1., 1.]}, "strictly increasing"),
+    ({"times": [1., np.inf]}, "one finite time"),
+    ({"lag_width": 1.}, "lag_width requires times"),
+    ({"times": [1., 2.], "lag_width": 0.}, "lag_width must be finite and positive"),
+    ({"permutations": 2.5}, "permutations"),
+    ({"effect_threshold": np.nan}, "effect_threshold"),
+])
+def test_new_autocorrelation_options_validate_time_and_threshold_inputs(options, message):
+    result = {"predicted_observation": [[0.], [0.]], "predicted_observation_covariance": [[1.]]}
+    with pytest.raises(ValueError, match=message):
+        uc_al.filter_diagnostics(result, [[1.], [0.]], **options)

@@ -123,7 +123,7 @@ def engines(requested):
         else:
             duckdb = None
     except ImportError as error:
-        raise RuntimeError("Install the optional storage dependencies with pip install -e '.[storage]'") from error
+        raise RuntimeError('Install the optional storage dependencies with python -m pip install "uc-automail[storage]"') from error
     return pa, parquet, duckdb
 
 
