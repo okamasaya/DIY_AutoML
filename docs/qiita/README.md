@@ -1,5 +1,13 @@
 # Qiitaに投稿する原稿と図
 
+## β版公開時の原稿（2026年12月20日）
+
+| 原稿 | タグ候補 | 検証の記録 |
+| --- | --- | --- |
+| [UC_AutoMaiL β版の使い方とブラインド解析で見つかった改善点](uc-automail-beta-blind-validation.md) | `Python` `機械学習` `AutoML` `テスト` `OSS` | [正式判定・既知の制限](../../PyPI/candidates/0.4.1b4/RELEASE_NOTES.md) · [公開検証サンプル](../../data/samples/uc_al/README.md) |
+
+対応するZenn原稿は[ChatGPTとClaudeによるブラインド検証](../../articles/diy-automl-beta-blind-validation.md)です。2026年12月20日のPyPI公開・取得確認、および[β版論文の日英版](../beta/README.md)へのリンクを反映しました。
+
 ## 2026年12月12日の下書き
 
 | 原稿 | タグ候補 | 検証の記録 |
