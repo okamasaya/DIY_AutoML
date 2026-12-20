@@ -2,7 +2,7 @@
 
 UC_AutoMaiLを使う手順、計算の根拠を確かめる資料、開発を再開する記録をここからたどれます。
 
-[α版の最終資料3本](alpha/README.md) · [UC_AutoMaiL公式サイト](https://ucautomail-creator.github.io/UC_AutoMaiL/)
+[β版の論文3本・日英版](beta/README.md) · [α版の最終資料3本](alpha/README.md) · [UC_AutoMaiL公式サイト](https://ucautomail-creator.github.io/UC_AutoMaiL/)
 
 ## 使い方
 
@@ -23,4 +23,4 @@ UC_AutoMaiLを使う手順、計算の根拠を確かめる資料、開発を再
 
 ## 開発を再開する
 
-最新の区切りは[2026年12月5日のα版最終資料](alpha/README.md)です。次に進める順序は[ロードマップ](ROADMAP.md#改修と公開の順序)、統合時の条件は[12月3日の再開記録](HANDOFF_20261203.md)にあります。以前の移行手順や引継ぎは[文書アーカイブ](archive/README.md)から参照できます。
+最新の区切りは[2026年12月21日のβ版公開・ブラインド検証の引き継ぎ](HANDOFF_20261221.md)です。公開ファイル、検証結果、公式サイトの掲載状況、次版の課題をまとめています。開発の経緯は[ロードマップ](ROADMAP.md)、以前の区切りは[α版最終資料](alpha/README.md)や[12月3日の再開記録](HANDOFF_20261203.md)から参照できます。過去資料は[文書アーカイブ](archive/README.md)にあります。
