@@ -7,5 +7,6 @@
 | β版受け入れテスト（2026-12-17〜18） | [8ケースの結果と公開用ZIP](beta-acceptance-20261217/README.md) |
 | 第6回・第7回ブラインド検証（2026-12-18） | [オームの法則・追加ストレステストの結果と公開用ZIP](ohm-law-blind-20261218/README.md) |
 | 第8回・第9回ブラインド検証（2026-12-18） | [近似拘束のτ・現場データ28問の結果と公開用ZIP](blind-round8-9-20261218/README.md) |
+| 公開済み検証データの3パッケージ比較（2026-12-20） | [UC_AutoMaiL・AutoGluon・H2Oの結果、予測、再現手順](library-crosscheck-20261220/README.md) |
 
 [検証資料の作成・提出・公開フロー](WORKFLOW.md) · [固定・受領記録のひな形](RECORD_TEMPLATE.md)
