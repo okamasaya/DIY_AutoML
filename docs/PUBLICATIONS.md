@@ -2,6 +2,14 @@
 
 記事は各時点に何を作り、どんな条件で確かめたかを伝える開発ログです。現行の導入・操作手順は[文書案内](README.md)からたどれます。
 
+## β版公開時の記事と論文（2026年12月20日）
+
+β版0.4.1b4をPyPIで公開し、正式判定とブラインド検証の結果をまとめた投稿原稿を用意しました。
+
+- [Zenn向け：ChatGPTとClaudeによるブラインド検証](../articles/diy-automl-beta-blind-validation.md)
+- [Qiita向け：β版の使い方とブラインド解析で見つかった改善点](qiita/uc-automail-beta-blind-validation.md)
+- [β版論文3種類（日本語・英語）](beta/README.md) · [公開版0.4.1b4](https://pypi.org/project/uc-automail/0.4.1b4/) · [正式判定・既知の制限](../PyPI/candidates/0.4.1b4/RELEASE_NOTES.md)
+
 ## α版の最終資料
 
 2026年12月3日のソースを基準に、全体向けのLetter、利用者向けのFull Paper、開発者・研究者向けのTech. Noteにまとめました。 [3本の原稿とPDF](alpha/README.md) · [UC_AutoMaiL紹介ページのソースと確認手順](../site/README.md)
